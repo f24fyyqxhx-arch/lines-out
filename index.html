@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("0a2bf28") : "dev";
+  var BUILD = true ? String("73e3c23") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -2343,6 +2343,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     tangle: { rateDps: 7.5, minKn: 4, holdS: 2, warnS: 5, easeK: 0.7, lockS: 120, deepM: 4, shallowM: 1.5, marinaM: 400 },
     // sim/tangle.js (his note, 11 Nov)
     bite: {
+      setting: { k: 0.4, stillS: 2 },
+      // (setting the spread out: fish come up 60% less until every rod it can fish is out and still 2 s — his note, 3 Dec; sim/strike.js settingK)
       wahooPack: 0.15,
       // a wahoo comes up in a pair or three this share of the time (was 0.25 — his note, 20 Nov: a bit less common)
       v2: { ref: 0.53, pow: 1.4, strike: 0.6, raiseK: 1.25, sizeOut: 0.5 },
@@ -23925,6 +23927,16 @@ A cup face: more marlin and dorado.`,
   var FREE = 0.05;
   var TIGHT = (CFG.fight.strikeDrag ?? 0.5) - 1.5 / (CFG.fight.dragSteps ?? 40);
   var fishing = (l, i) => l.inWater !== false && !l.bare && lineLenM(l, i) >= 8;
+  function settingK(state) {
+    const S5 = CFG.bite.setting ?? {}, lines = state.spread?.lines ?? [];
+    if (S5.on === false || !lines.length) return 1;
+    const rods = SPREAD.map((spec, i) => ({ spec, i, ln: lines[i] })).filter((r) => r.spec.kind !== "teaser" && r.ln);
+    const can3 = rods.filter((r) => r.ln.inWater !== false || !state.rigShort?.(r.i)).length;
+    const want = Math.min(boatOf(state.boat)?.rods ?? 5, can3);
+    const out = rods.filter((r) => r.ln.inWater !== false && lineLenM(r.ln, r.i) >= 8), moving = out.some((r) => (r.ln.free || r.ln.reeling) && r.ln.hooked == null && r.ln.held == null);
+    if (out.length < want || moving) state.settingT = state.t;
+    return state.t - (state.settingT ?? -1e9) < (S5.stillS ?? 2) ? S5.k ?? 0.4 : 1;
+  }
   var gauss = (rand) => rand.gaussian ? rand.gaussian() : (rand() + rand() + rand() - 1.5) * 1.6;
   var LOOKING2 = ["look", "follow", "tickle", "roll", "finning", "fallBack"];
   var PERI_STAGES = ["shadow", "close", ...LOOKING2];
@@ -26089,6 +26101,7 @@ A cup face: more marlin and dorado.`,
         chance *= K5[Math.min(n, K5.length - 1)] ?? 1;
       }
       chance *= CFG.bite.checkK ?? 1;
+      chance *= settingK(state);
       {
         const rl = (state.spread?.lines ?? []).map((l, i) => i).filter((i) => SPREAD[i]?.kind !== "teaser" && fishing(state.spread.lines[i], i)), nw = rl.filter((i) => onWire(state, i)).length, W6 = CFG.tackle?.wire ?? {};
         if (rl.length && nw) chance *= 1 - nw / rl.length * (1 - (CFG.tackle?.wire?.spreadRaise ?? ((W6.wahoo?.raise ?? 0.85) + (W6.other?.raise ?? 0.7)) / 2));
