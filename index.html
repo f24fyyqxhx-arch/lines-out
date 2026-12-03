@@ -60,7 +60,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("729608a") : "dev";
+  var BUILD = true ? String("2a48128") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -16323,7 +16323,7 @@ ${P5} .wr-town{font-size:14px}
 ${P5} .wr-gt{font-size:12px}
 ${P5} .wr-pos{font-size:13px}
 ${P5} .tp-cardface{font-size:20px}
-@media (max-height:520px){${P5} .wr-side .wr-bubble{font-size:13px;line-height:1.2;max-height:60%;padding:4px 7px;border-width:8px}${P5} .wr-opt b{font-size:14px}${P5} .wr-opt span{font-size:12px}${P5} .wr-gt{font-size:11px}${P5} .wr-town{font-size:12px}}
+@media (max-height:520px){${P5} .wr-side .wr-bubble{font-size:13px;line-height:1.2;max-height:60%;overflow:auto;padding:4px 7px;border-width:8px}${P5} .wr-board{font-size:13px}${P5} .wr-board h4{font-size:13px}${P5} .wr-row{padding:1px 0}${P5} .wr-main:has(>.wr-board)>.wr-opts{flex:0 0 auto;overflow:visible}${P5} .wr-main>.wr-board{flex:1 1 auto;min-height:0;overflow:auto}${P5} .wr-opt b{font-size:14px}${P5} .wr-opt span{font-size:12px}${P5} .wr-gt{font-size:11px}${P5} .wr-town{font-size:12px}}
 ${P5} .tp-panel{background:${PLANK} ${plank2} 0 0/320px 96px;${edge(fPanel, 6, 12)};box-shadow:0 14px 30px rgba(8,6,12,.7)}
 ${P5} .tp-head{background:${PAPER} ${paper2} 0 0/360px 240px;border-bottom:2px solid ${INK};box-shadow:0 1px 0 ${BRASS_D}}
 ${P5} .tp-head b{color:#5E2414}
@@ -16339,7 +16339,7 @@ ${P5} .tp-body h3{color:#5E2414}
 ${P5} .tp-body p{color:#241A10}
 ${P5} .tp-dim{color:#4A3A26}
 ${P5} .tp-purse{color:#5E2414}
-${P5} .tp-bubble,${P5} .wr-bubble{background:${PAPER} ${paper} 0 0/360px 240px;color:#241A10;${edge(fPaper, 6, 12)};box-shadow:0 3px 0 rgba(10,8,14,.45);text-shadow:0 1px 0 rgba(255,240,210,.12)}
+${P5} .tp-bubble,${P5} .wr-bubble{background:${PAPER} ${paper} 0 0/360px 240px;color:#241A10;${edge(fPaper, 6, 12)};box-shadow:0 3px 0 rgba(10,8,14,.45);text-shadow:none}
 ${P5} .tp-bubble .tp-dim{color:#5A4A32}
 ${P5} .tp-bubble:before{left:-18px;border-right-color:${INK}}
 ${P5} .wr-bubble b{color:#5E2414}
@@ -47964,7 +47964,7 @@ ${POINT_CSS}`;
       shown = full.length;
       sinceChar = 0;
       onDone = null;
-      bubble.innerHTML = `<b>CHISPA</b>${full}`;
+      bubble.innerHTML = `<b>Chispa</b>${full}`;
       if (done) queueMicrotask(done);
     };
     const finish3 = () => {
@@ -47975,7 +47975,7 @@ ${POINT_CSS}`;
       d?.();
     };
     const paint = () => {
-      bubble.innerHTML = `<b>CHISPA</b>${full.slice(0, shown)}`;
+      bubble.innerHTML = `<b>Chispa</b>${full.slice(0, shown)}`;
     };
     bubble.onclick = () => {
       if (bubble.classList.contains("wr-float") && shown >= full.length) bubble.hidden = true;
@@ -52743,7 +52743,7 @@ ${POINT_CSS}`;
     save2();
     let shown = 0, since = 0, done = false, last = performance.now() / 1e3, T2 = 0, started = false, menu = null;
     const paint = () => {
-      bubble.innerHTML = `<b>GORDO</b>${full.slice(0, shown)}`;
+      bubble.innerHTML = `<b>Gordo</b>${full.slice(0, shown)}`;
     };
     const reveal = () => {
       if (done) return;
@@ -57092,7 +57092,7 @@ ${POINT_CSS}`;
     if (html != null) e.innerHTML = html;
     return e;
   };
-  var NAME3 = "DO\xD1A ROSA";
+  var NAME3 = "Do\xF1a Rosa";
   var money3 = (n) => `$${n.toLocaleString("en-US")}`;
   function sodaRoom(ctx) {
     roomCss();
@@ -57448,7 +57448,7 @@ ${POINT_CSS}`;
     if (html != null) e.innerHTML = html;
     return e;
   };
-  var NAME4 = "LENA";
+  var NAME4 = "Lena";
   function dockRoom(ctx) {
     roomCss();
     const { town, save: save2, rand } = ctx;
@@ -59248,7 +59248,7 @@ ${POINT_CSS}`;
       root.append(bg, main, side2);
       let full = "", shown = 0, timer = null;
       const paint = () => {
-        bubble.innerHTML = `<b>${R4.name.toUpperCase()}</b>${full.slice(0, shown)}`;
+        bubble.innerHTML = `<b>${R4.name}</b>${full.slice(0, shown)}`;
       };
       const say10 = (t) => {
         full = t;
@@ -60128,7 +60128,7 @@ ${POINT_CSS}`;
   var money5 = (n) => `$${Math.round(n).toLocaleString("en-US")}`;
   var ord2 = (n) => `${n}${n % 10 === 1 && n % 100 !== 11 ? "st" : n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th"}`;
   var fmt2 = (v, u) => u === "lb" ? `${Number.isInteger(v) ? v : v.toFixed(1)} lb` : u === "fish" ? `${v} fish` : `${v} pts`;
-  var NAME5 = "DON TEO";
+  var NAME5 = "Don Teo";
   var SPAN = (fs) => {
     const h = (fs ?? CFG.tourney?.fishS ?? 3600) / 3600;
     return h === 1 ? "one hour" : Number.isInteger(h) ? `${["", "one", "two", "three", "four"][h] ?? h} hours` : `${Math.round(h * 60)} minutes`;
@@ -60604,7 +60604,7 @@ ${POINT_CSS}`;
     if (html != null) e.innerHTML = html;
     return e;
   };
-  var NAME6 = "ISIDRO";
+  var NAME6 = "Isidro";
   var money6 = (n) => `$${Math.round(n).toLocaleString("en-US")}`;
   var TURBO = () => ({ kn: 5, price: 1e4, ...CFG.boat?.turbo ?? {} });
   var TOP = () => (CFG.boat?.maxKn ?? 28) + TURBO().kn;
@@ -61994,8 +61994,9 @@ ${POINT_CSS}`;
       g.closePath();
       g.fillStyle = "rgba(6,24,29,0.82)";
       g.fill();
+      g.textAlign = "left";
       g.fillStyle = "#F2EEDF";
-      g.fillText(txt, cx, cy - h / 2);
+      g.fillText(txt, cx - (w - 14) / 2, cy - h / 2);
     }
     function labels() {
       const near = nearDoor();
@@ -62638,7 +62639,7 @@ ${POINT_CSS}`;
   var PANEL_ART = [intro_1_default, intro_2_default, intro_3_default, intro_4_default, intro_5_default, tackle_room_default, weather_room_default];
   var LW2 = 480;
   var LH2 = 270;
-  var CAST2 = { skip: ["SKIP", skip_default], gordo: ["GORDO", gordo_default], chispa: ["CHISPA", chispa_default] };
+  var CAST2 = { skip: ["Skip", skip_default], gordo: ["Gordo", gordo_default], chispa: ["Chispa", chispa_default] };
   var load5 = (src) => {
     const im = new Image();
     im.src = src;
