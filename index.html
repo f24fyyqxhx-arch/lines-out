@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("b282c81") : "dev";
+  var BUILD = true ? String("2defb8d") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -10696,6 +10696,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       far: 0.6,
       clear: [1.15, 1.6],
       go: 0.8,
+      listed: { on: 1.05, off: 0.955 },
+      otherRod: 0.7,
       near: { shortCorner: ["shortRigger", "longCorner"], shortRigger: ["shortCorner", "longCorner"], longCorner: ["shortCorner", "shortRigger", "longRigger", "stinger"], longRigger: ["longCorner", "stinger"], stinger: ["longRigger", "longCorner"] }
     };
     const SIM = { exact: 1, colour: 0.9, colourFam: 0.05, size: 0.85, famSize: 0.75, family: 0.45, alike: 0.3, other: 0.15 };
@@ -10893,9 +10895,14 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       }
     }
     function raiseOf(L2, s, kn, pos, kg2) {
-      const I = dayIdeals(s), V = SPREAD_V2.raise, f = lureFitBase(L2, s, kn, pos), q = clamp01(f.drawTaste * f.size ** V.size / tasteTop(s, pos).d), simTo = (set) => pos && set.raise[pos] ? simOf(L2, set.raise[pos]) : Math.max(...Object.values(set.raise).map((J) => simOf(L2, J))), p = kg2 > 0 ? +isBig(s, kg2) : bigShare(s), sim = p >= 1 ? simTo(I.big) : p <= 0 ? simTo(I.small) : (1 - p) * simTo(I.small) + p * simTo(I.big), phys = lureSpeedFit(L2, kn) * (L2.live ? 1 : fishSpeedFit(kn, WANTS[s.id])) * (deadBait(L2) && DAY.baitShy ? BAIT_SHY.draw : 1);
-      return { L: L2, sim, taste: q, raise: phys * nudgeOf(L2, s) * Math.pow(q, V.taste) * (V.floor + (1 - V.floor) * sim) * liveK(L2, s), ...kg2 > 0 ? { big: p >= 1 } : {} };
+      const I = dayIdeals(s), V = SPREAD_V2.raise, f = lureFitBase(L2, s, kn, pos), q = clamp01(f.drawTaste * f.size ** V.size / tasteTop(s, pos).d), simTo = (set) => pos && set.raise[pos] ? pos === "stinger" ? simOf(L2, set.raise[pos]) : Math.max(simOf(L2, set.raise[pos]), SPREAD_V2.otherRod * Math.max(0, ...ROD4.filter((q2) => q2 !== pos && set.raise[q2]).map((q2) => simOf(L2, set.raise[q2])))) : Math.max(...Object.values(set.raise).map((J) => simOf(L2, J))), p = kg2 > 0 ? +isBig(s, kg2) : bigShare(s), sim = p >= 1 ? simTo(I.big) : p <= 0 ? simTo(I.small) : (1 - p) * simTo(I.small) + p * simTo(I.big), phys = lureSpeedFit(L2, kn) * (L2.live ? 1 : fishSpeedFit(kn, WANTS[s.id])) * (deadBait(L2) && DAY.baitShy ? BAIT_SHY.draw : 1);
+      return { L: L2, sim, taste: q, raise: phys * nudgeOf(L2, s) * listedK(L2, pos) * Math.pow(q, V.taste) * (V.floor + (1 - V.floor) * sim) * liveK(L2, s), ...kg2 > 0 ? { big: p >= 1 } : {} };
     }
+    const ROD4 = ["shortCorner", "longCorner", "shortRigger", "longRigger"];
+    const listedK = (L2, pos) => {
+      if (!ROD4.includes(pos) || !L2.best?.some((q) => ROD4.includes(q))) return 1;
+      return L2.best.includes(pos) ? SPREAD_V2.listed.on : SPREAD_V2.listed.off;
+    };
     function eatOf(L2, s, kn, kg2) {
       const E = SPREAD_V2.eat, f = lureFitBase(L2, s, kn), q = clamp01(f.eatTaste / tasteTop(s).e), I = dayIdeals(s), p = kg2 > 0 ? +isBig(s, kg2) : bigShare(s);
       const simE = (set) => set.eats?.length ? Math.max(...set.eats.map((e) => e.w * simOf(L2, e.L))) : simOf(L2, set.eat), sim = p >= 1 ? simE(I.big) : p <= 0 ? simE(I.small) : (1 - p) * simE(I.small) + p * simE(I.big), size = kg2 > 0 ? sizeFit(cmOf(L2), kg2, s.id) : f.size;
