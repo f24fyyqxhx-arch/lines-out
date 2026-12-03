@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("62af6b9") : "dev";
+  var BUILD = true ? String("2d1b17f") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -44104,7 +44104,7 @@ A cup face: more marlin and dorado.`,
       place: "weather:fish",
       lead: wx("The fish", 6),
       point: "dom:.fp-list",
-      say: "And the fifth page: the fish. The old ocean computer in the back answers three questions a day, forty dollars each for the diesel that charges its batteries. Tap the fish you are after and I give you my guess for her today and the water to look for. Choose well."
+      say: "And the fifth page: the fish. The old ocean computer in the back answers three questions a day, forty dollars each: the solar panels on the mast charge three batteries a day, and Lena keeps them alive for a price. Tap the fish you are after and I give you my guess for her today and the water to look for. Choose well."
     },
     {
       id: "ch-her-water",
@@ -51127,7 +51127,7 @@ ${POINT_CSS}`;
         const n = left();
         return n <= 0 ? `The batteries are flat. Full again in ${askRefill()}.` : `${n === ASK_PER_DAY ? "Three" : n === 2 ? "Two more" : "One more"} today, ${money8(ASK_PRICE)} each. Fresh batteries in ${askRefill()}.`;
       };
-      const STORY = "My fish book is the old ocean computer in the back, from before everybody left for Mars. It knows every fish in this sea, but each question drains a battery: the mast charges three a day, and the diesel costs money.";
+      const STORY = "My fish book is the old ocean computer in the back, from before everybody left for Mars. It knows every fish in this sea, but each question drains a battery. The solar panels on the mast charge three a day, never more: the lightning cracked the rest. And the batteries are old, so Lena wires in new cells, and Lena is not free.";
       const mark2 = (key) => [...list.children].forEach((b) => {
         const k = b.dataset.key, was = asked().includes(k);
         b.classList.toggle("on", k === key);
@@ -51155,7 +51155,7 @@ ${POINT_CSS}`;
         }
         if ((T2.purse ?? 0) < ASK_PRICE) {
           card2.innerHTML = "";
-          card2.append(el4("div", "fp-head", `<b>${fishName(key)}</b>`), el4("p", "fp-today", `${money8(ASK_PRICE)} for the diesel, amigo, and you have ${money8(T2.purse ?? 0)}. Bring me fish money and I wake the computer.`));
+          card2.append(el4("div", "fp-head", `<b>${fishName(key)}</b>`), el4("p", "fp-today", `${money8(ASK_PRICE)} for the batteries, amigo, and you have ${money8(T2.purse ?? 0)}. Bring me fish money and I wake the computer.`));
           mark2(key);
           return;
         }
@@ -51186,7 +51186,7 @@ ${POINT_CSS}`;
         node,
         title: "The fish",
         status: `ask me about three a day \xB7 ${money8(ASK_PRICE)} each`,
-        say: `Fzzt! Ask me about a fish, three a day, ${money8(ASK_PRICE)} each for the diesel. I give you my guess for her today. Where she is, amigo, that is for you and the charts.`
+        say: `Fzzt! Ask me about a fish, three a day, ${money8(ASK_PRICE)} each for the batteries. I give you my guess for her today. Where she is, amigo, that is for you and the charts.`
       };
     },
     // the sixth page (his note, 3 Dec: 'write down the full guide on how to pick a lure in a 6th screen at Chispa's the player can always read
