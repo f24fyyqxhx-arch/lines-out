@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("d978ab4") : "dev";
+  var BUILD = true ? String("b282c81") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -55858,7 +55858,9 @@ ${POINT_CSS}`;
         yy += 18;
       }
       const posY = yy;
-      text3("positions", inX, yy + 3, 11, C5.dim, 600);
+      g.font = font(11);
+      const capMid = 12 - baseOf(g.font) / 2;
+      text3("positions", inX, yy + capMid, 11, C5.dim, 600);
       g.font = font(11);
       let px = inX + labS;
       for (const p of [...L2.position.best, ...L2.position.stinger ? ["stinger"] : []].map((q) => POS[q] ?? q)) {
@@ -55868,7 +55870,7 @@ ${POINT_CSS}`;
           yy += 28;
         }
         panel(px, yy, tw, 24, C5.cardHi, C5.amber, 2);
-        text3(p, px + tw / 2, yy + 3, 11, C5.bright, 700, "center");
+        text3(p, px + tw / 2, yy + capMid, 11, C5.bright, 700, "center");
         px += tw + 6;
       }
       reg("positions", { x: inX - 4, y: posY - 3, w: inW + 8, h: yy + 28 - posY });
