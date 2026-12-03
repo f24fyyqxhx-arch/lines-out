@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   body{margin:0;background:#05121a;color:#8FA9B0;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
   header{padding:22px 20px 4px}
   h1{margin:0 0 4px;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#E0A63A}
@@ -60,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("9f3f5af") : "dev";
+  var BUILD = true ? String("d978ab4") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
