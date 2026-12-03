@@ -60,7 +60,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("8ca397e") : "dev";
+  var BUILD = true ? String("3084445") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -45220,6 +45220,7 @@ ${POINT_CSS}`;
         if (pic && who.talk && ++flick % 3 === 0) pic.src = pic.src === who.src ? who.talk : who.src;
         if (typing.k >= (up2?.words ?? spec.words).length) stopTyping();
       }, 40);
+      stopTyping();
       fitNote(c, true);
       return up2;
     }
@@ -47960,10 +47961,11 @@ ${POINT_CSS}`;
     let full = "", shown = 0, sinceChar = 0, onDone = null;
     const say10 = (text3, done = null) => {
       full = text3;
-      shown = 0;
+      shown = full.length;
       sinceChar = 0;
-      onDone = done;
-      bubble.innerHTML = "<b>CHISPA</b>";
+      onDone = null;
+      bubble.innerHTML = `<b>CHISPA</b>${full}`;
+      if (done) queueMicrotask(done);
     };
     const finish3 = () => {
       shown = full.length;
@@ -51447,10 +51449,33 @@ ${POINT_CSS}`;
         hit({ x: cx2, y: pad + 6, w: cw, h: 28, act: () => onClose(), label: "CLOSE" });
         right = cx2 - 8;
       }
+      if (short3 && !onClose && !atSea2) right -= 38;
       if (wallet && !(atSea2 && narrow2)) {
         text3(money(wallet.cash), right - 16, pad + 11, 16, "#3A2A12", 800, "right");
         g.font = font(16);
         text3("cash", right - 26 - measure(money(wallet.cash)).width, pad + 14, 12, "#6B5530", 600, "right");
+      }
+      let kindsUp = false;
+      if (short3 && st.shop === "lures" && !T2 && !TT) {
+        g.font = font(16);
+        const cashL = wallet && !(atSea2 && narrow2) ? right - 34 - measure(money(wallet.cash)).width - 30 : right;
+        g.font = font(12);
+        const ws = KINDS2.map((k) => measure(k.label).width + 40), tot = ws.reduce((a, b) => a + b, 0) + 6 * (KINDS2.length - 1);
+        if (mx + 4 + tot <= cashL) {
+          kindsUp = true;
+          let kx = mx + 4;
+          KINDS2.forEach((k, i) => {
+            const n = st.mode === "box" ? owned((L2) => k.families.includes(secOf(L2))) : lures.filter((L2) => k.families.includes(secOf(L2)) && !L2.notForSale).length, on2 = st.kind === k.key, tw = ws[i], ky = pad + 6;
+            panel(kx, ky, tw, 28, on2 ? C5.cardHi : C5.card, on2 ? C5.amber : C5.edge, 2);
+            text3(k.label, kx + 10, ky + 8, 12, on2 ? C5.amber : C5.dim, 800);
+            text3(String(n), kx + tw - 10, ky + 9, 11, on2 ? C5.bright : C5.faint, 700, "right");
+            hit({ x: kx, y: ky, w: tw, h: 28, act: () => go("lures", k.key), label: k.label });
+            reg(`tab:${k.label}`, { x: kx, y: ky, w: tw, h: 28 });
+            const K5 = regs.kinds;
+            regs.kinds = K5 ? { x: Math.min(K5.x, kx), y: ky, w: kx + tw - Math.min(K5.x, kx), h: 28 } : { x: kx, y: ky, w: tw, h: 28 };
+            kx += tw + 6;
+          });
+        }
       }
       const TABS = st.mode === "box" ? [{ key: "rigs", label: "RIGS" }, ...SHOP] : SHOP;
       const rows = narrow2 && !short3 ? 2 : 1, perRow = Math.ceil(TABS.length / rows);
@@ -51476,7 +51501,7 @@ ${POINT_CSS}`;
         buttons2([{ label: "BACK TO THE RIGS", ...BTN.plain, act: () => backToRig(st.target.slot) }], w - pad - bw - 8, cyy + 4, w - pad, 26);
         cyy += 42;
       }
-      if (st.shop === "lures") {
+      if (st.shop === "lures" && !kindsUp) {
         for (const k of KINDS2) {
           const n = st.mode === "box" ? owned((L2) => k.families.includes(secOf(L2))) : lures.filter((L2) => k.families.includes(secOf(L2)) && !L2.notForSale).length, on2 = st.kind === k.key;
           g.font = font(12);
@@ -52683,6 +52708,13 @@ ${POINT_CSS}`;
     if (html != null) e.innerHTML = html;
     return e;
   };
+  var fullCss = () => {
+    if (document.getElementById("tp-full-style")) return;
+    const st = document.createElement("style");
+    st.id = "tp-full-style";
+    st.textContent = "@media (max-height:520px){.tp-full{position:relative}.tp-full>.tp-head{position:absolute!important;top:8px;right:8px;z-index:6;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}.tp-full>.tp-head>b,.tp-full>.tp-head>span{display:none!important}}";
+    document.head.append(st);
+  };
   function tackleRoom(ctx) {
     roomCss();
     const { town, rand, save: save2 } = ctx;
@@ -52727,6 +52759,7 @@ ${POINT_CSS}`;
       pick3("My tackle box", owned ? `${owned} ${owned === 1 ? "thing" : "things"} in it` : "nothing in it yet", "box");
     };
     bubble.onclick = reveal;
+    queueMicrotask(reveal);
     const onKey = (e) => {
       if (menu) return;
       if (e.key === "Enter" || e.key === " ") {
@@ -52741,6 +52774,8 @@ ${POINT_CSS}`;
       if (menu) return;
       removeEventListener("keydown", onKey);
       root.innerHTML = "";
+      root.closest(".tp-back")?.querySelector(".tp-head")?.parentElement?.classList.add("tp-full");
+      fullCss();
       const host = el5("div");
       host.style.cssText = "position:absolute;inset:0";
       root.append(host);
@@ -57084,10 +57119,11 @@ ${POINT_CSS}`;
     };
     const say10 = (t, d = null) => {
       full = t;
-      shown = 0;
+      shown = full.length;
       since = 0;
-      after = d;
+      after = null;
       paint();
+      if (d) queueMicrotask(d);
     };
     bubble.onclick = finish3;
     const onKey = (e) => {
@@ -57437,10 +57473,11 @@ ${POINT_CSS}`;
     };
     const say10 = (t, d = null) => {
       full = t;
-      shown = 0;
+      shown = full.length;
       since = 0;
-      after = d;
+      after = null;
       paint();
+      if (d) queueMicrotask(d);
     };
     bubble.onclick = finish3;
     const onKey = (e) => {
@@ -59215,17 +59252,8 @@ ${POINT_CSS}`;
       };
       const say10 = (t) => {
         full = t;
-        shown = 0;
+        shown = full.length;
         clearInterval(timer);
-        timer = setInterval(() => {
-          if (!bubble.isConnected) {
-            clearInterval(timer);
-            return;
-          }
-          shown = Math.min(full.length, shown + 2);
-          paint();
-          if (shown >= full.length) clearInterval(timer);
-        }, 20);
         paint();
       };
       bubble.onclick = () => {
@@ -60652,10 +60680,11 @@ ${POINT_CSS}`;
     };
     const say10 = (t, d = null) => {
       full = t;
-      shown = 0;
+      shown = full.length;
       since = 0;
-      after = d;
+      after = null;
       paint();
+      if (d) queueMicrotask(d);
     };
     bubble.onclick = finish3;
     const option = (title, sub, f, tick2) => {
@@ -62823,11 +62852,7 @@ ${POINT_CSS}`;
           gagDone = true;
         }
       } else if (shown < text3().length) {
-        since += dt;
-        while (since > 0.024 && shown < text3().length && !(gagWaits() && shown >= SIX7.after)) {
-          since -= 0.024;
-          shown++;
-        }
+        shown = gagWaits() ? Math.max(shown, SIX7.after) : text3().length;
         paint();
       }
       draw();
