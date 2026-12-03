@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("2d1b17f") : "dev";
+  var BUILD = true ? String("0a2bf28") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -10573,7 +10573,20 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       if (!W5.colour || !T2.colour || L2.family === "bait") return 1;
       let v = 0;
       for (const [g, share] of Object.entries(L2.colour ?? {})) v += share * (g === W5.colour.first ? 1 : g === W5.colour.second ? 0.45 : 0);
-      return 1 + T2.colour * (2 * Math.min(1, v) - 0.6);
+      return 1 + T2.colour * (2 * Math.min(1, v) - 0.6) + T2.colour * WATER_COLOUR.k * waterLean(L2);
+    }
+    const WATER_COLOUR = { k: 0.7, mid: 0.25, span: 0.25, green: ["green", "orange", "dark"], blue: ["blue", "pink"] };
+    let WATER_G = null;
+    const waterLean = (L2) => {
+      if (WATER_G == null) return 0;
+      const t = Math.max(-1, Math.min(1, (WATER_G - WATER_COLOUR.mid) / WATER_COLOUR.span));
+      let m = 0;
+      for (const [g, share] of Object.entries(L2.colour ?? {})) m += share * (WATER_COLOUR.green.includes(g) ? 1 : WATER_COLOUR.blue.includes(g) ? -1 : 0);
+      return t * Math.max(-1, Math.min(1, m));
+    };
+    function setWater(g) {
+      WATER_G = g == null ? null : Math.round(Math.max(0, Math.min(1, g)) * 20) / 20;
+      return WATER_G;
     }
     const OWN_SHARE = 0.35, NOT_SKIRTED = /* @__PURE__ */ new Set(["divingMinnow", "highSpeedMinnow", "twitchbait", "bait", "daisyChain"]);
     const lean = (L2, k) => NOT_SKIRTED.has(L2.family) ? L2[k] : L2.shape[k] + OWN_SHARE * (L2[k] - L2.shape[k]);
@@ -10660,7 +10673,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     const leanOf = (L2, B2) => B2.kind === "size" ? clamp01(((L2.biteCm ?? L2.cm) - 18) / 22) : B2.kind === "loud" ? clamp01(L2.surface ?? 0) : L2.family === B2.family ? 1 : 0;
     function dayBest(s, kn, pos) {
       bigLean(s.id);
-      const key = `${s.id}|${Math.round(kn * 2)}|${pos ?? ""}`;
+      const key = `${s.id}|${Math.round(kn * 2)}|${pos ?? ""}|${WATER_G}`;
       if (!DAY_BEST.has(key)) {
         let b = null;
         for (const L2 of FISHING) {
@@ -10726,7 +10739,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     let V2_KEY = null;
     const V2 = /* @__PURE__ */ new Map();
     const v2Cache = () => {
-      const k = `${DAY.n}|${DAY.rough}`;
+      const k = `${DAY.n}|${DAY.rough}|${WATER_G}`;
       if (V2_KEY !== k) {
         V2_KEY = k;
         V2.clear();
@@ -10816,7 +10829,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         IDEALS.clear();
       }
       if (IDEALS.has(s.id)) return IDEALS.get(s.id);
-      const keepD = DAY, keepW = WANTS, rough3 = rollDay2(DAY.n).rough;
+      const keepD = DAY, keepW = WANTS, keepG = WATER_G, rough3 = rollDay2(DAY.n).rough;
+      WATER_G = null;
       if (rough3 !== DAY.rough) {
         DAY = { ...DAY, rough: rough3 };
         WANTS = wantsOf(DAY);
@@ -10892,6 +10906,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       } finally {
         DAY = keepD;
         WANTS = keepW;
+        WATER_G = keepG;
       }
     }
     function raiseOf(L2, s, kn, pos, kg2) {
@@ -11036,6 +11051,10 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       rollDay: rollDay2,
       setDay,
       setSea,
+      setWater,
+      get waterG() {
+        return WATER_G;
+      },
       lureFit,
       spreadFor,
       raiseOf,
@@ -15074,9 +15093,19 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     }
     return v;
   };
+  var waterHere = (state) => {
+    const b = state.boat;
+    if (!b || CFG.bite?.waterColour === false) return null;
+    try {
+      return greenAt(b.x, b.y, state.day);
+    } catch {
+      return null;
+    }
+  };
   var ready = (state) => {
     const o = oceanOf(state.day);
     o.setSea(seaRoughNow(state));
+    o.setWater?.(waterHere(state));
     return o;
   };
   var knots = (state) => Math.max(0, state.boat?.spd ?? 8);
@@ -15086,7 +15115,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     const o = ready(state), key = MODEL_KEY[species], s = speciesOf(o, key), L2 = statsOf(state.spread?.lines[line3], line3);
     if (!s || !L2) return { eat: 1, hook: 1 };
     const kb3 = kg2 > 0 ? Math.round(Math.log(kg2) * 8) : "x";
-    const kn = Math.round(knots(state) * 2) / 2, tag = `${o.day.n}|${o.day.rough}|${key}|${L2.id}|${line3}|${kn}|${kb3}`;
+    const kn = Math.round(knots(state) * 2) / 2, tag = `${o.day.n}|${o.day.rough}|${o.waterG}|${key}|${L2.id}|${line3}|${kn}|${kb3}`;
     let e = edges.get(tag);
     if (!e) {
       const f = o.lureFit(L2, s, kn, SPREAD[line3]?.id, kg2 > 0 ? Math.exp(kb3 / 8) : void 0);
@@ -15103,7 +15132,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     if (ln.worn) return { draw: 0.05, take: 0.1 };
     const o = ready(state), key = MODEL_KEY[species] ?? species, s = speciesOf(o, key), L2 = statsOf(ln, i);
     if (!s || !L2) return { draw: 1, take: 1 };
-    const kn = Math.round(knots(state) * 2) / 2, tag = `${o.day.n}|${o.day.rough}|${key}|${L2.id}|${i}|${kn}`;
+    const kn = Math.round(knots(state) * 2) / 2, tag = `${o.day.n}|${o.day.rough}|${o.waterG}|${key}|${L2.id}|${i}|${kn}`;
     let e = lineFits2.get(tag);
     if (!e) {
       const q = o.lureFit(L2, s, kn, SPREAD[i]?.id);
@@ -15121,7 +15150,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     const lures = fishingLures(state, o);
     if (!lures) return null;
     const kn = Math.round(knots(state) * 2) / 2, kb3 = kg2 > 0 ? Math.round(Math.log(kg2) * 8) : "x";
-    const tag = `${o.day.n}|${o.day.rough}|${key}|${kn}|${kb3}|${lures.map((L2, i) => `${L2.id}@${lures.pos[i]}:${Math.round((L2.attraction ?? 0) * 100)}`).join(",")}`;
+    const tag = `${o.day.n}|${o.day.rough}|${o.waterG}|${key}|${kn}|${kb3}|${lures.map((L2, i) => `${L2.id}@${lures.pos[i]}:${Math.round((L2.attraction ?? 0) * 100)}`).join(",")}`;
     let e = rodsCache.get(tag);
     if (!e) {
       const r = o.spreadFor(s, kn, lures, null, kg2 > 0 ? Math.exp(kb3 / 8) : void 0), lines = lures.pos.map((id) => SPREAD.findIndex((q) => q.id === id));
@@ -15185,7 +15214,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     if (!on() || !state.day || !state.spread) return 1;
     const o = ready(state), kn = knots(state), lures = fishingLures(state, o), { weights, tot } = herePull(state);
     if (!lures) return 1;
-    const key = `${o.day.n}|${o.day.rough}|${Math.round(kn)}`;
+    const key = `${o.day.n}|${o.day.rough}|${o.waterG}|${Math.round(kn)}`;
     if (refPool.key !== key) {
       const sp = RAND_SPREADS();
       refPool = { key, by: Object.fromEntries(o.SPECIES.map((s) => [s.id, sp.reduce((a, l) => a + o.spreadFor(s, kn, l, null).pool, 0) / sp.length])) };
@@ -15330,7 +15359,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     if (!on() || !state.day || !state.spread) return null;
     const kn = knots(state), lures = fishingLures(state, o), W5 = CFG.world;
     if (!lures) return null;
-    const key = `${o.day.n}|${o.day.rough}`;
+    const key = `${o.day.n}|${o.day.rough}|${o.waterG}`;
     if (pickRef.key !== key) {
       const sp = RAND_SPREADS(), ref = W5.pickRefKn ?? 8;
       pickRef = { key, by: Object.fromEntries(o.SPECIES.map((s) => [s.id, o.TASTE?.[s.id]?.pick ? goodPool(o, s) : sp.reduce((a, l) => a + o.spreadFor(s, ref, l, null).pool, 0) / sp.length])) };
@@ -17923,6 +17952,29 @@ A cup face: more marlin and dorado.`,
       say: "That ballyhoo is washed out. One lasts about fifteen minutes at eight knots, and less the faster you go. Limp like that, it brings up and hooks almost nothing. Reel it in and put a fresh one on from the tackle box. Do\xF1a Rosa gives you a dollar for each used one.",
       quip: ["It had a good life. Mostly dragged.", "Rosa makes soup of them. Do not ask for the soup.", "Old bait, old jokes. Both get thrown back."]
     },
+    // the water's own colour (his note, 3 Dec: green water bends the colours the fish want a little; sim/ocean-core.js setWater): told once,
+    // the first time the boat is in clearly green water with lines out
+    {
+      id: "watercolour",
+      who: "Skip",
+      title: "Green water",
+      info: true,
+      sea: true,
+      after: ["lineout"],
+      optional: true,
+      at: { place: "sea", when: (c) => {
+        const b = c.S?.boat;
+        if (!calm(c) || !b || !c.S?.spread?.lines?.some((l) => l.out > 0.5)) return false;
+        try {
+          return greenAt(b.x, b.y, c.S.day) >= 0.5;
+        } catch {
+          return false;
+        }
+      }, why: "the first time in clearly green water, lines out" },
+      point: null,
+      say: "See how green the water is here? In green water the dorado, tuna and wahoo see a green, orange or dark lure better. Out in clean blue water, blue and pink look more natural to them. It's only a little, on top of the colour of the day. Marlin and sailfish don't care either way.",
+      quip: ["Green water, loud colours. Blue water, polite ones.", "I wear orange in green water too. Nobody's ever eaten me.", "The fish see the water before they see your lure."]
+    },
     // bait that keeps and bait that doesn't (his notes, 15 Nov), one thing each: wet once, used; five days in the box; sardines three hours
     {
       id: "bait-wet",
@@ -19754,6 +19806,7 @@ A cup face: more marlin and dorado.`,
     "position",
     "size",
     "colour",
+    "watercolour",
     "class",
     "spool",
     "reeltop",
@@ -51204,6 +51257,7 @@ ${POINT_CSS}`;
       <li><b>Food in the water</b> (the green, page 2): on a rich day the fish are full and lazy to come up. Loud, eye-catching lures matter more.</li>
       <li><b>The moon</b> (I tell you when you come in): under a full moon they eat at night. Fewer bite, and fewer stay hooked.</li>
       <li><b>The wind</b> (page 3): colour, for dorado, tuna, wahoo and the river fish. Offshore wind, green and orange; onshore wind, blue and pink. Something dark is never wrong. Billfish don't care about colour.</li>
+      <li><b>The water where you are</b> (look at the sea, or page 2): in green water a green, orange or dark lure stands out a little better; in clean blue water, blue and pink look more natural. Change a colour when you cross from one into the other.</li>
       <li><b>Speed</b>: each fish has her speed, and it moves a little every day. Each lure has its own best speed too. Troll where they meet.</li>
       <li><b>Size</b>: a lure too big for her mouth is rarely eaten. Small lures work for everyone; the big ones are for big fish.</li></ul>`);
       sec("Then the luck", `<p>Out of all the lures that fit the day, each fish picks a handful she will come up for, and one she would most like to eat. Often it is not the same lure. Nobody knows which, not even me. The sea decides, every day again.</p>`);
