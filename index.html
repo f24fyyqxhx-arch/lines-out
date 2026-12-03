@@ -60,7 +60,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("94e4ebe") : "dev";
+  var BUILD = true ? String("3d08a1c") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -44096,7 +44096,7 @@ A cup face: more marlin and dorado.`,
       place: "weather:fish",
       lead: wx("The fish", 6),
       point: "dom:.fp-list",
-      say: "And the fifth page: the fish. Tap one and I tell you what I know about her: the water she likes, where she lives, what she eats, and my guess for today."
+      say: "And the fifth page: the fish. Ask me about three a day: tap the ones you are after and I give you my guess for her today and the water to look for. Choose well, three is all I have in me."
     },
     {
       id: "ch-her-water",
@@ -44113,7 +44113,7 @@ A cup face: more marlin and dorado.`,
       title: "Every morning",
       place: "weather:*",
       lead: wx("The fish", 6),
-      say: "That is all of it. Every morning: the temperature, the green, the current, the sea, then the fish you want. Find where they agree, put a waypoint there, and go. And if the water says nothing today, come and talk to me. Zzt! Off you go."
+      say: "That is all of it. Every morning: the temperature, the green, the current, the sea, then the three fish you want. Find where they agree, put a waypoint there, and go. And if the water says nothing today, come and talk to me. Zzt! Off you go."
     }
   ];
   var CC = (c) => c.S?.cast ?? null;
@@ -47339,10 +47339,21 @@ ${POINT_CSS}`;
     const word = steps[n], guess = { good: "I have a good feeling about her today", fair: "an ordinary day for her, I think", slow: "a slow day for her, I think" }[word];
     return { key, name: fishName(key), sp, lines, word, today: `Chispa's guess: ${guess}${bill && full ? ", and the full moon makes her lazy" : ""}. Zzt. He is right more often than not.`, release: !!FISH[key]?.release };
   }
+  var ASK_PER_DAY = 3;
+  function fishTip(o, key, day) {
+    const C7 = fishCard(o, key, day), sp = C7.sp;
+    if (!sp) return { name: C7.name, word: null, text: "A fish of the deep rocks. Find the rocks on the sounder and jig over them: the rock is her water." };
+    const T2 = sp.temp, warm = T2.lo >= 26.5 ? "warm water, the warmer the better" : T2.lo >= 25 ? "warm water" : T2.lo >= 23 ? "water neither too warm nor too cool" : "cool water";
+    const c = sp.chl, green2 = c < 0.15 ? "clean blue, well away from the green" : c < 0.3 ? "blue" : c < 0.5 ? "blue to lightly green" : c < 0.65 ? "blue or green, she does not mind" : "green and murky";
+    const water = `${warm}: ${green2}${sp.edge >= 0.6 ? ", on the edge of the green" : sp.front >= 0.7 ? ", on the breaks" : ""}`;
+    const guess = { good: "I have a good feeling about her today", fair: "An ordinary day for her, I think", slow: "A slow day for her, I think" }[C7.word];
+    return { name: C7.name, word: C7.word, text: `${guess}. Look for ${water}.${C7.release ? " She always goes back: a picture, then let her go." : ""}` };
+  }
 
   // src/ui/weather-room.js
   var isLand2 = (x, y) => isLand(x, y) || riverDepth(x, y) > 0;
   var pageTown = null;
+  var pageSave = null;
   var el4 = (tag, cls, html) => {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -47682,37 +47693,61 @@ ${POINT_CSS}`;
         say: `Green water is food, blue water is clean. ${out} The sea is ${day.bait > 0.8 ? "rich" : day.bait > 0.6 ? "about average" : "thin"} today. Fzzt. Look for where the two meet.`
       };
     },
-    // the fifth page (his note, 30 Nov: 'a fifth information page to provide a bit more info on fish'): each fish's card from the fish
-    // model, how today suits her, and her water today — warm enough and deep enough for her — on a map; still for him to read where
+    // the fifth page (his note, 30 Nov: 'a fifth information page to provide a bit more info on fish'), tuned down (his note, 3 Dec: 'too
+    // much… a small suggestion, only for the species asked for, three a day'): he picks a fish, Chispa gives his guess for today and the
+    // water to look for; three fish a day (town.chispaAsk, by the day), the ones asked can be read again all day; never where she is
     fish(day) {
-      const node = el4("div", "fp"), list = el4("div", "fp-list"), card2 = el4("div", "fp-card"), o = oceanOf(day), ch = chapterOf(pageTown) ?? 9;
+      const node = el4("div", "fp"), list = el4("div", "fp-list"), card2 = el4("div", "fp-card"), o = oceanOf(day), ch = chapterOf(pageTown) ?? 9, T2 = pageTown ?? {};
       node.append(list, card2);
-      const draw = (key) => {
-        const C7 = fishCard(o, key, day);
+      const asked = () => T2.chispaAsk?.day === day?.n ? T2.chispaAsk.keys : [];
+      const left = () => ASK_PER_DAY - asked().length;
+      const leftWords = () => {
+        const n = left();
+        return n <= 0 ? "That is three for today. Ask me again tomorrow." : `${n === ASK_PER_DAY ? "Three" : n === 2 ? "Two more" : "One more"} today.`;
+      };
+      const mark2 = (key) => [...list.children].forEach((b) => {
+        const k = b.dataset.key, was = asked().includes(k);
+        b.classList.toggle("on", k === key);
+        b.classList.toggle("asked", was);
+        b.classList.toggle("spent", !was && left() <= 0 && !b.classList.contains("locked"));
+      });
+      const intro = () => {
         card2.innerHTML = "";
-        [...list.children].forEach((b) => b.classList.toggle("on", b.dataset.key === key));
-        const head = el4("div", "fp-head", `<b>${C7.name}</b>${C7.word ? `<span class="fp-day ${C7.word}">Chispa's guess: ${C7.word}</span>` : ""}`);
-        card2.append(head);
-        if (C7.today) card2.append(el4("p", "fp-today", C7.today + (C7.release ? " She always goes back: a picture, then let her go." : "")));
-        const tb = el4("div", "fp-facts");
-        for (const [k, v] of C7.lines) tb.append(el4("span", "fp-k", k), el4("span", "fp-v", v));
-        card2.append(tb);
-        if (!C7.sp) card2.append(el4("p", "fp-today", "A fish of the deep rocks, jigged over them: her water is the rock itself. The sounder finds the rocks; The Book has her page."));
+        card2.append(el4("div", "fp-head", "<b>Ask Chispa</b>"), el4("p", "fp-today", `Pick the fish you are after and I tell you what I think of her today. ${leftWords()}`));
+        mark2(null);
+      };
+      const draw = (key) => {
+        const C7 = fishTip(o, key, day);
+        card2.innerHTML = "";
+        card2.append(el4("div", "fp-head", `<b>${C7.name}</b>${C7.word ? `<span class="fp-day ${C7.word}">${C7.word}</span>` : ""}`), el4("p", "fp-today", C7.text), el4("p", "fp-left", leftWords()));
+        mark2(key);
+      };
+      const ask = (key) => {
+        if (asked().includes(key)) return draw(key);
+        if (left() <= 0) {
+          card2.innerHTML = "";
+          card2.append(el4("div", "fp-head", `<b>${fishName(key)}</b>`), el4("p", "fp-today", "Zzt. That is three for today, amigo. Ask me about her tomorrow."));
+          mark2(key);
+          return;
+        }
+        T2.chispaAsk = { day: day?.n, keys: [...asked(), key] };
+        pageSave?.();
+        draw(key);
       };
       for (const F2 of PAGE_FISH) {
         const locked = F2.ch > ch, b = el4("button", locked ? "locked" : "", locked ? `${fishName(F2.key)} \xB7 later` : fishName(F2.key));
         b.dataset.key = F2.key;
         b.onclick = () => {
-          if (!locked) draw(F2.key);
+          if (!locked) ask(F2.key);
         };
         list.append(b);
       }
-      draw(PAGE_FISH.find((F2) => F2.ch <= ch)?.key ?? "skipjack");
+      intro();
       return {
         node,
         title: "The fish",
-        status: "each one, in my words",
-        say: "Fzzt! My fish book. Pick one, and I tell you what I know: the water she likes, where she lives, what she eats. And my guess for today. Where she is, amigo, that is for you and the charts."
+        status: "ask me about three a day",
+        say: "Fzzt! Ask me about a fish, any three a day, and I give you my guess for her today. Where she is, amigo, that is for you and the charts."
       };
     },
     examples(day) {
@@ -47764,8 +47799,8 @@ ${POINT_CSS}`;
       const left = `${l.x / WORLD.widthM * 100}%`, line3 = el4("i", "wr-gl v" + (l.major ? " major" : ""));
       line3.style.left = left;
       G3.append(line3);
-      if (l.major) {
-        const t = el4("span", "wr-gt top", fmtLon(l.v));
+      if (l.major && l.x / WORLD.widthM > 0.1) {
+        const t = el4("span", "wr-gt top" + (G3.querySelectorAll(".wr-gt.top").length % 2 ? " minor" : ""), fmtLon(l.v));
         t.style.left = left;
         G3.append(t);
       }
@@ -47815,7 +47850,30 @@ ${POINT_CSS}`;
 .wr-opt span{color:#B7C9CD;font-size:12px}
 .wr-spacer{flex:1}
 .wr-title{align-self:flex-start;background:rgba(6,24,29,.88);padding:3px 10px;color:#E0A63A;letter-spacing:.12em;text-transform:uppercase;font-size:13px;font-weight:700}
-.wr-area{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.wr-area{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.wr-area.zoomed{display:block;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.wr-area.zoomed .wr-box{margin:4px}
+.wr-nav button.wr-zoom{min-width:34px;font-size:16px;font-weight:700;padding:3px 8px}.wr-nav button:disabled{opacity:.4;cursor:default}
+.wr-bubble.wr-float{position:absolute;left:16px;top:16px;z-index:6;max-width:min(46%,300px);font-size:12px;line-height:1.35;padding:6px 9px;box-shadow:0 0 0 2px #B89A5E,3px 3px 0 rgba(0,0,0,.45)}
+.wr-area.zoomed{scrollbar-width:none}.wr-area.zoomed::-webkit-scrollbar{display:none}
+.wr-bubble.wr-float[hidden]{display:none}
+@media (max-height:500px){
+ .wr.wr-chartv .wr-side{display:none}
+ .wr.wr-chartv .wr-main{display:grid;grid-template-columns:minmax(0,1fr) 172px;grid-template-rows:auto auto minmax(0,1fr);gap:6px;padding:6px}
+ .wr.wr-chartv .wr-area{grid-column:1;grid-row:1/4}
+ .wr.wr-chartv .wr-title{display:block !important;grid-column:2;grid-row:1;align-self:stretch;font-size:12px;text-align:center}
+ .wr.wr-chartv .wr-legend{grid-column:2;grid-row:2;flex-direction:column;align-items:stretch;gap:4px;font-size:12px}
+ .wr.wr-chartv .wr-legend .wr-ramp{max-width:none;flex:none;height:12px}
+ .wr.wr-chartv .wr-nav{grid-column:2;grid-row:3;align-content:flex-start;gap:5px;flex-wrap:wrap !important;overflow:visible !important}
+ .wr.wr-chartv .wr-nav>*{flex:0 0 auto}
+ .wr.wr-chartv .wr-nav .wr-sp{display:none}
+ .wr.wr-chartv .wr-nav button{padding:5px 8px;font-size:12px}
+ .wr.wr-chartv .wr-nav .wr-wpbtn{flex:1 1 100% !important}
+ .wr.wr-chartv .wr-nav .wr-saybtn{flex:1 1 auto !important;order:-3}.wr.wr-chartv .wr-nav .wr-zoom{order:-2}
+ .wr.wr-chartv .wr-gt{font-size:11px}
+ .wr.wr-chartv .wr-town,.wr.wr-chartv .wr-wp b,.wr.wr-chartv .wr-pos{font-size:12px}
+ .wr.wr-chartv .wr-wp canvas{width:24px;height:24px}
+}
 .wr-box{position:relative;border:3px solid #1C1D20;box-shadow:0 0 0 2px #4FA8B4;background:#06181D}
 .wr-chart{display:block;width:100%;height:100%;image-rendering:pixelated}
 .wr-grid{position:absolute;inset:0;overflow:hidden;pointer-events:none}
@@ -47823,7 +47881,7 @@ ${POINT_CSS}`;
 .wr-gl.major{background:rgba(232,220,190,.42)}
 .wr-gl.v{top:0;bottom:0;width:1px}.wr-gl.h{left:0;right:0;height:1px}
 .wr-gt{position:absolute;font-size:10px;line-height:1;font-weight:700;color:#E8DCBE;background:rgba(20,16,24,.72);padding:2px 3px;white-space:nowrap}
-.wr-gt.top{top:0;transform:translateX(-50%)}.wr-gt.left{left:0;transform:translateY(-50%)}
+.wr-gt.top{top:var(--sy,0px);transform:translateX(-50%)}.wr-gt.left{left:var(--sx,0px);transform:translateY(-50%)}
 .wr-grid.sparse .wr-gt.minor{display:none}
 .wr-pos{position:absolute;right:0;bottom:0;font-size:11px;line-height:1;font-weight:700;color:#E8DCBE;background:rgba(20,16,24,.82);padding:4px 6px;white-space:pre;pointer-events:none}
 .wr-town{position:absolute;transform:translate(-50%,-140%);font-size:11px;font-weight:700;color:#F2EEDF;text-shadow:0 1px 0 #000,0 0 3px #000;white-space:nowrap;pointer-events:none}
@@ -47839,7 +47897,8 @@ ${POINT_CSS}`;
 .fp{display:grid;grid-template-columns:minmax(150px,190px) minmax(0,1fr);gap:12px;min-height:0;overflow:hidden}
 .fp-list{display:flex;flex-direction:column;gap:3px;overflow:auto;min-height:0;padding-right:4px}
 .fp-list button{font:italic 600 14px Fondamento,Georgia,serif;text-align:left;padding:3px 8px;background:#E6DCC2;color:#241A10;border:2px solid #241A10;cursor:pointer}
-.fp-list button.on{background:#C89A4A}.fp-list button.locked{opacity:.45;cursor:default}
+.fp-list button.on{background:#C89A4A}.fp-list button.locked{opacity:.45;cursor:default}.fp-list button.asked:not(.on){background:#D8C9A0}.fp-list button.asked::after{content:' \u2713'}.fp-list button.spent{opacity:.55}
+.fp-left{margin:0;font-size:13px;color:#5A4A32}
 .fp-card{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:8px;background:#E6DCC2;border:3px solid #241A10;box-shadow:3px 3px 0 rgba(10,8,14,.4);padding:10px 14px;color:#241A10}
 .fp-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.fp-head b{font-size:22px}
 .fp-day{font-size:13px;padding:1px 8px;border:2px solid #241A10}.fp-day.good{background:#9FD08A}.fp-day.fair{background:#E8D08A}.fp-day.slow{background:#E0A08A}
@@ -47888,6 +47947,7 @@ ${POINT_CSS}`;
     roomCss();
     const { day, sea, town, rand, save: save2 } = ctx;
     pageTown = town;
+    pageSave = save2;
     const root = el4("div", "wr"), bg = el4("img", "wr-bg"), main = el4("div", "wr-main"), side2 = el4("div", "wr-side");
     const guy = el4("div", "wr-guy"), img = el4("img"), arcs = el4("canvas", "wr-arcs"), bubble = el4("div", "wr-bubble");
     img.src = chispa_default;
@@ -47915,7 +47975,10 @@ ${POINT_CSS}`;
     const paint = () => {
       bubble.innerHTML = `<b>CHISPA</b>${full.slice(0, shown)}`;
     };
-    bubble.onclick = finish3;
+    bubble.onclick = () => {
+      if (bubble.classList.contains("wr-float") && shown >= full.length) bubble.hidden = true;
+      else finish3();
+    };
     const built = {};
     const newDay = () => {
       changeDay();
@@ -47925,12 +47988,18 @@ ${POINT_CSS}`;
     const secret = NO_SECRET ? {} : secretPages(day, sea), ORDER4 = [...BASE_ORDER, ...SECRET_ORDER.filter((k) => secret[k])];
     const page2 = (k) => built[k] ?? (built[k] = (PAGES[k] ?? secret[k])(day, sea));
     let view3 = "welcome", cur = 0, fit2 = null, ro = null, opens = 0;
+    const ZOOMS = [1, 1.6, 2.4, 3.4], PHONE_ZOOMS = [0, 1, 1.5, 2.2];
+    let zi = matchMedia("(max-height: 500px)").matches ? 1 : 0, toHarbour = true;
+    const phoneRoom = () => matchMedia("(max-height: 500px)").matches;
     function showWelcome(first) {
       view3 = "welcome";
       ro?.disconnect();
       ro = null;
       main.innerHTML = "";
       side2.querySelector(".wr-bubble")?.remove();
+      root.classList.remove("wr-chartv");
+      bubble.classList.remove("wr-float");
+      bubble.hidden = false;
       main.dataset.page = "welcome";
       main.dataset.open = String(++opens);
       const opts = el4("div", "wr-opts");
@@ -47995,6 +48064,9 @@ ${POINT_CSS}`;
         btn2("all readings", () => showWelcome(false));
         return nav2;
       };
+      root.classList.remove("wr-chartv");
+      bubble.classList.remove("wr-float");
+      bubble.hidden = false;
       if (P5.node) {
         P5.node.style.flex = "1";
         main.append(P5.node, navBar());
@@ -48023,20 +48095,75 @@ ${POINT_CSS}`;
       P5.legendEl = legendEl;
       const WPS = chartWaypoints(box2, main), nav = navBar();
       nav.append(WPS.button);
+      const zoomBtn = (t, d) => {
+        const b = el4("button", "wr-zoom", t);
+        b.title = d > 0 ? "zoom in" : "zoom out";
+        b.onclick = () => setZoom(zi + d);
+        return b;
+      };
+      const zOut = zoomBtn("\u2212", -1), zIn = zoomBtn("+", 1);
+      nav.append(zOut, zIn);
+      const phone = phoneRoom();
+      root.classList.toggle("wr-chartv", phone);
       main.append(area2, legendEl, nav);
-      side2.insertBefore(bubble, guy);
+      if (phone) {
+        bubble.classList.add("wr-float");
+        bubble.hidden = false;
+        main.append(bubble);
+        const b = el4("button", "wr-saybtn", "Chispa");
+        b.onclick = () => {
+          bubble.hidden = !bubble.hidden;
+        };
+        nav.prepend(b);
+      } else {
+        bubble.classList.remove("wr-float");
+        side2.insertBefore(bubble, guy);
+      }
       say10(P5.say);
+      const pin = () => {
+        const z = zi > 0;
+        grid.style.setProperty("--sx", `${z ? Math.max(0, area2.scrollLeft - 4) : 0}px`);
+        grid.style.setProperty("--sy", `${z ? Math.max(0, area2.scrollTop - 4) : 0}px`);
+        const pos = box2.querySelector(".wr-pos");
+        if (pos) {
+          pos.style.right = z ? `${Math.max(0, area2.scrollWidth - area2.scrollLeft - area2.clientWidth - 4)}px` : "";
+          pos.style.bottom = z ? `${Math.max(0, area2.scrollHeight - area2.scrollTop - area2.clientHeight - 4)}px` : "";
+        }
+      };
+      area2.addEventListener("scroll", pin, { passive: true });
+      const setZoom = (n2) => {
+        n2 = Math.max(0, Math.min(ZOOMS.length - 1, n2));
+        if (n2 === zi && box2.style.width) return;
+        const cx = (area2.scrollLeft + area2.clientWidth / 2) / Math.max(1, area2.scrollWidth), cy = (area2.scrollTop + area2.clientHeight / 2) / Math.max(1, area2.scrollHeight);
+        zi = n2;
+        fit2();
+        area2.scrollLeft = cx * area2.scrollWidth - area2.clientWidth / 2;
+        area2.scrollTop = cy * area2.scrollHeight - area2.clientHeight / 2;
+      };
       fit2 = () => {
         const aw = area2.clientWidth, ah = area2.clientHeight;
         if (!aw || !ah) return;
-        const w = Math.min(aw - 8, (ah - 8) * WORLD.widthM / WORLD.heightM);
+        const w0 = Math.min(aw - 8, (ah - 8) * WORLD.widthM / WORLD.heightM), w = phone ? zi ? Math.max(w0, (aw - 16) * PHONE_ZOOMS[zi]) : w0 : w0 * ZOOMS[zi];
         box2.style.width = `${Math.floor(w)}px`;
         box2.style.height = `${Math.floor(w * WORLD.heightM / WORLD.widthM)}px`;
         grid.classList.toggle("sparse", w < 460);
+        area2.classList.toggle("zoomed", zi > 0);
+        zOut.disabled = zi === 0;
+        zIn.disabled = zi === ZOOMS.length - 1;
+        pin();
       };
       ro = new ResizeObserver(fit2);
       ro.observe(area2);
       fit2();
+      if (zi > 0) requestAnimationFrame(() => {
+        if (toHarbour) {
+          const H8 = WORLD.harbour;
+          area2.scrollLeft = H8.x / WORLD.widthM * area2.scrollWidth - area2.clientWidth / 2;
+          area2.scrollTop = H8.y / WORLD.heightM * area2.scrollHeight - area2.clientHeight * 0.4;
+          toHarbour = false;
+        }
+        pin();
+      });
     }
     function chartWaypoints(box2, host) {
       const layer = el4("div", "wr-wps"), hint = el4("div", "wr-wphint", "Tap the chart where the waypoint goes");
