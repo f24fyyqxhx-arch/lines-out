@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("bc269a9") : "dev";
+  var BUILD = true ? String("62af6b9") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -51189,6 +51189,48 @@ ${POINT_CSS}`;
         say: `Fzzt! Ask me about a fish, three a day, ${money8(ASK_PRICE)} each for the diesel. I give you my guess for her today. Where she is, amigo, that is for you and the charts.`
       };
     },
+    // the sixth page (his note, 3 Dec: 'write down the full guide on how to pick a lure in a 6th screen at Chispa's the player can always read
+    // again'): how the fish model weighs a lure (sim/ocean-core.js wantsOf, dayIdeals, simOf, listedK), in plain words and no numbers
+    lures() {
+      const node = el4("div", "lg"), sec = (h, html) => {
+        const b = el4("section", "lg-sec");
+        b.append(el4("h4", null, h));
+        b.insertAdjacentHTML("beforeend", html);
+        node.append(b);
+      };
+      sec("Read the day first", `<p>Every morning the sea tells each fish what she wants. Look at my pages before you rig.</p><ul>
+      <li><b>Sea state</b> (page 4): the rougher the sea, the more splash she wants. A lure with a weak <i>rough water</i> bar swims badly in a big sea.</li>
+      <li><b>Current</b> (page 3): a strong current pushes her down. Pick lures that run a little deeper.</li>
+      <li><b>Food in the water</b> (the green, page 2): on a rich day the fish are full and lazy to come up. Loud, eye-catching lures matter more.</li>
+      <li><b>The moon</b> (I tell you when you come in): under a full moon they eat at night. Fewer bite, and fewer stay hooked.</li>
+      <li><b>The wind</b> (page 3): colour, for dorado, tuna, wahoo and the river fish. Offshore wind, green and orange; onshore wind, blue and pink. Something dark is never wrong. Billfish don't care about colour.</li>
+      <li><b>Speed</b>: each fish has her speed, and it moves a little every day. Each lure has its own best speed too. Troll where they meet.</li>
+      <li><b>Size</b>: a lure too big for her mouth is rarely eaten. Small lures work for everyone; the big ones are for big fish.</li></ul>`);
+      sec("Then the luck", `<p>Out of all the lures that fit the day, each fish picks a handful she will come up for, and one she would most like to eat. Often it is not the same lure. Nobody knows which, not even me. The sea decides, every day again.</p>`);
+      sec("Find them on the water", `<ul>
+      <li>Start with a mixed spread that fits the day: different shapes, different sizes.</li>
+      <li>Watch <b>which rod she comes up behind</b>: that lure is close to what brings her up today.</li>
+      <li>Watch <b>what she eats</b>: she may come up behind one lure and slide over to the one next to it.</li>
+      <li>Then move the other rods toward them. The same lure is best, but close counts: the same lure in another colour or size is nearly as good, the same shape is good, something that swims alike is a little better than nothing.</li>
+      <li>A few lures are good on many days. They put you near the top, but on most days a handful of lures are about as good as each other. Find that group.</li></ul>`);
+      sec("Rods and positions", `<ul>
+      <li>Each lure's card lists the positions it is made for. On one of them it works a bit better than anywhere else.</li>
+      <li>Which exact rod it is on hardly matters. The right lure is what counts.</li>
+      <li>The stinger is different: it wants a stinger lure. A stinger lure is weak on the other rods, and the others are weak on the stinger.</li>
+      <li>What she eats doesn't care which rod it is on.</li></ul>`);
+      sec("Ballyhoo", `<ul>
+      <li>A real fish pulls well, and nearly everything eats one. The right size is often the best thing you can put out.</li>
+      <li>Small for dorado and wahoo, medium or small for yellowfin, the horse ballyhoo for marlin, sailfish and bigeye.</li>
+      <li>Troll them slow: past nine knots they just drag.</li>
+      <li>Give her a drop-back: free spool when she takes it.</li>
+      <li>Each one is used once it has been wet. And some days the fish are shy of dead bait.</li></ul>`);
+      return {
+        node,
+        title: "Picking a lure",
+        status: "my notes, always here",
+        say: "Fzzt! My notes on lures. Read the day, then the luck, then watch your rods. Close is nearly as good as right, amigo."
+      };
+    },
     examples(day) {
       const node = el4("div", "wr-ex");
       node.append(el4("p", "wr-ex-lead", "Three other days from my book, and where the fish were. On each: the temperature on the left, the break dotted on it, and the green on the right. <b>\u2713</b> is where they fed that day; <b>\u2717</b> is water they left alone."));
@@ -51230,7 +51272,7 @@ ${POINT_CSS}`;
       };
     }
   };
-  var ALL_ORDER = ["sst", "chlorophyll", "examples", "current", "seastate", "fish"];
+  var ALL_ORDER = ["sst", "chlorophyll", "examples", "current", "seastate", "fish", "lures"];
   var baseOrder = () => inGuidedRun() ? ALL_ORDER : ALL_ORDER.filter((k) => k !== "examples");
   function chartGrid(box2) {
     const G3 = el4("div", "wr-grid"), L2 = gridLines(WORLD.widthM, WORLD.heightM);
@@ -51347,6 +51389,11 @@ ${POINT_CSS}`;
 .fp-map{position:relative;align-self:flex-start;max-width:100%}.fp-map canvas{width:min(100%,420px);height:auto;image-rendering:pixelated;border:2px solid #241A10;display:block}
 .fp-cap{font-size:12px;color:#5A4A32}
 @media (max-width:760px){.fp{grid-template-columns:1fr}.fp-list{flex-direction:row;flex-wrap:wrap}}
+.lg{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:10px;background:#E6DCC2;border:3px solid #241A10;box-shadow:3px 3px 0 rgba(10,8,14,.4);padding:10px 16px;color:#241A10}
+.lg-sec h4{margin:0 0 3px;font-size:16px;color:#5E2414}
+.tp-back .lg p,.tp-back .lg li{margin:0;font-size:14px;line-height:1.4;color:#241A10 !important}
+.lg ul{margin:2px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:3px}.tp-back .lg b{color:#7A2E14 !important}.lg i{color:#5A4A32}
+@media (max-height:520px){.lg{padding:6px 10px;gap:7px}.lg-sec h4{font-size:14px}.tp-back .lg p,.tp-back .lg li{font-size:12.5px!important;line-height:1.3!important}}
 .wr-ex-row{display:flex;flex-direction:column;gap:4px}.wr-ex-title{color:#E0A63A;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
 .wr-ex-pair{display:flex;gap:6px;max-width:720px}.wr-ex-map{position:relative;flex:1;min-width:0}.wr-ex-map canvas{width:100%;height:auto;display:block;image-rendering:pixelated}
 .wr-ex-cap{position:absolute;left:4px;bottom:3px;font-size:10px;color:#F2EEDF;text-shadow:0 1px 0 #000}.wr-ex-why{margin:0;font-size:12px;color:#DCE7E7;max-width:720px}
