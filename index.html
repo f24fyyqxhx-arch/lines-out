@@ -60,7 +60,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("3d08a1c") : "dev";
+  var BUILD = true ? String("8ca397e") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -60589,6 +60589,10 @@ ${POINT_CSS}`;
 .sy-card.on{background:#E9C46A}
 .sy-card canvas{display:block;width:72px;height:auto}
 .sy-card small{color:#5A4A32;font-size:12px}
+.wr-opt.sy-has{position:relative;padding-right:44px}
+.sy-tick{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:24px;height:24px;box-sizing:border-box;border:2px solid #241A10;background:#F2EEDF;display:flex;align-items:center;justify-content:center;font:700 15px/1 Georgia,serif;font-style:normal;color:#14501E}
+.sy-tick.on{background:#8FCB78}.sy-tick.part{background:#E8D08A;font-size:10px;color:#241A10}.sy-tick.no{opacity:.35;color:#241A10}
+.sy-on{margin-left:10px;font-style:normal;font-size:12px;letter-spacing:.04em;padding:1px 7px;background:#8FCB78;color:#14501E;border:2px solid #241A10;text-transform:none}
 /* a phone on its side (his note, 2 Dec: 'the whole shipyard is unusable, way too big, I can't select another ship'): the boats and
    the paints in one row that slides sideways, small, over Isidro's words, which scroll */
 @media (max-height:520px){
@@ -60599,6 +60603,9 @@ ${POINT_CSS}`;
 .tp-back .sy-card canvas{width:auto;height:54px}
 .tp-back .wr-main[data-view=boats] .wr-opts,.tp-back .wr-main[data-view=paint] .wr-opts{flex:0 0 auto;overflow:visible}   /* (his note, 3 Dec: the Buy and Back buttons cut off at the foot: never squeezed, the words above scroll instead) */
 .tp-back .sy-card small{font-size:10px}
+.tp-back .wr-main[data-view=paint] .sy-card{flex:0 0 112px}.tp-back .wr-main[data-view=paint] .sy-card canvas{height:118px}
+.tp-back .wr-main[data-view=menu] .wr-opt{padding-top:4px;padding-bottom:4px}
+.sy-tick{width:22px;height:22px;right:8px}
 .tp-back .wr-main[data-view=boats] .wr-board{flex:1 1 auto!important;min-height:0;overflow:auto;padding:6px 10px}
 .tp-back .wr-main .wr-board > div{font-size:13px!important;line-height:1.35!important}
 .tp-back .wr-main .wr-board p{margin:2px 0}
@@ -60651,10 +60658,15 @@ ${POINT_CSS}`;
       paint();
     };
     bubble.onclick = finish3;
-    const option = (title, sub, f) => {
-      const b = el14("button", "wr-opt", `<b>${title}</b><span>${sub}</span>`);
+    const option = (title, sub, f, tick2) => {
+      const b = el14("button", "wr-opt" + (tick2 !== void 0 ? " sy-has" : ""), `<b>${title}</b><span>${sub}</span>${tick2 === void 0 ? "" : `<i class="sy-tick ${tick2 === true ? "on" : tick2 === null ? "no" : typeof tick2 === "string" ? "part" : ""}">${tick2 === true ? "\u2713" : tick2 === null ? "\u2013" : typeof tick2 === "string" ? tick2 : ""}</i>`}`);
       b.onclick = f;
       return b;
+    };
+    const titled = (t, on2) => {
+      const d = el14("div", "wr-title", t);
+      if (on2) d.append(el14("i", "sy-on", "\u2713 on her"));
+      return d;
     };
     let opens = 0;
     const mark2 = (key) => {
@@ -60684,7 +60696,7 @@ ${POINT_CSS}`;
       const grid = el14("div", "sy-grid");
       for (const P5 of PAINTS) {
         const on2 = hers() === P5.id, card2 = el14("button", `sy-card${on2 ? " on" : ""}`);
-        card2.append(boatPic(P5.id), el14("span", null, P5.name), el14("small", null, on2 ? "on her now" : money6(priceOf3(P5.id))));
+        card2.append(boatPic(P5.id, 150, kind()), el14("span", null, P5.name), el14("small", null, on2 ? "\u2713 on her now" : money6(priceOf3(P5.id))));
         card2.onmouseenter = () => showBoat(P5.id);
         card2.onclick = () => {
           if (on2) {
@@ -60738,7 +60750,7 @@ ${POINT_CSS}`;
         nav.append(buy);
       }
       nav.append(option("Back", "to the yard", menu));
-      main.append(el14("div", "wr-title", "A turbo"), info, nav);
+      main.append(titled("A turbo", on2), info, nav);
       say10(on2 ? `The turbo's on. ${base + T2.kn} knots with the throttle right up.` : `A turbo, ${price}. ${T2.kn} knots more at the top. It won't help you troll, it gets you there.`);
     }
     function radarView() {
@@ -60769,7 +60781,7 @@ ${POINT_CSS}`;
         nav.append(buy);
       }
       nav.append(option("Back", "to the yard", menu));
-      main.append(el14("div", "wr-title", "A radar"), info, nav);
+      main.append(titled("A radar", on2), info, nav);
       say10(on2 ? "The radar is on. The birds will tell you where to go." : `A radar, ${P5}. Not cheap. The good boats all have one: they see the birds before anyone else does.`);
     }
     function electronicsView() {
@@ -60793,7 +60805,7 @@ ${POINT_CSS}`;
       offer(PLOTTER.name, PLOTTER.price, "plotter", F2.plotter);
       for (let n = 1; n <= top; n++) offer(`${SONARS[n].name}: ${SONARS[n].reachM === Infinity ? "unlimited" : `to ${SONARS[n].reachM} m`}`, SONARS[n].price, n, F2.sonar >= n);
       nav.append(option("Back", "to the yard", menu));
-      main.append(el14("div", "wr-title", "Electronics"), info, nav);
+      main.append(titled("Electronics", F2.plotter && F2.sonar >= top), info, nav);
       say10(F2.free ? "Plotter and sounder, the lot. She sees everything you need." : !F2.plotter && !F2.sonar ? `${mine2().short[0].toUpperCase() + mine2().short.slice(1)} has nothing on her but a compass. A plotter, ${money6(PLOTTER.price)}, and a sounder from ${money6(SONARS[1].price)}.` : "The stronger the sounder, the deeper it sees. The fish are not all in the shallows.");
     }
     function tubesView() {
@@ -60824,7 +60836,7 @@ ${POINT_CSS}`;
         nav.append(buy);
       }
       nav.append(option("Back", "to the yard", menu));
-      main.append(el14("div", "wr-title", "Tuna tubes"), info, nav);
+      main.append(titled(n ? `Tuna tubes \xB7 ${n} of ${T2.max}` : "Tuna tubes", n >= T2.max), info, nav);
       say10(n === 0 ? `A tuna tube, ${price}. Live bait, the best there is. I can fit two.` : n === 1 ? `One on her. I can fit one more, ${price}.` : "Both tubes are on. Go catch something small.");
     }
     function wellView() {
@@ -60855,7 +60867,7 @@ ${POINT_CSS}`;
         nav.append(buy);
       }
       nav.append(option("Back", "to the yard", menu));
-      main.append(el14("div", "wr-title", "Livewell"), info, nav);
+      main.append(titled("Livewell", on2), info, nav);
       say10(on2 ? "The livewell is on. Fill it at the tackle shop." : `A livewell, ${price}. For the sardines: the snook and the tarpon at the river mouths will not look at much else.`);
     }
     const kn = (B2) => B2.maxKn ?? CFG.boat.maxKn ?? 28;
@@ -60940,16 +60952,19 @@ ${POINT_CSS}`;
       const P5 = PAINTS.find((q) => q.id === hers());
       const next = BOAT_IDS.filter((k) => !owned().has(k) && !boatLock(town, k)).map((k) => ({ ...boatOf(k), price: boatPrice(town, k, boatOf(k).price) }))[0];
       opts.append(
-        option("Boats", `out in the ${mine2().name}${next ? ` \xB7 the ${next.name} ${money6(next.price)}` : " \xB7 take out any of yours"}`, () => boatsView()),
+        option("Boats", `out in ${mine2().short}${next ? ` \xB7 next ${money6(next.price)}` : ""}`, () => boatsView()),
         option("Her paint", `${P5?.name ?? "white"} now \xB7 ${money6(PAINT_PRICE)} a colour`, paintView),
-        option("A turbo", !can(town.boat, "turbo") ? "the big one only" : town.boat?.turbo ? `on her: ${TOP()} knots flat out` : `${TURBO().kn} knots more flat out \xB7 ${money6(TURBO().price)}`, turboView),
-        option("Tuna tubes", !can(town.boat, "tubes") ? "not on the skiff" : `${tubes(town)} of ${TUBE().max} on her \xB7 ${money6(TUBE().price)} each`, tubesView),
-        option("A livewell", !can(town.boat, "livewell") ? "not on the skiff" : hasWell(town) ? `on her: ${LIVEWELL().cap} sardines` : `for live sardines \xB7 ${money6(LIVEWELL().price)}`, wellView),
+        option("A turbo", !can(town.boat, "turbo") ? "the big one only" : town.boat?.turbo ? `on her: ${TOP()} knots flat out` : `${TURBO().kn} knots more \xB7 ${money6(TURBO().price)}`, turboView, can(town.boat, "turbo") ? !!town.boat?.turbo : null),
+        option("Tuna tubes", !can(town.boat, "tubes") ? "not on this boat" : `${tubes(town)} of ${TUBE().max} on her \xB7 ${money6(TUBE().price)} each`, tubesView, !can(town.boat, "tubes") ? null : tubes(town) >= TUBE().max ? true : tubes(town) ? `${tubes(town)}/${TUBE().max}` : false),
+        option("A livewell", !can(town.boat, "livewell") ? "not on this boat" : hasWell(town) ? `on her: ${LIVEWELL().cap} sardines` : `for live sardines \xB7 ${money6(LIVEWELL().price)}`, wellView, can(town.boat, "livewell") ? hasWell(town) : null),
         option("Electronics", (() => {
           const F2 = fitOf(town, kind());
           return `${F2.plotter ? "plotter" : "no plotter"} \xB7 ${F2.sonar ? `sonar ${F2.sonar === 3 ? "unlimited" : `to ${SONARS[F2.sonar].reachM} m`}` : "no sonar"}`;
-        })(), electronicsView),
-        option("A radar", !can(town.boat, "radar") ? "the express and up" : town.boat?.radar ? "on her: land, boats, birds" : `land, boats and birds \xB7 ${money6(CFG.boat?.radar?.price ?? 18e3)}`, radarView)
+        })(), electronicsView, (() => {
+          const F2 = fitOf(town, kind());
+          return F2.plotter && F2.sonar >= maxSonar(kind()) ? true : F2.plotter || F2.sonar ? "some" : false;
+        })()),
+        option("A radar", !can(town.boat, "radar") ? "the express and up" : town.boat?.radar ? "on her: land, boats, birds" : `land, boats and birds \xB7 ${money6(CFG.boat?.radar?.price ?? 18e3)}`, radarView, can(town.boat, "radar") ? !!town.boat?.radar : null)
       );
       const v = town.yardVisits ?? 0;
       say10(menu.seen ? "Anything else?" : v === 0 ? "Isidro. I build them, I paint them, I make them go faster. Lena keeps them running; I make them pretty and quick. What do you need?" : ["Back again. The paint holding up?", "She looks good. Could look better.", "Sawdust and varnish. Best smell in the world."][v % 3]);
