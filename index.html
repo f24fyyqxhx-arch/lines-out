@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("1b55305") : "dev";
+  var BUILD = true ? String("214a42d") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -38809,7 +38809,30 @@ A cup face: more marlin and dorado.`,
     g.fillText(`0\u2013${S3.bigRange} m`, G3.x + G3.w - 6, G3.y + 11.5);
     g.textAlign = "left";
     g.fillText(`the last ${Math.round(COLS_BIG * BEAT)} s under the boat`, G3.x + 6, G3.y + G3.h - 5.5);
+    if (CURSOR != null && CURSOR >= G3.x && CURSOR <= G3.x + G3.w) {
+      const x = Math.round(CURSOR) + 0.5, sp = sonarPosAt(CURSOR, at3.y + at3.h / 2);
+      g.strokeStyle = "rgba(255,255,255,0.95)";
+      g.lineWidth = 2;
+      g.beginPath();
+      g.moveTo(x, at3.y);
+      g.lineTo(x, at3.y + at3.h);
+      g.stroke();
+      if (sp) {
+        const t = `${sp.d < 100 ? sp.d.toFixed(1) : Math.round(sp.d)} m`;
+        g.font = type(10);
+        const w = g.measureText(t).width + 10, bx = Math.min(G3.x + G3.w - w - 2, x + 6);
+        g.fillStyle = "rgba(4,14,18,0.85)";
+        g.fillRect(bx, at3.y + 4, w, 16);
+        g.fillStyle = "#FFFFFF";
+        g.textAlign = "left";
+        g.fillText(t, bx + 5, at3.y + 15.5);
+      }
+    }
     g.restore();
+  }
+  var CURSOR = null;
+  function setSonarCursor(x) {
+    CURSOR = x;
   }
   function sonarPosAt(x, y) {
     for (const m of S3.echoMap ?? []) {
@@ -39716,16 +39739,17 @@ A cup face: more marlin and dorado.`,
       this.radarSlotRect = null;
       ROOM.fightPhone = false;
       if (!this._fightLayout && touchUI() && H8 > W5 * 1.2) this._portrait(W5, H8, I);
-      else if (!this._fightLayout && touchUI() && H8 < 500 && Math.max(I.l, I.r) >= 30) this._corners(W5, H8, I);
+      const castLay = !!(this._full?.cast && !this._full?.fight);
+      if ((!this._fightLayout || castLay) && touchUI() && H8 < 500 && W5 > H8 && Math.max(I.l, I.r) >= 30) this._corners(W5, H8, I);
       CAST_PAD = null;
-      if (this._fightLayout && touchUI() && H8 < 500 && W5 > H8 && Math.max(I.l, I.r) >= 30) this._fightCorners(W5, H8, I);
+      if (this._fightLayout && touchUI() && H8 < 500 && W5 > H8 && Math.max(I.l, I.r) >= 30) this._fightCorners(W5, H8, I, castLay);
     }
     /** The fight, jigging and casting on a phone on its side (his note, 2 Dec: 'the round casting wheel much more to the side; in general
      *  fighting as well, everything much more to the sides'): the angler's pad and the casting circle against the right edge, the drag, the
      *  reel's button and the gear in the bottom-left corner under the island; jigging's sounder along the bottom between them. */
-    _fightCorners(W5, H8, I) {
+    _fightCorners(W5, H8, I, castLay = false) {
       const CL = 24, CR = W5 - 18, CB = H8 - 10;
-      ROOM.fightPhone = true;
+      ROOM.fightPhone = !castLay;
       const rs = this.rodSlider, top = 102;
       rs.w = Math.round(Math.min(200, Math.max(rs.w, (CB - top) * 0.62)));
       rs.x = CR - rs.w - 34;
@@ -39751,7 +39775,7 @@ A cup face: more marlin and dorado.`,
       }
       ROOM.fightTextLeft = r.x - I.l;
       ROOM.fightTextRight = rs.x - 12 - I.l;
-      Object.assign(this.jigOffRect, { x: rs.x + rs.w - 118, y: 66, w: 118, h: 26 });
+      Object.assign(this.jigOffRect, castLay ? { x: CR - 118, y: this.optRect.y + this.optRect.h + 8, w: 118, h: 26 } : { x: rs.x + rs.w - 118, y: 66, w: 118, h: 26 });
       {
         const cr = Math.max(70, Math.min(100, (H8 - 150) / 2));
         CAST_PAD = { x: CR - cr - 28, y: CB - cr - 40, r: cr };
@@ -40410,7 +40434,8 @@ A cup face: more marlin and dorado.`,
           g.fillText(`Rod away${keyHint(this._full?.cast ? "cast" : "jig")}`, r.x + r.w / 2, r.y + 17);
           g.textAlign = "left";
         }
-      } else {
+      }
+      if (!fight || this._full?.cast && !this._full.fight) {
         const paper = (r, label, on3) => {
           roundRect(g, r.x, r.y, r.w, r.h, 8);
           g.fillStyle = paperFill(g);
@@ -40468,28 +40493,18 @@ A cup face: more marlin and dorado.`,
       g.textAlign = "left";
       g.restore();
       const gr = this.gearRect, locked = this.gearLocked(), low = !locked && bite?.gear === "low";
-      roundRect(g, gr.x, gr.y, gr.w, gr.h, Math.min(8, gr.h * 0.25));
-      g.fillStyle = paperFill(g);
-      g.fill();
-      g.strokeStyle = low ? ON_PAPER.hi : ON_PAPER.edge;
-      g.lineWidth = 1;
-      g.stroke();
-      g.textAlign = "center";
-      g.letterSpacing = "0px";
-      if (locked) g.globalAlpha = 0.45;
-      g.fillStyle = low ? ON_PAPER.hi : ON_PAPER.ink;
-      g.font = type(Math.round(Math.min(gr.w, gr.h) * 0.52));
-      g.fillText(low ? "L" : "H", gr.x + gr.w / 2, gr.y + gr.h / 2 + Math.min(gr.w, gr.h) * 0.18);
-      if (locked) {
-        g.globalAlpha = 0.85;
-        const s = Math.max(5, gr.w * 0.22), lx = gr.x + gr.w - s - 2, ly = gr.y + 2 + s * 0.45;
-        g.fillStyle = ON_PAPER.ink;
-        g.fillRect(lx, ly, s, s * 0.7);
-        g.strokeStyle = ON_PAPER.ink;
-        g.lineWidth = Math.max(1, s * 0.16);
-        g.beginPath();
-        g.arc(lx + s / 2, ly, s * 0.3, Math.PI, 0);
+      if (!locked) {
+        roundRect(g, gr.x, gr.y, gr.w, gr.h, Math.min(8, gr.h * 0.25));
+        g.fillStyle = paperFill(g);
+        g.fill();
+        g.strokeStyle = low ? ON_PAPER.hi : ON_PAPER.edge;
+        g.lineWidth = 1;
         g.stroke();
+        g.textAlign = "center";
+        g.letterSpacing = "0px";
+        g.fillStyle = low ? ON_PAPER.hi : ON_PAPER.ink;
+        g.font = type(Math.round(Math.min(gr.w, gr.h) * 0.52));
+        g.fillText(low ? "L" : "H", gr.x + gr.w / 2, gr.y + gr.h / 2 + Math.min(gr.w, gr.h) * 0.18);
       }
       g.globalAlpha = 1;
       g.letterSpacing = "0px";
@@ -40500,6 +40515,7 @@ A cup face: more marlin and dorado.`,
     gearLocked() {
       const S5 = this._full, F2 = S5?.fight;
       if (F2) return !!F2.oneSpeed;
+      if (S5?.cast) return true;
       const sel = this._bite?.selected;
       return sel != null && !!S5?.tackle?.lines?.[sel]?.oneSpeed;
     }
@@ -40746,11 +40762,12 @@ A cup face: more marlin and dorado.`,
             }
             continue;
           }
-          if (!fighting2 && near(p, this.optRect, 6)) {
+          const castNow = !!(this._full?.cast && !this._full?.fight);
+          if ((!fighting2 || castNow) && near(p, this.optRect, 6)) {
             this.menuOpen = !this.menuOpen;
             continue;
           }
-          if (!fighting2 && this.menuOpen) {
+          if ((!fighting2 || castNow) && this.menuOpen) {
             const it = this._menuItems().find((q) => near(p, q.r, 3));
             if (it) {
               it.act();
@@ -46855,6 +46872,14 @@ ${POINT_CSS}`;
     function openMenu() {
       closeMenu();
       closeList();
+      closeEd();
+      V.mode = "place";
+      layer.classList.add("place");
+      place();
+    }
+    function openMenuOld() {
+      closeMenu();
+      closeList();
       menu = el3("div", "wp-pane wp-menu");
       menu.append(
         btn2("Here, at the boat", "", () => {
@@ -47019,7 +47044,8 @@ ${POINT_CSS}`;
       V.z = z1;
     }
     const downs = /* @__PURE__ */ new Map();
-    let drag = null;
+    let drag = null, sonarPress = null;
+    const sonarOn = (p) => (V.mode === "place" || E) && !inFrame(p) && !!sonarPosAt(p.x, p.y);
     layer.addEventListener("pointerdown", (e) => {
       if (e.target !== layer) return;
       closeMenu();
@@ -47028,6 +47054,12 @@ ${POINT_CSS}`;
       } catch {
       }
       const p = pt(e);
+      if (sonarOn(p)) {
+        sonarPress = { id: e.pointerId, p };
+        setSonarCursor(p.x);
+        e.preventDefault();
+        return;
+      }
       downs.set(e.pointerId, p);
       if (downs.size === 1) drag = { p0: p, last: p, moved: false };
       else if (downs.size === 2) {
@@ -47039,6 +47071,13 @@ ${POINT_CSS}`;
     layer.addEventListener("pointermove", (e) => {
       const p = pt(e);
       V.cursor = p;
+      if (sonarPress && sonarPress.id === e.pointerId) {
+        if (sonarPosAt(p.x, sonarPress.p.y)) {
+          sonarPress.p = { x: p.x, y: sonarPress.p.y };
+          setSonarCursor(p.x);
+        }
+        return;
+      }
       if (!downs.has(e.pointerId) || !drag) return;
       downs.set(e.pointerId, p);
       const f = F2();
@@ -47060,6 +47099,17 @@ ${POINT_CSS}`;
       drag.last = p;
     });
     const up2 = (e) => {
+      if (sonarPress && sonarPress.id === e.pointerId) {
+        const q = sonarPress.p;
+        sonarPress = null;
+        setSonarCursor(null);
+        const sp = sonarPosAt(q.x, q.y);
+        if (sp) {
+          if (V.mode === "place") startEdit(null, sp);
+          else E?.setPos(sp.x, sp.y);
+        }
+        return;
+      }
       const was = downs.get(e.pointerId);
       downs.delete(e.pointerId);
       if (!was || !drag) return;
@@ -47071,6 +47121,10 @@ ${POINT_CSS}`;
     };
     layer.addEventListener("pointerup", up2);
     layer.addEventListener("pointercancel", (e) => {
+      if (sonarPress?.id === e.pointerId) {
+        sonarPress = null;
+        setSonarCursor(null);
+      }
       downs.delete(e.pointerId);
       if (!downs.size) drag = null;
     });
@@ -54849,7 +54903,7 @@ ${POINT_CSS}`;
       const r = wallet?.fit(i, L2);
       if (!r) return false;
       const old = typeof r === "string" ? byId(r) : null, wont = rigWhyNot(i);
-      say10(wont ? `${L2.name} on ${where(i)}  \xB7  won't fish yet: ${wont}` : `${L2.name} on ${where(i)}${old ? `  \xB7  ${backAs(old.name)}` : ""}`, wont ? 4 : 2.2);
+      if (wont) say10(`${L2.name} on ${where(i)}  \xB7  won't fish yet: ${wont}`, 4);
       onPick(L2.id, i);
       if (st.target?.slot === i) nextTarget(i, st.target.part);
       return true;
@@ -54906,7 +54960,8 @@ ${POINT_CSS}`;
         onPick(id, to);
       }
       const no = rigWhyNot(to);
-      say10(missing.length ? `${atSea2 ? "Not in the box" : "Not enough cash"} for: ${missing.join(", ")}` : `${where(to)} made up like ${where(from)}${no ? `  \xB7  won't fish yet: ${no}` : spent ? `  \xB7  bought ${money(spent)}` : "  \xB7  all from the box"}`, no ? 4 : 2.2);
+      if (missing.length) say10(`${atSea2 ? "Not in the box" : "Not enough cash"} for: ${missing.join(", ")}`);
+      else if (no) say10(`${where(to)} made up like ${where(from)}  \xB7  won't fish yet: ${no}`, 4);
     }
     function stripRig(i) {
       if (wet(i)) return reelFirst(i);
@@ -54916,7 +54971,7 @@ ${POINT_CSS}`;
         n++;
         if (p === "lure") as = wallet.lastBack?.() ?? null;
       }
-      if (n) say10(`${n} part${n > 1 ? "s" : ""} off ${where(i)}, back in the box${as === "used" ? "  \xB7  the bait had been in the water: a used one" : as === "dead" ? "  \xB7  the sardine had been in the water: dead" : ""}`);
+      if (n && (as === "used" || as === "dead")) say10(as === "used" ? "The bait had been in the water: back in the box as a used one" : "The sardine had been in the water: dead");
     }
     let regs = {};
     const lastY = {};
@@ -55813,9 +55868,9 @@ ${POINT_CSS}`;
           if (!locked2) buttons2([
             ...others ? [{ label: "SWAP", ...BTN.plain, act: () => startPick(i, p) }] : [],
             { label: "OFF", ...BTN.plain, act: () => {
-              const id = wallet.takeOff(i, p);
-              if (id) say10(backAs(it.name));
+              wallet.takeOff(i, p);
             } }
+            // (his note, 3 Dec: no yellow word for what went on — only when something is wrong)
           ], inX + inW - bW, yy + 8, inX + inW - 6, 26);
         } else {
           text3("\u2014 empty \u2014", inX + 14, yy + 32, 13, C5.faint, 700);
