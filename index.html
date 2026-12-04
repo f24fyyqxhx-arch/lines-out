@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("dba2f6c") : "dev";
+  var BUILD = true ? String("1b55305") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -41847,25 +41847,21 @@ A cup face: more marlin and dorado.`,
     g.globalAlpha = 1;
     g.textAlign = "left";
   }
-  var tackleLabel = (state, F2) => {
-    const O = state.tackle?.lines?.[F2.line];
-    return O ? `${O.reel?.name ?? O.className} \xB7 ${O.line}` : `${CURRENT_REEL.name} \xB7 ${CURRENT_REEL.line.lb} lb ${CURRENT_REEL.line.kind}`;
-  };
   function drawFightScreen(g, state, W5, H8, pad, F2 = state.fight) {
     const C7 = CFG.fight, ln = state.spread.lines[F2.line], spec = SPREAD[F2.line], b = state.boat;
     const tw = Math.max(58, Math.min(76, W5 * 0.075));
     const secs = state.t - F2.t0;
     const P6 = !!ROOM.fightPhone, I = ROOM.inset ?? {}, ty0 = P6 ? 80 - (I.t || 0) : pad + 14;
+    const tx0 = P6 ? 26 - (I.l || 0) : pad, title = F2.title ?? (F2.jig ? "Jigging" : "Fish on");
     g.textAlign = "left";
     g.fillStyle = PALETTE.amber;
     g.font = type(14);
     g.letterSpacing = "0px";
-    g.fillText(F2.title ?? (F2.jig ? "Jigging" : "Fish on"), pad, ty0);
+    g.fillText(title, tx0, ty0);
+    const tw0 = g.measureText(title).width;
     g.fillStyle = PALETTE.dim;
-    g.font = type(10);
-    g.letterSpacing = "0px";
-    const jr = state.jigOn?.line === F2.line ? state.jigRig : null;
-    g.fillText(`${jr ? `jigging rod \xB7 ${jr.jig.grams} g ${jr.jig.action} jig` : `rod ${keyOn(state.boat, spec.id, spec.key)} \xB7 ${nameOn(state.boat, spec.id, ROD_NAME[spec.id] ?? spec.id)}`} \xB7 ${tackleLabel(state, F2)} \xB7 ${gearOf(state.bite).label.toLowerCase()} gear \xB7 ${Math.floor(secs / 60)}:${String(Math.floor(secs % 60)).padStart(2, "0")} on`, pad + 92, ty0);
+    g.font = type(11);
+    g.fillText(`${Math.floor(secs / 60)}:${String(Math.floor(secs % 60)).padStart(2, "0")}`, tx0 + tw0 + 10, ty0);
     g.letterSpacing = "0px";
     const gx = P6 ? 22 - (I.l || 0) : pad, gy = P6 ? 24 - (I.t || 0) : pad + 46, gw2 = P6 ? W5 + (I.l || 0) + (I.r || 0) - 44 : W5 - pad * 2 - tw - 28, gh2 = 26;
     HUD.fighthead = { x: pad, y: ty0 - 14, w: gw2, h: 20 };
