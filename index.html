@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("73e3c23") : "dev";
+  var BUILD = true ? String("998f9fd") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -3133,7 +3133,10 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       spoolMm: [75.5, 28],
       handleMm: [85, 85],
       bearings: "13+1",
-      fight: { speed: 0.66, power: 0.95 },
+      // (his note, 3 Dec: 'the Stella 20000 is more like a 40 or even less'): slower and weaker than it was (.66 / .95), and its line counted at
+      // most spinLineK x its drag (sim/fight.js): about 80 lb, the Talica 40's, whatever braid is on it
+      spinLineK: 1.15,
+      fight: { speed: 0.52, power: 0.75 },
       lines: [["braid", 50, 800], ["braid", 65, 690], ["braid", 75, 600], ["braid", 90, 500], ["braid", 100, 350], ["braid", 125, 290], ["braid", 150, 240], ["braid", 200, 180]]
     })
     // (50-200 lb, his note 24 Nov)
@@ -6260,7 +6263,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       id: `${r.rod}:${r.reel}:${r.line}${ld ? ":" + ld.id : ""}`,
       name: `${rod2.name}, ${reel.name}, ${ln.name}`,
       rod: { ...CLASSES[rod2.cls].rod, ...rod2.jigRod?.fight ?? {}, name: rod2.name },
-      reel: { ...O.reel, ...R4.fight ?? {}, ...rod2.jigRod ? R4.jigFight ?? {} : {}, name: reel.name, maxDragLb: R4.maxDragLb, ...R4.jigWindK ? { jigWindK: R4.jigWindK } : {} },
+      reel: { ...O.reel, ...R4.fight ?? {}, ...rod2.jigRod ? R4.jigFight ?? {} : {}, name: reel.name, maxDragLb: R4.maxDragLb, ...R4.jigWindK ? { jigWindK: R4.jigWindK } : {}, ...R4.spinLineK ? { spinLineK: R4.spinLineK } : {} },
       reelSpeed: (rod2.jigRod ? R4.jigFight?.speed : null) ?? R4.fight?.speed ?? O.reelSpeed,
       // (a reel with its own figures: the jigging reels, HG quicker, PG stronger; the Tranx on a jigging rod weaker — data/reels.js)
       retrieveCm: R4.gears?.high?.retrieveCm ?? null,
@@ -21454,7 +21457,7 @@ A cup face: more marlin and dorado.`,
       // (rod by rod: the outfit the crew rigged on this line, state.tackle.lines[line] — tackle.js outfitFor — or the boat's)
       ...(() => {
         const O = state.tackle?.lines?.[line3] ?? OUTFITS[state.tackle?.outfit ?? CFG.tackle?.outfit ?? "130b"] ?? OUTFITS["130b"], T2 = CFG.tackle ?? {};
-        const lineLbF = O.spin && O.reel?.maxDragLb ? Math.min(O.lineLb, (T2.spinLineK ?? 1.9) * O.reel.maxDragLb) : O.lineLb;
+        const lineLbF = O.spin && O.reel?.maxDragLb ? Math.min(O.lineLb, (O.reel.spinLineK ?? T2.spinLineK ?? 1.9) * O.reel.maxDragLb) : O.lineLb;
         const rl = lineLbF * ((O.lineKind ?? "braid") === "braid" ? T2.braidK ?? 1 : 1) / (T2.lineRef ?? 100), s = 0.5 * Math.pow(rl, rl > 1 ? T2.linePowHigh ?? T2.linePow ?? 0.6 : cast ? T2.castLinePow ?? 1 : T2.linePow ?? 0.6), M4 = CLASSES["50"], k2 = T2.spread ?? 0.5;
         const kk = ["80", "130"].includes(O.cls) ? T2.spreadHigh ?? k2 : k2, near = (v, m) => m + ((v ?? m) - m) * kk;
         return {
