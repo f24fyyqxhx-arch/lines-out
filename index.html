@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("998f9fd") : "dev";
+  var BUILD = true ? String("22fcff0") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -5822,8 +5822,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     ["talica20", 1250, "#6C7884", 0.58, 0.92],
     // (the Talica 25 gone, his note 30 Nov: 'too similar to the 20')
     ["talica40", 1700, "#5E6A78", 0.63, 1.02],
-    ["talica50", 1800, "#5E6A78", 0.71, 1.02],
     ["tiagra130A", 4800, "#C8B078", 1, 1]
+    // (the Talica 50 gone, his note 3 Dec: it fought like the 40; the 80 lb stand-up takes the 40 — town-store.js RETIRED)
   ];
   var REEL_NOTE = {
     tranx200hg: "The light inshore reel: a low-profile baitcaster, 7.2:1, one speed and a star drag of 13 lb. Snook, small roosterfish and jacks on 10 to 15 lb. Matched to the G. Loomis NRX+ Inshore. It goes on the jigging rods too, but it is much lighter and much weaker than a jigging reel: it winds a jig and a fish up slowly.",
@@ -5835,7 +5835,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     oceaJigger2000hg: "The big jigging reel in its high gear: 6.2:1, 117 cm of line a turn, 10 kg of drag, 595 g. One speed. It brings a jig up fastest: the one for fast jigging on the 300 and 500 g rods. Jigging rods only.",
     talica20: "A compact two-speed for 30 to 50 lb: white marlin, sailfish and tuna. Matched to the 30 lb class stand-up.",
     talica25: "The 20's frame with a wider spool: more line for the same classes. Matched to the 30 lb class stand-up.",
-    talica40: "Bigger frame and 30 kg of drag: tuna, wahoo and a pitch reel for blue marlin. Matched to the 50 lb class stand-up.",
+    talica40: "Bigger frame and 30 kg of drag: tuna, wahoo and a pitch reel for blue marlin. Matched to the 50 and the 80 lb class stand-ups.",
     talica50: "The 40's frame with a wider spool: the stand-up reel for blue marlin and big tuna. Matched to the 80 lb class stand-up.",
     tiagra130A: "The big-game reel, the 80 lb class wide, fished from the chair. Two speeds: high winds fast but gives up against a heavy pull; low is half the line a turn but turns against the full drag."
   };
@@ -5933,7 +5933,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       price: 1400,
       cls: "80",
       classLb: [80, 80],
-      reels: ["talica50"],
+      reels: ["talica40"],
       look: TC,
       rows: [["line class", "37 kg / 80 lb"], ["length", `1.68 m (5'6"), one piece`], ["butt", "straight, AFTCO gimbal"], ["guides", "AFTCO full rollers"]],
       note: "The 80 lb class stand-up, the heaviest you fight standing: blue marlin and big tuna on the Talica 50.",
@@ -8806,7 +8806,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     leader350: "leader400",
     leader450: "leader400",
     leader500: "leader400",
-    talica25: "talica20"
+    talica25: "talica20",
+    talica50: "talica40"
   };
   function giveCharts(t) {
     var _a3;
@@ -9088,7 +9089,6 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       tcurve24: "jig",
       talica40: "jig",
       tcurve37: "yellowfin",
-      talica50: "yellowfin",
       tcurve60: "sail",
       tiagra130A: "sail",
       liveSardines: "sierra",
