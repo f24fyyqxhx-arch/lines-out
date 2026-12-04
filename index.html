@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("b9b93ae") : "dev";
+  var BUILD = true ? String("2d6951c") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -2575,6 +2575,17 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       // (his note, 30 Nov: 'limit tarpon more to the south, extremely rare in the north'): full south of `full`° N (Osa, Golfo Dulce), easing
       // to northK by `none`° N (past Uvita) and that little from there up the coast — sim/world.js latK, on the fishiness and the strays
       latBand: { tarpon: { full: 8.75, none: 9.2, northK: 0.02 } },
+      // the coastal and rock kinds' home stretches each day (sim/world.js homeK, his notes 3 Dec): one to three by her run, half-width hwM metres
+      // along the coast, thick inside (to hiMax), lo outside; the mean along the coast 1
+      home: {
+        keys: ["snook", "tarpon", "rooster", "cubera", "jack", "amberjack", "sierra", "broomtail", "mangrove", "corvina", "silk", "cabrilla", "almaco", "seriola", "antenita", "cabrillaRoja"],
+        axis: ["Tamarindo", "Pavones"],
+        hwM: [1200, 2200],
+        one: 0.7,
+        two: 0.88,
+        lo: 0.06,
+        hiMax: 5
+      },
       sector: { keys: { cubera: 11, rooster: 29 }, scaleM: 1100, fineM: 420, wobble: 0.08, at: [0.58, 0.66], lo: 0.55, hi: 1.8 },
       // (sim/world.js sectorK, his note 30 Nov)
       // (his note, 22 Nov: 'push the shallow water about 15% further out': each depth line this many times as far off the land as read — sim/world.js)
@@ -12583,6 +12594,47 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     const [t0, t1] = S5.at ?? [0.58, 0.66], u = clamp((n - t0) / (t1 - t0), 0, 1), sm6 = u * u * (3 - 2 * u);
     return (S5.lo ?? 0.55) + ((S5.hi ?? 1.8) - (S5.lo ?? 0.55)) * sm6;
   }
+  var HOME = /* @__PURE__ */ new Map();
+  var HOME_N = null;
+  var hashU = (a, b, c) => {
+    let h = 2166136261 ^ a;
+    h = Math.imul(h ^ b, 16777619);
+    h = Math.imul(h ^ c, 16777619);
+    h ^= h >>> 13;
+    h = Math.imul(h, 2246822507);
+    h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+  };
+  function homeOf(day, key) {
+    if (HOME_N !== day.n) {
+      HOME_N = day.n;
+      HOME.clear();
+    }
+    let h = HOME.get(key);
+    if (h) return h;
+    const H8 = CFG.world.home, T2 = Object.fromEntries(WORLD.towns.map((t) => [t.name, t])), A = T2[H8.axis?.[0] ?? "Tamarindo"], B2 = T2[H8.axis?.[1] ?? "Pavones"];
+    const L2 = Math.hypot(B2.x - A.x, B2.y - A.y), ux = (B2.x - A.x) / L2, uy = (B2.y - A.y) / L2, kn = [...key].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) >>> 0;
+    const u = (q) => hashU(day.n | 0, kn, q);
+    let run = 0.8;
+    try {
+      run = oceanOf(day).runs?.runs?.[key] ?? run;
+    } catch {
+    }
+    const n = run < (H8.one ?? 0.7) ? 1 : run < (H8.two ?? 0.88) ? 2 : 3;
+    const [w0, w1] = H8.hwM ?? [1200, 2200], C7 = Array.from({ length: n }, (_, i) => ({ s: u(10 + i) * L2, hw: w0 + (w1 - w0) * u(20 + i) }));
+    const cover = Math.min(0.95, C7.reduce((a, c) => a + 2 * c.hw * 0.9, 0) / L2), lo = H8.lo ?? 0.06, hi = Math.min(H8.hiMax ?? 5, (1 - (1 - cover) * lo) / cover);
+    h = { A, ux, uy, L: L2, C: C7, lo, hi };
+    HOME.set(key, h);
+    return h;
+  }
+  function homeK(x, y, day, key) {
+    const H8 = CFG.world?.home;
+    if (!H8 || H8.on === false || !day || !H8.keys?.includes(key)) return 1;
+    const h = homeOf(day, key), s = Math.max(0, Math.min(h.L, (x - h.A.x) * h.ux + (y - h.A.y) * h.uy));
+    let b = 0;
+    for (const c of h.C) b = Math.max(b, Math.exp(-(((s - c.s) / c.hw) ** 4)));
+    return h.lo + (h.hi - h.lo) * b;
+  }
   function latK(y, key) {
     const B2 = CFG.world?.latBand?.[key];
     if (!B2) return 1;
@@ -12593,7 +12645,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     if (oceanOn(day)) {
       const o = oceanOf(day), V = o.today[speciesId];
       if (V) {
-        const sk = sectorK(x, y, day, speciesId) * latK(y, speciesId) * (CFG.world.kindGain?.[speciesId] ?? 1);
+        const sk = sectorK(x, y, day, speciesId) * latK(y, speciesId) * homeK(x, y, day, speciesId) * (CFG.world.kindGain?.[speciesId] ?? 1);
         const rv = riverFishiness(x, y, day, speciesId, o);
         if (rv != null) return Math.max(rv, runLift(oceanAt(V, x, y, 0), o.runs.runs[speciesId] ?? 1)) * sk;
         return runLift(oceanAt(V, x, y, 0), o.runs.runs[speciesId] ?? 1) * sk;
@@ -17980,6 +18032,30 @@ A cup face: more marlin and dorado.`,
       say: "See how green the water is here? In green water the dorado, tuna and wahoo see a green, orange or dark lure better. Out in clean blue water, blue and pink look more natural to them. It's only a little, on top of the colour of the day. Marlin and sailfish don't care either way.",
       quip: ["Green water, loud colours. Blue water, polite ones.", "I wear orange in green water too. Nobody's ever eaten me.", "The fish see the water before they see your lure."]
     },
+    // the coastal fish's home stretches (his notes, 3 Dec: coastal and rock fish in specific areas each day, sim/world.js homeK): told once, the
+    // first time the boat is fishing close in (under 60 m of water) with lines out
+    {
+      id: "homestretch",
+      who: "Skip",
+      title: "Their stretch of coast",
+      info: true,
+      sea: true,
+      after: ["lineout"],
+      optional: true,
+      at: { place: "sea", when: (c) => {
+        const b = c.S?.boat;
+        if (!calm(c) || !b || !c.S?.spread?.lines?.some((l) => l.out > 0.5)) return false;
+        try {
+          const d = depthAt(b.x, b.y);
+          return d > 3 && d < 60;
+        } catch {
+          return false;
+        }
+      }, why: "the first time fishing close in, lines out" },
+      point: null,
+      say: "The coast fish don't live everywhere. Each day the snook, the roosterfish, the cubera and the rest keep to a stretch or two of the coast, and a new one tomorrow. Inside it the rocks and the river mouths are full; outside, you might troll all morning for one stray. Nobody in town will tell you where: watch the sounder over the rocks, try a river mouth or two, and if a stretch is dead, move on.",
+      quip: ["Same rocks, different day, different fish. That is the coast.", "An empty river mouth is a message: wrong stretch today.", "The coast keeps its own secrets. Go and look."]
+    },
     // bait that keeps and bait that doesn't (his notes, 15 Nov), one thing each: wet once, used; five days in the box; sardines three hours
     {
       id: "bait-wet",
@@ -19812,6 +19888,7 @@ A cup face: more marlin and dorado.`,
     "size",
     "colour",
     "watercolour",
+    "homestretch",
     "class",
     "spool",
     "reeltop",
@@ -20603,7 +20680,8 @@ A cup face: more marlin and dorado.`,
       if (only && !only.includes(kind)) return;
       const K5 = ROCK_KINDS[kind], r = rng2(hash4(day.n, rock.id, ki + 1));
       const own = OWN_RUN.has(kind) ? runOf(day, kind) / (K5.as ? Math.max(0.05, runOf(day, K5.as)) : RUN_MEAN) : 1;
-      const rel0 = (K5.as === null ? K5.fixedRel ?? 1 : fishiness(rock.x, rock.y, day, K5.as ?? kind) / K5.ref) * depthK(K5, rock) * own, roll = r();
+      const homeHere = kind === "cabrilla" && rock.bottomM >= LIFE().deepGrouper.fromM ? 1 : K5.as === null ? homeK(rock.x, rock.y, day, kind) : K5.as ? homeK(rock.x, rock.y, day, kind) / Math.max(0.02, homeK(rock.x, rock.y, day, K5.as)) : 1;
+      const rel0 = (K5.as === null ? K5.fixedRel ?? 1 : fishiness(rock.x, rock.y, day, K5.as ?? kind) / K5.ref) * depthK(K5, rock) * own * homeHere, roll = r();
       const tunaKind = kind === "yellowfin" || kind === "bigeye", LC = LIFE();
       const life = only ? 1 : tunaKind ? tunaRocks().has(rock.id) && hash4(day.n, rock.id, 6161 + ki) / 4294967296 < LC.tuna.p * (kind === "bigeye" ? LC.tuna.bigeyeK : 1) * clamp5(rel0, 0.3, 1.5) ? 9 : 0 : kind === "cabrilla" && rock.bottomM >= LC.deepGrouper.fromM ? Math.max(LC.deepGrouper.floor, rockLife(day, rock)) : LC.floor[kind] != null ? LC.floor[kind] + (1 - LC.floor[kind]) * rockLife(day, rock) : rockLife(day, rock);
       const rel3 = rel0 * life;
