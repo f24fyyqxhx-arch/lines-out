@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("6d229bc") : "dev";
+  var BUILD = true ? String("dba2f6c") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -38624,7 +38624,7 @@ A cup face: more marlin and dorado.`,
     return c.d > RM ? { ...c, d: RM, lost: true, marks: c.marks.filter((m) => m.z < RM * 0.98) } : c;
   }
   function sample0(state) {
-    const b = state.boat, d = Math.max(1, sonarDepth(b.x, b.y)), bait = baitAt2(state, b.x, b.y);
+    const b = state.boat, d = Math.max(1, sonarDepth(b.x, b.y)), bait = baitAt2(state, b.x, b.y), bx = b.x, by = b.y;
     const rock = rockAt(b.x, b.y) > 0.3;
     const marks2 = [];
     if (bait > 0.05) {
@@ -38660,7 +38660,7 @@ A cup face: more marlin and dorado.`,
     }
     if (rnd3() < (SN.stray ?? 0.08)) marks2.push({ z: d * rnd3(), k: 5, v: 0.4 * rnd3() });
     const clut = 1 + (rnd3() < 0.25 + 0.4 * rough3 ? 1 : 0);
-    return { d, marks: marks2, clut, hard: rock ? 1.6 + 0.6 * rnd3() : 0.6 + 0.4 * rnd3(), jig: (() => {
+    return { d, bx, by, marks: marks2, clut, hard: rock ? 1.6 + 0.6 * rnd3() : 0.6 + 0.4 * rnd3(), jig: (() => {
       const F2 = state.fight, z = state.jig?.z ?? (F2?.jig ? state.fish?.find((q) => q.id === F2.fishId)?.depth : state.jigOn?.lastF?.depthNow);
       return z != null && z > 0.8 ? z : null;
     })() };
@@ -38783,6 +38783,7 @@ A cup face: more marlin and dorado.`,
     S3.splitRect = split;
   }
   function drawSonarGlass(g, state, G3) {
+    S3.echoMap = [];
     if (!S3.cols.length) return;
     g.fillStyle = COL2.water;
     g.fillRect(G3.x, G3.y, G3.w, G3.h);
@@ -38810,6 +38811,14 @@ A cup face: more marlin and dorado.`,
     g.fillText(`the last ${Math.round(COLS_BIG * BEAT)} s under the boat`, G3.x + 6, G3.y + G3.h - 5.5);
     g.restore();
   }
+  function sonarPosAt(x, y) {
+    for (const m of S3.echoMap ?? []) {
+      if (x < m.px || x > m.px + m.pw || y < m.py || y > m.py + m.ph) continue;
+      const c = m.cols[Math.floor((x - m.x0) / m.cw)];
+      if (c?.bx != null) return { x: c.bx, y: c.by, d: c.d };
+    }
+    return null;
+  }
   var sonarUnit = () => CFG.world?.fullSonar ? S3.unit ?? null : null;
   var slide = (state) => Math.max(0, Math.min(1, (state.t - S3.lastT) / BEAT));
   function archSlice(g, x, w, yc, u, sM, rh, big, thin2 = 1) {
@@ -38836,6 +38845,7 @@ A cup face: more marlin and dorado.`,
     g.fillStyle = COL2.water;
     g.fillRect(px, py, pw, ph);
     const x0 = px + pw - (cols.length + frac2) * cw;
+    if (S3.inCase) (S3.echoMap ?? (S3.echoMap = [])).push({ px, py, pw, ph, x0, cw, cols });
     g.save();
     g.beginPath();
     g.rect(px, py, pw, ph);
@@ -47080,6 +47090,14 @@ ${POINT_CSS}`;
     }, { passive: false });
     function tap(p) {
       const U2 = V.unit, onCase = U2 && p.x >= U2.x && p.x <= U2.x + U2.w && p.y >= U2.y && p.y <= U2.y + U2.h;
+      if (!inFrame(p) && (V.mode === "place" || E)) {
+        const sp = sonarPosAt(p.x, p.y);
+        if (sp) {
+          if (V.mode === "place") startEdit(null, sp);
+          else E.setPos(sp.x, sp.y);
+          return;
+        }
+      }
       if (!inFrame(p)) {
         if (!onCase && !menu && !ed && !list && !V.mode) closeChart();
         return;
@@ -47153,7 +47171,7 @@ ${POINT_CSS}`;
       if (list) Object.assign(list.style, { left: `${f.x + 10}px`, top: `${f.y + 10}px`, width: `${Math.min(340, f.w - 20)}px`, maxHeight: `${f.h - 20}px` });
       if (V.mode === "place") {
         hint.style.display = "";
-        hint.textContent = "Tap the chart where the waypoint goes. Zoom in for an exact spot. Esc to stop.";
+        hint.textContent = "Tap the chart where the waypoint goes, or a spot on the sounder you passed over. Zoom in for an exact spot. Esc to stop.";
         Object.assign(hint.style, { left: `${f.x + f.w / 2}px`, top: `${f.y + f.h - 40}px` });
       } else hint.style.display = "none";
     }
