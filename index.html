@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("bd8a057") : "dev";
+  var BUILD = true ? String("6d229bc") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -29439,7 +29439,7 @@ A cup face: more marlin and dorado.`,
     return `rgb(${f(n >> 16)},${f(n >> 8 & 255)},${f(n & 255)})`;
   };
   function paintBerthed(g, b, L2) {
-    const hb = L2 * b.beam / b.len / 2;
+    const hb = L2 * b.beam / b.len / 2 * (CFG.view.beamK ?? 1);
     const keep5 = { hull: C2.hull, hullShade: C2.hullShade };
     C2.hull = b.hull;
     C2.hullShade = shadeOf(b.hull, 0.82);
@@ -40720,6 +40720,13 @@ A cup face: more marlin and dorado.`,
             else if (sr && near(p, sr, 6)) setSonarSplit(!sonarSplit());
             else if (!(sonarUnit() && near(p, sonarUnit(), 0))) CFG.world.fullSonar = false;
             continue;
+          }
+          if (!fighting2) {
+            const rb = RADAR.btns.find((q) => near(p, q.r, 3));
+            if (rb) {
+              rb.act();
+              continue;
+            }
           }
           if (!fighting2 && this.sonarRect.h && near(p, { ...this.sonarRect, y: this.sonarRect.y - 20, h: this.sonarRect.h + 20 }, 4)) {
             if (phonePairs()) openPair(this._full?.boat, "sonar");
@@ -68169,6 +68176,7 @@ void main() {
     SPR.set(b, e);
     return e;
   }
+  var HERO_K = () => CFG.view.boatLenPx / (CFG.view.pxPerM * (CFG.view.boatTrueLenM ?? 15));
   function drawMoored(g, cam, W5, H8) {
     const M4 = WORLD.marina;
     if (!M4 || !off3) return;
@@ -68178,7 +68186,7 @@ void main() {
       const T2 = g.getTransform(), dpr = Math.hypot(T2.a, T2.b) || 1;
       for (const b of BERTHS) {
         const wx2 = M4.ox + M4.tx * b.u + M4.nx * b.v, wy = M4.oy + M4.ty * b.u + M4.ny * b.v;
-        const p = cam.toScreen(wx2, wy), L2 = b.len * cam.pxPerM;
+        const p = cam.toScreen(wx2, wy), L2 = b.len * cam.pxPerM * HERO_K();
         if (p.x < -L2 || p.x > W5 + L2 || p.y < -L2 || p.y > H8 + L2) continue;
         const dx = M4.tx * b.du + M4.nx * b.dv, dy = M4.ty * b.du + M4.ny * b.dv;
         const e = berthSprite(b, L2, dpr), half = e.S / (2 * dpr);
@@ -68203,7 +68211,7 @@ void main() {
       og3.clearRect(0, 0, ow, oh);
       for (const b of BERTHS) {
         const wx2 = M4.ox + M4.tx * b.u + M4.nx * b.v, wy = M4.oy + M4.ty * b.u + M4.ny * b.v;
-        const p = cam.toScreen(wx2, wy), L2 = b.len * cam.pxPerM;
+        const p = cam.toScreen(wx2, wy), L2 = b.len * cam.pxPerM * HERO_K();
         if (p.x < -padX - L2 || p.x > W5 + padX + L2 || p.y < -padY - L2 || p.y > H8 + padY + L2) continue;
         const dx = M4.tx * b.du + M4.nx * b.dv, dy = M4.ty * b.du + M4.ny * b.dv;
         og3.setTransform(1, 0, 0, 1, 0, 0);
