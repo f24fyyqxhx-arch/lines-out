@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("d769801") : "dev";
+  var BUILD = true ? String("8421061") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -2820,7 +2820,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       // the wash astern a: its strength at the stern, fadeM: how it thins behind her, m: gone by (render/gl/wakemap.js)
       armK: 0.4,
       armGap: 0.55,
-      wash: { a: 0.3, fadeM: 30, m: 85, side: 0.55, rK: 1, join: 6, grow: 2, tail: 1.5, refKn: 10, minK: 0.25, maxK: 2.2, lenPow: 0.8, aPow: 0.7 },
+      wash: { a: 0.3, fadeM: 30, m: 85, side: 0.55, rK: 1, join: 6, grow: 2, tail: 3, thin: 0.8, shrink: 0.6, refKn: 10, minK: 0.25, maxK: 2.2, lenPow: 0.8, aPow: 0.7 },
       // (wider as it goes back and thinning away slowly: his note 5 Dec, 'the line is much wider and dies down with distance slowly')
       // (his picks, 5 Dec, from the looks on the phone and a photo of a boat from above: 'F with the shorter lure trails; the white water in
       // the middle runs a bit back, not just behind the boat, and longer for outboards'): the white a little finer and broken into lace,
@@ -68117,9 +68117,11 @@ void main() {
                 const fr = behind[i] / wm, wide = 1 + (WC.grow ?? 0) * fr;
                 const wa = spK * (WC.a ?? 0.045) * (BW.washK ?? 1) * fade2 * dr * Math.pow(sK, WC.aPow ?? 0.7) * Math.exp(-behind[i] / ((WC.fadeM ?? 26) * SZ * (BW.fadeK ?? 1) * sL)) * ((WC.join ?? 1) > 1 ? 0.9 : 0.45 + 0.9 * h2) / Math.pow(BW.wideK ?? 1, 0.9) * (WC.tail ? 1 - Math.pow(fr, WC.tail) : 1);
                 const q = w[i + 1], nj = q ? WC.join ?? 1 : 1;
+                const keep5 = 1 - (WC.thin ?? 0) * fr, sh = 1 - (WC.shrink ?? 0) * fr;
                 for (let j = 0; j < nj; j++) {
                   const u = (j + 0.5 * h3) / nj, hj = hash2(i * 13 + j, 23) / 4294967296, sj = nj > 1 ? (hj - 0.5) * spread * (WC.side ?? 0.5) * (BW.wideK ?? 1) : side2;
-                  stamp3(FOAM, p.x + (q ? (q.x - p.x) * u : 0) + ax0 * sj * wide, p.y + (q ? (q.y - p.y) * u : 0) + ay0 * sj * wide, rr2 * wide * (0.8 + 0.4 * hj), wa * (0.45 + 0.9 * (hash2(i * 13 + j, 41) / 4294967296)));
+                  if (hash2(i * 13 + j, 59) / 4294967296 > keep5) continue;
+                  stamp3(FOAM, p.x + (q ? (q.x - p.x) * u : 0) + ax0 * sj * wide, p.y + (q ? (q.y - p.y) * u : 0) + ay0 * sj * wide, rr2 * (WC.shrink ? sh : wide) * (0.8 + 0.4 * hj), wa * (0.45 + 0.9 * (hash2(i * 13 + j, 41) / 4294967296)));
                 }
               }
             }
