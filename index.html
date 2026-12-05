@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("7ec15aa") : "dev";
+  var BUILD = true ? String("cd90a32") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -68355,7 +68355,7 @@ void main() {
             if (age >= 1 || dist > reachM || (p.spd ?? 0) < 1) continue;
             const id = Math.imul(Math.round(p.x * 4), 73856093) ^ Math.imul(Math.round(p.y * 4), 19349663) | 0;
             if (hash2(id, 97) / 4294967296 > (ST.pick ?? 0.5)) continue;
-            const off3 = (CFG.wake.travel === false ? dist : runOf2(p, state.t) + t02) * kelvinOf(p.spd, boatM.len);
+            const off3 = (CFG.wake.travel === false ? dist : runOf2(p, state.t)) * kelvinOf(p.spd, boatM.len);
             if (off3 < 1.5) continue;
             const v = p.spd * 0.5144, lam = Math.max(ST.minM ?? 3.5, (ST.spaceK ?? 0.5) * 6.2832 * v * v / 9.81);
             const ph = p.hdg ?? hd, ax = Math.cos(ph), ay = Math.sin(ph), gx = Math.sin(ph), gy = -Math.cos(ph);
