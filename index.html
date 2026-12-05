@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("9c01729") : "dev";
+  var BUILD = true ? String("4603545") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -171,6 +171,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         // (his note, 16 Nov: the skiff "should pull 1 2 3 with 2 in the middle": its own three rods, left to right looking aft;
         // `places` the spread line each one is, the tackle box's place for it, its number (its key), its name)
         skiff: {
+          wake: { washK: 3, washMinM: 0.9, fadeK: 2.4, lenK: 2.4 },
+          // (her outboard: the wash on astern, his note 5 Dec)
           name: "12 ft skiff",
           short: "the skiff",
           ft: 12,
@@ -210,7 +212,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         // (his note, 24 Nov: 'the 20 ft needs to be much faster': 25 -> 40 knots, a 20-footer with a big outboard; accel 1.3 -> 2.2 to get there,
         // and the 42's lever — evenly to 12 knots over its bottom half — so trolling speeds stay easy to set)
         console: {
-          wake: { washK: 3.4, washMinM: 1.5, fadeK: 1.8, lenK: 1.5, propN: 7 },
+          wake: { washK: 1.5, washMinM: 1.5, fadeK: 2.6, lenK: 2.4, propN: 7 },
+          // (the outboard's wash longer again, his note 5 Dec: fadeK 1.8, lenK 1.5 before)
           // (more white in her middle, his note 30 Nov: render/gl/wakemap.js)
           name: "20 ft center console",
           short: "the center console",
@@ -294,6 +297,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         // bottom half of the lever (at) to 12 knots evenly, for trolling, then up to 65 exponentially (data/boats.js leverKn / leverFor);
         // 6-10 knots take 17% of its travel, not the 6% they had (the sportfisher's are 14%)
         cat: {
+          wake: { washK: 1.6, fadeK: 2.4, lenK: 2.2 },
+          // (four outboards: the wash on far astern, his note 5 Dec)
           name: "42 ft center console",
           short: "the 42-footer",
           ft: 42,
@@ -571,6 +576,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       teaserMinPx: 11,
       teaserAftMinPx: 26,
       // the teaser's own floors: it kept its size when the lures grew for their detail (20 Nov)
+      lureFx: { grainPx: 2, bubbles: 0.7, spray: 0.7, foam: 0.7 },
+      // (the lures' splash and bubbles finer and a little less: his pick, 5 Dec — render/lure-water.js)
       lureSwimGain: 1.2,
       // the swim across the line is drawn a little larger, or a 25 cm shimmy is a pixel (2.0 jumped too much)
       // The camera follows the boat rather than being bolted to it. A heading
@@ -2807,9 +2814,17 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       // the transverse crests across the wake: off — he wants only the arms
       // (his note, 28 Nov: 'work a bit still on the boat wake'): the arms a lace — armK of their old strength, armGap of their stamps left out;
       // the wash astern a: its strength at the stern, fadeM: how it thins behind her, m: gone by (render/gl/wakemap.js)
-      armK: 0.7,
-      armGap: 0.3,
-      wash: { a: 0.05, fadeM: 26, m: 70 },
+      armK: 0.4,
+      armGap: 0.55,
+      wash: { a: 0.7, fadeM: 30, m: 80, side: 0.3, rK: 0.8, join: 4 },
+      // (his picks, 5 Dec, from the looks on the phone and a photo of a boat from above: 'F with the shorter lure trails; the white water in
+      // the middle runs a bit back, not just behind the boat, and longer for outboards'): the white a little finer and broken into lace,
+      // the lures' bubble trails half as long, the arms' edge in steps (render/gl/wakemap.js), the wash straight astern narrower and on
+      // 30 m before it thins, one band filled in between the track's points (each outboard boat longer again: CFG.boat.classes.<kind>.wake)
+      lace: 0.8,
+      sizeK: 0.8,
+      lureSmoke: { life: 1.8, k: 0.9, r: 0.75 },
+      steps: { angle: 35, spaceK: 0.5, lenK: 0.6, a: 0.12 },
       bowFeather: 0.28,
       // the thin feather of white off the stem (30 Oct: the old round lobes are gone, a little is back)
       backWash: 0.5,
@@ -31346,7 +31361,7 @@ A cup face: more marlin and dorado.`,
   function drawLureFx(g, cam, ln, layer) {
     const S5 = FX.get(ln);
     if (!S5 || !S5.p.length) return;
-    const G3 = Math.max(1, (CFG.water.pixel || 1) / screenDpr()), m = cam.pxPerM;
+    const G3 = Math.max(1 / screenDpr(), (CFG.view.lureFx?.grainPx ?? Math.max(screenDpr(), CFG.water.pixel || 1)) / screenDpr()), m = cam.pxPerM;
     const dot4 = (x, y, n, col2) => {
       g.fillStyle = col2;
       g.fillRect(Math.round(x / G3) * G3, Math.round(y / G3) * G3, G3 * n, G3 * n);
@@ -65868,6 +65883,7 @@ uniform float uGlintDensity;// fraction of cells carrying a glint
 uniform sampler2D uWake;      // R foam, G churn, B hull shadow
 uniform vec2  uWakeCentre;
 uniform float uWakeExtent;
+uniform float uWakeLace;
 uniform sampler2D uWorld;     // R depth (log), G temperature, B green, A the water close in (0.5 as ever; sim/clarity.js)
 uniform vec2  uWorldSize;     // metres
 uniform float uWorldOn;
@@ -66760,7 +66776,9 @@ void main() {
   // is broken up by the same texture as the whitecaps so it belongs to the sea
   col += uLit * 0.025 * wk.g;
   col *= 1.0 - wk.b * 0.42;
-  float wfoam = smoothstep(0.12, 0.85, wk.r * (0.45 + 1.05 * tex));
+  float wtex = tex;
+  if (uWakeLace > 0.0 && wk.r > 0.01) wtex = mix(tex, fbm(world * 2.3 + vec2(uTime * 0.35, -uTime * 0.2)), 0.65 * uWakeLace);
+  float wfoam = smoothstep(mix(0.12, 0.32, uWakeLace), mix(0.85, 0.6, uWakeLace), wk.r * (0.45 + 1.05 * wtex));
   col = mix(col, uFoam, clamp(foam + wfoam, 0.0, 1.0));
 
   col *= 0.86;                                                      // a notch darker
@@ -67584,6 +67602,7 @@ void main() {
     "uWake",
     "uWakeCentre",
     "uWakeExtent",
+    "uWakeLace",
     "uWorld",
     "uWorldSize",
     "uWorldOn",
@@ -67881,6 +67900,7 @@ void main() {
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, wake.canvas);
           gl.uniform2f(loc.uWakeCentre, wake.centre.x, wake.centre.y);
           gl.uniform1f(loc.uWakeExtent, wake.extent);
+          gl.uniform1f(loc.uWakeLace, CFG.wake.lace ?? 0);
         } else {
           gl.uniform1f(loc.uWakeExtent, 1e9);
         }
@@ -68004,6 +68024,10 @@ void main() {
     let covWant = null;
     const cover = { canvas: cov, ctx: cg, px: CPX, scale: covScale, centre: centre2, used: false };
     function stamp3(sp, wx2, wy, radiusM, alpha) {
+      if (sp === FOAM) {
+        alpha *= CFG.wake.foamK ?? 1;
+        radiusM *= CFG.wake.sizeK ?? 1;
+      }
       const x = (wx2 - centre2.x) * scale + px / 2;
       const y = (wy - centre2.y) * scale + px / 2;
       const d = radiusM * scale * 2;
@@ -68077,9 +68101,14 @@ void main() {
             {
               const WC = CFG.wake.wash ?? {}, BW = CFG.boat?.classes?.[b2.kind]?.wake ?? {}, wm = (WC.m ?? 70) * SZ * (BW.lenK ?? 1);
               if (behind[i] < wm && (WC.a ?? 0.045) > 0) {
-                const h2 = hash2(i, 11) / 4294967296, h3 = hash2(i, 17) / 4294967296, side2 = (h2 - 0.5) * spread * 0.5;
-                const ax0 = Math.cos(p.hdg ?? hd), ay0 = Math.sin(p.hdg ?? hd), rr2 = Math.max(BW.washMinM ?? 0, spread * (0.35 + 0.35 * h3));
-                stamp3(FOAM, p.x + ax0 * side2, p.y + ay0 * side2, rr2, (WC.a ?? 0.045) * (BW.washK ?? 1) * fade2 * dr * Math.exp(-behind[i] / ((WC.fadeM ?? 26) * SZ * (BW.fadeK ?? 1))) * (0.45 + 0.9 * h2));
+                const h2 = hash2(i, 11) / 4294967296, h3 = hash2(i, 17) / 4294967296, side2 = (h2 - 0.5) * spread * (WC.side ?? 0.5);
+                const ax0 = Math.cos(p.hdg ?? hd), ay0 = Math.sin(p.hdg ?? hd), rr2 = Math.max(BW.washMinM ?? 0, spread * (0.35 + 0.35 * h3)) * (WC.rK ?? 1);
+                const wa = (WC.a ?? 0.045) * (BW.washK ?? 1) * fade2 * dr * Math.exp(-behind[i] / ((WC.fadeM ?? 26) * SZ * (BW.fadeK ?? 1))) * (0.45 + 0.9 * h2);
+                const q = w[i + 1], nj = q ? WC.join ?? 1 : 1;
+                for (let j = 0; j < nj; j++) {
+                  const u = j / nj, hj = j ? hash2(i * 13 + j, 23) / 4294967296 : 0.5, sj = j ? (hj - 0.5) * spread * (WC.side ?? 0.5) : side2;
+                  stamp3(FOAM, p.x + (q ? (q.x - p.x) * u : 0) + ax0 * sj, p.y + (q ? (q.y - p.y) * u : 0) + ay0 * sj, rr2 * (j ? 0.8 + 0.4 * hj : 1), wa * (j ? 0.75 + 0.5 * hj : 1));
+                }
               }
             }
             const arm = behind[i] * KELVIN2;
@@ -68093,7 +68122,7 @@ void main() {
                 const off3 = arm - line3 * 1.6;
                 if (off3 < 1.5) break;
                 const r = 1 - line3 * 0.15;
-                const a = (0.07 - line3 * 0.02) * fade2 * dr * breathe * reach * (0.4 + 0.6 * SZ) * (CFG.wake.armK ?? 1);
+                const a = (0.07 - line3 * 0.02) * fade2 * dr * breathe * reach * (0.4 + 0.6 * SZ) * (CFG.wake.armK ?? 1) * (CFG.wake.steps ? CFG.wake.steps.armK ?? 0.35 : 1);
                 for (let k = -1; k <= 1; k++) {
                   const ox = tx * k * 1.2, oy = ty * k * 1.2, u1 = hash2(i * 3 + k + 2, line3 * 2 + 1) / 4294967296, u2 = hash2(i * 3 + k + 2, line3 * 2 + 2) / 4294967296, gap = CFG.wake.armGap ?? 0;
                   if (u1 >= gap) stamp3(FOAM, p.x + ax * off3 + ox, p.y + ay * off3 + oy, r * (0.8 + 0.4 * u2), a * (0.5 + u1));
@@ -68164,6 +68193,39 @@ void main() {
                 r,
                 a0 * fade2 * drive * push * br * (0.6 + 0.4 * (1 - Math.abs(s)))
               );
+            }
+          }
+        }
+        const ST = CFG.wake.steps;
+        if (ST && w.length > 2 && spd > 1 && !aloft) {
+          const v = spd * 0.5144, lam = Math.max(ST.minM ?? 3.5, (ST.spaceK ?? 0.5) * 6.2832 * v * v / 9.81);
+          const bh = new Float64Array(w.length);
+          for (let i = w.length - 2; i >= 0; i--) bh[i] = bh[i + 1] + Math.hypot(w[i + 1].x - w[i].x, w[i + 1].y - w[i].y);
+          const t02 = Math.hypot(view4.x - w[w.length - 1].x, view4.y - w[w.length - 1].y);
+          const at3 = (d) => {
+            for (let i = w.length - 2; i >= 0; i--) if (bh[i] >= d) {
+              const t = (d - bh[i + 1]) / Math.max(1e-6, bh[i] - bh[i + 1]);
+              return { x: w[i + 1].x + (w[i].x - w[i + 1].x) * t, y: w[i + 1].y + (w[i].y - w[i + 1].y) * t, hdg: w[i].hdg ?? hd, age: (state.t - (w[i].t ?? state.t)) / CFG.wake.life };
+            }
+            return null;
+          };
+          const th = (ST.angle ?? 35) * Math.PI / 180, cs = Math.cos(th), sn = Math.sin(th), reachM = (ST.reachM ?? 55) * SZ, start = boatM.len * 0.47 - t02;
+          for (let k = 1; k < 40; k++) {
+            const d = start + k * lam, dist = d + t02;
+            if (dist > reachM) break;
+            const P6 = d > 0 ? at3(d) : null;
+            if (!P6) break;
+            const off3 = dist * KELVIN2;
+            if (off3 < 1.5) continue;
+            const ax = Math.cos(P6.hdg), ay = Math.sin(P6.hdg), gx = Math.sin(P6.hdg), gy = -Math.cos(P6.hdg);
+            const left = 1 - dist / reachM, len = (ST.lenK ?? 0.6) * lam * (0.6 + 0.4 * left);
+            const a0 = (ST.a ?? 0.12) * Math.pow(Math.max(0, 1 - P6.age), 2) * drive * Math.sqrt(left) * (0.4 + 0.6 * SZ);
+            for (const sd of [-1, 1]) {
+              const h = hash2(k * 7 + (sd > 0 ? 3 : 0), 29) / 4294967296;
+              for (let u = 0; u <= len; u += 0.5) {
+                const q = u / len, cx = P6.x + ax * sd * off3, cy = P6.y + ay * sd * off3;
+                stamp3(FOAM, cx - ax * sd * sn * u + gx * cs * u, cy - ay * sd * sn * u + gy * cs * u, (ST.r ?? 0.7) * (1 - 0.4 * q) * Math.sqrt(SZ), a0 * (1 - q * q) * (0.7 + 0.6 * h));
+              }
             }
           }
         }
@@ -68251,13 +68313,13 @@ void main() {
             if (since < 0.45 && (ln.pop ?? 0) > 0) stamp3(FOAM, ln.x, ln.y, 0.4 + ln.pop * 0.6, ln.pop * 0.45 * (1 - since / 0.45));
             if ((ln.push ?? 0) > 0.2 && (ln.lureDepth ?? 0) < 0.3) stamp3(CHURN, ln.x + bf * 0.5, ln.y + bfy * 0.5, 0.4 + ln.push * 0.4, ln.push * 0.3 * ln.load);
           }
-          const n = ln.trail.length;
+          const n = ln.trail.length, LS = CFG.wake.lureSmoke ?? {}, life = LS.life ?? 3.5;
           for (let k = 0; k < n; k++) {
             const p = ln.trail[k], age = state.t - p.t;
-            if (age > 3.5) continue;
+            if (age > life) continue;
             {
               const sm6 = p.smoke ?? 0.5;
-              if (sm6 > 0.06) stamp3(FOAM, p.x, p.y, 0.2 + age * 0.14 + sm6 * 0.1, (0.01 + 0.13 * sm6) * (1 - age / 3.5) * ln.load);
+              if (sm6 > 0.06) stamp3(FOAM, p.x, p.y, (0.2 + age * 0.14 + sm6 * 0.1) * (LS.r ?? 1), (0.01 + 0.13 * sm6) * (1 - age / life) * ln.load * (LS.k ?? 1));
             }
           }
         }
