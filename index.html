@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("cd90a32") : "dev";
+  var BUILD = true ? String("edda03f") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -40232,22 +40232,18 @@ A cup face: more marlin and dorado.`,
       return [...this.active.values()].includes("reel") || this.keys.has(" ");
     }
     /** The drag lever: dragSteps positions from free spool (0) to full (1); strike is a mark on the way. */
-    /** A stop at strike (his note, 5 Dec: 'a little click and stop at the strike drag, so pushing it up it stops there'): a slide
-     *  begun under strike holds there with a knock until the finger goes on past it another strikeStopPx; then it moves again. */
+    /** A stop at strike (his notes, 5 Dec: 'a little click and stop at the strike drag, so pushing it up it stops there'; then 'way stronger,
+     *  a hard stop: to go past it the lever already has to be at strike, if not you just get stopped there'): a slide begun under strike
+     *  stops there with a knock, however far the finger goes on; only a new slide from strike or above goes on toward full. */
     static strikeStop(H8, v, y) {
       const N2 = CFG.fight.dragSteps ?? 40, s = Math.round((CFG.fight.strikeDrag ?? 0.5) * N2) / N2;
-      if (H8?.past) return v >= s + H8.shift ? s + (v - s - H8.shift) * (1 - s) / Math.max(1e-6, 1 - s - H8.shift) : Math.min(v, s);
       if (!H8 || !(H8.d0 < s - 1e-6) || v <= s) {
-        if (H8 && v < s && H8.atY != null) H8.atY = null;
+        if (H8 && v < s) H8.atY = null;
         return v;
       }
       if (H8.atY == null) {
         H8.atY = y;
         knock();
-      }
-      if (H8.atY - y > (CFG.view.strikeStopPx ?? 34)) {
-        H8.past = true;
-        H8.shift = v - s;
       }
       return s;
     }
