@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("9aeddf2") : "dev";
+  var BUILD = true ? String("acce733") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -40086,7 +40086,7 @@ A cup face: more marlin and dorado.`,
         this.gearRect.x = r.x + r.w + 8;
       }
       {
-        const bw = 46, bh = 36, gap = 6, rx0 = this.gearRect.x + this.gearRect.w + 12, ry = CB - bh;
+        const bw = 46, bh = 36, gap = 4, rx0 = this.gearRect.x + this.gearRect.w + 12, ry = CB - bh;
         ROD_ORDER.forEach((k, p) => {
           Object.assign(this.rodRects[k], { x: rx0 + p * (bw + gap), y: ry, w: bw, h: bh });
           this.rodRects[k].base = this.rodRects[k].x;
@@ -40099,7 +40099,7 @@ A cup face: more marlin and dorado.`,
       this.optRect.x += odx;
       this.optRect.y += ody;
       const wd = this.rudderRect.w;
-      Object.assign(this.rudderRect, { x: CR - wd - 14, y: CB - wd - 12 });
+      Object.assign(this.rudderRect, { x: CR - wd - 42, y: CB - wd - 24 });
       const drive = !!CFG.world?.drivePage && hasSonar(this._full?.boat) && !this.panelHidden;
       this._cornerDrive = drive;
       let D2 = null;
