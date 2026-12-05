@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("c793036") : "dev";
+  var BUILD = true ? String("708a73c") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -484,6 +484,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       biteZoom: 8.5,
       zoomTau: 1.4,
       fightMinZoom: 1.3,
+      tensionBar: { phoneW: 0.56, deskW: 0.5, maxW: 640, h: 18 },
+      /* (the fight's tension bar: this share of the screen's width, centred, this tall — was the full width, 26 px; his note, 5 Dec) */
       fightPhoneReelInPx: 27,
       /* (a phone in a fight: the spool and her depth this much nearer the island than the edge's pad, a little room left beside it — his note, 5 Dec) */
       phoneFightMinZoom: 0.9,
@@ -42223,7 +42225,9 @@ A cup face: more marlin and dorado.`,
     g.font = type(11);
     g.fillText(`${Math.floor(secs / 60)}:${String(Math.floor(secs % 60)).padStart(2, "0")}`, tx0 + tw0 + 10, ty0);
     g.letterSpacing = "0px";
-    const gx = P6 ? 22 - (I.l || 0) : pad, gy = P6 ? 24 - (I.t || 0) : pad + 46, gw2 = P6 ? W5 + (I.l || 0) + (I.r || 0) - 44 : W5 - pad * 2 - tw - 28, gh2 = 26;
+    const TB = CFG.view.tensionBar ?? {}, SW = W5 + (P6 ? (I.l || 0) + (I.r || 0) : 0);
+    const gw2 = Math.round(Math.min(TB.maxW ?? 640, SW * (P6 ? TB.phoneW ?? 0.56 : TB.deskW ?? 0.5))), gx = Math.round(SW / 2 - (P6 ? I.l || 0 : 0) - gw2 / 2);
+    const gy = P6 ? 24 - (I.t || 0) : pad + 46, gh2 = TB.h ?? 18;
     HUD.fighthead = { x: pad, y: ty0 - 14, w: gw2, h: 20 };
     HUD.tension = { x: gx, y: gy - 18, w: gw2, h: gh2 + 38 };
     const dragSet = dragTension(ln.drag, F2.dragCap, F2.dragFloor, F2.spin), drag = F2.dragNow ?? dragSet, windCap = F2.markT ?? Math.min(C7.reelMax, dragSet * (C7.windFrac ?? 1) * (gearOf(state.bite).power ?? 1) * (F2.reelPower ?? 1)) * (C7.windMark ?? 0.85);
@@ -42298,7 +42302,7 @@ A cup face: more marlin and dorado.`,
       g.letterSpacing = "0px";
       g.shadowColor = "rgba(0,0,0,0.75)";
       g.shadowBlur = 6;
-      g.fillText(bowed ? "She's up \u2014 bowed to her" : "She's up \u2014 rod down! Bow!", gx + 12, gy + 24);
+      g.fillText(bowed ? "She's up \u2014 bowed to her" : "She's up \u2014 rod down! Bow!", gx + 12, gy + gh2 / 2 + 5);
       g.letterSpacing = "0px";
       g.shadowBlur = 0;
     } else if ((F2.downT ?? 0) > (C7.rodDownGrace ?? 3.5) - 1.2) {
@@ -42309,7 +42313,7 @@ A cup face: more marlin and dorado.`,
       g.letterSpacing = "0px";
       g.shadowColor = "rgba(0,0,0,0.75)";
       g.shadowBlur = 6;
-      g.fillText(late ? "Rod up! no cushion \u2014 the hook is working" : "Rod down \u2014 lift it", gx + 12, gy + 24);
+      g.fillText(late ? "Rod up! no cushion \u2014 the hook is working" : "Rod down \u2014 lift it", gx + 12, gy + gh2 / 2 + 5);
       g.letterSpacing = "0px";
       g.shadowBlur = 0;
     } else if (F2.slack > C7.slackOk) {
@@ -42318,7 +42322,7 @@ A cup face: more marlin and dorado.`,
       g.font = type(12 + Math.min(6, late * 3));
       g.textAlign = "left";
       g.letterSpacing = "0px";
-      g.fillText(late > 0 ? "Slack \u2014 wind! lift!" : "Slack \u2014 wind!", gx + 12, gy + 24);
+      g.fillText(late > 0 ? "Slack \u2014 wind! lift!" : "Slack \u2014 wind!", gx + 12, gy + gh2 / 2 + 5);
       g.letterSpacing = "0px";
     }
     if (F2.under?.near && !F2.under.clear) {
@@ -42329,7 +42333,7 @@ A cup face: more marlin and dorado.`,
       g.letterSpacing = "0px";
       g.shadowColor = "rgba(0,0,0,0.75)";
       g.shadowBlur = 6;
-      g.fillText(up2 ? "Under the boat \u2014 tip down! It's on the hull" : "Under the boat \u2014 tip down, ease the drag", gx + gw2 - 12, gy + 24);
+      g.fillText(up2 ? "Under the boat \u2014 tip down! It's on the hull" : "Under the boat \u2014 tip down, ease the drag", gx + gw2 - 12, gy + gh2 / 2 + 5);
       g.letterSpacing = "0px";
       g.textAlign = "left";
       g.shadowBlur = 0;
@@ -42345,7 +42349,7 @@ A cup face: more marlin and dorado.`,
       g.letterSpacing = "0px";
     }
     const ly = P6 ? ty0 + 50 : gy + gh2 + 48;
-    const lx = P6 ? pad - (CFG.view.fightPhoneReelInPx ?? 27) : gx;
+    const lx = P6 ? pad - (CFG.view.fightPhoneReelInPx ?? 27) : pad;
     HUD.lineout = { x: lx, y: ly - 36, w: 190, h: 54 };
     HUD.rod = { x: lx + 244, y: ly - 54, w: 200, h: 70 };
     HUD.captain = { x: lx, y: ly + 34, w: 240, h: 14 };
