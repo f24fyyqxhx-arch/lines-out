@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("8213433") : "dev";
+  var BUILD = true ? String("5c1f135") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -13755,8 +13755,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     f.spd = Math.max(0.1, f.spd);
     const glideWant = dv < -0.25 ? 1 : 0;
     f.glide += (glideWant - f.glide) * (1 - Math.exp(-3 * dt));
-    const work = clamp(0.45 + f.spd / 6 + Math.max(0, effort) * 0.5, 0, 1.3);
-    const ampWant = (0.075 + 0.075 * work) * (1 - 0.75 * f.glide);
+    const work2 = clamp(0.45 + f.spd / 6 + Math.max(0, effort) * 0.5, 0, 1.3);
+    const ampWant = (0.075 + 0.075 * work2) * (1 - 0.75 * f.glide);
     f.amp += (ampWant - f.amp) * (1 - Math.exp(-4 * dt));
     const freq = clamp(1 * f.spd / L2, 0.35, 3) * (1 - 0.55 * f.glide);
     f.ph += 6.2832 * freq * dt;
@@ -22595,7 +22595,7 @@ A cup face: more marlin and dorado.`,
       F2.firstTire = F2.firstSmallK != null ? 1 - (1 - (FR.tire ?? 0.4)) * wgt : 1;
     }
     const powerNow = F2.power * F2.firstK;
-    const work = Math.max(0, peak - (F2.leanAdd ?? 0));
+    const work2 = Math.max(0, peak - (F2.leanAdd ?? 0));
     const leanHold = F2.leanTuna > 0 ? 1 - (C7.tunaCircle?.hold ?? 0.85) * clamp(F2.leanTuna / Math.max(0.05, F2.dragNow ?? 0.5), 0, 1) : 1;
     const sideNow = !!F2.sideOn && F2.runs >= (F2.sideOn.from ?? 1) && F2.phase !== "run" && F2.phase !== "charge" && F2.phase !== "jump" && F2.energy > (F2.sideOn.until ?? 0.2);
     F2.sideNow = sideNow;
@@ -22604,10 +22604,10 @@ A cup face: more marlin and dorado.`,
       say4(state, "She's turned side-on \u2014 keep the pressure on her, short pumps");
     }
     const sideHold = sideNow ? 1 - (F2.sideOn.hold ?? 0.6) * (0.45 + 0.55 * F2.energy) : 1;
-    const pull = work * leanHold * sideHold * C7.pullK / powerNow * (C7.pullRes + (1 - C7.pullRes) * 1.7 * spent) * F2.pressK * (F2.rodLift ?? 1) * Math.pow(F2.liftFit ?? 1, CFG.tackle?.liftTirePow ?? 0.3) * (1 - (C7.stretchLift ?? 0.12) * (F2.lineStretch ?? 0));
+    const pull = work2 * leanHold * sideHold * C7.pullK / powerNow * (C7.pullRes + (1 - C7.pullRes) * 1.7 * spent) * F2.pressK * (F2.rodLift ?? 1) * Math.pow(F2.liftFit ?? 1, CFG.tackle?.liftTirePow ?? 0.3) * (1 - (C7.stretchLift ?? 0.12) * (F2.lineStretch ?? 0));
     bring(pull * dt);
     const effort = ({ run: 1, jump: 1.5, sound: 0.6, hold: 0.2, tired: 0.05, circle: 0.25 }[F2.phase] ?? 0.3) * (F2.phase === "run" ? F2.runDrain ?? 1 : 1);
-    const over2 = Math.max(0, work / (powerNow * (1 - (C7.bigTire ?? 0) * (F2.big ?? 0))) - (C7.drainT0 ?? 0.25));
+    const over2 = Math.max(0, work2 / (powerNow * (1 - (C7.bigTire ?? 0) * (F2.big ?? 0))) - (C7.drainT0 ?? 0.25));
     const lineWork = (C7.lineTire ?? 3e-3) * clamp(F2.L / (C7.lineTireM ?? 600), 0, 1.5) * clamp(Math.max(0, F2.vAway ?? 0) + Math.abs(F2.vAcross ?? 0), 0, 6) / 4;
     const resting = peak < 0.08 && F2.phase !== "sound" && f.depth < (C7.recoverDepth ?? 10);
     F2.energy = clamp(F2.energy - (Math.pow(over2, C7.drainPow ?? 2) * C7.drainT * F2.pressK * (F2.castPressK ?? (F2.castPressK = 1 - (1 - (F2.cast ? C7.castPressK ?? 1 : C7.bigPress?.[f.species] ?? 1)) * clamp((kgAt(f.species, f.sizeM) - 40) / 60, 0, 1))) + effort * C7.drainSwim / ((F2.powerAbs ?? F2.power) * F2.firstK) + lineWork + (C7.hookedDrain ?? 0) * (1 + (C7.bigDrain ?? 0) * Math.pow(F2.big ?? 0, 2))) * (F2.firstTire ?? 1) * (sideNow ? F2.sideOn.tire ?? 1 : 1) / F2.endurance * dt + (resting ? C7.recover * dt : 0), 0, 1);
@@ -28019,6 +28019,11 @@ A cup face: more marlin and dorado.`,
     const size = Math.ceil(L2 * k * 2.3 / pix) + 2;
     if (off.width !== size) off.width = off.height = size;
     const x = Math.round((pose.x - size * pix / 2) / pix) * pix, y = Math.round((pose.y - size * pix / 2) / pix) * pix;
+    PIX_KEEP.keyNow = `${size}|${pix}|${Math.round(pose.yaw * 100)}|${matte ? 1 : 0}|${GLOSS}|${g.canvas?.width ?? 0}x${g.canvas?.height ?? 0}`;
+    if (pixKept(g, state, x, y, PIX_KEEP.keyNow)) {
+      marks = null;
+      return;
+    }
     let sx0 = 0, sy0 = 0, sx1 = size, sy1 = size;
     {
       const inv = g.getTransform().inverse(), cw = g.canvas?.width ?? 0, ch = g.canvas?.height ?? 0;
@@ -28049,12 +28054,48 @@ A cup face: more marlin and dorado.`,
     }
     if (sw > 0 && sh > 0) {
       quantise(og, sx0, sy0, sw, sh, matte ? CFG.view.jigBoatPoster ?? 20 : CFG.water.poster || 14, matte);
-      g.save();
-      g.imageSmoothingEnabled = false;
-      g.drawImage(off, sx0, sy0, sw, sh, x + sx0 * pix, y + sy0 * pix, sw * pix, sh * pix);
-      g.restore();
+      if (PIX_KEEP.on) {
+        const K6 = PIX_KEEP;
+        if (K6.c.width < sw || K6.c.height < sh) {
+          K6.c.width = Math.max(K6.c.width, sw);
+          K6.c.height = Math.max(K6.c.height, sh);
+        }
+        K6.g.clearRect(0, 0, sw, sh);
+        K6.g.drawImage(off, sx0, sy0, sw, sh, 0, 0, sw, sh);
+        Object.assign(K6, { t: state?.t ?? 0, key: PIX_KEEP.keyNow, x, y, sx0, sy0, sw, sh, pix });
+        g.save();
+        g.imageSmoothingEnabled = false;
+        g.drawImage(K6.c, 0, 0, sw, sh, x + sx0 * pix, y + sy0 * pix, sw * pix, sh * pix);
+        g.restore();
+      } else {
+        g.save();
+        g.imageSmoothingEnabled = false;
+        g.drawImage(off, sx0, sy0, sw, sh, x + sx0 * pix, y + sy0 * pix, sw * pix, sh * pix);
+        g.restore();
+      }
     }
     publish((p) => ({ x: x + p.x * pix, y: y + p.y * pix }), state);
+    if (PIX_KEEP.on) PIX_KEEP.pts = { ...vesselAnchors.pts };
+  }
+  var PIX_KEEP = { on: false, keyNow: "", c: typeof document !== "undefined" ? document.createElement("canvas") : null, g: null, t: -1, key: "" };
+  PIX_KEEP.g = PIX_KEEP.c?.getContext("2d") ?? null;
+  var PIX_FPS = 30;
+  function pixKept(g, state, x, y, key) {
+    const K5 = PIX_KEEP;
+    if (!K5.on || K5.key !== key || !K5.sw) return false;
+    const t = state?.t ?? 0;
+    if (t < K5.t || t - K5.t >= 1 / PIX_FPS - 1e-6) return false;
+    const dx = x - K5.x, dy = y - K5.y;
+    if (Math.abs(dx) > K5.pix * 1.5 || Math.abs(dy) > K5.pix * 1.5) return false;
+    g.save();
+    g.imageSmoothingEnabled = false;
+    g.drawImage(K5.c, 0, 0, K5.sw, K5.sh, x + K5.sx0 * K5.pix, y + K5.sy0 * K5.pix, K5.sw * K5.pix, K5.sh * K5.pix);
+    g.restore();
+    const pts = {};
+    for (const [k, p] of Object.entries(K5.pts ?? {})) pts[k] = { x: p.x + dx, y: p.y + dy };
+    vesselAnchors.pts = pts;
+    vesselAnchors.stamp = state?.t ?? null;
+    return true;
   }
   function publish(toScreen, state) {
     const pts = {};
@@ -30247,6 +30288,10 @@ A cup face: more marlin and dorado.`,
   }
   function drawVesselPicture(g, cam, id, state, sp, yaw, look, key = "", every = REPAINT_S) {
     const T2 = g.getTransform(), dpr = Math.hypot(T2.a, T2.b) || 1, L2 = lenPx(cam, state, look), b = state.boat ?? {};
+    if (L2 * 2.4 * dpr > 2400) {
+      drawVessel(g, cam, state, { x: sp.x, y: sp.y, yaw }, look);
+      return;
+    }
     const k = `${key}|${dpr}|${L2.toFixed(1)}|${boatOf(b).id}|${b.rigOut ?? 0}|${b.spd > 14 ? 2 : b.spd > 3 ? 1 : 0}|${state.hooked?.fishId ?? state.fight?.fishId ?? ""}`;
     let e = PICS.get(id);
     if (!e || e.k !== k || Math.abs((state.t ?? 0) - e.t) >= every - 1e-6) {
@@ -31003,9 +31048,9 @@ A cup face: more marlin and dorado.`,
       g.fill();
     }
     const feathers = !!D2.feathers, fanK = (D2.skirtFan ?? 1) * (OPEN[open5] ?? 1);
-    const SK = (look.skirt?.length ? look.skirt : [skirt, inner0]).slice(0, 3);
+    const SK2 = (look.skirt?.length ? look.skirt : [skirt, inner0]).slice(0, 3);
     const N2 = look.tuna ? 0 : feathers ? 6 : hair ? 9 : 8, wR = feathers ? 4.4 : hair ? 2.6 : 4;
-    const PAT = SK.length >= 3 ? [0, 1, 0, 2, 0, 1, 0, 2, 0] : SK.length === 2 ? [0, 1, 0, 0, 1, 0, 1, 0, 0] : [0, 0, 0, 0, 0, 0, 0, 0, 0];
+    const PAT = SK2.length >= 3 ? [0, 1, 0, 2, 0, 1, 0, 2, 0] : SK2.length === 2 ? [0, 1, 0, 0, 1, 0, 1, 0, 0] : [0, 0, 0, 0, 0, 0, 0, 0, 0];
     const lum = (h) => {
       const n = parseInt(h.slice(1), 16);
       return 0.3 * (n >> 16 & 255) + 0.59 * (n >> 8 & 255) + 0.11 * (n & 255);
@@ -31035,7 +31080,7 @@ A cup face: more marlin and dorado.`,
     const order = [...Array(N2).keys()].sort((p, q) => Math.abs(q - (N2 - 1) / 2) - Math.abs(p - (N2 - 1) / 2));
     const flashAt = /* @__PURE__ */ new Set([Math.floor(N2 * 0.3), Math.ceil(N2 * 0.7) - 1]);
     for (const k of order) {
-      const base = feathers || hair ? SK[k % SK.length] : SK[PAT[k] % SK.length], darkR = lum(base) < 60, side2 = shade2(base, darkR ? 1.9 : 0.72);
+      const base = feathers || hair ? SK2[k % SK2.length] : SK2[PAT[k] % SK2.length], darkR = lum(base) < 60, side2 = shade2(base, darkR ? 1.9 : 0.72);
       used.add(base);
       used.add(side2);
       g.fillStyle = darkR ? SEAM : OUT2;
@@ -31162,7 +31207,7 @@ A cup face: more marlin and dorado.`,
       g.fillStyle = pupil;
       g.fillRect(ex, sgn < 0 ? ey : ey + 1, bigEyes ? 2 : 1, 1);
     }
-    posterise(g, W5, H8, [...used, ...SK, rim, headHi, shadow2, panel, ...patch ? [patch] : [], HI3, "#141414", "#2B2F36", eyeCol, pupil, ...bait ? [bhBack, bhTail] : [], ...look.tuna ? look.skirt ?? [] : [], ...D2.dflap ? [D2.dflap.col ?? "#141414"] : []], OUT2);
+    posterise(g, W5, H8, [...used, ...SK2, rim, headHi, shadow2, panel, ...patch ? [patch] : [], HI3, "#141414", "#2B2F36", eyeCol, pupil, ...bait ? [bhBack, bhTail] : [], ...look.tuna ? look.skirt ?? [] : [], ...D2.dflap ? [D2.dflap.col ?? "#141414"] : []], OUT2);
     cache.set(key, c);
     return c;
   }
@@ -31301,12 +31346,14 @@ A cup face: more marlin and dorado.`,
       } else if (q.k === "foam") {
         const r = (q.r0 + (q.r1 - q.r0) * Math.sqrt(u)) * m, a = 0.75 * (1 - u), n = Math.ceil(r / G3);
         g.fillStyle = `rgba(240,248,251,${a.toFixed(2)})`;
+        g.beginPath();
         for (let cy = -n; cy <= n; cy++) for (let cx = -n; cx <= n; cx++) {
           const e = Math.hypot(cx * G3, cy * G3 / 0.8) / Math.max(1, r);
           if (e > 1) continue;
           const h = Math.abs(Math.sin((cx * 12.9898 + cy * 78.233 + (q.seed ?? 0) * 437.1) * 43758.5453)) % 1;
-          if (h < (e > 0.7 ? 0.7 : 0.18) * (1 - 0.6 * u)) g.fillRect(Math.round((p.x + cx * G3) / G3) * G3, Math.round((p.y + cy * G3) / G3) * G3, G3, G3);
+          if (h < (e > 0.7 ? 0.7 : 0.18) * (1 - 0.6 * u)) g.rect(Math.round((p.x + cx * G3) / G3) * G3, Math.round((p.y + cy * G3) / G3) * G3, G3, G3);
         }
+        g.fill();
       } else if (q.k === "wake") {
         dot4(p.x, p.y, 1, `rgba(242,249,252,${(0.55 * (1 - u)).toFixed(2)})`);
       }
@@ -31462,6 +31509,7 @@ A cup face: more marlin and dorado.`,
     tintCache.set(k, c);
     return c;
   }
+  var SKL = (k) => !!CFG.view.skip?.includes?.(k);
   function drawLure(g, x, y, ang, spec, { load: load7 = 0, t = 0, i = 0, skip = 0, scale = 1, under = 0, alpha = 1, body: body2 = false, depth = null, plain = false, fine = false, grainK = 1 } = {}) {
     if (!Number.isFinite(scale) || scale <= 0 || !Number.isFinite(x + y + ang)) return;
     if (!Number.isFinite(under)) under = 0;
@@ -31502,8 +31550,11 @@ A cup face: more marlin and dorado.`,
       if (fine) g.imageSmoothingQuality = "high";
       const gkey = `${spec.kind}:${spec.L.id}:${frame3}:${open5}:${spec.roll ?? 0}`;
       let img = fine ? sprite2 : atGrain(sprite2, gkey, dims.W * s, dims.H * s, UL ? UL.pix : null, grainK);
-      L2.fx?.(g, { s, load: load7, t, i, layer: "under", teaser: spec.kind === "teaser" });
-      if (UL && UL.tint > 0) {
+      if (!SKL("lureOwnFx")) L2.fx?.(g, { s, load: load7, t, i, layer: "under", teaser: spec.kind === "teaser" });
+      if (UL && UL.tint > 0 && SKL("lureStrips")) {
+        img = inWater(img, `${gkey}:${UL.pix}`, UL.tint);
+        g.drawImage(img, -dims.NOSE * s, -dims.H / 2 * s, dims.W * s, dims.H * s);
+      } else if (UL && UL.tint > 0) {
         img = inWater(img, `${gkey}:${UL.pix}`, UL.tint);
         const W5 = dims.W * s, H8 = dims.H * s, n = Math.max(4, Math.round(W5 / 3)), sw = img.width / n, dw = W5 / n;
         const headU = spec.kind === "bait" ? 0.32 : Math.min(0.6, (3 + Math.min(0.5, spec.L.headFrac ?? 0.26) * 80) / 84 + 0.02);
@@ -31512,7 +31563,7 @@ A cup face: more marlin and dorado.`,
           g.drawImage(img, k * sw, 0, sw + 0.5, img.height, -dims.NOSE * s + k * dw, -H8 / 2 + Math.sin(t * 7.5 + k * 0.9 + i * 1.7) * UL.wob * soft, dw + 0.5, H8);
         }
       } else g.drawImage(img, -dims.NOSE * s, -dims.H / 2 * s, dims.W * s, dims.H * s);
-      L2.fx?.(g, { s, load: load7, t, i, layer: "over", teaser: spec.kind === "teaser" });
+      if (!SKL("lureOwnFx")) L2.fx?.(g, { s, load: load7, t, i, layer: "over", teaser: spec.kind === "teaser" });
       g.restore();
       return;
     }
@@ -31673,6 +31724,7 @@ A cup face: more marlin and dorado.`,
     R4.up += (s.up - R4.up) * e;
     return { dx: R4.dx * R4.k, dy: R4.dy * R4.k, sc: 1 + T2.crestScale * R4.up * R4.k, dip: T2.troughDip * Math.max(0, -R4.up) * R4.k };
   }
+  var SK = (k) => !!CFG.view.skip?.includes?.(k);
   function drawSpread(g, cam, state, view3) {
     const sp = state.spread;
     if (!sp) return;
@@ -31744,7 +31796,8 @@ A cup face: more marlin and dorado.`,
       }
       const wetM = spec.kind === "teaser" ? 0 : (CFG.view.wetM ?? 3) + (CFG.view.wetPerM ?? 4) * Math.max(0, ln.lureDepth ?? 0), u1 = wetM > 0 ? Math.max(0, 1 - wetM / Math.max(0.1, dl)) : 1;
       const DVL = CFG.view.divers ?? {}, down2 = ln.hooked == null && !inMouth && !ln.bare && diverLine(state, i) ? smooth3(DVL.fadeFromM ?? 0.3, DVL.lineFullM ?? 2.5, Math.max(0, ln.lureDepth ?? 0)) * (1 - Math.min(1, Math.max(0, slackNow ?? 0))) : 0;
-      if (down2 > 0) strokeDiver(g, pts, u0, lineRgb, lineAl, dl, down2, u1);
+      if (SK("lines")) {
+      } else if (down2 > 0) strokeDiver(g, pts, u0, lineRgb, lineAl, dl, down2, u1);
       else strokeSplit(g, pts, u0, lineRgb, lineAl, u1);
       const ang = Math.atan2(b.y - a.y, b.x - a.x);
       const depth = Math.max(0, ln.lureDepth ?? 0);
@@ -31763,15 +31816,15 @@ A cup face: more marlin and dorado.`,
       if (fxOn || tzFx) {
         const wl = Math.hypot(ddx, ddy) || 1, TL = lureOfLine(ln), tzK = tzFx ? Math.min(2.2, Math.max(0.45, (TL?.spec?.skirtIn ? TL.spec.skirtIn * 2.54 : TL?.sizeCm ?? 40) / 40)) : 1;
         stepLureFx(ln, { t, x: lw.x, y: lw.y, bx: ddx / wl, by: ddy / wl, depth: ln.lureDepth ?? 0, load: tzFx ? Math.max(ln.load ?? 0, 0.6) : ln.load, kind: spec.kind, teaser: tzFx, A: TL?.action ?? {}, pop: ln.popT, sz: lureScale(cam, tzFx) * GLYPH_PX * tzK * (tzFx ? CFG.view.lureShrink?.teaser ?? 1 : lureShrinkOf(TL)) / Math.max(1e-3, cam.pxPerM) });
-        drawLureFx(g, cam, ln, "under");
+        SK("lureFx") || drawLureFx(g, cam, ln, "under");
       } else if (spec.kind !== "teaser" && gone < 0.5) lureAction(g, cam, ln, b, ang, depth, since, t, i);
       const under = Math.min(1, depth / 2 + (ride ? ride.dip : 0));
       const show = 1 - (1 - (DV.lureShow ?? 0)) * gone;
       if (show < 0.02) return;
       const UL = fxOn ? depth : null;
       const shrink = spec.kind === "teaser" ? CFG.view.lureShrink?.teaser ?? 1 : lureShrinkOf(lureOfLine(ln));
-      drawLure(g, b.x, b.y, ang + (ln.yaw ?? 0) + (ln.liveYaw ?? 0), rigOf(ln, i), { load: ln.load, t, i, skip: skip * (depth < 0.15 ? 1 : 0), grainK: shrink, scale: lureScale(cam, spec.kind === "teaser") * shrink * (ride ? ride.sc : 1) * (fxOn ? 1 - 0.14 * Math.min(1, depth / 1.4) : 1 - 0.3 * under), under, alpha: show, body: diverLine(state, i), depth: UL });
-      if (fxOn || tzFx) drawLureFx(g, cam, ln, "over");
+      if (!SK("lures")) drawLure(g, b.x, b.y, ang + (ln.yaw ?? 0) + (ln.liveYaw ?? 0), rigOf(ln, i), { load: ln.load, t, i, skip: skip * (depth < 0.15 ? 1 : 0), grainK: shrink, scale: lureScale(cam, spec.kind === "teaser") * shrink * (ride ? ride.sc : 1) * (fxOn ? 1 - 0.14 * Math.min(1, depth / 1.4) : 1 - 0.3 * under), under, alpha: show, body: diverLine(state, i), depth: UL });
+      if ((fxOn || tzFx) && !SK("lureFx")) drawLureFx(g, cam, ln, "over");
     });
   }
   var ropes = /* @__PURE__ */ new WeakMap();
@@ -34243,8 +34296,8 @@ A cup face: more marlin and dorado.`,
   var ATTACK = /* @__PURE__ */ new Set(["crash", "charge", "eat", "eating", "pop", "tap", "darts", "greyhound", "nip", "tbone", "blur", "chase", "rise", "wdrop", "tdeep", "tturn"]);
   var HITS = /* @__PURE__ */ new Set(["crash", "eat", "eating", "tap", "pop", "nip"]);
   var LOOKS = /* @__PURE__ */ new Set(["close", "tickle", "roll", "finning", "circle", "teased", "follow", "look", "shadow", "fallBack", "hunting", "comeback"]);
-  function strikeHeat(f, state, SK) {
-    const st = f.strike?.stage, aim = !SK || !st || f.gone ? 0 : ATTACK.has(st) ? 1 : st === "hooked" ? SK.hooked ?? 0.5 : LOOKS.has(st) ? SK.look ?? 0.45 : 0;
+  function strikeHeat(f, state, SK2) {
+    const st = f.strike?.stage, aim = !SK2 || !st || f.gone ? 0 : ATTACK.has(st) ? 1 : st === "hooked" ? SK2.hooked ?? 0.5 : LOOKS.has(st) ? SK2.look ?? 0.45 : 0;
     const t = state.t ?? 0, dt = Math.max(0, Math.min(0.2, t - (f._heatT ?? t)));
     f._heatT = t;
     const hit = HITS.has(st) || (f.strike?.strikes ?? 0) > (f._hits ?? 0);
@@ -34252,18 +34305,18 @@ A cup face: more marlin and dorado.`,
     f._hitOn = hit;
     f._hits = f.strike?.strikes ?? 0;
     f._heatAim = aim;
-    f._heat = (f._heat ?? 0) + (aim - (f._heat ?? 0)) * (1 - Math.exp(-dt / (SK?.tau ?? 0.35)));
-    return SK ? f._heat : 0;
+    f._heat = (f._heat ?? 0) + (aim - (f._heat ?? 0)) * (1 - Math.exp(-dt / (SK2?.tau ?? 0.35)));
+    return SK2 ? f._heat : 0;
   }
   var HIT_S = 1.1;
-  function hitAge(f, state, SK) {
+  function hitAge(f, state, SK2) {
     const age = (state.t ?? 0) - (f._hitT ?? -9);
-    return SK?.splash && age >= 0 && age <= HIT_S ? age / HIT_S : null;
+    return SK2?.splash && age >= 0 && age <= HIT_S ? age / HIT_S : null;
   }
   var SUCKS = /* @__PURE__ */ new Set(["snook", "tarpon", "corvina"]);
   var HEADOUT = /* @__PURE__ */ new Set(["jack"]);
-  function hitFoam(g, at3, L2, f, state, SK) {
-    const u = hitAge(f, state, SK);
+  function hitFoam(g, at3, L2, f, state, SK2) {
+    const u = hitAge(f, state, SK2);
     if (u == null || !at3) return;
     if (SUCKS.has(f.species) && u < 0.35) {
       const px2 = Math.max(2, Math.round(L2 / 28)), v = u / 0.35, r = L2 * 0.1 * (1 - v * 0.6);
@@ -34287,7 +34340,7 @@ A cup face: more marlin and dorado.`,
       }
       g.restore();
     }
-    const px = Math.max(2, Math.round(L2 / 28)), a = Math.min(1, (1 - u) * 1.05 * SK.splash), R4 = L2 * (0.3 + 0.68 * u), seed4 = (f.id ?? 1) * 3.71;
+    const px = Math.max(2, Math.round(L2 / 28)), a = Math.min(1, (1 - u) * 1.05 * SK2.splash), R4 = L2 * (0.3 + 0.68 * u), seed4 = (f.id ?? 1) * 3.71;
     g.save();
     g.fillStyle = `rgba(236,246,250,${a.toFixed(2)})`;
     for (let k = 0; k < 74; k++) {
@@ -34298,10 +34351,10 @@ A cup face: more marlin and dorado.`,
     }
     g.restore();
   }
-  function hitSpray(g, at3, L2, f, state, SK) {
-    const u = hitAge(f, state, SK);
+  function hitSpray(g, at3, L2, f, state, SK2) {
+    const u = hitAge(f, state, SK2);
     if (u == null || !at3 || u > 0.6) return;
-    const v = u / 0.6, px = Math.max(2, Math.round(L2 / 34)), a = (1 - v) * SK.splash * (SUCKS.has(f.species) ? 0.3 : 1), seed4 = (f.id ?? 1) * 9.17;
+    const v = u / 0.6, px = Math.max(2, Math.round(L2 / 34)), a = (1 - v) * SK2.splash * (SUCKS.has(f.species) ? 0.3 : 1), seed4 = (f.id ?? 1) * 9.17;
     g.save();
     g.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`;
     for (let k = 0; k < 30; k++) {
@@ -35035,12 +35088,12 @@ A cup face: more marlin and dorado.`,
       }, oa.colours);
       return;
     }
-    const SK = CFG.view.strikeLook, heat = strikeHeat(f, state, SK), D2 = f.depth * (1 - (SK?.rise ?? 0) * heat);
-    const L2 = f.sizeM * hp * perspective(D2) * (1 + (SK?.size ?? 0) * heat);
+    const SK2 = CFG.view.strikeLook, heat = strikeHeat(f, state, SK2), D2 = f.depth * (1 - (SK2?.rise ?? 0) * heat);
+    const L2 = f.sizeM * hp * perspective(D2) * (1 + (SK2?.size ?? 0) * heat);
     const w = waterOn(D2, sea, L2);
-    if (SK && heat > 0) {
-      w.vis += (0.9 - w.vis) * (SK.clear ?? 0) * heat;
-      w.tint *= 1 - (SK.tint ?? 0) * heat;
+    if (SK2 && heat > 0) {
+      w.vis += (0.9 - w.vis) * (SK2.clear ?? 0) * heat;
+      w.tint *= 1 - (SK2.tint ?? 0) * heat;
     }
     const aw = f.awash ?? 0;
     if (aw > 0) {
@@ -35049,7 +35102,7 @@ A cup face: more marlin and dorado.`,
       w.shine += (0.6 - w.shine) * aw;
       if (aw > 0.5) w.pix = 1;
     }
-    const lit = f.lit * (litShows(f) ? 0.6 + (SK?.lit ?? 0) * heat - 0.15 * aw : 0);
+    const lit = f.lit * (litShows(f) ? 0.6 + (SK2?.lit ?? 0) * heat - 0.15 * aw : 0);
     const M4 = anatomyOf(f.species), nr = w.near ?? 0, NT = M4.near ?? {};
     if (nr > 0 && NT.vis) w.vis += (NT.vis - w.vis) * nr;
     const blind = glare(f, state, D2, heat);
@@ -35059,7 +35112,7 @@ A cup face: more marlin and dorado.`,
       w.pix = Math.max(w.pix, blind.pix);
     }
     const cols = tinted(M4.colours, sea, w.tint * (1 - (1 - (NT.tint ?? 1)) * nr), lit, nr, M4.glow ?? 1, M4.vivid ?? 0);
-    const o = { L: L2, ph: f.ph, amp: f.amp * (1 + (SK?.beat ?? 0) * heat), bend: f.bend * (1 + (SK?.bend ?? 0) * heat), roll: f.roll, lit, shine: w.shine, colours: cols, species: f.species, sailK: f.sailK ?? 1 };
+    const o = { L: L2, ph: f.ph, amp: f.amp * (1 + (SK2?.beat ?? 0) * heat), bend: f.bend * (1 + (SK2?.bend ?? 0) * heat), roll: f.roll, lit, shine: w.shine, colours: cols, species: f.species, sailK: f.sailK ?? 1 };
     const yaw = f.hdg - cam.hdg;
     const sw = swellAt(state.sea, state.t, f.x, f.y);
     const sp = cam.toScreen(f.x + sw.gx * f.depth * 1.8 + (blind?.ox ?? 0), f.y + sw.gy * f.depth * 1.8 + (blind?.oy ?? 0));
@@ -35068,7 +35121,7 @@ A cup face: more marlin and dorado.`,
       setMouth(f, state, c.x, c.y, -f.depth, m.ang + c.da);
     }
     drawShadow(g, cam, f, sea, blind, w, hp);
-    hitFoam(g, f.mouthScr ?? sp, L2, f, state, SK);
+    hitFoam(g, f.mouthScr ?? sp, L2, f, state, SK2);
     if (w.vis > 0.02) {
       if (sp.x > -L2 && sp.x < cam.W + L2 && sp.y > -L2 && sp.y < cam.H + L2) {
         if (w.pix <= 1) {
@@ -35113,7 +35166,7 @@ A cup face: more marlin and dorado.`,
           g.restore();
         }
       }
-      hitSpray(g, f.mouthScr ?? sp, L2, f, state, SK);
+      hitSpray(g, f.mouthScr ?? sp, L2, f, state, SK2);
     }
     coverByWake(g, cam, f);
     const depthPx = f.depth * hp;
@@ -38922,6 +38975,35 @@ A cup face: more marlin and dorado.`,
     band3(1, COL2.arch);
     if (Math.abs(u) < 0.4) band3(0.34, COL2.archLo);
   }
+  function layerOf2() {
+    const by = /* @__PURE__ */ new Map();
+    let cur = "#000";
+    const rect = (col2, x, y, w, h) => {
+      if (!(w > 0 && h > 0)) return;
+      let a = by.get(col2);
+      if (!a) {
+        a = [];
+        by.set(col2, a);
+      }
+      a.push(x, y, w, h);
+    };
+    return {
+      rect,
+      g: { set fillStyle(c) {
+        cur = c;
+      }, get fillStyle() {
+        return cur;
+      }, fillRect: (x, y, w, h) => rect(cur, x, y, w, h) },
+      fill(g) {
+        for (const [col2, a] of by) {
+          g.fillStyle = col2;
+          g.beginPath();
+          for (let k = 0; k < a.length; k += 4) g.rect(a[k], a[k + 1], a[k + 2], a[k + 3]);
+          g.fill();
+        }
+      }
+    };
+  }
   function drawEcho(g, at3, cols, nc, nr, R4, big = false, frac2 = 0, o = {}) {
     const { x: px, y: py, w: pw, h: ph } = at3;
     g.save();
@@ -38936,25 +39018,18 @@ A cup face: more marlin and dorado.`,
     g.rect(px, py, pw, ph);
     g.clip();
     const bigs = [], rockF = [];
+    const L1 = layerOf2(), L2 = layerOf2(), L3 = layerOf2(), L4 = layerOf2();
     cols.forEach((c, i) => {
       const x = Math.floor(x0 + i * cw), w = Math.ceil(cw);
-      g.fillStyle = COL2.clutter;
-      g.fillRect(x, py, w, Math.ceil(rh * (c.clut ?? 1 + (i % 3 === 0 ? 1 : 0))));
+      L1.rect(COL2.clutter, x, py, w, Math.ceil(rh * (c.clut ?? 1 + (i % 3 === 0 ? 1 : 0))));
       const yb = py + Math.min(ph, c.d / R4 * ph);
       if (yb < py + ph && !c.lost) {
-        g.fillStyle = COL2.bottomHi;
-        g.fillRect(x, Math.floor(yb), w, Math.ceil(rh * 1.5));
-        g.fillStyle = COL2.bottom;
-        g.fillRect(x, Math.floor(yb - rh), w, Math.ceil(rh));
-        g.fillStyle = COL2.tail;
-        g.fillRect(x, Math.floor(yb + rh * 1.5), w, Math.ceil(rh * (2 + 3 * c.hard)));
-        g.fillStyle = COL2.tail2;
-        g.fillRect(x, Math.floor(yb + rh * (3.5 + 3 * c.hard)), w, Math.max(0, py + ph - Math.floor(yb + rh * (3.5 + 3 * c.hard))));
+        L2.rect(COL2.bottomHi, x, Math.floor(yb), w, Math.ceil(rh * 1.5));
+        L2.rect(COL2.bottom, x, Math.floor(yb - rh), w, Math.ceil(rh));
+        L2.rect(COL2.tail, x, Math.floor(yb + rh * 1.5), w, Math.ceil(rh * (2 + 3 * c.hard)));
+        L2.rect(COL2.tail2, x, Math.floor(yb + rh * (3.5 + 3 * c.hard)), w, Math.max(0, py + ph - Math.floor(yb + rh * (3.5 + 3 * c.hard))));
       }
-      if (c.jig != null && c.jig < c.d) {
-        g.fillStyle = "#7CF0FF";
-        g.fillRect(x, Math.floor(py + c.jig / R4 * ph) - 1, w, Math.max(2, Math.ceil(rh)));
-      }
+      if (c.jig != null && c.jig < c.d) L3.rect("#7CF0FF", x, Math.floor(py + c.jig / R4 * ph) - 1, w, Math.max(2, Math.ceil(rh)));
       const sw = Math.max(1, Math.round(cw * 0.7)), sh = Math.max(1, Math.round(rh * 0.5));
       for (const m of c.marks) {
         if (m.z >= c.d) continue;
@@ -38965,16 +39040,15 @@ A cup face: more marlin and dorado.`,
         } else if (m.k === 6) {
           rockF.push([i, y, m]);
           continue;
-        } else if (m.k === 3) for (let j = -m.L; j <= m.L; j++) archSlice(g, Math.floor(x0 + (i + j) * cw), w, y, j / m.L, m.s, rh, false);
-        else if (m.k === 5) {
-          g.fillStyle = m.v > 0.66 ? "#5A9AD0" : m.v > 0.33 ? "#3A7AB0" : "#245A86";
-          g.fillRect(x, Math.floor(y), sw, sh);
-        } else {
-          g.fillStyle = m.k === 2 ? COL2.baitHi : COL2.bait;
-          g.fillRect(x, Math.floor(y), sw, sh);
-        }
+        } else if (m.k === 3) for (let j = -m.L; j <= m.L; j++) archSlice(L4.g, Math.floor(x0 + (i + j) * cw), w, y, j / m.L, m.s, rh, false);
+        else if (m.k === 5) L4.rect(m.v > 0.66 ? "#5A9AD0" : m.v > 0.33 ? "#3A7AB0" : "#245A86", x, Math.floor(y), sw, sh);
+        else L4.rect(m.k === 2 ? COL2.baitHi : COL2.bait, x, Math.floor(y), sw, sh);
       }
     });
+    L1.fill(g);
+    L2.fill(g);
+    L3.fill(g);
+    L4.fill(g);
     for (const [i, y, m] of rockF) for (let j = -m.L; j <= m.L; j++) {
       const c = cols[i + j] ?? cols[cols.length - 1], yb = py + c.d / R4 * ph, u = j / m.L, yy = y + rh * (0.5 + 0.35 * m.s) * (m.thin ?? 1) * u * u;
       if (yy > yb - rh * 0.6) continue;
@@ -41331,7 +41405,7 @@ A cup face: more marlin and dorado.`,
       RX[o] = (RL[o + 1] - RL[o - 1]) / (2 * sp);
       RY[o] = (RL[o + S5] - RL[o - S5]) / (2 * sp);
     }
-    const SK = TIER === 1 ? 0 : TIER === 3 ? SHADE_K * 2.2 : SHADE_K, SM = TIER === 3 ? SHADE_MAX * 2.1 : SHADE_MAX;
+    const SK2 = TIER === 1 ? 0 : TIER === 3 ? SHADE_K * 2.2 : SHADE_K, SM = TIER === 3 ? SHADE_MAX * 2.1 : SHADE_MAX;
     const R4 = L.RP + 2, px = TM / L.RP, rgba2 = new Uint8ClampedArray(R4 * R4 * 4), near = 1.5 * sp + 2;
     for (let q = 0; q < R4; q++) {
       const y = y0 + (q - 1 + 0.5) * px, v = (y - y0) / sp + 1, b0 = Math.max(0, Math.min(S5 - 2, Math.floor(v))), fy = v - b0;
@@ -41346,10 +41420,10 @@ A cup face: more marlin and dorado.`,
         const d = D2[o] * w00 + D2[o + 1] * w10 + D2[o + S5] * w01 + D2[o + S5 + 1] * w11;
         const gx = GX[o] * w00 + GX[o + 1] * w10 + GX[o + S5] * w01 + GX[o + S5 + 1] * w11, gy = GY[o] * w00 + GY[o + 1] * w10 + GY[o + S5] * w01 + GY[o + S5 + 1] * w11;
         const fade2 = Math.max(0, Math.min(1, (d - 6) / 19));
-        let lit = 1 + Math.max(-SM, Math.min(SM, SK * (gx + gy) * 0.7071)) * fade2 * fade2 * (3 - 2 * fade2);
+        let lit = 1 + Math.max(-SM, Math.min(SM, SK2 * (gx + gy) * 0.7071)) * fade2 * fade2 * (3 - 2 * fade2);
         if (RL) {
           const rx = RX[o] * w00 + RX[o + 1] * w10 + RX[o + S5] * w01 + RX[o + S5 + 1] * w11, ry = RY[o] * w00 + RY[o + 1] * w10 + RY[o + S5] * w01 + RY[o + S5 + 1] * w11;
-          lit += Math.max(-0.35, Math.min(0.35, -SK * 1.5 * (rx + ry) * 0.7071)) * fade2;
+          lit += Math.max(-0.35, Math.min(0.35, -SK2 * 1.5 * (rx + ry) * 0.7071)) * fade2;
         }
         if (TIER === 3 && lit > 1) lit = 1 + (lit - 1) * 0.55;
         const li = Math.min(LUT.length / 3 - 1, Math.round(Math.sqrt(Math.max(0, d)) * LUT_K)) * 3, k = (q * R4 + p) * 4;
@@ -41534,9 +41608,18 @@ A cup face: more marlin and dorado.`,
     want.sort((a, b) => a.d - b.d);
     const keys = new Set(want.map((q) => keyOf2(l, q.i, q.j)));
     for (const k of jobs.keys()) if (!keys.has(k)) jobs.delete(k);
-    const t02 = now();
-    for (const q of want) {
-      const k = keyOf2(l, q.i, q.j);
+    const all = want.length === 0;
+    PENDING = { l, want };
+    work();
+    return all;
+  }
+  var PENDING = null;
+  var MADE = 0;
+  function work() {
+    if (!PENDING) return true;
+    const { l, want } = PENDING, t02 = now();
+    while (want.length) {
+      const q = want[0], k = keyOf2(l, q.i, q.j);
       let J = jobs.get(k);
       if (!J) {
         J = tileJob(l, q.i, q.j);
@@ -41549,11 +41632,17 @@ A cup face: more marlin and dorado.`,
       if (r.done) {
         keep3(k, finish2(r.value));
         jobs.delete(k);
+        want.shift();
+        MADE++;
       }
       if (now() - t02 >= L.budgetMs) break;
     }
     return want.length === 0;
   }
+  function fineWork() {
+    return work();
+  }
+  var fineMade = () => MADE;
   function drawLabels(g, F2, here, font2) {
     g.save();
     g.font = font2;
@@ -42478,6 +42567,9 @@ A cup face: more marlin and dorado.`,
     }
     g.restore();
   }
+  var MUTE_G = new Proxy(function() {
+  }, { get: (t, k) => k === Symbol.iterator ? function* () {
+  } : k === Symbol.toPrimitive ? () => 0 : MUTE_G, set: () => true, apply: () => MUTE_G });
   function drawFullMap(g, state, W0, H0, pad, opt = {}) {
     const img = chartImage(), b = state.boat, V = opt.view ?? CHART, INTO = opt.into;
     const PAPER5 = CFG.world?.plotter === false;
@@ -42501,7 +42593,7 @@ A cup face: more marlin and dorado.`,
       bezel(g, x, y, w, h);
       s0 = Math.max(w / CHART_W, h / CHART_H);
     } else if (side2) {
-      const P6 = phoneCase(g, W5, H8, I);
+      const P6 = phoneCase(CFG.view.skip?.includes?.("case") ? MUTE_G : g, W5, H8, I);
       V.unit = P6.unit;
       V.keys = P6.keys;
       V.glass = P6.glass;
@@ -42522,7 +42614,7 @@ A cup face: more marlin and dorado.`,
           else if (k === "radar") {
             drawRadarScreen(g, state, R4.x, R4.y, R4.w, R4.h);
             plotterStrips(g, state, R4.x, R4.y, R4.w, R4.h, 1, null, true, V);
-          } else drawSonarGlass(g, state, R4);
+          } else if (!CFG.view.skip?.includes?.("sonarGlass")) drawSonarGlass(g, state, R4);
         });
         if (!chartR) {
           V.frame = { x: -1e4, y: -1e4, w: 0, h: 0, s: 1, ox: 0, oy: 0 };
@@ -42567,7 +42659,14 @@ A cup face: more marlin and dorado.`,
     let wh = wl.length;
     for (const q of wl) wh = (wh * 31 + Math.round(q.x) * 7 + Math.round(q.y) + q.name.length + (wpShown(q, going) ? 1 : 0) + q.icon.length) % 1e9;
     const key = [Math.round(w), Math.round(h), s, dpr, PAPER5, show, wh, going?.id ?? "", V.sel ?? "", V.pending?.id ?? "", strip ? 1 : 0, b.kind].join("|");
-    if (C7.key !== key || !C7.done || Math.abs(ox - C7.ox) > M4 || Math.abs(oy - C7.oy) > M4) {
+    let remake = C7.key !== key || !C7.c || Math.abs(ox - C7.ox) > M4 || Math.abs(oy - C7.oy) > M4;
+    if (!remake && !C7.done) {
+      const allIn = fineWork(), t = performance.now();
+      remake = fineMade() !== C7.made && (allIn || t - (C7.at ?? 0) >= 200);
+    }
+    if (remake) {
+      C7.made = fineMade();
+      C7.at = performance.now();
       const FX2 = { x: x - M4, y: y - M4, w: w + 2 * M4, h: h + 2 * M4, s, ox, oy };
       const c = C7.c ?? (C7.c = document.createElement("canvas")), cw = Math.ceil(FX2.w * dpr), chh = Math.ceil(FX2.h * dpr);
       if (c.width !== cw || c.height !== chh) {
@@ -42599,7 +42698,7 @@ A cup face: more marlin and dorado.`,
     g.restore();
     const pxMin = s / (Math.abs(latAt(1) - latAt(0)) * 60);
     const stepMin = GRID_MIN.slice().reverse().find((m) => m * pxMin >= 70) ?? 15;
-    drawGrid(g, ox, oy, CHART_W * s, CHART_H * s, 70, true, { frame: strip ? { x, y: y + 17, w, h: h - 36 } : { x, y, w, h }, step: stepMin / 60, dec: stepMin < 1 ? 1 : 0, lines: false });
+    if (!CFG.view.skip?.includes?.("grid")) drawGrid(g, ox, oy, CHART_W * s, CHART_H * s, 70, true, { frame: strip ? { x, y: y + 17, w, h: h - 36 } : { x, y, w, h }, step: stepMin / 60, dec: stepMin < 1 ? 1 : 0, lines: false });
     g.save();
     g.beginPath();
     g.rect(x, y, w, h);
@@ -42697,7 +42796,7 @@ A cup face: more marlin and dorado.`,
       }
     }
     g.restore();
-    if (strip) plotterStrips(g, state, x, y, w, h, s, going, false, V);
+    if (strip && !CFG.view.skip?.includes?.("strips")) plotterStrips(g, state, x, y, w, h, s, going, false, V);
     else {
       g.font = type(9);
       g.fillStyle = PALETTE.dim;
@@ -68753,6 +68852,7 @@ void main() {
       });
     }
     let lastDraw = performance.now();
+    const off3 = (k) => !!CFG.view.skip?.includes?.(k);
     function draw(alpha = 1) {
       perf.frame();
       const g = g0;
@@ -68781,41 +68881,43 @@ void main() {
       } else {
         const coverWant = wakeCoverWanted(state);
         perf.lap("d.pre");
-        wakeMap.paint(state, view3, cam, boatM, coverWant, [...friendWakes(), ...tourneyBoats(state).filter((B2) => Math.hypot(B2.x - state.boat.x, B2.y - state.boat.y) < 900)]);
+        if (!off3("wake")) wakeMap.paint(state, view3, cam, boatM, coverWant, [...friendWakes(), ...tourneyBoats(state).filter((B2) => Math.hypot(B2.x - state.boat.x, B2.y - state.boat.y) < 900)]);
         perf.lap("d.wake");
         millOn(state);
         takeWakeCover(wakeMap, coverWant);
         const school = schoolFish(state);
-        paintFishWake(wakeMap, state, sea, cam, spray, school);
-        paintFrenzyWater(wakeMap, state);
+        if (!off3("wakeFish")) {
+          paintFishWake(wakeMap, state, sea, cam, spray, school);
+          paintFrenzyWater(wakeMap, state);
+        }
         perf.lap("d.wakeFish");
         {
           const on2 = jigScreen(state) || !!(state.landing && state.jigOn), dtc = Math.max(0, Math.min(0.25, state.t - (api.calmT ?? state.t)));
           api.calmT = state.t;
           api.calm = (api.calm ?? (on2 ? 1 : 0)) + ((on2 ? 1 : 0) - (api.calm ?? 0)) * (1 - Math.exp(-dtc / 0.6));
         }
-        water?.draw(cam, sea, state.t, wakeMap, worldTex, api.calm);
+        if (!off3("water")) water?.draw(cam, sea, state.t, wakeMap, worldTex, api.calm);
         perf.lap("d.water");
         g.clearRect(0, 0, W5, H8);
-        drawPortLayer(g, cam, state.t);
-        drawShallows(g, cam, state);
-        drawShoreLife(g, cam, state);
-        drawCurrents(g, cam, state);
-        drawLogs(g, cam, state);
+        if (!off3("port")) drawPortLayer(g, cam, state.t);
+        if (!off3("shallows")) drawShallows(g, cam, state);
+        if (!off3("shoreLife")) drawShoreLife(g, cam, state);
+        if (!off3("currents")) drawCurrents(g, cam, state);
+        if (!off3("logs")) drawLogs(g, cam, state);
         perf.lap("d.coast");
-        drawFishes(g, cam, state, sea, school);
+        if (!off3("fish")) drawFishes(g, cam, state, sea, school);
         perf.lap("d.fish");
         sounds(state, fdt);
         perf.lap("d.sound");
-        drawFrenzies(g, cam, state);
+        if (!off3("frenzy")) drawFrenzies(g, cam, state);
         perf.lap("d.frenzy");
         spray.update(state, view3, fdt, boatM);
         millOff();
-        spray.draw(g, cam, sea.foam);
-        drawMoored(g, cam, W5, H8);
-        drawFriends(g, cam, state, sea);
+        if (!off3("spray")) spray.draw(g, cam, sea.foam);
+        if (!off3("moored")) drawMoored(g, cam, W5, H8);
+        if (!off3("friends")) drawFriends(g, cam, state, sea);
         perf.lap("d.others");
-        drawTourneyBoats(g, cam, state, sea);
+        if (!off3("tourney")) drawTourneyBoats(g, cam, state, sea);
         perf.lap("d.tourney");
         const wander = (b.roll ?? 0) * 0.022 + Math.sin(state.t * 0.7) * 0.01;
         const yaw = view3.hdg + (b.drift ?? 0) + wander - camPose.hdg;
@@ -68823,24 +68925,29 @@ void main() {
         const sp = cam.toScreen(view3.x, view3.y);
         VESSEL_LAYERS.underChairRod = (bg, V) => drawLandingMate(bg, cam, state, V);
         try {
-          if (boatPicFps() > 0 && !state.landing && !state.fight?.wire && !state.jigOn && !jigScreen(state)) drawVesselPicture(g, cam, "me", state, sp, yaw, paintLook(state.boat.paint), `${state.boat.paint ?? ""}|${state.boat.kind ?? ""}`, 1 / boatPicFps());
-          else drawVessel(g, cam, state, { x: sp.x, y: sp.y, yaw }, paintLook(state.boat.paint));
+          if (off3("boat")) {
+          } else if (boatPicFps() > 0 && !state.landing && !state.fight?.wire && !state.jigOn && !jigScreen(state)) drawVesselPicture(g, cam, "me", state, sp, yaw, paintLook(state.boat.paint), `${state.boat.paint ?? ""}|${state.boat.kind ?? ""}`, 1 / boatPicFps());
+          else {
+            PIX_KEEP.on = boatPicFps() > 0 && (state.jigOn || jigScreen(state)) && !state.landing;
+            drawVessel(g, cam, state, { x: sp.x, y: sp.y, yaw }, paintLook(state.boat.paint));
+          }
         } finally {
           VESSEL_LAYERS.underChairRod = null;
+          PIX_KEEP.on = false;
         }
-        drawSpread(g, cam, state, hullView);
-        drawJigScene(g, cam, state);
-        drawCastScene(g, cam, state);
-        drawLandingScene(g, cam, state);
+        if (!off3("spread")) drawSpread(g, cam, state, hullView);
+        if (!off3("jig")) drawJigScene(g, cam, state);
+        if (!off3("cast")) drawCastScene(g, cam, state);
+        if (!off3("landing")) drawLandingScene(g, cam, state);
         drawLandingLabels(g);
-        drawPortLabels(g, cam, state, W5, H8);
+        if (!off3("labels")) drawPortLabels(g, cam, state, W5, H8);
         perf.lap("d.boat");
       }
-      if (!covered && !state.landing && !state.fight?.wire) controls.draw(g);
+      if (!covered && !state.landing && !state.fight?.wire && !off3("controls")) controls.draw(g);
       perf.lap("d.controls");
-      drawHUD(g, state, W5, H8);
+      if (!off3("hud")) drawHUD(g, state, W5, H8);
       perf.lap("d.hud");
-      drawSonar(g, state, jigScreen(state) ? controls.jigSonarRect : controls.sonarRect, W5, H8);
+      if (!off3("sonar")) drawSonar(g, state, jigScreen(state) ? controls.jigSonarRect : controls.sonarRect, W5, H8);
       perf.lap("d.sonar");
       {
         const now4 = performance.now(), F2 = draw.fps ?? (draw.fps = { last: now4, n: 0, t0: now4, v: 0 });
@@ -68882,6 +68989,7 @@ void main() {
       return n;
     };
     api.perf = perf;
+    api.drawFishesOnto = (g2) => drawFishes(g2, api.lastCam, state, seaState(state.sea), schoolFish(state));
     const loop = createLoop({ step: step2, draw, dt: CFG.sim.dt, maxFps });
     addEventListener("error", (e) => {
       window.__fishOnError = e.error ?? e.message;
