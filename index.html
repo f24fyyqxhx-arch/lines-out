@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("a51b7fa") : "dev";
+  var BUILD = true ? String("7ec15aa") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -482,10 +482,11 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       biteZoom: 8.5,
       zoomTau: 1.4,
       fightMinZoom: 1.3,
-      phoneFightMinZoom: 2,
+      phoneFightMinZoom: 0.9,
       fightPhoneTopPx: 80,
       fightPhoneFootPx: 40,
-      /* (the fight camera on a phone: the room the tension bar and the controls really take, and no further out than 2 px a metre — a far fish runs off the top, the line pointing at her, rather than the boat a speck; his note 5 Dec) */
+      fightPhoneSidePx: 220,
+      /* (the fight camera on a phone: the room the tension bar, the controls and the rod's pad really take; out as far as she runs across the water — her distance over the surface, never her depth — his notes 5 Dec: 'when the fish is very far of course we need more zoom out, distance to the sides without counting depth') */
       fightInK: 1.5,
       fightZoomBand: 1.5,
       fightZoomTau: 2.4,
@@ -65916,8 +65917,8 @@ ${POINT_CSS}`;
         const aft = aft0 - (fight ? aftView ? topPx : footPx : 0), fwd = fwd0 - (fight ? aftView ? footPx : topPx : 0);
         const room = along2 >= 0 ? aft : fwd;
         const fitH = (room - 40) / Math.max(Math.abs(along2) + 8, 4);
-        const fitW = (frame3.W / 2 - 40) / Math.max(abeam, 3);
-        const floor = phone ? CFG.view.phoneFightMinZoom ?? 2 : CFG.view.fightMinZoom;
+        const fitW = (frame3.W / 2 - (phone ? CFG.view.fightPhoneSidePx ?? 220 : 40)) / Math.max(abeam, 3);
+        const floor = phone ? CFG.view.phoneFightMinZoom ?? 0.9 : CFG.view.fightMinZoom;
         const need = Math.max(floor, Math.min(cap4, base * (CFG.view.fightInK ?? 1.5), fitH, fitW));
         const band3 = CFG.view.fightZoomBand ?? 1.5;
         cam.fightZ ?? (cam.fightZ = Math.min(cam.zoom ?? base, need));
