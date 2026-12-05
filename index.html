@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("d00dea8") : "dev";
+  var BUILD = true ? String("2263d2a") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -30245,11 +30245,11 @@ A cup face: more marlin and dorado.`,
     const m = lenPx(cam, state, look) * 1.2;
     return sp.x > -m && sp.y > -m && sp.x < cam.W + m && sp.y < cam.H + m;
   }
-  function drawVesselPicture(g, cam, id, state, sp, yaw, look, key = "") {
+  function drawVesselPicture(g, cam, id, state, sp, yaw, look, key = "", every = REPAINT_S) {
     const T2 = g.getTransform(), dpr = Math.hypot(T2.a, T2.b) || 1, L2 = lenPx(cam, state, look), b = state.boat ?? {};
     const k = `${key}|${dpr}|${L2.toFixed(1)}|${boatOf(b).id}|${b.rigOut ?? 0}|${b.spd > 14 ? 2 : b.spd > 3 ? 1 : 0}|${state.hooked?.fishId ?? state.fight?.fishId ?? ""}`;
     let e = PICS.get(id);
-    if (!e || e.k !== k || Math.abs((state.t ?? 0) - e.t) >= REPAINT_S) {
+    if (!e || e.k !== k || Math.abs((state.t ?? 0) - e.t) >= every - 1e-6) {
       const S5 = Math.ceil(L2 * 2.4 * dpr) + 8, c = e?.c ?? document.createElement("canvas");
       if (c.width !== S5) {
         c.width = S5;
@@ -67807,6 +67807,12 @@ void main() {
     };
   }
 
+  // src/core/engine.js
+  function webkitGraphics() {
+    const N2 = globalThis.navigator ?? {}, ua = N2.userAgent ?? "";
+    return /iPhone|iPad|iPod/.test(ua) || N2.platform === "MacIntel" && N2.maxTouchPoints > 1 || /Safari\//.test(ua) && !/Chrome|Chromium|Edg|Firefox|OPR/.test(ua);
+  }
+
   // src/render/gl/wakemap.js
   var TEASER_TRAIL = {
     chain: { head: [[0, 0.34, 0.66], [0.45, 0.3, 0.6], [0.9, 0.28, 0.56]], churn: 0, r0: 0.28, grow: 0.06, v: 0.58, life: 2.4, lanes: [0], join: 1 },
@@ -67842,8 +67848,7 @@ void main() {
     } catch {
     }
     if (CFG.wake.cpu != null) return !!CFG.wake.cpu;
-    const N2 = globalThis.navigator ?? {}, ua = N2.userAgent ?? "";
-    return /iPhone|iPad|iPod/.test(ua) || N2.platform === "MacIntel" && N2.maxTouchPoints > 1 || /Safari\//.test(ua) && !/Chrome|Chromium|Edg|Firefox|OPR/.test(ua);
+    return webkitGraphics();
   }
   function createWakeMap(extentM) {
     const px = CFG.wake.mapPx, extent = extentM ?? CFG.wake.extentM;
@@ -68809,7 +68814,8 @@ void main() {
         const sp = cam.toScreen(view3.x, view3.y);
         VESSEL_LAYERS.underChairRod = (bg, V) => drawLandingMate(bg, cam, state, V);
         try {
-          drawVessel(g, cam, state, { x: sp.x, y: sp.y, yaw }, paintLook(state.boat.paint));
+          if (boatPicFps() > 0 && !state.landing && !state.fight?.wire && !state.jigOn && !jigScreen(state)) drawVesselPicture(g, cam, "me", state, sp, yaw, paintLook(state.boat.paint), `${state.boat.paint ?? ""}|${state.boat.kind ?? ""}`, 1 / boatPicFps());
+          else drawVessel(g, cam, state, { x: sp.x, y: sp.y, yaw }, paintLook(state.boat.paint));
         } finally {
           VESSEL_LAYERS.underChairRod = null;
         }
@@ -68860,6 +68866,7 @@ void main() {
         lines.forEach((l, i) => g.fillText(l.slice(0, 180), 10, H8 - 14 * lines.length - 4 + 14 * (i + 1)));
       }
     }
+    const WEBKIT = webkitGraphics(), boatPicFps = () => CFG.view.boatPicFps ?? (WEBKIT ? 30 : 0);
     const school0 = () => {
       let n = 0;
       for (const F2 of state.frenzies ?? []) for (const bu of F2.school?.busts ?? []) n += bu.fish.length;
