@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("1efaf9b") : "dev";
+  var BUILD = true ? String("104e05e") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -6080,7 +6080,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     ...[200, 150, 100, 80, 50].map((lb2, i) => line("braid", lb2, BRAID_COLS[i % BRAID_COLS.length])),
     // and the inshore braids for the Tranx reels (his notes, 15 Nov): 65, 40 and 30 lb; and the light ones (his note, 28 Nov: 'add up to 10 lb
     // braid'): 20, 15 and 10 lb, for the light spinning reel, the Tranx 200 and the light trolling classes
-    ...[[65, "#58C878", 55], [40, "#F08A3A", 45], [30, "#E8508A", 40], [20, "#4FA0E0", 36], [10, "#58C878", 30]].map(([lb2, c, price]) => line("braid", lb2, c, price))
+    // (his note, 5 Dec: 'lower lines need a bit more classes: 10 15 20 25 and 30'): 25 and 15 lb back
+    ...[[65, "#58C878", 55], [40, "#F08A3A", 45], [30, "#E8508A", 40], [25, "#F0D040", 38], [20, "#4FA0E0", 36], [15, "#F08A3A", 33], [10, "#58C878", 30]].map(([lb2, c, price]) => line("braid", lb2, c, price))
     // (a small reel's fill: a few hundred yards, priced so)
   ];
   var LIGHT_LEADERS = [80, 60, 30, 20];
@@ -8880,8 +8881,6 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   var live = null;
   var RETIRED = {
     oceaJigger2000pg: "oceaJigger2000hg",
-    braid15: "braid20",
-    braid25: "braid30",
     braid75: "braid80",
     braid125: "braid150",
     braid175: "braid200",
