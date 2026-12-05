@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("c364c7a") : "dev";
+  var BUILD = true ? String("2687f03") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -566,6 +566,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       // (hard: the hard-bodied lures — the Nomad minnows, the stickbaits, the plugs — × √(their cm / 20): his note, 24 Nov, 'hard body baits were not tuned down in sizes for trolling, they look massive')
       // (21 Nov again, his note: 'still smaller on the skirts and teaser, they are massive next to the boat; the ballyhoo about half the size': skirt 0.81 → 0.57, teaser 0.85 → 0.6, the rigged ballyhoo 0.5)
       // (skirt: a skirted lure 5% smaller again, 21 Nov; 0.95 → 0.81 and the teaser 0.85, his note 21 Nov: 'skirts and teaser still look too big, about 15% smaller')   // the lures in the water 5% smaller, the big ones (16-inch skirts) 10% (his note, 20 Nov); render/spread.js
+      phoneLureK: { aft: 0.64, fore: 0.82 },
+      // (on a phone the floors above shrink with its camera, which sits further out: his note 5 Dec, the lures 'massive again' beside the boat — render/lure.js)
       teaserMinPx: 11,
       teaserAftMinPx: 26,
       // the teaser's own floors: it kept its size when the lures grew for their detail (20 Nov)
@@ -30362,6 +30364,32 @@ A cup face: more marlin and dorado.`,
     return { sx, sy, mx, my, up: Math.max(-1, Math.min(1, h / Math.max(0.05, scale + mid))) };
   }
 
+  // src/ui/safe-area.js
+  var probe = null;
+  var ZERO = { l: 0, r: 0, t: 0, b: 0 };
+  function safeInsets() {
+    if (globalThis.__safeInsets) return { ...ZERO, ...globalThis.__safeInsets };
+    if (typeof document === "undefined" || !document.body || typeof getComputedStyle !== "function") return ZERO;
+    if (!probe) {
+      probe = document.createElement("div");
+      probe.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)";
+      document.body.append(probe);
+    }
+    const s = getComputedStyle(probe), n = (v) => Math.round(parseFloat(v) || 0);
+    return { t: n(s.paddingTop), r: n(s.paddingRight), b: n(s.paddingBottom), l: n(s.paddingLeft) };
+  }
+  var small = null;
+  function smallTouch() {
+    if (small == null) {
+      const read = () => {
+        small = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches && Math.min(globalThis.innerWidth ?? 1e4, globalThis.innerHeight ?? 1e4) < 500;
+      };
+      read();
+      globalThis.addEventListener?.("resize", read);
+    }
+    return small;
+  }
+
   // src/render/fish/marlin-side.js
   var sm3 = (u) => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
   var mixHex = (a, b, t) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("");
@@ -31361,9 +31389,10 @@ A cup face: more marlin and dorado.`,
     divingMinnow: { hz: 2.2, yaw: 0.05, side: 0.02 },
     entry: { hz: 2.6, yaw: 0.08, side: 0.05 }
   };
+  var floorK = () => smallTouch() ? CFG.view.lookAft ? CFG.view.phoneLureK?.aft ?? 1 : CFG.view.phoneLureK?.fore ?? 1 : 1;
   var lureScale = (cam, teaser = false) => Math.max(
     CFG.view.lureM * cam.pxPerM * CFG.view.fishHero / GLYPH_PX,
-    (teaser ? CFG.view.lookAft ? CFG.view.teaserAftMinPx ?? 26 : CFG.view.teaserMinPx ?? 11 : CFG.view.lookAft ? CFG.view.aftLureMinPx : CFG.view.lureMinPx) / GLYPH_PX
+    floorK() * (teaser ? CFG.view.lookAft ? CFG.view.teaserAftMinPx ?? 26 : CFG.view.teaserMinPx ?? 11 : CFG.view.lookAft ? CFG.view.aftLureMinPx : CFG.view.lureMinPx) / GLYPH_PX
   );
   var grainCache = /* @__PURE__ */ new Map();
   var palCache = /* @__PURE__ */ new WeakMap();
@@ -39749,32 +39778,6 @@ A cup face: more marlin and dorado.`,
       C7.lat = 0;
       call3(state, "Lure up: ready to cast");
     }
-  }
-
-  // src/ui/safe-area.js
-  var probe = null;
-  var ZERO = { l: 0, r: 0, t: 0, b: 0 };
-  function safeInsets() {
-    if (globalThis.__safeInsets) return { ...ZERO, ...globalThis.__safeInsets };
-    if (typeof document === "undefined" || !document.body || typeof getComputedStyle !== "function") return ZERO;
-    if (!probe) {
-      probe = document.createElement("div");
-      probe.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)";
-      document.body.append(probe);
-    }
-    const s = getComputedStyle(probe), n = (v) => Math.round(parseFloat(v) || 0);
-    return { t: n(s.paddingTop), r: n(s.paddingRight), b: n(s.paddingBottom), l: n(s.paddingLeft) };
-  }
-  var small = null;
-  function smallTouch() {
-    if (small == null) {
-      const read = () => {
-        small = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches && Math.min(globalThis.innerWidth ?? 1e4, globalThis.innerHeight ?? 1e4) < 500;
-      };
-      read();
-      globalThis.addEventListener?.("resize", read);
-    }
-    return small;
   }
 
   // src/input/controls.js
