@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("9e827ce") : "dev";
+  var BUILD = true ? String("1efaf9b") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -422,7 +422,9 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       // now and then — rate a second at the fastest in the worst sea, the waits drawn at random — each hop its own airtime and height (air,
       // h: ranges, more the faster and rougher), nose up then down by pitch; sometimes (double) a smaller second bounce. Landing: a slap of
       // spray down her sides and a ring of white water spreading off her (landS long). view: her height in the drawing's heave units a metre
-      hop: { fromKn: 15, fromTop: 0.55, roughFrom: 0.25, rate: 0.55, air: [0.3, 0.85], h: [0.25, 1], pitch: 0.35, double: 0.25, landS: 1.3, view: 2.5 },
+      // (his note, 5 Dec: 'the jumps are comical, more subtle: the tip higher than the back, not the whole boat, and the wake much less round'):
+      // lower and shorter (air, h were 0.3-0.85 s, 0.25-1 m; view 2.5), drawn as her bow lifting off her stern (bowK, render/vessel.js)
+      hop: { fromKn: 15, fromTop: 0.55, roughFrom: 0.25, rate: 0.55, air: [0.25, 0.6], h: [0.1, 0.4], pitch: 0.3, double: 0.2, landS: 1.1, view: 1.6, bowK: 2.2 },
       slamTau: 0.35
     },
     view: {
@@ -27991,7 +27993,7 @@ A cup face: more marlin and dorado.`,
     const b = state?.boat ?? { spd: 0, roll: 0, pitch: 0, heave: 0, rigOut: 0, throttle: 0 };
     const K5 = boatOf(b).id, { L: L2, hb } = hullPx(K5), A = attitude();
     const t = state?.t ?? 0;
-    const bo = b.bounce, roll = (b.roll ?? 0) + (bo?.r ?? 0), pitch = (b.pitch ?? 0) + (b.airPitch ?? 0) + (bo?.p ?? 0), heave = (b.heave ?? 0) + (b.airH ?? 0) * (CFG.boat.hop?.view ?? 2.5) + (bo?.h ?? 0);
+    const bo = b.bounce, roll = (b.roll ?? 0) + (bo?.r ?? 0), pitch = (b.pitch ?? 0) + (b.airPitch ?? 0) + (bo?.p ?? 0), heave = (b.heave ?? 0) + (bo?.h ?? 0), aLift = (b.airH ?? 0) * (CFG.boat.hop?.view ?? 1.6);
     const shiver = (b.shiver ?? 0) * A.shiverPx;
     const loads = spreadLoads(state);
     const jigFish = !!state?.fight?.jig || !state?.fight && !!state?.landing && !!state?.jigOn;
@@ -28012,9 +28014,15 @@ A cup face: more marlin and dorado.`,
     const paint = (g2) => {
       g2.scale(ks, ks);
       g2.translate(Math.sin(t * 53) * shiver, Math.cos(t * 41) * shiver * 0.7);
-      shadow(g2, L2, hb, roll, pitch, heave, A);
+      shadow(g2, L2, hb, roll, pitch, heave + aLift * 0.5, A);
       const sc = 1 + heave * A.heaveScale;
       g2.scale(sc, sc * (1 - Math.abs(pitch) * A.pitchShorten));
+      if (aLift > 1e-3) {
+        const k2 = aLift * A.heaveScale * (CFG.boat.hop?.bowK ?? 1.6), py = L2 * 0.46;
+        g2.translate(0, py);
+        g2.scale(1 + k2 * 0.45, 1 + k2);
+        g2.translate(0, -py);
+      }
       waterline(g2, L2, hb, heave, b.spd ?? 0, t, pitch);
       if (K5 === "cat") {
         catBoat(g2, L2, hb, roll, A, loads, t, b, state);
@@ -63969,7 +63977,7 @@ ${POINT_CSS}`;
       }
       if (u < 1) {
         b.airH = b.air.h * 4 * u * (1 - u);
-        b.airPitch = (H8.pitch ?? 0.35) * Math.min(1, b.air.h) * (1 - 2 * u);
+        b.airPitch = (H8.pitch ?? 0.3) * Math.min(1, b.air.h / (H8.h?.[1] ?? 0.4)) * (1 - 2 * u);
         return;
       }
       b.airH = 0;
@@ -68378,12 +68386,12 @@ void main() {
           const a = (state.t - q.t0) / (CFG.boat.hop?.landS ?? 1.3);
           if (a < 0 || a >= 1 || b2 !== state.boat) continue;
           const qfx = Math.sin(q.hdg), qfy = -Math.cos(q.hdg), qsx = Math.cos(q.hdg), qsy = Math.sin(q.hdg);
-          const rx = boatM.hb * (1.1 + 2.6 * a), ry = boatM.len * (0.52 + 0.5 * a), al = 0.55 * q.k * (1 - a) * (1 - a);
-          for (let i = 0; i < 30; i++) {
-            const th = i / 30 * 6.2832, cc = Math.cos(th), ss = Math.sin(th);
-            stamp3(FOAM, q.x + qsx * cc * rx + qfx * ss * ry, q.y + qsy * cc * rx + qfy * ss * ry, 0.7 + 1.3 * a, al * (0.7 + 0.3 * Math.abs(cc)));
+          const al = 0.3 * q.k * (1 - a) * (1 - a), out = boatM.hb * (1.05 + 0.9 * a);
+          for (let i = 0; i < 9; i++) {
+            const u = i / 8, along2 = boatM.len * (0.1 - 0.55 * u), w2 = out * (1 + 0.25 * u);
+            for (const sd of [-1, 1]) stamp3(FOAM, q.x + qfx * along2 + qsx * sd * w2, q.y + qfy * along2 + qsy * sd * w2, 0.6 + 0.6 * a, al * (1 - 0.5 * u));
           }
-          stamp3(CHURN, q.x, q.y, boatM.hb * (1.5 + 2 * a), 0.4 * q.k * (1 - a));
+          stamp3(CHURN, q.x - qfx * boatM.len * 0.15, q.y - qfy * boatM.len * 0.15, boatM.hb * (1.1 + 0.8 * a), 0.22 * q.k * (1 - a));
         }
         if (spd > 0.4 && !aloft) {
           const pK = Math.min(1, washSpeedK(spd));
