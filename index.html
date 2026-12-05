@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("c42b19b") : "dev";
+  var BUILD = true ? String("d769801") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -299,7 +299,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         // bottom half of the lever (at) to 12 knots evenly, for trolling, then up to 65 exponentially (data/boats.js leverKn / leverFor);
         // 6-10 knots take 17% of its travel, not the 6% they had (the sportfisher's are 14%)
         cat: {
-          wake: { washK: 1, wideK: 2.2, fadeK: 1.5, lenK: 1.5 },
+          wake: { washK: 1, wideK: 2.2, fadeK: 2.6, lenK: 2.6 },
           // (four outboards: the wash much wider, gone sooner than the 20 ft's — his notes 5 Dec)
           name: "42 ft center console",
           short: "the 42-footer",
@@ -2820,12 +2820,14 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       // the wash astern a: its strength at the stern, fadeM: how it thins behind her, m: gone by (render/gl/wakemap.js)
       armK: 0.4,
       armGap: 0.55,
-      wash: { a: 0.3, fadeM: 30, m: 85, side: 0.55, rK: 1, join: 6, grow: 2, tail: 1.5 },
+      wash: { a: 0.3, fadeM: 30, m: 85, side: 0.55, rK: 1, join: 6, grow: 2, tail: 1.5, refKn: 10, minK: 0.25, maxK: 2.2, lenPow: 0.8, aPow: 0.7 },
       // (wider as it goes back and thinning away slowly: his note 5 Dec, 'the line is much wider and dies down with distance slowly')
       // (his picks, 5 Dec, from the looks on the phone and a photo of a boat from above: 'F with the shorter lure trails; the white water in
       // the middle runs a bit back, not just behind the boat, and longer for outboards'): the white a little finer and broken into lace,
       // the lures' bubble trails half as long, the arms' edge in steps (render/gl/wakemap.js), the wash straight astern narrower and on
       // 30 m before it thins, one band filled in between the track's points (each outboard boat longer again: CFG.boat.classes.<kind>.wake)
+      white: 0.72,
+      // (the wake's white at most this opaque, the sea through it: his note 5 Dec, 'more transparency')
       lace: 0.8,
       sizeK: 0.8,
       lureSmoke: { life: 1.8, k: 0.9, r: 0.75 },
@@ -65889,6 +65891,7 @@ uniform sampler2D uWake;      // R foam, G churn, B hull shadow
 uniform vec2  uWakeCentre;
 uniform float uWakeExtent;
 uniform float uWakeLace;
+uniform float uWakeWhite;
 uniform sampler2D uWorld;     // R depth (log), G temperature, B green, A the water close in (0.5 as ever; sim/clarity.js)
 uniform vec2  uWorldSize;     // metres
 uniform float uWorldOn;
@@ -66784,7 +66787,7 @@ void main() {
   float wtex = tex;
   if (uWakeLace > 0.0 && wk.r > 0.01) wtex = mix(tex, fbm(world * 2.3 + vec2(uTime * 0.35, -uTime * 0.2)), 0.65 * uWakeLace);
   float wfoam = smoothstep(mix(0.12, 0.32, uWakeLace), mix(0.85, 0.6, uWakeLace), wk.r * (0.45 + 1.05 * wtex));
-  col = mix(col, uFoam, clamp(foam + wfoam, 0.0, 1.0));
+  col = mix(col, uFoam, clamp(foam + wfoam * uWakeWhite, 0.0, 1.0));
 
   col *= 0.86;                                                      // a notch darker
 
@@ -67608,6 +67611,7 @@ void main() {
     "uWakeCentre",
     "uWakeExtent",
     "uWakeLace",
+    "uWakeWhite",
     "uWorld",
     "uWorldSize",
     "uWorldOn",
@@ -67906,6 +67910,7 @@ void main() {
           gl.uniform2f(loc.uWakeCentre, wake.centre.x, wake.centre.y);
           gl.uniform1f(loc.uWakeExtent, wake.extent);
           gl.uniform1f(loc.uWakeLace, CFG.wake.lace ?? 0);
+          gl.uniform1f(loc.uWakeWhite, CFG.wake.white ?? 1);
         } else {
           gl.uniform1f(loc.uWakeExtent, 1e9);
         }
@@ -68104,13 +68109,13 @@ void main() {
             stamp3(CHURN, p.x, p.y, spread * 1.05, 0.42 * fade2 * fade2 * dr);
             const h = hash2(i, 3);
             {
-              const WC = CFG.wake.wash ?? {}, BW = CFG.boat?.classes?.[b2.kind]?.wake ?? {}, wm = (WC.m ?? 70) * SZ * (BW.lenK ?? 1);
+              const WC = CFG.wake.wash ?? {}, BW = CFG.boat?.classes?.[b2.kind]?.wake ?? {}, sK = Math.max(WC.minK ?? 0.25, Math.min(WC.maxK ?? 2.2, spd / (WC.refKn ?? 10))), sL = Math.pow(sK, WC.lenPow ?? 0.8), wm = (WC.m ?? 70) * SZ * (BW.lenK ?? 1) * sL;
               const fromKn = BW.washFromKn ?? 0, topKn2 = CFG.boat?.classes?.[b2.kind]?.maxKn ?? 30, spK = fromKn ? Math.max(0, Math.min(1, ((p.spd ?? spd) - fromKn) / Math.max(1, topKn2 - fromKn))) : 1;
               if (behind[i] < wm && (WC.a ?? 0.045) > 0 && spK > 0) {
                 const h2 = hash2(i, 11) / 4294967296, h3 = hash2(i, 17) / 4294967296, side2 = (h2 - 0.5) * spread * (WC.side ?? 0.5);
                 const ax0 = Math.cos(p.hdg ?? hd), ay0 = Math.sin(p.hdg ?? hd), rr2 = Math.max(BW.washMinM ?? 0, spread * (0.35 + 0.35 * h3)) * (WC.rK ?? 1) * (BW.wideK ?? 1);
                 const fr = behind[i] / wm, wide = 1 + (WC.grow ?? 0) * fr;
-                const wa = spK * (WC.a ?? 0.045) * (BW.washK ?? 1) * fade2 * dr * Math.exp(-behind[i] / ((WC.fadeM ?? 26) * SZ * (BW.fadeK ?? 1))) * ((WC.join ?? 1) > 1 ? 0.9 : 0.45 + 0.9 * h2) / Math.pow(BW.wideK ?? 1, 0.9) * (WC.tail ? 1 - Math.pow(fr, WC.tail) : 1);
+                const wa = spK * (WC.a ?? 0.045) * (BW.washK ?? 1) * fade2 * dr * Math.pow(sK, WC.aPow ?? 0.7) * Math.exp(-behind[i] / ((WC.fadeM ?? 26) * SZ * (BW.fadeK ?? 1) * sL)) * ((WC.join ?? 1) > 1 ? 0.9 : 0.45 + 0.9 * h2) / Math.pow(BW.wideK ?? 1, 0.9) * (WC.tail ? 1 - Math.pow(fr, WC.tail) : 1);
                 const q = w[i + 1], nj = q ? WC.join ?? 1 : 1;
                 for (let j = 0; j < nj; j++) {
                   const u = (j + 0.5 * h3) / nj, hj = hash2(i * 13 + j, 23) / 4294967296, sj = nj > 1 ? (hj - 0.5) * spread * (WC.side ?? 0.5) * (BW.wideK ?? 1) : side2;
