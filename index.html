@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("214a42d") : "dev";
+  var BUILD = true ? String("d00dea8") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -5757,8 +5757,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   var wellFree = (town) => hasWell(town) ? LIVEWELL().cap - wellCount(town) : 0;
   function wellAdd(town, n) {
     const k = Math.max(0, Math.min(n, wellFree(town)));
-    const now2 = Date.now(), day = Number.isFinite(town?.dayNo) ? town.dayNo : null;
-    for (let i = 0; i < k; i++) (town.well ?? (town.well = [])).push({ id: Math.random().toString(36).slice(2, 9), lifeS: 0, outS: 0, overS: 0, heavyS: 0, slot: null, bought: now2, day });
+    const now3 = Date.now(), day = Number.isFinite(town?.dayNo) ? town.dayNo : null;
+    for (let i = 0; i < k; i++) (town.well ?? (town.well = [])).push({ id: Math.random().toString(36).slice(2, 9), lifeS: 0, outS: 0, overS: 0, heavyS: 0, slot: null, bought: now3, day });
     return k;
   }
   var wellLive = (town) => (town?.well ?? []).map((t) => ({ ...t, free: t.slot == null }));
@@ -8864,20 +8864,20 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     var _a3;
     const sh = t.shop;
     if (!sh) return;
-    for (const [old, now2] of Object.entries(RETIRED)) {
+    for (const [old, now3] of Object.entries(RETIRED)) {
       if (sh.owned?.[old]) {
-        sh.owned[now2] = (sh.owned[now2] ?? 0) + sh.owned[old];
+        sh.owned[now3] = (sh.owned[now3] ?? 0) + sh.owned[old];
         delete sh.owned[old];
       }
       if (sh.lots?.[old]) {
-        sh.lots[now2] = [...sh.lots[now2] ?? [], ...sh.lots[old]];
+        sh.lots[now3] = [...sh.lots[now3] ?? [], ...sh.lots[old]];
         delete sh.lots[old];
       }
       if (sh.wear?.[old] != null) {
-        (_a3 = sh.wear)[now2] ?? (_a3[now2] = sh.wear[old]);
+        (_a3 = sh.wear)[now3] ?? (_a3[now3] = sh.wear[old]);
         delete sh.wear[old];
       }
-      for (const r of sh.rigs ?? []) for (const k of Object.keys(r ?? {})) if (r[k] === old) r[k] = now2;
+      for (const r of sh.rigs ?? []) for (const k of Object.keys(r ?? {})) if (r[k] === old) r[k] = now3;
     }
   }
   function townStore() {
@@ -10367,10 +10367,10 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       FLAT.set(m, v);
       return v;
     }
-    const KEEP2 = { was: 0, now: 0 };
+    const KEEP3 = { was: 0, now: 0 };
     function keepTotal(V, s) {
-      if (!(KEEP2.now > 0) || !(KEEP2.was > 0)) return;
-      const f = KEEP2.was / KEEP2.now * (TERRITORY.gain[WATERS_OF[s.id] ?? "bill"] ?? 1);
+      if (!(KEEP3.now > 0) || !(KEEP3.was > 0)) return;
+      const f = KEEP3.was / KEEP3.now * (TERRITORY.gain[WATERS_OF[s.id] ?? "bill"] ?? 1);
       for (let k = 0; k < V.length; k++) if (V[k] > 0) V[k] = Math.min(1, V[k] * f);
     }
     const STRAY3 = 0.025;
@@ -10384,9 +10384,9 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       const grp = WATERS_OF[s.id] ?? "bill", TW = territoryOf(day)[grp], terr = TW ? TW[k] : 1, tie = TERRITORY.tie[grp] ?? 1;
       const F2 = Math.max(B2.bait[k] * m, Math.pow(Math.max(0, B2.spread[k]), 0.7) * 0.3 * (0.55 + 0.45 * m)), Fk = s.inshore ? INSHORE_FEED + (1 - INSHORE_FEED) * F2 : tie >= 1 ? F2 : (1 - tie) * flatOf(B2, m) + tie * F2;
       const base = H8 * taste * school * SCHOOL_GAIN * s.abund * 1.25 * RUNS3.runs[s.id], st = TERRITORY.stray[grp] ?? STRAY3;
-      KEEP2.was += clamp01(base * (STRAY3 + (1 - STRAY3) * F2));
+      KEEP3.was += clamp01(base * (STRAY3 + (1 - STRAY3) * F2));
       const v = clamp01(base * (st + (1 - st) * Fk * terr));
-      KEEP2.now += v;
+      KEEP3.now += v;
       return v;
     }
     function baitCentres() {
@@ -11030,8 +11030,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       TODAY = {};
       for (const s of SPECIES3) {
         const V = new Float32Array(GW * GH);
-        KEEP2.was = 0;
-        KEEP2.now = 0;
+        KEEP3.was = 0;
+        KEEP3.now = 0;
         for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
           const k = j * GW + i;
           V[k] = fishToday(s, k, i, j, DAY, WATER_, BAIT_);
@@ -11582,19 +11582,19 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     const t = new Float32Array(w * h), n = 2 * r + 1;
     for (let y = 0; y < h; y++) {
       const o = y * w;
-      let acc = 0;
-      for (let x = -r; x <= r; x++) acc += a[o + Math.min(w - 1, Math.max(0, x))];
+      let acc2 = 0;
+      for (let x = -r; x <= r; x++) acc2 += a[o + Math.min(w - 1, Math.max(0, x))];
       for (let x = 0; x < w; x++) {
-        t[o + x] = acc / n;
-        acc += a[o + Math.min(w - 1, x + r + 1)] - a[o + Math.max(0, x - r)];
+        t[o + x] = acc2 / n;
+        acc2 += a[o + Math.min(w - 1, x + r + 1)] - a[o + Math.max(0, x - r)];
       }
     }
     for (let x = 0; x < w; x++) {
-      let acc = 0;
-      for (let y = -r; y <= r; y++) acc += t[Math.min(h - 1, Math.max(0, y)) * w + x];
+      let acc2 = 0;
+      for (let y = -r; y <= r; y++) acc2 += t[Math.min(h - 1, Math.max(0, y)) * w + x];
       for (let y = 0; y < h; y++) {
-        a[y * w + x] = acc / n;
-        acc += t[Math.min(h - 1, y + r + 1) * w + x] - t[Math.max(0, y - r) * w + x];
+        a[y * w + x] = acc2 / n;
+        acc2 += t[Math.min(h - 1, y + r + 1) * w + x] - t[Math.max(0, y - r) * w + x];
       }
     }
   }
@@ -12075,32 +12075,32 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     const box2 = (A) => {
       for (let rep = 0; rep < 3; rep++) {
         for (let y = 0; y < gh; y++) {
-          let acc = 0, n = 0;
+          let acc2 = 0, n = 0;
           const row = y * gw;
           for (let x = -BLUR; x < gw; x++) {
             if (x + BLUR < gw) {
-              acc += A[row + x + BLUR];
+              acc2 += A[row + x + BLUR];
               n++;
             }
             if (x - BLUR - 1 >= 0) {
-              acc -= A[row + x - BLUR - 1];
+              acc2 -= A[row + x - BLUR - 1];
               n--;
             }
-            if (x >= 0) tmp[row + x] = acc / n;
+            if (x >= 0) tmp[row + x] = acc2 / n;
           }
         }
         for (let x = 0; x < gw; x++) {
-          let acc = 0, n = 0;
+          let acc2 = 0, n = 0;
           for (let y = -BLUR; y < gh; y++) {
             if (y + BLUR < gh) {
-              acc += tmp[(y + BLUR) * gw + x];
+              acc2 += tmp[(y + BLUR) * gw + x];
               n++;
             }
             if (y - BLUR - 1 >= 0) {
-              acc -= tmp[(y - BLUR - 1) * gw + x];
+              acc2 -= tmp[(y - BLUR - 1) * gw + x];
               n--;
             }
-            if (y >= 0) A[y * gw + x] = acc / n;
+            if (y >= 0) A[y * gw + x] = acc2 / n;
           }
         }
       }
@@ -12140,20 +12140,20 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     const box2 = (A) => {
       for (let rep = 0; rep < 3; rep++) {
         for (let y = 0; y < gh; y++) {
-          let acc = 0;
+          let acc2 = 0;
           const row = y * gw;
           for (let x = -r; x < gw; x++) {
-            if (x + r < gw) acc += A[row + x + r];
-            if (x - r - 1 >= 0) acc -= A[row + x - r - 1];
-            if (x >= 0) tmp[row + x] = acc;
+            if (x + r < gw) acc2 += A[row + x + r];
+            if (x - r - 1 >= 0) acc2 -= A[row + x - r - 1];
+            if (x >= 0) tmp[row + x] = acc2;
           }
         }
         for (let x = 0; x < gw; x++) {
-          let acc = 0;
+          let acc2 = 0;
           for (let y = -r; y < gh; y++) {
-            if (y + r < gh) acc += tmp[(y + r) * gw + x];
-            if (y - r - 1 >= 0) acc -= tmp[(y - r - 1) * gw + x];
-            if (y >= 0) A[y * gw + x] = acc;
+            if (y + r < gh) acc2 += tmp[(y + r) * gw + x];
+            if (y - r - 1 >= 0) acc2 -= tmp[(y - r - 1) * gw + x];
+            if (y >= 0) A[y * gw + x] = acc2;
           }
         }
       }
@@ -12624,7 +12624,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     if (sd == null) return 1;
     const a = S5.scaleM ?? 1100, b = S5.fineM ?? 420, dn = (day?.n ?? 0) * 0.137;
     const n = 0.65 * vnoise(x / a + sd * 17.3, y / a - sd * 9.1) + 0.35 * vnoise(x / b - sd * 5.7, y / b + sd * 3.3) + (S5.wobble ?? 0.08) * (vnoise(x / (a * 1.4) + dn, y / (a * 1.4) - dn) - 0.5);
-    const [t0, t1] = S5.at ?? [0.58, 0.66], u = clamp((n - t0) / (t1 - t0), 0, 1), sm6 = u * u * (3 - 2 * u);
+    const [t02, t1] = S5.at ?? [0.58, 0.66], u = clamp((n - t02) / (t1 - t02), 0, 1), sm6 = u * u * (3 - 2 * u);
     return (S5.lo ?? 0.55) + ((S5.hi ?? 1.8) - (S5.lo ?? 0.55)) * sm6;
   }
   var HOME = /* @__PURE__ */ new Map();
@@ -13531,8 +13531,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         return { count: 1 + Math.floor(r() * 2), gap: 0.8 + r() * 1 };
     }
   }
-  function makeJump(type2, f, energy, t0, r) {
-    const J = makeJumpRaw(type2, f, energy, t0, r);
+  function makeJump(type2, f, energy, t02, r) {
+    const J = makeJumpRaw(type2, f, energy, t02, r);
     const G3 = CFG.fight?.jumpGape?.[f.species];
     if (G3) J.gape = G3[J.type] ?? 0;
     const BP = CFG.fight?.bigPartial?.[f.species];
@@ -13551,26 +13551,26 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     if (J.spd != null && J.fwd) J.spd /= slow;
     return J;
   }
-  function makeJumpRaw(type2, f, energy, t0, r) {
+  function makeJumpRaw(type2, f, energy, t02, r) {
     const L2 = f.sizeM, e = 0.5 + 0.5 * energy;
     switch (type2) {
       case "shake":
-        return { type: type2, t0, dur: 0.68 + r() * 0.3, h: L2 * (0.32 + 0.16 * e), tailOut: 0.2 + r() * 0.3, pitchDeg: 55 + r() * 15, shakeHz: 2 + r() * 0.8, shakeAmp: 0.13 + r() * 0.07, seed: r() * 100, spd: 2.2 };
+        return { type: type2, t0: t02, dur: 0.68 + r() * 0.3, h: L2 * (0.32 + 0.16 * e), tailOut: 0.2 + r() * 0.3, pitchDeg: 55 + r() * 15, shakeHz: 2 + r() * 0.8, shakeAmp: 0.13 + r() * 0.07, seed: r() * 100, spd: 2.2 };
       case "greyhound":
-        return { type: type2, t0, dur: 0.55 + r() * 0.2, h: L2 * (0.35 + 0.2 * e), tailOut: 0.5 + r() * 0.4, pitchDeg: 22 + r() * 10, shakeHz: 0, shakeAmp: 0, seed: r() * 100, spd: 6 };
+        return { type: type2, t0: t02, dur: 0.55 + r() * 0.2, h: L2 * (0.35 + 0.2 * e), tailOut: 0.5 + r() * 0.4, pitchDeg: 22 + r() * 10, shakeHz: 0, shakeAmp: 0, seed: r() * 100, spd: 6 };
       // (closer to the water and her head going faster: his note, 14 Nov, "bit too far in the air… shake a bit faster"; was h 0.5-0.7 L, 1.8-2.6 Hz)
       case "tailwalk":
-        return { type: type2, t0, dur: 1.3 + r() * 0.6, h: L2 * (0.33 + 0.13 * e), tailOut: 0.1 + r() * 0.15, pitchDeg: 74 + r() * 10, shakeHz: 2.6 + r() * 1, shakeAmp: 0.08 + r() * 0.06, seed: r() * 100, spd: 1.6 };
+        return { type: type2, t0: t02, dur: 1.3 + r() * 0.6, h: L2 * (0.33 + 0.13 * e), tailOut: 0.1 + r() * 0.15, pitchDeg: 74 + r() * 10, shakeHz: 2.6 + r() * 1, shakeAmp: 0.08 + r() * 0.06, seed: r() * 100, spd: 1.6 };
       // the thrash: only the head and bill out, the body under, hardly any way on — the head thrown side
       // to side hard and a lot of white water round it; she pivots on her middle, not her tail
       case "thrash":
-        return { type: type2, t0, dur: 1.6 + r() * 1, h: L2 * (0.1 + 0.06 * e), tailOut: 0, pivotS: 0.56, pitchDeg: 30 + r() * 14, shakeHz: 1.3 + r() * 0.5, shakeAmp: 0.28 + r() * 0.1, sweep: true, seed: r() * 100, spd: 0.6 };
+        return { type: type2, t0: t02, dur: 1.6 + r() * 1, h: L2 * (0.1 + 0.06 * e), tailOut: 0, pivotS: 0.56, pitchDeg: 30 + r() * 14, shakeHz: 1.3 + r() * 0.5, shakeAmp: 0.28 + r() * 0.1, sweep: true, seed: r() * 100, spd: 0.6 };
       // the twist: up and over — a corkscrew through a full turn, or half of one that lands her on her
       // side; a little higher and less far than the clear-out
       case "twist":
         return {
           type: type2,
-          t0,
+          t0: t02,
           rise: 0.6,
           dur: 0.9 + r() * 0.3,
           h: L2 * (0.6 + 0.3 * e),
@@ -13586,13 +13586,13 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       // the skip: greyhounding's little sister — low, quick hops, hardly clear of the water, the tail still in it
       // as often as not, flat and fast, and white water thrown everywhere
       case "skip":
-        return { type: type2, t0, dur: 0.32 + r() * 0.12, h: L2 * (0.1 + 0.08 * e), tailOut: 0.3 + r() * 0.35, pitchDeg: 14 + r() * 8, shakeHz: 0, shakeAmp: 0, seed: r() * 100, spd: 6.5, splash: true };
+        return { type: type2, t0: t02, dur: 0.32 + r() * 0.12, h: L2 * (0.1 + 0.08 * e), tailOut: 0.3 + r() * 0.35, pitchDeg: 14 + r() * 8, shakeHz: 0, shakeAmp: 0, seed: r() * 100, spd: 6.5, splash: true };
       // the backflip: up high, nose first, and right over backwards — upside down at the top, her belly to the
       // sky — and back in head down behind where she came out; she turns about her middle
       case "backflip":
         return {
           type: type2,
-          t0,
+          t0: t02,
           rise: 0.55,
           dur: 1.15 + r() * 0.3,
           h: L2 * (0.75 + 0.3 * e),
@@ -13611,7 +13611,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       case "dart":
         return {
           type: type2,
-          t0,
+          t0: t02,
           rise: 0.45,
           dur: 0.42 + r() * 0.12,
           h: L2 * (0.2 + 0.14 * e),
@@ -13626,7 +13626,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       case "launch":
       // the clear-out is a leap forward, low and long — about two of her lengths — not a tall arc
       default:
-        return { type: type2 === "twist" ? "twist" : "launch", t0, rise: 0.62, dur: 0.77 + r() * 0.28, h: L2 * (0.4 + 0.3 * e), tailOut: 1, pitchDeg: 26 + r() * 12, shakeHz: 0, shakeAmp: 0, seed: r() * 100, spd: L2 * (1.5 + 0.6 * e), fwd: true };
+        return { type: type2 === "twist" ? "twist" : "launch", t0: t02, rise: 0.62, dur: 0.77 + r() * 0.28, h: L2 * (0.4 + 0.3 * e), tailOut: 1, pitchDeg: 26 + r() * 12, shakeHz: 0, shakeAmp: 0, seed: r() * 100, spd: L2 * (1.5 + 0.6 * e), fwd: true };
     }
   }
   var arcClock = (J, u) => {
@@ -16943,9 +16943,9 @@ ${P6} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   var kb = (c, k) => c.keys ? ` (${k})` : "";
   var has = (c, name) => (c.places ?? [c.place]).includes(name);
   var fighting = (c) => !!c.S?.fight && !c.S.fight.wire && !c.S.landing;
-  var grew = (c, key, now2) => {
-    if (c.mem[key] == null) c.mem[key] = now2;
-    return now2 > c.mem[key];
+  var grew = (c, key, now3) => {
+    if (c.mem[key] == null) c.mem[key] = now3;
+    return now3 > c.mem[key];
   };
   var heldFor = (c, key, cond, secs) => {
     c.mem[key] = cond ? (c.mem[key] ?? 0) + c.dt : 0;
@@ -22041,8 +22041,8 @@ A cup face: more marlin and dorado.`,
     if (bite.rodSide == null) bite.rodSide = F2.side;
     if (bite.rodCmd) bite.rodTarget = clamp(bite.rodTarget + bite.rodCmd * (C7.rodKeyRate ?? 1.05) * dt, 0, 1);
     if (bite.sideCmd) bite.rodSide = clamp(bite.rodSide + bite.sideCmd * 1.4 * dt, -1, 1);
-    const load6 = clamp(F2.T / (C7.liftLoad ?? 0.55), 0, 1);
-    const up2 = (C7.liftFree ?? 1.1) * Math.max(C7.liftMin ?? 0.06, 1 - load6) * (F2.liftFit ?? 1), down2 = (C7.dropFree ?? 1.6) * (1 + load6) * (f.jump ? C7.bowDrop ?? 1.5 : 1);
+    const load7 = clamp(F2.T / (C7.liftLoad ?? 0.55), 0, 1);
+    const up2 = (C7.liftFree ?? 1.1) * Math.max(C7.liftMin ?? 0.06, 1 - load7) * (F2.liftFit ?? 1), down2 = (C7.dropFree ?? 1.6) * (1 + load7) * (f.jump ? C7.bowDrop ?? 1.5 : 1);
     const rodPrev = F2.rod;
     const wantV = clamp((bite.rodTarget - F2.rod) * (C7.rodFollow ?? 4.6), -down2, up2);
     F2.rodV = (F2.rodV ?? 0) + (wantV - (F2.rodV ?? 0)) * (1 - Math.exp(-dt / (C7.rodTau ?? 0.22)));
@@ -22050,7 +22050,7 @@ A cup face: more marlin and dorado.`,
     if (F2.rod === 0 && F2.rodV < 0 || F2.rod === 1 && F2.rodV > 0) F2.rodV = 0;
     F2.lifting = bite.rodTarget > F2.rod + 0.03;
     F2.rodRate = (F2.rod - rodPrev) / dt;
-    const sideRate = (C7.sideRate ?? 1.6) * Math.max(0.15, 1 - 0.8 * load6);
+    const sideRate = (C7.sideRate ?? 1.6) * Math.max(0.15, 1 - 0.8 * load7);
     F2.side += clamp(bite.rodSide - F2.side, -sideRate * dt, sideRate * dt);
     const tip = lineTip(state, F2);
     const dx = ln.x - tip.x, dy = ln.y - tip.y;
@@ -26535,9 +26535,9 @@ A cup face: more marlin and dorado.`,
       f.sizeM = sz;
       if (f.strike.mood) f.strike.mood = { ...f.strike.mood, size: sz };
     }
-    const a = rand() * 6.2832, off4 = 1.5 + 2 * rand(), st0 = jigStance(b), t0 = (J.h ?? 0) > 1 && J.x != null ? { x: J.x, y: J.y } : { x: st0.O.x + st0.F.x * (st0.edge + 0.4), y: st0.O.y + st0.F.y * (st0.edge + 0.4) };
-    f.x = t0.x + Math.cos(a) * off4;
-    f.y = t0.y + Math.sin(a) * off4;
+    const a = rand() * 6.2832, off4 = 1.5 + 2 * rand(), st0 = jigStance(b), t02 = (J.h ?? 0) > 1 && J.x != null ? { x: J.x, y: J.y } : { x: st0.O.x + st0.F.x * (st0.edge + 0.4), y: st0.O.y + st0.F.y * (st0.edge + 0.4) };
+    f.x = t02.x + Math.cos(a) * off4;
+    f.y = t02.y + Math.sin(a) * off4;
     f.depth = Math.max(1, J.z);
     f.vz = 0;
     f.lit = 0;
@@ -27094,13 +27094,13 @@ A cup face: more marlin and dorado.`,
   function routeTo(state, wp) {
     const b = state?.boat;
     if (!b || !wp) return null;
-    const k = KEPT, now2 = state.t ?? 0;
-    if (k && k.id === wp.id && k.wx === wp.x && k.wy === wp.y && Math.hypot(b.x - k.bx, b.y - k.by) < ROUTE_AGAIN_M && now2 - k.t < ROUTE_AGAIN_S) {
+    const k = KEPT, now3 = state.t ?? 0;
+    if (k && k.id === wp.id && k.wx === wp.x && k.wy === wp.y && Math.hypot(b.x - k.bx, b.y - k.by) < ROUTE_AGAIN_M && now3 - k.t < ROUTE_AGAIN_S) {
       k.r.pts[0] = { x: b.x, y: b.y };
       return k.r;
     }
     const r = waterRoute(b.x, b.y, wp.x, wp.y) ?? { pts: [{ x: b.x, y: b.y }, { x: wp.x, y: wp.y }], m: Math.hypot(wp.x - b.x, wp.y - b.y) };
-    KEPT = { id: wp.id, wx: wp.x, wy: wp.y, bx: b.x, by: b.y, t: now2, r };
+    KEPT = { id: wp.id, wx: wp.x, wy: wp.y, bx: b.x, by: b.y, t: now3, r };
     return r;
   }
   var CRUISE = 0.85;
@@ -28100,9 +28100,9 @@ A cup face: more marlin and dorado.`,
     else skiffBoat(g, L2, hb, roll, A, face);
     if (K5 !== "skiff") tubes2(g, L2, hb, b, t);
     const rodsIn = !loads.jig;
-    const rod2 = (side2, base, tip, load6, name, w = 0.5) => {
-      const bend2 = load6 * 4 + Math.sin(t * 17 + side2 * 3 + base.y) * load6 * 0.5;
-      const end2 = { x: tip.x - side2 * load6 * 1, y: tip.y + bend2 }, mid = { x: base.x + (end2.x - base.x) * 0.55, y: base.y + (end2.y - base.y) * 0.55 + bend2 * 0.4 };
+    const rod2 = (side2, base, tip, load7, name, w = 0.5) => {
+      const bend2 = load7 * 4 + Math.sin(t * 17 + side2 * 3 + base.y) * load7 * 0.5;
+      const end2 = { x: tip.x - side2 * load7 * 1, y: tip.y + bend2 }, mid = { x: base.x + (end2.x - base.x) * 0.55, y: base.y + (end2.y - base.y) * 0.55 + bend2 * 0.4 };
       if (DETAIL) detailedRod(g, base, mid, end2, w, { handle: side2, reelAt: 0.14, cast: !!loads.cast?.[name] });
       else {
         g.strokeStyle = C2.rod;
@@ -28122,12 +28122,12 @@ A cup face: more marlin and dorado.`,
       if (rodsIn) for (const side2 of [-1, 1]) {
         const S5 = side2 > 0 ? "Stbd" : "Port", id = side2 > 0 ? "longRigger" : "shortRigger";
         if (hookedId === id) continue;
-        const load6 = Math.max(loads[`rig${S5}`] ?? 0, loads[`rod${S5}`] ?? 0, loads[`rigMid${S5}`] ?? 0, loads[`rigRod${S5}`] ?? 0);
-        const end2 = rod2(side2, { x: side2 * gun, y: L2 * 0.36 }, rodTipOn(K5, L2, hb, side2), load6, `rod${S5}`);
+        const load7 = Math.max(loads[`rig${S5}`] ?? 0, loads[`rod${S5}`] ?? 0, loads[`rigMid${S5}`] ?? 0, loads[`rigRod${S5}`] ?? 0);
+        const end2 = rod2(side2, { x: side2 * gun, y: L2 * 0.36 }, rodTipOn(K5, L2, hb, side2), load7, `rod${S5}`);
         for (const n of [`rig${S5}`, `rigRod${S5}`, `rigMid${S5}`]) mark(g, n, end2.x, end2.y);
       }
       if (rodsIn && hookedId !== "stinger") {
-        const tip = STINGER_TIP(L2), load6 = loads.stinger ?? 0, by = L2 * 0.3, end2 = { x: tip.x, y: tip.y + load6 * 3 }, mid = { x: 0, y: by + (end2.y - by) * 0.6 };
+        const tip = STINGER_TIP(L2), load7 = loads.stinger ?? 0, by = L2 * 0.3, end2 = { x: tip.x, y: tip.y + load7 * 3 }, mid = { x: 0, y: by + (end2.y - by) * 0.6 };
         if (DETAIL) detailedRod(g, { x: 0, y: by }, mid, end2, 0.46, { reelAt: 0.12, reelW: 1.1, cast: !!loads.cast?.stinger });
         else {
           g.strokeStyle = C2.rod;
@@ -28151,8 +28151,8 @@ A cup face: more marlin and dorado.`,
       }
     }
     if (rodsIn && K5 !== "skiff" && loads.stingerOut && !loads.stingerHooked) {
-      const tip = STINGER_TIP(L2), load6 = loads.stinger ?? 0, by = L2 * 0.38;
-      const end2 = { x: tip.x, y: tip.y + load6 * 3.5 }, mid = { x: 0, y: by + (end2.y - by) * 0.6 };
+      const tip = STINGER_TIP(L2), load7 = loads.stinger ?? 0, by = L2 * 0.38;
+      const end2 = { x: tip.x, y: tip.y + load7 * 3.5 }, mid = { x: 0, y: by + (end2.y - by) * 0.6 };
       if (DETAIL) detailedRod(g, { x: 0, y: by }, mid, end2, 0.46, { reelAt: 0.1, reelW: 1.1, cast: !!loads.cast?.stinger });
       else {
         g.strokeStyle = C2.rod;
@@ -29752,11 +29752,11 @@ A cup face: more marlin and dorado.`,
   function cockpitGear(g, L2, hb, roll, loads, t, b, top, bot, w, K5 = "sport") {
     tubes2(g, L2, hb, b, t);
     if (!loads.jig) for (const side2 of [-1, 1]) {
-      const load6 = side2 > 0 ? loads.rodStbd : loads.rodPort;
+      const load7 = side2 > 0 ? loads.rodStbd : loads.rodPort;
       const tip = rodTipOn(K5, L2, hb, side2);
       const bx = side2 * (w + 0.8), by = bot - 4;
-      const bend2 = load6 * 6 + Math.sin(t * 17 + side2) * load6 * 0.6;
-      if (DETAIL) detailedRod(g, { x: bx, y: by }, { x: bx + (tip.x - bx) * 0.55, y: by + (tip.y - by) * 0.55 + bend2 * 0.5 }, { x: tip.x - side2 * load6 * 1.2, y: tip.y + bend2 }, 0.55, { handle: side2, reelW: 1.4, cast: !!loads.cast?.[side2 > 0 ? "rodStbd" : "rodPort"] });
+      const bend2 = load7 * 6 + Math.sin(t * 17 + side2) * load7 * 0.6;
+      if (DETAIL) detailedRod(g, { x: bx, y: by }, { x: bx + (tip.x - bx) * 0.55, y: by + (tip.y - by) * 0.55 + bend2 * 0.5 }, { x: tip.x - side2 * load7 * 1.2, y: tip.y + bend2 }, 0.55, { handle: side2, reelW: 1.4, cast: !!loads.cast?.[side2 > 0 ? "rodStbd" : "rodPort"] });
       else {
         g.strokeStyle = C2.rod;
         g.lineWidth = 1.5;
@@ -29766,7 +29766,7 @@ A cup face: more marlin and dorado.`,
         g.quadraticCurveTo(
           bx + (tip.x - bx) * 0.55,
           by + (tip.y - by) * 0.55 + bend2 * 0.5,
-          tip.x - side2 * load6 * 1.2,
+          tip.x - side2 * load7 * 1.2,
           tip.y + bend2
         );
         g.stroke();
@@ -29775,28 +29775,28 @@ A cup face: more marlin and dorado.`,
         g.arc(bx + (tip.x - bx) * 0.12, by + (tip.y - by) * 0.12, 1.4, 0, 6.2832);
         g.fill();
       }
-      mark(g, side2 > 0 ? "rodStbd" : "rodPort", tip.x - side2 * load6 * 1.2, tip.y + bend2);
+      mark(g, side2 > 0 ? "rodStbd" : "rodPort", tip.x - side2 * load7 * 1.2, tip.y + bend2);
     }
     if (!loads.jig) for (const side2 of [-1, 1]) {
-      const load6 = side2 > 0 ? loads.rigRodStbd : loads.rigRodPort;
+      const load7 = side2 > 0 ? loads.rigRodStbd : loads.rigRodPort;
       const tip = rigRodTipOn(K5, L2, hb, side2);
       const bx = side2 * (w + 0.8), by = tip.y - L2 * 0.1;
-      const bend2 = load6 * 5 + Math.sin(t * 17 + side2 * 2) * load6 * 0.5;
-      if (DETAIL) detailedRod(g, { x: bx, y: by }, { x: bx + (tip.x - bx) * 0.55, y: by + (tip.y - by) * 0.55 + bend2 * 0.5 }, { x: tip.x - side2 * load6 * 1, y: tip.y + bend2 }, 0.5, { handle: side2, reelW: 1.3, cast: !!loads.cast?.[side2 > 0 ? "rigRodStbd" : "rigRodPort"] });
+      const bend2 = load7 * 5 + Math.sin(t * 17 + side2 * 2) * load7 * 0.5;
+      if (DETAIL) detailedRod(g, { x: bx, y: by }, { x: bx + (tip.x - bx) * 0.55, y: by + (tip.y - by) * 0.55 + bend2 * 0.5 }, { x: tip.x - side2 * load7 * 1, y: tip.y + bend2 }, 0.5, { handle: side2, reelW: 1.3, cast: !!loads.cast?.[side2 > 0 ? "rigRodStbd" : "rigRodPort"] });
       else {
         g.strokeStyle = C2.rod;
         g.lineWidth = 1.4;
         g.lineCap = "round";
         g.beginPath();
         g.moveTo(bx, by);
-        g.quadraticCurveTo(bx + (tip.x - bx) * 0.55, by + (tip.y - by) * 0.55 + bend2 * 0.5, tip.x - side2 * load6 * 1, tip.y + bend2);
+        g.quadraticCurveTo(bx + (tip.x - bx) * 0.55, by + (tip.y - by) * 0.55 + bend2 * 0.5, tip.x - side2 * load7 * 1, tip.y + bend2);
         g.stroke();
         g.fillStyle = C2.gold;
         g.beginPath();
         g.arc(bx + (tip.x - bx) * 0.12, by + (tip.y - by) * 0.12, 1.3, 0, 6.2832);
         g.fill();
       }
-      mark(g, side2 > 0 ? "rigRodStbd" : "rigRodPort", tip.x - side2 * load6 * 1, tip.y + bend2);
+      mark(g, side2 > 0 ? "rigRodStbd" : "rigRodPort", tip.x - side2 * load7 * 1, tip.y + bend2);
     }
     const cy = top + (bot - top) * 0.52;
     if (GLOSS < 1 && CHAIR_ART && CFG.view.chairArt !== false) {
@@ -29875,7 +29875,7 @@ A cup face: more marlin and dorado.`,
     mark(g, "chair", tx, ty);
     midLayer(g, K5, L2, hb);
     if (!loads.jig && loads.stingerOut && !loads.stingerHooked) {
-      const tip = STINGER_TIP(L2), load6 = loads.stinger ?? 0, bend2 = load6 * 5 + Math.sin(t * 17 + 5) * load6 * 0.5;
+      const tip = STINGER_TIP(L2), load7 = loads.stinger ?? 0, bend2 = load7 * 5 + Math.sin(t * 17 + 5) * load7 * 0.5;
       const by = loads.hooked ? bot - 1 : cy + 1, end2 = { x: tip.x, y: tip.y + bend2 }, mid = { x: 0, y: by + (end2.y - by) * 0.6 };
       if (DETAIL) detailedRod(g, { x: 0, y: by }, mid, end2, 0.5, { reelAt: 0.1, reelW: 1.3, cast: !!loads.cast?.stinger });
       else {
@@ -30162,10 +30162,10 @@ A cup face: more marlin and dorado.`,
     g.save();
     g.translate(off1, 0);
     for (const side2 of [-1, 1]) {
-      const load6 = side2 > 0 ? loads.rigStbd : loads.rigPort;
+      const load7 = side2 > 0 ? loads.rigStbd : loads.rigPort;
       const midLoad = side2 > 0 ? loads.rigMidStbd : loads.rigMidPort;
       const r = riggerTip(L2, hb, side2, out, t);
-      const bendK = load6 + midLoad * 0.45;
+      const bendK = load7 + midLoad * 0.45;
       const len = Math.hypot(r.x - r.rootX, r.y - r.rootY), sweep2 = RIG.sweep * len * (0.4 + 0.6 * out);
       const tipX = r.x - side2 * bendK * 1.6, tipY = r.y + bendK * 5 + sweep2;
       const cX = r.rootX + (tipX - r.rootX) * 0.6, cY = r.rootY + (tipY - r.rootY) * 0.6 - sweep2 * 0.9;
@@ -30235,6 +30235,46 @@ A cup face: more marlin and dorado.`,
       g.stroke();
     }
     g.restore();
+  }
+
+  // src/render/vessel-picture.js
+  var REPAINT_S = 0.15;
+  var PICS = /* @__PURE__ */ new Map();
+  var lenPx = (cam, state, look) => hullPx(boatOf(state?.boat ?? {}).id).L * (cam.pxPerM / CFG.view.pxPerM) * (look?.s ?? 1);
+  function boatInSight(cam, sp, state, look) {
+    const m = lenPx(cam, state, look) * 1.2;
+    return sp.x > -m && sp.y > -m && sp.x < cam.W + m && sp.y < cam.H + m;
+  }
+  function drawVesselPicture(g, cam, id, state, sp, yaw, look, key = "") {
+    const T2 = g.getTransform(), dpr = Math.hypot(T2.a, T2.b) || 1, L2 = lenPx(cam, state, look), b = state.boat ?? {};
+    const k = `${key}|${dpr}|${L2.toFixed(1)}|${boatOf(b).id}|${b.rigOut ?? 0}|${b.spd > 14 ? 2 : b.spd > 3 ? 1 : 0}|${state.hooked?.fishId ?? state.fight?.fishId ?? ""}`;
+    let e = PICS.get(id);
+    if (!e || e.k !== k || Math.abs((state.t ?? 0) - e.t) >= REPAINT_S) {
+      const S5 = Math.ceil(L2 * 2.4 * dpr) + 8, c = e?.c ?? document.createElement("canvas");
+      if (c.width !== S5) {
+        c.width = S5;
+        c.height = S5;
+      }
+      const q = c.getContext("2d");
+      q.setTransform(1, 0, 0, 1, 0, 0);
+      q.clearRect(0, 0, S5, S5);
+      q.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const o = S5 / 2 / dpr;
+      drawVessel(q, cam, state, { x: o, y: o, yaw: 0 }, look);
+      const pts2 = {};
+      for (const [n, p] of Object.entries(vesselAnchors.stamp === state.t ? vesselAnchors.pts : {})) pts2[n] = { x: p.x - o, y: p.y - o };
+      e = { c, k, t: state.t ?? 0, S: S5, pts: pts2 };
+      PICS.set(id, e);
+    }
+    const cs = Math.cos(yaw), sn = Math.sin(yaw), pts = {};
+    g.save();
+    g.translate(sp.x, sp.y);
+    g.rotate(yaw);
+    g.drawImage(e.c, -e.S / 2 / dpr, -e.S / 2 / dpr, e.S / dpr, e.S / dpr);
+    g.restore();
+    for (const [n, p] of Object.entries(e.pts)) pts[n] = { x: sp.x + p.x * cs - p.y * sn, y: sp.y + p.x * sn + p.y * cs };
+    vesselAnchors.pts = pts;
+    vesselAnchors.stamp = state.t;
   }
 
   // src/sim/sea-height.js
@@ -31314,10 +31354,10 @@ A cup face: more marlin and dorado.`,
     grainCache.set(k, c);
     return c;
   }
-  function drawJigTop(g, x, y, ang, J, scale = 1, alpha = 1, wet = 0, lenPx = null) {
+  function drawJigTop(g, x, y, ang, J, scale = 1, alpha = 1, wet = 0, lenPx2 = null) {
     const L2 = J?.look ?? { model: "Streaker", grams: 200, back: "#5A6670", side: "#C8D2DA", belly: "#E8EEF2", bars: "#2B3440", eye: "#E8C83A" };
     const M4 = jigModel(L2.model) ?? {}, fast = (J?.jig?.action ?? M4.action) === "fast";
-    const cm = J?.sizeCm ?? 18, len = lenPx ?? Math.max(12, scale * GLYPH_PX * Math.max(0.6, cm / 100 / (CFG.view.lureM ?? 0.4))), wid = Math.max(3, len / (M4.aspect ?? (fast ? 9 : 4.5)) * 1.15);
+    const cm = J?.sizeCm ?? 18, len = lenPx2 ?? Math.max(12, scale * GLYPH_PX * Math.max(0.6, cm / 100 / (CFG.view.lureM ?? 0.4))), wid = Math.max(3, len / (M4.aspect ?? (fast ? 9 : 4.5)) * 1.15);
     const fat = M4.fat ?? 0.42, prof = (u) => Math.pow(u < fat ? Math.sin(Math.PI / 2 * u / fat) : Math.cos(Math.PI / 2 * (u - fat) / (1 - fat)), 0.62);
     const x0 = Math.max(2.5, len * 0.12);
     const w = Math.max(0, Math.min(1, wet));
@@ -31422,7 +31462,7 @@ A cup face: more marlin and dorado.`,
     tintCache.set(k, c);
     return c;
   }
-  function drawLure(g, x, y, ang, spec, { load: load6 = 0, t = 0, i = 0, skip = 0, scale = 1, under = 0, alpha = 1, body: body2 = false, depth = null, plain = false, fine = false, grainK = 1 } = {}) {
+  function drawLure(g, x, y, ang, spec, { load: load7 = 0, t = 0, i = 0, skip = 0, scale = 1, under = 0, alpha = 1, body: body2 = false, depth = null, plain = false, fine = false, grainK = 1 } = {}) {
     if (!Number.isFinite(scale) || scale <= 0 || !Number.isFinite(x + y + ang)) return;
     if (!Number.isFinite(under)) under = 0;
     if (spec.kind === "jig" || JIG_BY.has(spec.lure)) {
@@ -31435,7 +31475,7 @@ A cup face: more marlin and dorado.`,
     g.translate(x, y);
     g.rotate(ang);
     const UL = depth != null ? underLook(depth) : null;
-    g.globalAlpha = Math.max(0, Math.min(1, alpha)) * (plain ? 1 : 0.55 + 0.45 * Math.min(1, load6 * 2.5)) * (UL ? UL.vis : 1 - 0.55 * under);
+    g.globalAlpha = Math.max(0, Math.min(1, alpha)) * (plain ? 1 : 0.55 + 0.45 * Math.min(1, load7 * 2.5)) * (UL ? UL.vis : 1 - 0.55 * under);
     const px = scale * GLYPH_PX;
     if (spec.kind === "bait" || spec.kind === "lure" || !spec.kind || L2.art) {
       const s = px / SPRITE_PX;
@@ -31446,15 +31486,15 @@ A cup face: more marlin and dorado.`,
       const sprite2 = art4 ? art4.img : spec.kind === "bait" ? ballyhooSprite(frame3) : skirtedSprite(spec.L, frame3, open5);
       const dims = art4 ?? (spec.kind === "bait" ? BALLYHOO : SKIRTED);
       if (art4?.alpha) g.globalAlpha *= art4.alpha;
-      if (skip > 0 && load6 > 0.2 && !UL) {
-        g.fillStyle = `rgba(240,248,252,${(0.35 * skip * load6).toFixed(2)})`;
+      if (skip > 0 && load7 > 0.2 && !UL) {
+        g.fillStyle = `rgba(240,248,252,${(0.35 * skip * load7).toFixed(2)})`;
         g.beginPath();
         g.ellipse(2 * s, 0, 14 * s, 8 * s, 0, 0, 6.2832);
         g.fill();
       }
       const swim = L2.hard && art4 ? HARD_SWIM[L2.family] : null;
-      if (swim && load6 > 0.05) {
-        const ph = t * swim.hz * 6.2832 + i * 1.7, on2 = Math.min(1, load6 * 2);
+      if (swim && load7 > 0.05) {
+        const ph = t * swim.hz * 6.2832 + i * 1.7, on2 = Math.min(1, load7 * 2);
         g.translate(0, Math.sin(ph) * swim.side * dims.W * s * on2);
         g.rotate(Math.cos(ph) * swim.yaw * on2);
       }
@@ -31462,7 +31502,7 @@ A cup face: more marlin and dorado.`,
       if (fine) g.imageSmoothingQuality = "high";
       const gkey = `${spec.kind}:${spec.L.id}:${frame3}:${open5}:${spec.roll ?? 0}`;
       let img = fine ? sprite2 : atGrain(sprite2, gkey, dims.W * s, dims.H * s, UL ? UL.pix : null, grainK);
-      L2.fx?.(g, { s, load: load6, t, i, layer: "under", teaser: spec.kind === "teaser" });
+      L2.fx?.(g, { s, load: load7, t, i, layer: "under", teaser: spec.kind === "teaser" });
       if (UL && UL.tint > 0) {
         img = inWater(img, `${gkey}:${UL.pix}`, UL.tint);
         const W5 = dims.W * s, H8 = dims.H * s, n = Math.max(4, Math.round(W5 / 3)), sw = img.width / n, dw = W5 / n;
@@ -31472,22 +31512,22 @@ A cup face: more marlin and dorado.`,
           g.drawImage(img, k * sw, 0, sw + 0.5, img.height, -dims.NOSE * s + k * dw, -H8 / 2 + Math.sin(t * 7.5 + k * 0.9 + i * 1.7) * UL.wob * soft, dw + 0.5, H8);
         }
       } else g.drawImage(img, -dims.NOSE * s, -dims.H / 2 * s, dims.W * s, dims.H * s);
-      L2.fx?.(g, { s, load: load6, t, i, layer: "over", teaser: spec.kind === "teaser" });
+      L2.fx?.(g, { s, load: load7, t, i, layer: "over", teaser: spec.kind === "teaser" });
       g.restore();
       return;
     }
     g.scale(scale, scale);
     if (spec.kind === "teaser") {
-      const k1 = Math.min(1, load6 * 1.5);
-      if (load6 > 0.2) {
+      const k1 = Math.min(1, load7 * 1.5);
+      if (load7 > 0.2) {
         g.fillStyle = `rgba(240,248,252,${(0.28 * k1).toFixed(2)})`;
         g.beginPath();
         g.ellipse(12, 0, 19, 5.5, 0, 0, 6.2832);
         g.fill();
       }
       for (let k = 0; k < 4; k++) {
-        const x2 = k * 8.2, wob = Math.sin(t * 8 + k * 1.3 + i) * 1.1 * (0.4 + load6);
-        if (load6 > 0.2) {
+        const x2 = k * 8.2, wob = Math.sin(t * 8 + k * 1.3 + i) * 1.1 * (0.4 + load7);
+        if (load7 > 0.2) {
           g.fillStyle = `rgba(240,248,252,${(0.4 * k1).toFixed(2)})`;
           g.beginPath();
           g.ellipse(x2 + 1, wob * 0.3, 4.2, 2.8, 0, 0, 6.2832);
@@ -32737,8 +32777,8 @@ A cup face: more marlin and dorado.`,
       const s = s0 + (s1 - s0) * Math.pow(k / N2, 1.7), S5 = sec(s);
       stations.push({ s, S: S5, phi: vis(S5) });
     }
-    const arc = (st, t0, t1, sgn) => {
-      let lo = sgn > 0 ? t0 : -t1, hi = sgn > 0 ? t1 : -t0;
+    const arc = (st, t02, t1, sgn) => {
+      let lo = sgn > 0 ? t02 : -t1, hi = sgn > 0 ? t1 : -t02;
       const c0 = st.phi - Math.PI / 2, c1 = st.phi + Math.PI / 2;
       for (const sh of [0, 2 * Math.PI, -2 * Math.PI]) {
         const a = Math.max(lo, c0 + sh), b = Math.min(hi, c1 + sh);
@@ -32768,11 +32808,11 @@ A cup face: more marlin and dorado.`,
       poly([...left, ...right.reverse()], C7.upper);
     }
     for (let i = 0; i < bands.length; i++) {
-      const t0 = ths[i], t1 = i + 1 < bands.length ? ths[i + 1] : Math.PI;
-      if (t1 - t0 < 1e-3) continue;
+      const t02 = ths[i], t1 = i + 1 < bands.length ? ths[i + 1] : Math.PI;
+      if (t1 - t02 < 1e-3) continue;
       for (const sgn of [1, -1]) {
         for (let k = 0; k < stations.length - 1; k++) {
-          const a = arc(stations[k], t0, t1, sgn), b = arc(stations[k + 1], t0, t1, sgn);
+          const a = arc(stations[k], t02, t1, sgn), b = arc(stations[k + 1], t02, t1, sgn);
           if (a && b) poly([a[0], a[1], b[1], b[0]], bands[i][0]);
         }
       }
@@ -34948,6 +34988,10 @@ A cup face: more marlin and dorado.`,
   function drawFish(g, cam, f, sea, state) {
     if (unseenFish(state, f)) return;
     const hp = cam.pxPerM * heroFish(f);
+    if (cam.W && !onLine(f, state) && state?.tutorFish !== f.id) {
+      const sp0 = cam.toScreen(f.x, f.y), m = f.sizeM * hp * 1.6 + 60;
+      if (sp0.x < -m || sp0.y < -m || sp0.x > cam.W + m || sp0.y > cam.H + m) return;
+    }
     if (f.depth < 0) {
       if (f.jump?.type) {
         drawJumpTop(g, cam, f, hp, state, sea);
@@ -35503,8 +35547,8 @@ A cup face: more marlin and dorado.`,
     const pop = hard ? 0 : A.pop ?? 0.4, push = hard ? 0 : A.push ?? 0.3, smoke = (A.smoke ?? 0.4) * (hard ? 0.35 : 1), ripple = A.ripple ?? 0;
     const len = 80 * k;
     const tz = L2.family === "daisyChain" ? "chain" : L2.family === "birdChain" ? "bird" : L2.family === "spreaderBar" ? "bar" : "big";
-    return (g, { s = 1, load: load6 = 1, t = 0, i = 0, layer = "over", teaser = false } = {}) => {
-      const on2 = Math.min(1, load6 * 2);
+    return (g, { s = 1, load: load7 = 1, t = 0, i = 0, layer = "over", teaser = false } = {}) => {
+      const on2 = Math.min(1, load7 * 2);
       if (on2 <= 0.02) return;
       if (teaser) return teaserFx(g, tz, len, { s, on: on2, t, i, layer, pop, push });
       const p = (t / period + i * 0.37) % 1;
@@ -35693,7 +35737,7 @@ A cup face: more marlin and dorado.`,
       const ln = V.lines[i];
       if (!ln || !q) return;
       const qa = a.l?.[i] ?? q;
-      const [x, y, lure7, kind, inW, out, extra, len, lifted, load6, depth, slack, hooked, held, clip, wig, yaw, rig] = q;
+      const [x, y, lure7, kind, inW, out, extra, len, lifted, load7, depth, slack, hooked, held, clip, wig, yaw, rig] = q;
       ln.rig = rig || null;
       fitOnce(lure7);
       Object.assign(ln, {
@@ -35706,7 +35750,7 @@ A cup face: more marlin and dorado.`,
         extra,
         len,
         lifted: !!lifted,
-        load: load6,
+        load: load7,
         lureDepth: depth,
         slack,
         hooked: hooked >= 0 ? hooked : null,
@@ -35748,8 +35792,8 @@ A cup face: more marlin and dorado.`,
     return { t, day: null, boat, spread: { lines: V.lines }, tackle: { lines: V.lines.map((ln) => ln.rig ? { id: ln.rig } : null) }, fish, fight: F2, hooked: F2 ? { fishId: F2.fishId, line: F2.line } : null, landing: null };
   }
   function friendWakes() {
-    const now2 = performance.now(), out = [];
-    for (const V of view.values()) if (V.boat && now2 - V.seen < 1500) out.push({ boat: V.boat, wake: V.wake });
+    const now3 = performance.now(), out = [];
+    for (const V of view.values()) if (V.boat && now3 - V.seen < 1500) out.push({ boat: V.boat, wake: V.wake });
     return out;
   }
   function drawFriends(g, cam, state, sea) {
@@ -35764,7 +35808,10 @@ A cup face: more marlin and dorado.`,
       p.pos = { x: fs.boat.x, y: fs.boat.y, hdg: fs.boat.hdg, spd: fs.boat.spd, fish: fs.fish.find((f) => f.strike.stage === "hooked") ?? null };
       if (sp.x < -m || sp.x > W5 + m || sp.y < -m || sp.y > H8 + m) continue;
       drawFishes(g, cam, fs, sea);
-      drawVessel(g, cam, fs, { x: sp.x, y: sp.y, yaw: fs.boat.hdg - cam.hdg }, paintLook(st.b.b.pt));
+      {
+        const look = paintLook(st.b.b.pt);
+        if (boatInSight(cam, sp, fs, look)) drawVesselPicture(g, cam, `fr:${p.id}`, fs, sp, fs.boat.hdg - cam.hdg, look, `${st.b.b.pt ?? ""}|${fs.fish.length}`);
+      }
       drawSpread(g, cam, fs, { x: fs.boat.x, y: fs.boat.y, hdg: fs.boat.hdg, kind: fs.boat.kind });
       const on2 = p.pos.fish, label = `${p.name} \xB7 ${fs.boat.spd.toFixed(1)} kn${on2 ? ` \xB7 on: ${anatomyOf(on2.species).name.toLowerCase()}` : ""}`;
       g.save();
@@ -37381,7 +37428,7 @@ A cup face: more marlin and dorado.`,
   function drawPageArrows(g, state, cx, y, close = false) {
     const P6 = pagesFor(state.boat);
     if (P6.length < 2) return;
-    const now2 = pageNow(), bw = 34, bh = 24, name = now2?.startsWith("pair") ? pairNow(state.boat)?.join(" + ") ?? "" : { chart: "chart", sonar: "sonar", radar: "radar", drive: "driving" }[now2] ?? "";
+    const now3 = pageNow(), bw = 34, bh = 24, name = now3?.startsWith("pair") ? pairNow(state.boat)?.join(" + ") ?? "" : { chart: "chart", sonar: "sonar", radar: "radar", drive: "driving" }[now3] ?? "";
     g.save();
     g.font = type(11);
     const tw = Math.max(44, g.measureText(name).width + 12);
@@ -37547,9 +37594,9 @@ A cup face: more marlin and dorado.`,
       g2.strokeStyle = WOOD.grain;
       g2.lineWidth = 1;
       for (let k = 0; k < 14; k++) {
-        const t0 = k * Math.PI * 2 / 14 + 0.2 * Math.sin(k * 2.3), rr2 = rim + rimW * (k * 7 % 5 / 5 - 0.4) * 0.6;
+        const t02 = k * Math.PI * 2 / 14 + 0.2 * Math.sin(k * 2.3), rr2 = rim + rimW * (k * 7 % 5 / 5 - 0.4) * 0.6;
         g2.beginPath();
-        g2.arc(0, 0, rr2, t0, t0 + 0.28 + 0.12 * Math.sin(k));
+        g2.arc(0, 0, rr2, t02, t02 + 0.28 + 0.12 * Math.sin(k));
         g2.stroke();
       }
       g2.strokeStyle = BRASS2.edge;
@@ -38795,7 +38842,7 @@ A cup face: more marlin and dorado.`,
     } finally {
       S3.inCase = false;
     }
-    const now2 = S3.cols[S3.cols.length - 1];
+    const now3 = S3.cols[S3.cols.length - 1];
     g.save();
     g.fillStyle = "rgba(4,14,18,0.8)";
     g.fillRect(G3.x, G3.y, G3.w, 16);
@@ -38803,7 +38850,7 @@ A cup face: more marlin and dorado.`,
     g.font = type(10);
     g.textAlign = "left";
     g.fillStyle = COL2.ink;
-    g.fillText(now2 ? now2.lost ? `sonar \xB7 depth: deeper than ${now2.d} m` : `sonar \xB7 depth ${now2.d < 100 ? now2.d.toFixed(1) : Math.round(now2.d)} m` : "sonar", G3.x + 6, G3.y + 11.5);
+    g.fillText(now3 ? now3.lost ? `sonar \xB7 depth: deeper than ${now3.d} m` : `sonar \xB7 depth ${now3.d < 100 ? now3.d.toFixed(1) : Math.round(now3.d)} m` : "sonar", G3.x + 6, G3.y + 11.5);
     g.textAlign = "right";
     g.fillStyle = COL2.dim;
     g.fillText(`0\u2013${S3.bigRange} m`, G3.x + G3.w - 6, G3.y + 11.5);
@@ -38940,7 +38987,7 @@ A cup face: more marlin and dorado.`,
       g.fillText(`${Math.round(R4 * f)}`, px + pw - 3, y - 2);
     }
     if ((big || S3.phone == null) && !S3.inCase) g.fillText(`${R4} m`, px + pw - 3, py + ph - 3);
-    const now2 = cols[cols.length - 1];
+    const now3 = cols[cols.length - 1];
     if (o.title === true) {
       g.textAlign = "left";
       g.fillStyle = "#E8ECEE";
@@ -38953,7 +39000,7 @@ A cup face: more marlin and dorado.`,
       g.font = type(big ? 16 : 12);
       g.fillStyle = COL2.ink;
       g.textAlign = "right";
-      g.fillText(now2.lost ? big ? `deeper than ${now2.d} m` : `>${now2.d} m` : `${now2.d < 100 ? now2.d.toFixed(1) : Math.round(now2.d)} m`, px + pw, py - 7);
+      g.fillText(now3.lost ? big ? `deeper than ${now3.d} m` : `>${now3.d} m` : `${now3.d < 100 ? now3.d.toFixed(1) : Math.round(now3.d)} m`, px + pw, py - 7);
     }
     if (o.zoom) {
       const t = big ? `zoom 0\u2013${o.zoom} m` : `0\u2013${o.zoom} m`;
@@ -38969,8 +39016,8 @@ A cup face: more marlin and dorado.`,
   }
   var capTop = (big) => !big && S3.phone != null ? S3.phone : 16;
   function depthStrip(g, at3, cols) {
-    const now2 = cols[cols.length - 1];
-    if (!now2) return;
+    const now3 = cols[cols.length - 1];
+    if (!now3) return;
     const { x, y, w, h } = at3, gb = 11;
     g.save();
     g.fillStyle = "rgba(4,14,18,0.78)";
@@ -38978,7 +39025,7 @@ A cup face: more marlin and dorado.`,
     g.fillStyle = COL2.ink;
     g.font = type(8);
     g.textAlign = "left";
-    g.fillText(now2.lost ? `depth >${now2.d} m` : `depth ${now2.d < 100 ? now2.d.toFixed(1) : Math.round(now2.d)} m`, x + 4, y + h - 2.5);
+    g.fillText(now3.lost ? `depth >${now3.d} m` : `depth ${now3.d < 100 ? now3.d.toFixed(1) : Math.round(now3.d)} m`, x + 4, y + h - 2.5);
     g.fillStyle = COL2.dim;
     g.textAlign = "right";
     g.fillText(`to ${S3.range} m`, x + w - 4, y + h - 2.5);
@@ -39575,11 +39622,11 @@ A cup face: more marlin and dorado.`,
     if (C7.mode !== "dive" && C7.mode !== "rise" && C7.mode !== "walk" && C7.mode !== "chug") C7.mode = pulling ? run : still;
     C7.stillT = pulling ? 0 : C7.stillT + dt;
     {
-      const want = C7.mode === "walk" ? C7.walkTo ?? 0 : 0, k = 1 - Math.exp(-dt / (C7.mode === "walk" ? P6.walkTau : 0.6)), was2 = C7.latOff ?? 0, now2 = was2 + (want - was2) * k;
-      C7.at.x += nx * (now2 - was2);
-      C7.at.y += ny * (now2 - was2);
-      C7.latOff = now2;
-      C7.lat = (now2 - was2) / dt;
+      const want = C7.mode === "walk" ? C7.walkTo ?? 0 : 0, k = 1 - Math.exp(-dt / (C7.mode === "walk" ? P6.walkTau : 0.6)), was2 = C7.latOff ?? 0, now3 = was2 + (want - was2) * k;
+      C7.at.x += nx * (now3 - was2);
+      C7.at.y += ny * (now3 - was2);
+      C7.latOff = now3;
+      C7.lat = (now3 - was2) / dt;
     }
     C7.roll = (C7.roll ?? 0) * Math.exp(-dt / P6.rollTau);
     if (C7.mode === "skate") {
@@ -40302,9 +40349,9 @@ A cup face: more marlin and dorado.`,
       const atStrike = CFG.fight.dragMax * Math.pow(strike2, CFG.fight.dragPow ?? 2.2);
       const top = CFG.fight.dragTop ?? 1.05;
       const breakAt2 = strike2 + (1 - strike2) * Math.pow(Math.max(0, (CFG.fight.breakT - atStrike) / (top - atStrike)), 1 / (CFG.fight.dragPowHi ?? 1.15));
-      const notch = Math.round(drag * 10), now2 = performance.now();
-      if (bite?.reel) this._crank = (this._crank ?? 2.3) - Math.min(0.1, (now2 - (this._crankT ?? now2)) / 1e3) * (bite.gear === "low" ? 7 : 12);
-      this._crankT = now2;
+      const notch = Math.round(drag * 10), now3 = performance.now();
+      if (bite?.reel) this._crank = (this._crank ?? 2.3) - Math.min(0.1, (now3 - (this._crankT ?? now3)) / 1e3) * (bite.gear === "low" ? 7 : 12);
+      this._crankT = now3;
       seeThrough(g, "drag", d.x - 44, d.y - 6, d.w + 88, d.h + 12, CFG.view.dragAlpha ?? 0.8, (g2) => {
         const head = !this.dragMag();
         if (this.spinSel()) (this.starSel() ? drawStarDrag : drawDragKnob)(g2, d, {
@@ -40944,7 +40991,7 @@ A cup face: more marlin and dorado.`,
     return Math.hypot(p.x - c.x, p.y - c.y) <= c.r + slack;
   };
   function drawCastPad(g, rs, C7, bite, t) {
-    const PA = CFG.view.rodPadAlpha ?? 0.6, c = castPadOf(rs), load6 = C7.stage === "load";
+    const PA = CFG.view.rodPadAlpha ?? 0.6, c = castPadOf(rs), load7 = C7.stage === "load";
     const toP = (q) => ({ x: c.x + q.x * c.r, y: c.y - q.y * c.r });
     g.save();
     g.globalAlpha = PA;
@@ -40952,8 +40999,8 @@ A cup face: more marlin and dorado.`,
     g.beginPath();
     g.arc(c.x, c.y, c.r + 8, 0, 6.2832);
     g.fill();
-    g.strokeStyle = load6 ? "#E0A63A" : PALETTE.amber;
-    g.lineWidth = load6 ? 2.6 : 1.4;
+    g.strokeStyle = load7 ? "#E0A63A" : PALETTE.amber;
+    g.lineWidth = load7 ? 2.6 : 1.4;
     g.beginPath();
     g.arc(c.x, c.y, c.r + 8, 0, 6.2832);
     g.stroke();
@@ -41018,15 +41065,15 @@ A cup face: more marlin and dorado.`,
     g.beginPath();
     g.arc(want.x, want.y, 7, 0, 6.2832);
     g.stroke();
-    g.fillStyle = load6 ? "#E0A63A" : PALETTE.amber;
+    g.fillStyle = load7 ? "#E0A63A" : PALETTE.amber;
     g.beginPath();
     g.arc(tip.x, tip.y, 8, 0, 6.2832);
     g.fill();
     g.globalAlpha = 1;
     g.textAlign = "center";
     g.font = type(10);
-    g.fillStyle = load6 ? "#F2D58A" : "rgba(220,231,231,0.75)";
-    g.fillText(load6 ? "bail open \xB7 line on your finger" : C7.stage === "ready" ? touchUI() ? "hold REEL: open the bail" : "SPACE: open the bail" : C7.stage === "flight" ? touchUI() ? "REEL: stop it short" : "SPACE: stop it short" : `${touchUI() ? "hold REEL" : "SPACE"}: wind \xB7 ${["slow", "medium", "fast"][ring]} (${["inner", "middle", "outer"][ring]} ring)`, c.x, c.y + c.r + 36);
+    g.fillStyle = load7 ? "#F2D58A" : "rgba(220,231,231,0.75)";
+    g.fillText(load7 ? "bail open \xB7 line on your finger" : C7.stage === "ready" ? touchUI() ? "hold REEL: open the bail" : "SPACE: open the bail" : C7.stage === "flight" ? touchUI() ? "REEL: stop it short" : "SPACE: stop it short" : `${touchUI() ? "hold REEL" : "SPACE"}: wind \xB7 ${["slow", "medium", "fast"][ring]} (${["inner", "middle", "outer"][ring]} ring)`, c.x, c.y + c.r + 36);
     g.restore();
     g.textAlign = "left";
   }
@@ -41184,20 +41231,20 @@ A cup face: more marlin and dorado.`,
     const box2 = (A) => {
       for (let rep = 0; rep < 3; rep++) {
         for (let y = 0; y < gh2; y++) {
-          let acc = 0;
+          let acc2 = 0;
           const row = y * gw2;
           for (let x = -r; x < gw2; x++) {
-            if (x + r < gw2) acc += A[row + x + r];
-            if (x - r - 1 >= 0) acc -= A[row + x - r - 1];
-            if (x >= 0) tmp[row + x] = acc;
+            if (x + r < gw2) acc2 += A[row + x + r];
+            if (x - r - 1 >= 0) acc2 -= A[row + x - r - 1];
+            if (x >= 0) tmp[row + x] = acc2;
           }
         }
         for (let x = 0; x < gw2; x++) {
-          let acc = 0;
+          let acc2 = 0;
           for (let y = -r; y < gh2; y++) {
-            if (y + r < gh2) acc += tmp[(y + r) * gw2 + x];
-            if (y - r - 1 >= 0) acc -= tmp[(y - r - 1) * gw2 + x];
-            if (y >= 0) A[y * gw2 + x] = acc;
+            if (y + r < gh2) acc2 += tmp[(y + r) * gw2 + x];
+            if (y - r - 1 >= 0) acc2 -= tmp[(y - r - 1) * gw2 + x];
+            if (y >= 0) A[y * gw2 + x] = acc2;
           }
         }
       }
@@ -41472,7 +41519,7 @@ A cup face: more marlin and dorado.`,
     want.sort((a, b) => a.d - b.d);
     const keys = new Set(want.map((q) => keyOf2(l, q.i, q.j)));
     for (const k of jobs.keys()) if (!keys.has(k)) jobs.delete(k);
-    const t0 = now();
+    const t02 = now();
     for (const q of want) {
       const k = keyOf2(l, q.i, q.j);
       let J = jobs.get(k);
@@ -41483,12 +41530,12 @@ A cup face: more marlin and dorado.`,
       let r;
       do {
         r = J.next();
-      } while (!r.done && now() - t0 < L.budgetMs);
+      } while (!r.done && now() - t02 < L.budgetMs);
       if (r.done) {
         keep3(k, finish2(r.value));
         jobs.delete(k);
       }
-      if (now() - t0 >= L.budgetMs) break;
+      if (now() - t02 >= L.budgetMs) break;
     }
     return want.length === 0;
   }
@@ -44911,9 +44958,9 @@ A cup face: more marlin and dorado.`,
         const at3 = (P6, low) => ({ x: P6.x + (P6.w - w) / 2, y: low ? P6.y + P6.h - h - 6 : P6.y + 6 });
         return { spots: [at3(A, false), at3(A, true), at3(B2, true), at3(B2, false)], hard, soft, maxH: A.h - 12, maxH2: A.y + A.h - 6 - (o.y + 4) };
       }
-      const t0 = targets2[0], up2 = t0 ? centre(t0).y < o.y + ch / 2 : false, topY = (head ? head.y + head.h : o.y) + 4;
+      const t02 = targets2[0], up2 = t02 ? centre(t02).y < o.y + ch / 2 : false, topY = (head ? head.y + head.h : o.y) + 4;
       const lowSpot = { x: o.x + (cw - w) / 2, y: o.y + ch - h - 8 }, highSpot = { x: o.x + (cw - w) / 2, y: topY };
-      return { spots: up2 || !t0 ? [lowSpot, highSpot] : [highSpot, lowSpot], hard, soft, maxH: o.y + ch - 8 - topY };
+      return { spots: up2 || !t02 ? [lowSpot, highSpot] : [highSpot, lowSpot], hard, soft, maxH: o.y + ch - 8 - topY };
     }
     if (screen3 === "room") {
       const body2 = domRect(stage2, ".tp-back .tp-body")[0] ?? { x: 0, y: 0, w: SW, h: SH };
@@ -45192,7 +45239,7 @@ ${POINT_CSS}`;
     let calmK = 0, calmSince = performance.now();
     let seaSince = performance.now(), fishEndAt = -1e9, endedKey = null, trip = 0;
     const hiddenByFish = {};
-    let whenNow = {}, ctxNow = null, placeNowCache = null;
+    let whenNow = {}, ctxNow2 = null, placeNowCache = null;
     const isDone2 = (id) => !!P6.done[id] || !!P6.skipped[id];
     const readyStrict = (L2) => (L2.after ?? []).every(isDone2);
     const readyLoose = (L2) => (L2.after ?? []).every((a) => isDone2(a) || P6.shouted[a] || P6.seen[a] != null);
@@ -45526,9 +45573,9 @@ ${POINT_CSS}`;
       P6.last = { id: u.T?.id ?? L2?.id ?? u.kind, who: u.spec?.who ?? L2?.who ?? "Skip", title: u.spec?.title ?? L2?.title ?? "", words };
       store();
     }
-    function syncLast(now2) {
-      if (now2 - lastSync < 200) return;
-      lastSync = now2;
+    function syncLast(now3) {
+      if (now3 - lastSync < 200) return;
+      lastSync = now3;
       const L2 = P6.last, S5 = game?.state ?? null;
       const over2 = !!P6.saidEnd || LESSONS.every((x) => isDone2(x.id));
       const busy = !!game && (!!S5?.fight || !!S5?.landing || !!fishUp(S5) || !!game.controls?.menuOpen);
@@ -45711,12 +45758,12 @@ ${POINT_CSS}`;
       } else shout.caret.style.display = "none";
       shout.rects = rects;
     }
-    function stepShout(now2) {
+    function stepShout(now3) {
       if (!shout) return;
       if (shout.phase === "landing" && !shout.out && /^(card|release)$/.test(game?.state?.landing?.stage ?? "card")) {
         shout.out = true;
         shout.el.classList.add("out");
-        shout.t0 = now2 - SHOUT.inMs - (shout.chip ? CHIP_MS : SHOUT.holdMs);
+        shout.t0 = now3 - SHOUT.inMs - (shout.chip ? CHIP_MS : SHOUT.holdMs);
       }
       if (shout.phase === "bite" && game?.state?.fight) {
         shout.el.remove();
@@ -45724,7 +45771,7 @@ ${POINT_CSS}`;
         if (!up2) pointer.clear();
         return;
       }
-      const age = now2 - shout.t0, hold = shout.chip ? CHIP_MS : SHOUT.holdMs;
+      const age = now3 - shout.t0, hold = shout.chip ? CHIP_MS : SHOUT.holdMs;
       if (age > SHOUT.inMs + hold && !shout.out) {
         shout.out = true;
         shout.el.classList.add("out");
@@ -45774,11 +45821,11 @@ ${POINT_CSS}`;
       startShout(text3, L2, phase, c);
     }
     function step2() {
-      const now2 = performance.now(), dt = Math.min(1, (now2 - lastTick) / 1e3);
-      lastTick = now2;
+      const now3 = performance.now(), dt = Math.min(1, (now3 - lastTick) / 1e3);
+      lastTick = now3;
       if (api.hold) return;
       const pn = placeNowCache = placeNow();
-      const c = ctxNow = ctx(pn, dt);
+      const c = ctxNow2 = ctx(pn, dt);
       let calmNow = false;
       if (game) {
         const S5 = c.S;
@@ -45787,7 +45834,7 @@ ${POINT_CSS}`;
         if (key2 !== fishKey2) {
           if (fishKey2 && !key2) {
             calmK++;
-            calmSince = fishEndAt = now2;
+            calmSince = fishEndAt = now3;
             endedKey = fishKey2;
             for (const k of Object.keys(P6.seen)) if (P6.seen[k] !== fishKey2 && !isDone2(k)) delete P6.seen[k];
             store();
@@ -45799,9 +45846,9 @@ ${POINT_CSS}`;
           fishKey2 = key2;
         }
         calmNow = calmOf(c);
-        if (calmNow && !up2 && now2 - Math.max(calmSince, lastClose) > STRETCH_MS) {
+        if (calmNow && !up2 && now3 - Math.max(calmSince, lastClose) > STRETCH_MS) {
           calmK++;
-          calmSince = now2;
+          calmSince = now3;
         }
         if (c.fish) {
           const k = MODEL_KEY[c.fish.species];
@@ -45823,7 +45870,7 @@ ${POINT_CSS}`;
         }
       }
       if (P6.phase === "skip") return forced(c);
-      if (P6.phase === "tour") return tour(c, now2);
+      if (P6.phase === "tour") return tour(c, now3);
       if (game) {
         game.state.hold = false;
         game.state.slow = 0;
@@ -45844,15 +45891,15 @@ ${POINT_CSS}`;
       for (const L3 of LESSONS) if (!L3.force && (!isDone2(L3.id) || L3.id === preview) && readyLoose(L3) && placeOk(L3, c)) whenNow[L3.id] = atNow(L3, c);
       if (game) seaMoments(c, calmNow);
       if (up2 && up2.kind !== "lesson") return keepSimple(c);
-      if (up2) return keepUp(c, now2);
+      if (up2) return keepUp(c, now3);
       if (!preview && !P6.saidEnd && !game && (c.place === "town" || c.place.startsWith("soda")) && LESSONS.every((L3) => optionalOrForced(L3) || VISIT_ONLY(L3) || isDone2(L3.id)) && (!SEQUENTIAL || SEQ_TOUR.every((id) => isDone2(id) || P6.shown[id]))) {
         P6.saidEnd = true;
         store();
         showNote({ who: END.who, title: END.title, words: END.say, quips: END.quip, buttons: [{ label: "Got it", act: dismiss }] }, c, "end");
         return;
       }
-      const beat = game ? now2 - seaSince < BEAT_SEA_START || now2 - fishEndAt < AFTER_FISH_MS || now2 - lastClose < BEAT_SEA_AFTER : now2 - lastClose < BEAT_TOWN;
-      if (beat && !(preview && now2 - lastClose > BEAT_TOWN)) return;
+      const beat = game ? now3 - seaSince < BEAT_SEA_START || now3 - fishEndAt < AFTER_FISH_MS || now3 - lastClose < BEAT_SEA_AFTER : now3 - lastClose < BEAT_TOWN;
+      if (beat && !(preview && now3 - lastClose > BEAT_TOWN)) return;
       const L2 = pick3(c, calmNow);
       if (L2) {
         delete hiddenByFish[L2.id];
@@ -45902,7 +45949,7 @@ ${POINT_CSS}`;
     function fitLater(c) {
       if (up2 && performance.now() - up2.lastPlace > 1e3) fitNote(c);
     }
-    function keepUp(c, now2) {
+    function keepUp(c, now3) {
       const L2 = up2.L;
       if (up2.closing) return;
       if (!holds(L2, c)) {
@@ -45914,14 +45961,14 @@ ${POINT_CSS}`;
         finish3(L2);
         return;
       }
-      if (game && !L2.info && !L2.arm && !L2.force && !up2.anywhere && !SEQUENTIAL && now2 - up2.t0 > TASK_UP_MS) {
+      if (game && !L2.info && !L2.arm && !L2.force && !up2.anywhere && !SEQUENTIAL && now3 - up2.t0 > TASK_UP_MS) {
         putBack(L2.id);
         store();
         hideNote();
         return;
       }
-      if (now2 - up2.refreshT > 500) {
-        up2.refreshT = now2;
+      if (now3 - up2.refreshT > 500) {
+        up2.refreshT = now3;
         const w = wordsOf(L2, c);
         if (w !== up2.words) {
           up2.words = w;
@@ -46121,7 +46168,7 @@ ${POINT_CSS}`;
       const f = game.raise?.({ line: line3, species: tutorSp(), arch: "follower", ...mood ? { mood } : {} });
       if (f) S5.tutorFish = f.id;
     }
-    function tour(c, now2) {
+    function tour(c, now3) {
       const S5 = game?.state ?? null;
       if (S5) S5.nextRaiseT = Math.max(S5.nextRaiseT ?? 0, S5.t + 600);
       let T2 = tourAt();
@@ -46146,12 +46193,12 @@ ${POINT_CSS}`;
       }
       if (P6.run && S5) {
         const R4 = RUNS[P6.run], after = R4.after ? runSteps().findIndex((x) => x.id === R4.after) : -1;
-        if (R4.jigTutor && S5.jig?.onBottom && !S5.jig.fishHold && !S5.fight && (P6.tour ?? 0) >= after && now2 - runTutorT > 7e3 && !P6.runFish) {
-          runTutorT = now2;
+        if (R4.jigTutor && S5.jig?.onBottom && !S5.jig.fishHold && !S5.fight && (P6.tour ?? 0) >= after && now3 - runTutorT > 7e3 && !P6.runFish) {
+          runTutorT = now3;
           game.jigTutor?.();
         }
-        if (R4.castTutor && S5.cast?.stage === "water" && !S5.cast.chasers?.length && !S5.fight && (P6.tour ?? 0) >= after && now2 - runTutorT > 6e3) {
-          runTutorT = now2;
+        if (R4.castTutor && S5.cast?.stage === "water" && !S5.cast.chasers?.length && !S5.fight && (P6.tour ?? 0) >= after && now3 - runTutorT > 6e3) {
+          runTutorT = now3;
           game.castTutor?.(R4.castTutor);
         }
         if ((R4.castTutor || R4.jigTutor) && S5.fight && S5.tutorFish == null && (S5.fight.cast || S5.fight.jig) && !P6.runFish) {
@@ -46159,10 +46206,10 @@ ${POINT_CSS}`;
           P6.runFish = true;
           store();
         }
-        if (R4.raise && !S5.fight && !S5.landing && !tutorOf(S5) && !P6.runFish && (P6.tour ?? 0) >= after && now2 - runTutorT > 8e3) {
+        if (R4.raise && !S5.fight && !S5.landing && !tutorOf(S5) && !P6.runFish && (P6.tour ?? 0) >= after && now3 - runTutorT > 8e3) {
           const line3 = R4.raiseLine ? call4(R4, R4.raiseLine, c) : -1;
           if (line3 >= 0) {
-            runTutorT = now2;
+            runTutorT = now3;
             let mood = null;
             try {
               mood = rollMood(Math.random, null, null, R4.raise);
@@ -46179,13 +46226,13 @@ ${POINT_CSS}`;
         }
         if (R4.raise && S5.fight && S5.tutorFish != null && S5.fight.fishId === S5.tutorFish) P6.runFish = true;
       }
-      if (tourHookT && now2 > tourHookT) {
+      if (tourHookT && now3 > tourHookT) {
         tourHookT = 0;
         const f = tutorOf(S5);
         if (f && !S5.fight) game.hookNow?.(f.strike.line);
       }
-      if (T2.act === "raise" && up2?.T === T2 && up2.mode === "step" && now2 - up2.t0 > 5e3 && now2 - tourRaiseT > 4e3) {
-        tourRaiseT = now2;
+      if (T2.act === "raise" && up2?.T === T2 && up2.mode === "step" && now3 - up2.t0 > 5e3 && now3 - tourRaiseT > 4e3) {
+        tourRaiseT = now3;
         tourRaise();
       }
       if (T2.fight && S5?.fight) {
@@ -46216,7 +46263,7 @@ ${POINT_CSS}`;
             syncHold();
             return;
           }
-          if (now2 - lastClose < (PRE_STRIKE.includes(T2.id) ? 250 : 2200)) {
+          if (now3 - lastClose < (PRE_STRIKE.includes(T2.id) ? 250 : 2200)) {
             syncHold();
             return;
           }
@@ -46250,8 +46297,8 @@ ${POINT_CSS}`;
             return;
           }
         }
-        if (now2 - up2.refreshT > 500) {
-          up2.refreshT = now2;
+        if (now3 - up2.refreshT > 500) {
+          up2.refreshT = now3;
           const lead = mode === "lead" ? T2.lead ? call4(T2, T2.lead, c) : null : null;
           if (mode === "lead" && !lead) {
             hideNote();
@@ -46274,7 +46321,7 @@ ${POINT_CSS}`;
             up2.lastPlace = 0;
           }
           up2.names = pointNames({ point: mode === "lead" ? lead.point : T2.point ?? tL(T2)?.point }, ctxFor(T2, c));
-          if (mode === "lead" && lead.select && now2 - up2.t0 > 4e3 && !resolveAll(up2.names, envOf(c)).length) {
+          if (mode === "lead" && lead.select && now3 - up2.t0 > 4e3 && !resolveAll(up2.names, envOf(c)).length) {
             try {
               envOf(c).menu?.select?.(lead.select);
             } catch {
@@ -46290,7 +46337,7 @@ ${POINT_CSS}`;
         syncHold();
         return;
       }
-      if (now2 - lastClose < (game ? 700 : 350)) {
+      if (now3 - lastClose < (game ? 700 : 350)) {
         syncHold();
         return;
       }
@@ -46367,9 +46414,9 @@ ${POINT_CSS}`;
       }
     }
     function paintFrame() {
-      const now2 = performance.now();
-      stepShout(now2);
-      syncLast(now2);
+      const now3 = performance.now();
+      stepShout(now3);
+      syncLast(now3);
       const names = shout && !shout.chip ? shout.names : up2 && !up2.closing ? up2.names : [];
       if (names.length) {
         const pn = placeNowCache ?? { screen: "town" };
@@ -46379,8 +46426,8 @@ ${POINT_CSS}`;
         if (shout && !shout.chip) shout.fresh = false;
         else if (up2) up2.fresh = false;
       } else pointer.clear();
-      if (shout && now2 - (shout.placed ?? 0) > 250) {
-        shout.placed = now2;
+      if (shout && now3 - (shout.placed ?? 0) > 250) {
+        shout.placed = now3;
         placeShout();
       }
     }
@@ -48935,7 +48982,7 @@ ${POINT_CSS}`;
       }
       return b;
     })();
-    const now2 = () => ctx.currentTime;
+    const now3 = () => ctx.currentTime;
     let cur = master;
     const G3 = (v = 1) => {
       const g = ctx.createGain();
@@ -49019,7 +49066,7 @@ ${POINT_CSS}`;
       /** The outrigger's release clip letting go: crisp, almost a nail struck — a sharp edge, high metal dying fast, and the
        * spring snapping back a hair after (his ear, 2 Nov: the low pop was a balloon). Nothing under 3 kHz. */
       clipPop() {
-        const t = now2();
+        const t = now3();
         edge(t, 0.9);
         noiseHit(t, { type: "highpass", f: 5e3, d: 4e-3, peak: 0.35 });
         metal(t, [[3150, 1, 0.05], [4720, 0.7, 0.035], [6890, 0.5, 0.025], [8230, 0.3, 0.018]], 0.32);
@@ -49029,21 +49076,21 @@ ${POINT_CSS}`;
       },
       /** The line coming tight off the rigger: a low string's twang. */
       lineTwang() {
-        const t = now2();
+        const t = now3();
         tone(t, { type: "sawtooth", f: 140, to: 95, d: 0.35, peak: 0.12 });
         tone(t, { f: 140, to: 95, d: 0.4, peak: 0.25 });
         noiseHit(t, { f: 900, Q: 2, d: 0.08, peak: 0.15 });
       },
       /** One notch of the drag lever: a clean click, no hiss — the edge, a short ring, the detent settling; up a little brighter. */
       dragClick({ up: up2 = true } = {}) {
-        const t = now2(), k = up2 ? 1 : 0.85;
+        const t = now3(), k = up2 ? 1 : 0.85;
         edge(t, 0.6);
         metal(t, [[2300 * k, 1, 0.022], [3700 * k, 0.6, 0.014], [5200 * k, 0.3, 8e-3]], 0.22);
         edge(t + 7e-3, 0.22);
       },
       /** The reel's gear, high to low or back: a crisp double click, the lever over and into its place (not a clunk, his ear). */
       gearShift() {
-        const t = now2();
+        const t = now3();
         edge(t, 0.7);
         metal(t, [[2600, 1, 0.03], [4100, 0.6, 0.02], [6e3, 0.3, 0.012]], 0.25);
         edge(t + 0.028, 0.5);
@@ -49051,7 +49098,7 @@ ${POINT_CSS}`;
       },
       /** The line parting: a crack, the line whipping back through the guides, the rod springing straight. */
       lineBreak() {
-        const t = now2();
+        const t = now3();
         noiseHit(t, { type: "highpass", f: 1200, a: 1e-3, d: 0.03, peak: 1 });
         noiseHit(t + 0.01, { f: 3200, Q: 1.5, a: 0.01, d: 0.3, peak: 0.45, sweepTo: 500 });
         tone(t + 0.02, { f: 75, to: 45, d: 0.2, peak: 0.6 });
@@ -49059,14 +49106,14 @@ ${POINT_CSS}`;
       },
       /** The hook pulling out: the load gone at once, a tick, the slack line falling. */
       hookPull() {
-        const t = now2();
+        const t = now3();
         noiseHit(t, { type: "highpass", f: 2e3, d: 0.01, peak: 0.4 });
         noiseHit(t + 0.02, { type: "lowpass", f: 1200, a: 0.03, d: 0.35, peak: 0.25, sweepTo: 300 });
         tone(t, { f: 110, to: 70, d: 0.3, peak: 0.25 });
       },
       /** The rod groaning under a heavy load. */
       rodCreak() {
-        const t = now2(), o = O("sawtooth", 38), fl = F2("bandpass", 750, 6), g = G3(0), lfo = O("square", 9), lg = G3(0.5);
+        const t = now3(), o = O("sawtooth", 38), fl = F2("bandpass", 750, 6), g = G3(0), lfo = O("square", 9), lg = G3(0.5);
         o.frequency.linearRampToValueAtTime(30, t + 0.7);
         chain(lfo, lg, g.gain);
         chain(o, fl, g, cur);
@@ -49090,7 +49137,7 @@ ${POINT_CSS}`;
           return false;
         }
         (radioBufs[id] ?? (radioBufs[id] = decode64(b642))).then((buf) => {
-          const t = now2() + 0.18, s = ctx.createBufferSource();
+          const t = now3() + 0.18, s = ctx.createBufferSource();
           s.buffer = buf;
           const hp = F2("highpass", 350, 0.7), lp = F2("lowpass", 3e3, 0.7), mid = F2("peaking", 1800, 1);
           mid.gain.value = 4;
@@ -49147,7 +49194,7 @@ ${POINT_CSS}`;
       },
       /** A fish flopping on the deck: a dorado, a tuna, a wahoo boxed after the leader (not a billfish). */
       deckFlop() {
-        const t = now2();
+        const t = now3();
         [0, 0.16, 0.27, 0.45, 0.58].forEach((d, i) => {
           noiseHit(t + d, { f: 700 + 200 * Math.random(), Q: 1, d: 0.06, peak: 0.35 - i * 0.04 });
           tone(t + d, { f: 120, to: 70, d: 0.06, peak: 0.25 });
@@ -49155,21 +49202,21 @@ ${POINT_CSS}`;
       },
       /** The boat dropping into gear. */
       boatGear() {
-        const t = now2();
+        const t = now3();
         tone(t, { f: 90, to: 55, d: 0.22, peak: 0.6 });
         noiseHit(t, { type: "lowpass", f: 500, d: 0.15, peak: 0.4 });
         tone(t + 0.05, { f: 1900, d: 0.03, peak: 0.1 });
       },
       /** A wave slapping the hull. */
       hullSlap({ size = 0.6 } = {}) {
-        const t = now2();
+        const t = now3();
         noiseHit(t, { type: "lowpass", f: 450, a: 0.01, d: 0.25 + 0.2 * size, peak: 0.45 + 0.3 * size });
         tone(t, { f: 95, to: 60, d: 0.2, peak: 0.3 * size });
         noiseHit(t + 0.05, { f: 1500, Q: 0.8, d: 0.2, peak: 0.12 * size });
       },
       /** A brown booby: a whistling honk, twice. */
       booby() {
-        const t = now2();
+        const t = now3();
         for (const d of [0, 0.32]) {
           const o = O("sine", 950), m = O("sine", 55), mg = G3(260), g = G3(0);
           chain(m, mg, o.frequency);
@@ -49181,12 +49228,12 @@ ${POINT_CSS}`;
       },
       /** A frigatebird: the clattering rattle. */
       frigate() {
-        const t = now2();
+        const t = now3();
         for (let i = 0; i < 10; i++) noiseHit(t + i * 0.04, { f: 1400, Q: 3, d: 0.025, peak: 0.25 * (1 - i / 14) });
       },
       /** A tern over the bait: the harsh screech. */
       tern() {
-        const t = now2(), o = O("sawtooth", 2100), fl = F2("bandpass", 2200, 4), g = G3(0), v = O("sine", 30), vg = G3(90);
+        const t = now3(), o = O("sawtooth", 2100), fl = F2("bandpass", 2200, 4), g = G3(0), v = O("sine", 30), vg = G3(90);
         chain(v, vg, o.frequency);
         o.frequency.exponentialRampToValueAtTime(1400, t + 0.38);
         chain(o, fl, g, cur);
@@ -49195,14 +49242,14 @@ ${POINT_CSS}`;
       },
       /** The camera at the landing: the shutter, out and back, and the wind-on. */
       shutter() {
-        const t = now2();
+        const t = now3();
         noiseHit(t, { type: "highpass", f: 2e3, d: 0.012, peak: 0.6 });
         noiseHit(t + 0.06, { type: "highpass", f: 1800, d: 0.015, peak: 0.5 });
         tone(t + 0.1, { type: "sawtooth", f: 180, to: 240, d: 0.22, peak: 0.05, curve: "lin" });
       },
       /** Coins on the counter at the soda. */
       coins({ n = 4 } = {}) {
-        const t = now2();
+        const t = now3();
         for (let i = 0; i < n; i++) {
           const tt = t + i * rnd6(0.05, 0.11), f = rnd6(2600, 3800);
           tone(tt, { f, d: 0.4, peak: 0.12 });
@@ -49211,12 +49258,12 @@ ${POINT_CSS}`;
       },
       /** Paper: a page turned, a card laid down. */
       paper() {
-        const t = now2();
+        const t = now3();
         for (let i = 0; i < 6; i++) noiseHit(t + i * 0.035, { f: rnd6(2500, 4500), Q: 0.7, d: 0.03, peak: rnd6(0.08, 0.16) });
       },
       /** A step on the waterfront's planks: a knock of wood, now and then a creak (his idea, 2 Nov: walking round the town). */
       plankStep({ creak = 0.25 } = {}) {
-        const t = now2(), k = rnd6(0.85, 1.15);
+        const t = now3(), k = rnd6(0.85, 1.15);
         edge(t, 0.25);
         noiseHit(t, { type: "bandpass", f: 900 * k, Q: 2, d: 0.03, peak: 0.25 });
         tone(t, { f: 180 * k, to: 150 * k, d: 0.09, peak: 0.45 });
@@ -49235,13 +49282,13 @@ ${POINT_CSS}`;
       },
       /** A tap on a button. */
       tap() {
-        const t = now2();
+        const t = now3();
         tone(t, { f: 1600, d: 0.015, peak: 0.15 });
         noiseHit(t, { type: "highpass", f: 3e3, d: 6e-3, peak: 0.12 });
       },
       /** The VHF in a tournament (plan C5, 3 Nov): the squelch opening, a hiss through a radio's narrow band, and the click as it shuts. */
       radio() {
-        const t = now2();
+        const t = now3();
         noiseHit(t, { type: "bandpass", f: 1700, Q: 0.8, a: 4e-3, d: 0.16, peak: 0.32 });
         noiseHit(t + 0.05, { type: "bandpass", f: 900, Q: 1.2, a: 0.01, d: 0.12, peak: 0.18 });
         tone(t + 0.2, { type: "square", f: 1250, d: 0.03, peak: 0.05 });
@@ -49292,7 +49339,7 @@ ${POINT_CSS}`;
       const CLICK_PITCH = 1.35, CLICK_GAIN = 0.62;
       const RATE = (v) => 0.8 + 0.32 * Math.min(1, v / 12), GATE_FROM = 4;
       const pulses = (until2) => {
-        if (nextT < now2()) nextT = now2() + 5e-3;
+        if (nextT < now3()) nextT = now3() + 5e-3;
         if (spin) {
           const R4 = recs.stella;
           while (nextT < until2) {
@@ -49317,11 +49364,11 @@ ${POINT_CSS}`;
             nextT = until2;
             break;
           }
-          const p = gate.gain, t0 = nextT;
-          p.setValueAtTime(0, t0);
-          p.linearRampToValueAtTime(1, t0 + 8e-4);
-          p.setValueAtTime(1, t0 + 75e-4);
-          p.linearRampToValueAtTime(0, t0 + 95e-4);
+          const p = gate.gain, t02 = nextT;
+          p.setValueAtTime(0, t02);
+          p.linearRampToValueAtTime(1, t02 + 8e-4);
+          p.setValueAtTime(1, t02 + 75e-4);
+          p.linearRampToValueAtTime(0, t02 + 95e-4);
           const cps = Math.max(3, speed * 22);
           nextT += 1 / cps * (0.7 + 0.6 * Math.random());
         }
@@ -49341,7 +49388,7 @@ ${POINT_CSS}`;
       };
       const drop2 = (v) => {
         if (!v) return;
-        v.g.gain.setTargetAtTime(0, now2(), 0.04);
+        v.g.gain.setTargetAtTime(0, now3(), 0.04);
         setTimeout(() => {
           try {
             v.s.stop();
@@ -49357,8 +49404,8 @@ ${POINT_CSS}`;
           g.connect(bus(key, raw));
           gate = G3(0);
           gate.connect(g);
-          nextT = now2();
-          timer = setInterval(() => pulses(now2() + 0.12), 25);
+          nextT = now3();
+          timer = setInterval(() => pulses(now3() + 0.12), 25);
         },
         /** speed: metres of line a second going out (0 = stopped); size: the reel, under 0.6 a Talica, else the Tiagra (kept if left out);
          *  spin: a spinning reel, his Stella recording (kept if left out). */
@@ -49367,7 +49414,7 @@ ${POINT_CSS}`;
           size = Math.max(0, Math.min(1, z));
           const wasSpin = spin;
           spin = !!sp && !!recs.stella;
-          const key2 = spin ? "stella" : REEL_OF2(size), was = speed, t = now2();
+          const key2 = spin ? "stella" : REEL_OF2(size), was = speed, t = now3();
           speed = v;
           if (!cur2 || cur2.key !== key2) {
             drop2(cur2);
@@ -49413,7 +49460,7 @@ ${POINT_CSS}`;
         },
         /** For a test: lay the click windows down ahead without the timer (an offline render). */
         fillAhead(sec) {
-          pulses(now2() + sec);
+          pulses(now3() + sec);
         },
         stop() {
           if (!on2) return;
@@ -49454,18 +49501,18 @@ ${POINT_CSS}`;
             chain(soft, F2("lowpass", 2400, 0.7), softG, g);
             soft.start();
           },
-          set({ rate = 0, load: load6 = 0, level = 1, quiet = false } = {}) {
+          set({ rate = 0, load: load7 = 0, level = 1, quiet = false } = {}) {
             if (!on2) return;
             clicks.loopEnd = Math.max(4e-3, Math.min(0.25, 1 / Math.max(4, rate * 12)));
             soft.loopEnd = Math.max(1 / 18, Math.min(0.25, 1 / Math.max(4, rate * 8)));
-            clickG.gain.setTargetAtTime(quiet ? 0 : 0.4, now2(), 0.05);
-            softG.gain.setTargetAtTime(quiet ? 0.9 : 0, now2(), 0.05);
-            g.gain.setTargetAtTime(rate > 0.05 ? (0.45 + 0.3 * load6) * level : 0, now2(), 0.06);
+            clickG.gain.setTargetAtTime(quiet ? 0 : 0.4, now3(), 0.05);
+            softG.gain.setTargetAtTime(quiet ? 0.9 : 0, now3(), 0.05);
+            g.gain.setTargetAtTime(rate > 0.05 ? (0.45 + 0.3 * load7) * level : 0, now3(), 0.06);
           },
           stop() {
             if (!on2) return;
             on2 = false;
-            g.gain.setTargetAtTime(0, now2(), 0.05);
+            g.gain.setTargetAtTime(0, now3(), 0.05);
             const c = clicks, q = soft;
             setTimeout(() => {
               try {
@@ -49522,7 +49569,7 @@ ${POINT_CSS}`;
           },
           set({ rpm = 900 } = {}) {
             if (!on2) return;
-            const t = now2(), f = rpm / 20;
+            const t = now3(), f = rpm / 20;
             for (const o of [fire, fund, chugOsc]) o.frequency.setTargetAtTime(f, t, 0.35);
             sub.frequency.setTargetAtTime(f / 2, t, 0.35);
             lp.frequency.setTargetAtTime(300 + rpm * 0.1, t, 0.4);
@@ -49532,7 +49579,7 @@ ${POINT_CSS}`;
           stop() {
             if (!on2) return;
             on2 = false;
-            g.gain.setTargetAtTime(0, now2(), 0.4);
+            g.gain.setTargetAtTime(0, now3(), 0.4);
             const n = nodes;
             setTimeout(() => n.forEach((x) => {
               try {
@@ -49588,7 +49635,7 @@ ${POINT_CSS}`;
           set({ rough: r = 0.3 } = {}) {
             if (!on2) return;
             rough3 = r;
-            const t = now2();
+            const t = now3();
             washLp.frequency.setTargetAtTime(450 + 1100 * r, t, 0.5);
             washG.gain.setTargetAtTime(0.18 + 0.4 * r, t, 0.5);
             lfoG.gain.setTargetAtTime(0.08 + 0.2 * r, t, 0.5);
@@ -49601,7 +49648,7 @@ ${POINT_CSS}`;
             if (!on2) return;
             on2 = false;
             clearTimeout(slapT);
-            g.gain.setTargetAtTime(0, now2(), 0.4);
+            g.gain.setTargetAtTime(0, now3(), 0.4);
             const s = [wash3, lfo, caps, wind, wlfo, rain];
             setTimeout(() => s.forEach((n) => {
               try {
@@ -49622,14 +49669,14 @@ ${POINT_CSS}`;
       /** The master volume, 0..1, kept. */
       setVolume: (v) => {
         vol.master = v;
-        master.gain.setTargetAtTime(v, now2(), 0.05);
-        raw.gain.setTargetAtTime(v, now2(), 0.05);
+        master.gain.setTargetAtTime(v, now3(), 0.05);
+        raw.gain.setTargetAtTime(v, now3(), 0.05);
         saveLevels(vol);
       },
       /** One sound's own level, 0..1 (its key in SOUND_LIST), kept. */
       setLevel: (key, v) => {
         vol.levels[key] = v;
-        if (buses[key]) buses[key].gain.setTargetAtTime(v, now2(), 0.05);
+        if (buses[key]) buses[key].gain.setTargetAtTime(v, now3(), 0.05);
         saveLevels(vol);
       },
       levels: () => ({ master: vol.master, levels: { ...vol.levels } }),
@@ -50223,7 +50270,7 @@ ${POINT_CSS}`;
   };
   var control = (key) => ({ text: CONTROL_LINES[key], voice: `control/${key}` });
   function startTourney(state, { def, field, myBoat, pair = null, seed: seed4 = 0, linesInSea = null, crew: crew2 = false, me: meName = null }) {
-    const T2 = CFG.tourney ?? {}, t = state.t, now2 = seaClock(state), ahead = linesInSea == null ? null : ((linesInSea - now2) % DAY_S + DAY_S * 1.5) % DAY_S - DAY_S / 2;
+    const T2 = CFG.tourney ?? {}, t = state.t, now3 = seaClock(state), ahead = linesInSea == null ? null : ((linesInSea - now3) % DAY_S + DAY_S * 1.5) % DAY_S - DAY_S / 2;
     const FS = def.fishS ?? T2.fishS ?? 3600;
     const linesIn = t + (ahead != null && ahead > -FS && ahead < (T2.runoutS ?? 480) + 5 ? ahead : T2.runoutS ?? 480), linesOut2 = linesIn + FS;
     const calls = field.flatMap((b) => b.calls.map((c) => ({ at: linesIn + c.t, text: c.text, voice: c.voice, from: b.name }))).sort((a, b) => a.at - b.at);
@@ -50251,16 +50298,16 @@ ${POINT_CSS}`;
       crewMe: meName,
       // his own tournament with friends: each one heard on its seed
       seed: seed4,
-      linesInSea: ((now2 + (linesIn - t)) % DAY_S + DAY_S) % DAY_S
+      linesInSea: ((now3 + (linesIn - t)) % DAY_S + DAY_S) % DAY_S
     };
     radio(state, "Control", control("start"), true);
     return state.tourney;
   }
-  function radio(state, from, line3, now2 = false) {
+  function radio(state, from, line3, now3 = false) {
     const R4 = state.tourney;
     if (!R4) return;
     const q = { from, text: line3.text, voice: line3.voice };
-    if (now2) {
+    if (now3) {
       R4.queue.unshift(q);
     } else R4.queue.push(q);
     if (R4.queue.length > 4) {
@@ -50398,8 +50445,8 @@ ${POINT_CSS}`;
   function boardOf(state) {
     const R4 = state.tourney;
     if (!R4) return [];
-    const now2 = state.t - R4.linesIn, final = R4.phase === "over" || R4.checkedIn;
-    const boats = R4.field.map((b) => ({ name: b.name, dq: final && b.dq, catches: b.catches.filter((c) => final || c.t <= now2) }));
+    const now3 = state.t - R4.linesIn, final = R4.phase === "over" || R4.checkedIn;
+    const boats = R4.field.map((b) => ({ name: b.name, dq: final && b.dq, catches: b.catches.filter((c) => final || c.t <= now3) }));
     if (R4.pair) return pairStandings(R4.def, boats, { name: R4.pair.me, dq: R4.me.dq, catches: R4.me.catches.filter((c) => c.legal) }, R4.pair.partner);
     if (R4.crew) return crewStandings(R4.def, { name: R4.crewMe ?? R4.myBoat, dq: R4.me.dq, catches: R4.me.catches.filter((c) => c.legal) }, R4.crew);
     return standings(R4.def, [...boats, { name: R4.myBoat, me: true, dq: R4.me.dq, catches: R4.me.catches.filter((c) => c.legal) }]);
@@ -50470,15 +50517,15 @@ ${POINT_CSS}`;
     let busyUntil = 0, busyPri = 0;
     const lastSaid = {}, lastTrig = {}, runSaid = {};
     let fighting2 = false, lastFightSay = -1e9;
-    const fightOK = (kind, t = now2()) => !fighting2 || (CA().fightAlways ?? ["under"]).includes(kind) || t - lastFightSay >= (CA().fightGapS ?? 180);
+    const fightOK = (kind, t = now3()) => !fighting2 || (CA().fightAlways ?? ["under"]).includes(kind) || t - lastFightSay >= (CA().fightGapS ?? 180);
     const seenCalls = /* @__PURE__ */ new WeakSet(), done = /* @__PURE__ */ new Set(), fightSaid = {};
     const said = [];
     let primed = false, trollT = 0, nextAdvice = null, tour = { phase: null, warned: false, rank: null, boardT: 0, outT: null };
-    const now2 = () => performance.now() / 1e3;
+    const now3 = () => performance.now() / 1e3;
     const queue = (kind, { pri, delay = 0, take = null } = {}) => {
       const C7 = CAPTAIN[kind];
       if (!C7) return;
-      const t = now2(), P6 = pri ?? C7.pri ?? 1;
+      const t = now3(), P6 = pri ?? C7.pri ?? 1;
       if (t - (lastSaid[kind] ?? -99) < (CA().repeatS ?? 3)) {
         said.push(`(again ${kind})`);
         return;
@@ -50500,7 +50547,7 @@ ${POINT_CSS}`;
       if (has3 && Math.random() < (C7.p ?? 1)) queue(kind, opts);
     };
     const speak = (S5) => {
-      const t = now2();
+      const t = now3();
       for (let i = q.length - 1; i >= 0; i--) if (t - Math.max(q[i].at, busyUntil) > AGE[q[i].pri]) {
         said.push(`(dropped ${q[i].kind})`);
         q.splice(i, 1);
@@ -50552,7 +50599,7 @@ ${POINT_CSS}`;
         if (!S5.play.hasVoice?.(kind)) continue;
         if (!C7.keep) c.hidden = true;
         {
-          const t = now2(), was = lastTrig[kind];
+          const t = now3(), was = lastTrig[kind];
           lastTrig[kind] = t;
           if (!(was != null && t - was < (C7.series ?? CA().seriesS ?? 8))) runSaid[kind] = false;
           if (runSaid[kind]) continue;
@@ -50778,7 +50825,7 @@ ${POINT_CSS}`;
     }
     const tick2 = setInterval(() => {
       if (stopped || hidden) return;
-      const now2 = performance.now() / 1e3, L2 = level();
+      const now3 = performance.now() / 1e3, L2 = level();
       const live2 = playing.filter((T2) => T2.out == null);
       if (!live2.length) {
         start();
@@ -50787,8 +50834,8 @@ ${POINT_CSS}`;
       for (const T2 of live2) {
         const el19 = T2.el;
         if (el19.paused && !el19.ended) {
-          if (now2 - (T2.kick ?? T2.made) > 3) {
-            T2.kick = now2;
+          if (now3 - (T2.kick ?? T2.made) > 3) {
+            T2.kick = now3;
             T2.kicks = (T2.kicks ?? 0) + 1;
             if (T2.kicks > 4 && !T2.waiting) {
               drop2(T2);
@@ -50800,11 +50847,11 @@ ${POINT_CSS}`;
         } else if (!el19.paused && !T2.next) {
           if (el19.currentTime !== T2.lastAt) {
             T2.lastAt = el19.currentTime;
-            T2.stuckT = now2;
+            T2.stuckT = now3;
             T2.kicks = 0;
-          } else if (now2 - (T2.stuckT ?? now2) > 10) {
+          } else if (now3 - (T2.stuckT ?? now3) > 10) {
             T2.next = true;
-            T2.out = now2;
+            T2.out = now3;
             start();
           }
         }
@@ -50813,12 +50860,12 @@ ${POINT_CSS}`;
         const el19 = T2.el, dur = Number.isFinite(el19.duration) ? el19.duration : MUSIC[T2.i].sec, at3 = el19.currentTime || 0;
         if (!T2.out && !T2.next && dur > 2 * FADE_S && at3 > dur - FADE_S) {
           T2.next = true;
-          T2.out = now2;
+          T2.out = now3;
           start();
         }
         if (T2.dropping) continue;
-        let f = T2.t0 == null ? 0 : Math.min(1, (now2 - T2.t0) / FADE_S);
-        if (T2.out != null) f = Math.min(f, Math.max(0, 1 - (now2 - T2.out) / FADE_S), dur > 2 * FADE_S && at3 > 0 ? Math.max(0, (dur - at3 - 0.15) / FADE_S) : 1);
+        let f = T2.t0 == null ? 0 : Math.min(1, (now3 - T2.t0) / FADE_S);
+        if (T2.out != null) f = Math.min(f, Math.max(0, 1 - (now3 - T2.out) / FADE_S), dur > 2 * FADE_S && at3 > 0 ? Math.max(0, (dur - at3 - 0.15) / FADE_S) : 1);
         if (T2.out != null && f <= 2e-3) {
           fadeDrop(T2);
           continue;
@@ -52038,8 +52085,8 @@ ${POINT_CSS}`;
         return;
       }
       if (root.isConnected) started = true;
-      const now2 = performance.now() / 1e3, dt = Math.min(0.1, now2 - last);
-      last = now2;
+      const now3 = performance.now() / 1e3, dt = Math.min(0.1, now3 - last);
+      last = now3;
       T2 += dt;
       if (shown < full.length) {
         sinceChar += dt;
@@ -56547,8 +56594,8 @@ ${POINT_CSS}`;
         return;
       }
       if (root.isConnected) started = true;
-      const now2 = performance.now() / 1e3, dt = Math.min(0.1, now2 - last);
-      last = now2;
+      const now3 = performance.now() / 1e3, dt = Math.min(0.1, now3 - last);
+      last = now3;
       T2 += dt;
       if (!done) {
         since += dt;
@@ -56769,7 +56816,7 @@ ${POINT_CSS}`;
 .fl-board{width:100%;max-width:${W3}px;aspect-ratio:${W3}/${H6};image-rendering:pixelated;touch-action:none;cursor:crosshair;border:3px solid #2A1E14;box-shadow:3px 3px 0 rgba(10,8,14,.45)}
 .fl-row{display:flex;gap:8px}.fl-row button{font:italic 600 15px Fondamento,Georgia,serif;color:#241A10;background:#CDBF9F;border:2px solid #2A1E14;min-height:34px;padding:4px 14px;cursor:pointer}`);
     root.append(css8, stats, cv, row);
-    let fish = newFish(rand), path = null, earned = 0, rest = 0, count = 0, startT = performance.now() / 1e3, alive = true, flash = null, last = null;
+    let fish = newFish(rand), path = null, earned = 0, rest = 0, count = 0, startT2 = performance.now() / 1e3, alive = true, flash = null, last = null;
     const stop = el6("button", null, "Hang up the apron");
     stop.onclick = () => {
       alive = false;
@@ -56778,7 +56825,7 @@ ${POINT_CSS}`;
     };
     row.append(stop);
     const paintStats = () => {
-      const min = Math.max(1 / 60, (performance.now() / 1e3 - startT) / 60);
+      const min = Math.max(1 / 60, (performance.now() / 1e3 - startT2) / 60);
       stats.innerHTML = `${goal ? `<span>${goal()}</span>` : ""}<span>fish <b>${count}</b></span><span>earned <b>$${earned}</b></span>${last ? `<span>last fish <b>${money2(last.value)}</b> (${Math.round(last.q * 100)}% clean)</span>` : ""}<span>about <b>$${(earned / min).toFixed(1)}</b> a minute</span><span>purse <b>$${purse()}</b></span>`;
     };
     const at3 = (e) => {
@@ -56862,10 +56909,10 @@ ${POINT_CSS}`;
     function frame3() {
       if (!root.isConnected && root.dataset.started) return;
       if (root.isConnected) root.dataset.started = "1";
-      const now2 = performance.now() / 1e3;
+      const now3 = performance.now() / 1e3;
       g.drawImage(board2(), 0, 0);
       if (fish.off) {
-        const u = Math.min(1, (now2 - fish.off.t) / 0.9);
+        const u = Math.min(1, (now3 - fish.off.t) / 0.9);
         g.globalAlpha = 1 - u;
         g.drawImage(fish.pic, fish.ox, fish.oy - u * 20, fish.fw, fish.fh);
         g.globalAlpha = 1;
@@ -56877,9 +56924,9 @@ ${POINT_CSS}`;
           g.fillRect(Math.round(fx), Math.round(fy + k * (fht + 6)), Math.round(fwid), 3);
         }
         if (u >= 1 && alive) {
-          const t0 = fish.off.t;
+          const t02 = fish.off.t;
           fish = newFish(rand);
-          fish.t0 = t0;
+          fish.t0 = t02;
         }
       } else {
         g.drawImage(fish.pic, fish.ox, fish.oy, fish.fw, fish.fh);
@@ -56888,8 +56935,8 @@ ${POINT_CSS}`;
             stroke(c.path, "rgba(120,20,24,0.9)", 4);
           } else dash(c.a, c.b, "rgba(242,235,218,0.85)");
         }
-        if (flash && now2 - flash.t < 0.7) {
-          stroke(flash.p, `rgba(230,80,60,${0.8 * (1 - (now2 - flash.t) / 0.7)})`, 4);
+        if (flash && now3 - flash.t < 0.7) {
+          stroke(flash.p, `rgba(230,80,60,${0.8 * (1 - (now3 - flash.t) / 0.7)})`, 4);
           dash(flash.c.a, flash.c.b, "rgba(230,80,60,0.9)");
         }
         stroke(path, "rgba(242,235,218,0.6)", 3);
@@ -57757,8 +57804,8 @@ ${POINT_CSS}`;
         return;
       }
       if (root.isConnected) started = true;
-      const now2 = performance.now() / 1e3, dt = Math.min(0.1, now2 - last);
-      last = now2;
+      const now3 = performance.now() / 1e3, dt = Math.min(0.1, now3 - last);
+      last = now3;
       if (shown < full.length) {
         since += dt;
         while (since > 0.02 && shown < full.length) {
@@ -57870,8 +57917,8 @@ ${POINT_CSS}`;
         return;
       }
       if (root.isConnected) started = true;
-      const now2 = performance.now() / 1e3, dt = Math.min(0.1, now2 - last);
-      last = now2;
+      const now3 = performance.now() / 1e3, dt = Math.min(0.1, now3 - last);
+      last = now3;
       if (shown < full.length) {
         since += dt;
         while (since > 0.02 && shown < full.length) {
@@ -58344,9 +58391,9 @@ ${POINT_CSS}`;
       getSfx()?.play.paper?.();
       return c;
     };
-    let now2 = 0;
+    let now3 = 0;
     const F2 = frame2((g, t) => {
-      now2 = t;
+      now3 = t;
       table(g);
       text(g, "LA CANTINA", W4 / 2, H7 - 92, 54, "rgba(10,30,20,0.35)");
       g.lineWidth = 3;
@@ -58444,7 +58491,7 @@ ${POINT_CSS}`;
     }, hooks);
     const flash = (s) => {
       msg = s;
-      msgT = now2;
+      msgT = now3;
     };
     const later = (ms, f) => setTimeout(() => {
       if (F2.can.isConnected) f();
@@ -58473,7 +58520,7 @@ ${POINT_CSS}`;
       playing = true;
       msg = "";
       F2.setActs();
-      [["you", 0], ["him", 0.18], ["you", 0.36], ["him", 0.54]].forEach(([w, d]) => later(d * 1e3, () => deal1(w, now2)));
+      [["you", 0], ["him", 0.18], ["you", 0.36], ["him", 0.54]].forEach(([w, d]) => later(d * 1e3, () => deal1(w, now3)));
       later(900, () => {
         if (isBlackjack(you) || isBlackjack(him)) {
           reveal();
@@ -58490,7 +58537,7 @@ ${POINT_CSS}`;
     }
     function hit() {
       F2.setActs();
-      deal1("you", now2);
+      deal1("you", now3);
       later(380, () => {
         const t = total(you);
         if (t > 21) reveal();
@@ -58502,17 +58549,17 @@ ${POINT_CSS}`;
       pay(-stake);
       stake *= 2;
       F2.setActs();
-      deal1("you", now2);
+      deal1("you", now3);
       later(420, () => total(you) > 21 ? reveal() : stand());
     }
     function stand() {
       F2.setActs();
       holeDown = false;
-      revealT = now2;
+      revealT = now3;
       say10(`"Let's see what I have."`);
       const next = () => {
         if (barlowDraws(him)) {
-          deal1("him", now2);
+          deal1("him", now3);
           later(600, next);
         } else later(300, settle);
       };
@@ -58520,7 +58567,7 @@ ${POINT_CSS}`;
     }
     function reveal() {
       holeDown = false;
-      revealT = now2;
+      revealT = now3;
       F2.setActs();
       later(700, settle);
     }
@@ -58562,12 +58609,12 @@ ${POINT_CSS}`;
   ];
   function rouletteGame(hooks) {
     const { purse, pay, say: say10, won } = hooks, rand = hooks.rand ?? Math.random;
-    let bet = RL_BETS[0], number = null, spin = null, last = null, msg = "", msgT = 0, now2 = 0, wheelA = 0;
+    let bet = RL_BETS[0], number = null, spin = null, last = null, msg = "", msgT = 0, now3 = 0, wheelA = 0;
     const HIT = [], hist = [];
     const CX = 250, CY = H7 / 2, R4 = 210;
     const F2 = frame2((g, t) => {
-      const dt = Math.min(0.05, t - now2 || 0);
-      now2 = t;
+      const dt = Math.min(0.05, t - now3 || 0);
+      now3 = t;
       table(g, "#2E5A44", "#264C3A");
       let ballA = null, ballR = R4 * 0.86;
       if (spin) {
@@ -58742,7 +58789,7 @@ ${POINT_CSS}`;
     }, hooks);
     const flash = (s) => {
       msg = s;
-      msgT = now2;
+      msgT = now3;
     };
     const rl = betPicker(RL_BET, purse);
     let staked = RL_BET;
@@ -58792,7 +58839,7 @@ ${POINT_CSS}`;
       const res = WHEEL[Math.floor(rand() * WHEEL.length)], step2 = 6.283 / WHEEL.length;
       const dur = 4.2 + rand() * 1.2, turns = 1.5 + rand(), a0 = wheelA, aEnd = a0 + turns * 6.283;
       const pocketA = aEnd + WHEEL.indexOf(res) * step2 + step2 / 2, bturns = 3 + Math.floor(rand() * 2), b0 = pocketA + bturns * 6.283;
-      spin = { t0: now2, dur, a0, turns, b0, bturns, res };
+      spin = { t0: now3, dur, a0, turns, b0, bturns, res };
       say10(['"Round she goes. Like my husband. He went round and round and then he went to Mars."', '"Shh. Listen to the ball. It knows."', '"Come on, little ball. Mabel needs new shoes."'][Math.floor(rand() * 3)]);
       choose();
     }
@@ -58940,11 +58987,11 @@ ${POINT_CSS}`;
     const { purse, pay, say: say10, won } = hooks, rand = hooks.rand ?? Math.random;
     const CX = W4 / 2 - 40, top = 40, RW = 120, RH = 150, reelX = (i) => CX - 190 + i * (RW + 15), reelY = 170;
     const reels = [0, 0, 0].map(() => ({ pos: Math.floor(rand() * STRIP.length), v: 0, stopAt: null, stopped: true }));
-    let lever = 0, dragging = false, dragY0 = 0, msg = "", msgT = 0, now2 = 0, spinning = false, lights = 0;
+    let lever = 0, dragging = false, dragY0 = 0, msg = "", msgT = 0, now3 = 0, spinning = false, lights = 0;
     const LX = CX + 240, LY0 = 150, LLEN = 190;
     const F2 = frame2((g, t) => {
-      const dt = Math.min(0.05, t - now2 || 0);
-      now2 = t;
+      const dt = Math.min(0.05, t - now3 || 0);
+      now3 = t;
       g.fillStyle = "#20161A";
       g.fillRect(0, 0, W4, H7);
       g.fillStyle = "#2A1E22";
@@ -59155,7 +59202,7 @@ ${POINT_CSS}`;
     }, hooks);
     const flash = (s) => {
       msg = s;
-      msgT = now2;
+      msgT = now3;
     };
     const at3 = (e) => {
       const r = F2.can.getBoundingClientRect();
@@ -59202,10 +59249,10 @@ ${POINT_CSS}`;
         r.stopped = false;
         r.v = 14 + i * 2;
         const land2 = Math.floor(rand() * STRIP.length);
-        r.stopAt = now2 + 0.9 + i * 0.45;
-        r.target = r.pos + r.v * (r.stopAt - now2);
+        r.stopAt = now3 + 0.9 + i * 0.45;
+        r.target = r.pos + r.v * (r.stopAt - now3);
         r.target = Math.ceil(r.target / STRIP.length) * STRIP.length + land2;
-        r.v = (r.target - r.pos) / (r.stopAt - now2);
+        r.v = (r.target - r.pos) / (r.stopAt - now3);
       });
       say10(['"Pull it! Pull it! Oh, I can feel it, this is the one!"', '"Go on, go on, go on\u2026"', '"La Sirena loves a stranger. She never loved me."'][Math.floor(rand() * 3)]);
       idle();
@@ -59216,7 +59263,7 @@ ${POINT_CSS}`;
       if (k) {
         const back = pulled * k;
         pay(back);
-        lights = now2 + 2.5;
+        lights = now3 + 2.5;
         flash(`${name} $${back}`);
         getSfx()?.play.coins?.();
         won(back, k >= 10 ? '"YES! YES! Did you see that? I saw it! Everybody saw it!"' : '"There! There! I knew it! I always know it, I am just never the one pulling."');
@@ -60431,7 +60478,7 @@ ${POINT_CSS}`;
       box2.append(c);
     } else box2.append(el12("div", "mb-card now", "<h4>All done</h4><p>Every mission fished. The side missions and The Book's milestones are still there for the rest.</p>"));
     box2.append(el12("div", "mb-sec", "The chapters"));
-    const lad = el12("div", "mb-ladder"), now2 = chapterOf(town);
+    const lad = el12("div", "mb-ladder"), now3 = chapterOf(town);
     for (const ch of [1, 2, 3, 4]) {
       const col2 = el12("div", "mb-ch");
       col2.append(el12("h5", null, `${ch}. ${CH3[ch]}`));
@@ -60439,7 +60486,7 @@ ${POINT_CSS}`;
         const st = paid(S5, q.id) ? "done" : S5.done[q.id] ? "done" : q === m ? "now" : "later";
         col2.append(el12("div", `mb-row ${st}`, `<i>${st === "done" ? "\u2713" : st === "now" ? "\u25B8" : "\xB7"}</i><span>${q.title}${S5.done[q.id] && !S5.done[q.id].paid ? " (collect)" : ""}</span>`));
       }
-      if (ch > now2) col2.style.opacity = "0.7";
+      if (ch > now3) col2.style.opacity = "0.7";
       lad.append(col2);
     }
     box2.append(lad);
@@ -60542,7 +60589,7 @@ ${POINT_CSS}`;
       nav.append(b);
     };
     const T2 = () => town.tourney;
-    const log = (entry) => {
+    const log2 = (entry) => {
       (town.tourneyLog ?? (town.tourneyLog = [])).unshift(entry);
       if (town.tourneyLog.length > 30) town.tourneyLog.length = 30;
     };
@@ -60828,7 +60875,7 @@ ${POINT_CSS}`;
           getSfx()?.play.coins?.();
           toast?.(`+${money5(R4.prize)}`);
         }
-        log({ dayNo: t.dayNo, id: t.id, name: t.name, place: R4.place, of: R4.of, score: R4.score, unit: u, prize: R4.prize, fee: t.fee });
+        log2({ dayNo: t.dayNo, id: t.id, name: t.name, place: R4.place, of: R4.of, score: R4.score, unit: u, prize: R4.prize, fee: t.fee });
         town.tourney = null;
         save2();
         today();
@@ -60850,7 +60897,7 @@ ${POINT_CSS}`;
       main.append(el13("h3", null, t.name ?? EVENTS[t.id]?.name ?? "The tournament"), el13("div", "tc-card", why));
       const b = el13("button", "tc-act", "Understood");
       b.onclick = () => {
-        log({ dayNo: t.dayNo, id: t.id, name: t.name, place: null, of: null, score: 0, unit: unitOf2(EVENTS[t.id] ?? { type: "release" }), prize: 0, fee: t.fee, out: t.status });
+        log2({ dayNo: t.dayNo, id: t.id, name: t.name, place: null, of: null, score: 0, unit: unitOf2(EVENTS[t.id] ?? { type: "release" }), prize: 0, fee: t.fee, out: t.status });
         town.tourney = null;
         save2();
         today();
@@ -60899,9 +60946,9 @@ ${POINT_CSS}`;
       }
       if (!["join", "leave", "pair"].includes(e.type) || main.dataset.view !== "today") return;
       setTimeout(() => {
-        const now2 = sig();
-        if (now2 !== was) {
-          was = now2;
+        const now3 = sig();
+        if (now3 !== was) {
+          was = now3;
           today();
         }
       }, 0);
@@ -61347,8 +61394,8 @@ ${POINT_CSS}`;
     function frame3() {
       if (started && !root.isConnected) return;
       if (root.isConnected) started = true;
-      const now2 = performance.now() / 1e3, dt = Math.min(0.1, now2 - last);
-      last = now2;
+      const now3 = performance.now() / 1e3, dt = Math.min(0.1, now3 - last);
+      last = now3;
       if (shown < full.length) {
         since += dt;
         while (since > 0.02 && shown < full.length) {
@@ -62426,9 +62473,9 @@ ${POINT_CSS}`;
         }
         lastFrame = t;
       }
-      const now2 = performance.now() / 1e3;
-      const dt = Math.min(0.1, now2 - tLast);
-      tLast = now2;
+      const now3 = performance.now() / 1e3;
+      const dt = Math.min(0.1, now3 - tLast);
+      tLast = now3;
       try {
         step2(dt);
         draw();
@@ -62864,11 +62911,11 @@ ${POINT_CSS}`;
       }
     };
     addEventListener("keydown", onKey, true);
-    const t0 = performance.now();
+    const t02 = performance.now();
     let running = true, skied = false;
     const frame3 = () => {
       if (!running) return;
-      const T2 = (performance.now() - t0) / 1e3;
+      const T2 = (performance.now() - t02) / 1e3;
       if (bg.complete && bg.naturalWidth) {
         g.drawImage(bg, 0, 0, LW, LH);
         if (!skied) {
@@ -63164,8 +63211,8 @@ ${POINT_CSS}`;
     }
     function frame3() {
       if (!running) return;
-      const now2 = performance.now(), dt = Math.min(0.1, (now2 - last) / 1e3);
-      last = now2;
+      const now3 = performance.now(), dt = Math.min(0.1, (now3 - last) / 1e3);
+      last = now3;
       T2 += dt;
       panelT += dt;
       shake = Math.max(0, shake - dt);
@@ -63274,9 +63321,75 @@ ${POINT_CSS}`;
     }, { once: true });
   }
 
+  // src/core/perf.js
+  var KEY7 = "fishon.perf.v1";
+  var EVERY = 5e3;
+  var KEEP2 = 720;
+  var now2 = () => performance.now();
+  var t0 = 0;
+  var lapT = 0;
+  var acc = {};
+  var frames = 0;
+  var worst = 0;
+  var startT = 0;
+  var ctxNow = {};
+  var log = null;
+  function load6() {
+    if (log) return log;
+    try {
+      log = JSON.parse(globalThis.localStorage?.getItem(KEY7) ?? "[]");
+    } catch {
+      log = [];
+    }
+    if (!Array.isArray(log)) log = [];
+    return log;
+  }
+  var perf = {
+    frame() {
+      t0 = lapT = now2();
+      if (!startT) startT = t0;
+    },
+    lap(name) {
+      const t = now2();
+      acc[name] = (acc[name] ?? 0) + (t - lapT);
+      lapT = t;
+    },
+    add(name, ms) {
+      acc[name] = (acc[name] ?? 0) + ms;
+    },
+    end(ctx) {
+      const t = now2(), ms = t - t0;
+      frames++;
+      if (ms > worst) worst = ms;
+      if (ctx) ctxNow = ctx;
+      acc.frame = (acc.frame ?? 0) + ms;
+      if (t - startT < EVERY) return;
+      const span = t - startT, e = { at: (/* @__PURE__ */ new Date()).toISOString().slice(0, 19), fps: Math.round(frames * 1e3 / span), worst: Math.round(worst), ...ctxNow };
+      for (const [k, v] of Object.entries(acc)) e[k] = Math.round(v / frames * 10) / 10;
+      load6().push(e);
+      if (log.length > KEEP2) log.splice(0, log.length - KEEP2);
+      try {
+        globalThis.localStorage?.setItem(KEY7, JSON.stringify(log));
+      } catch {
+      }
+      acc = {};
+      frames = 0;
+      worst = 0;
+      startT = t;
+    },
+    log: () => load6(),
+    clear() {
+      log = [];
+      try {
+        globalThis.localStorage?.removeItem(KEY7);
+      } catch {
+      }
+    }
+  };
+
   // src/core/loop.js
   function createLoop({ step: step2, draw, dt = 1 / 120, maxFrame = 0.25, maxFps: maxFps2 = () => 0 }) {
-    let last = 0, acc = 0, raf = 0, running = false, due = 0;
+    let last = 0, acc2 = 0, raf = 0, running = false, due = 0;
     const api = { lastError: null };
     const guard = (fn, ...a) => {
       try {
@@ -63292,27 +63405,27 @@ ${POINT_CSS}`;
     };
     function frame3() {
       if (!running) return;
-      const now2 = performance.now();
+      const now3 = performance.now();
       const cap4 = maxFps2();
       if (cap4 > 0) {
         const iv = 1e3 / cap4;
-        if (now2 < due - 2) {
+        if (now3 < due - 2) {
           raf = requestAnimationFrame(frame3);
           return;
         }
-        due = now2 - due > iv ? now2 + iv : due + iv;
+        due = now3 - due > iv ? now3 + iv : due + iv;
       }
-      let elapsed = (now2 - last) / 1e3;
-      last = now2;
+      let elapsed = (now3 - last) / 1e3;
+      last = now3;
       if (elapsed > maxFrame) elapsed = maxFrame;
-      acc += elapsed;
+      acc2 += elapsed;
       let steps = 0;
-      while (acc >= dt && steps < 600) {
+      while (acc2 >= dt && steps < 600) {
         guard(step2, dt);
-        acc -= dt;
+        acc2 -= dt;
         steps++;
       }
-      guard(draw, acc / dt);
+      guard(draw, acc2 / dt);
       raf = requestAnimationFrame(frame3);
     }
     return Object.assign(api, {
@@ -63320,7 +63433,7 @@ ${POINT_CSS}`;
         if (running) return;
         running = true;
         last = performance.now();
-        acc = 0;
+        acc2 = 0;
         raf = requestAnimationFrame(frame3);
       },
       stop() {
@@ -63776,9 +63889,9 @@ ${POINT_CSS}`;
     if (!list?.length) return;
     const k = cam.heroPxPerM, t = state.t;
     for (const L2 of list) {
-      const c = cam.toScreen(L2.x, L2.y), lenPx = L2.lenM * k;
-      if (c.x < -lenPx - 80 || c.y < -lenPx - 80 || c.x > cam.W + lenPx + 80 || c.y > cam.H + lenPx + 80) continue;
-      const kind = L2.kind ?? "trunk", len = Math.max(5, Math.round(lenPx / PIX));
+      const c = cam.toScreen(L2.x, L2.y), lenPx2 = L2.lenM * k;
+      if (c.x < -lenPx2 - 80 || c.y < -lenPx2 - 80 || c.x > cam.W + lenPx2 + 80 || c.y > cam.H + lenPx2 + 80) continue;
+      const kind = L2.kind ?? "trunk", len = Math.max(5, Math.round(lenPx2 / PIX));
       const dia = kind === "plank" ? Math.max(3, Math.round(len * 0.55)) : kind === "net" ? Math.max(4, Math.round(len * 0.8)) : Math.max(3, Math.round((kind === "palm" ? 0.3 + 0.02 * L2.lenM : 0.25 + 0.05 * Math.min(L2.lenM, 16)) * k / PIX));
       const size = len + dia * 4 + (kind === "trunk" || kind === "branchy" || kind === "palm" ? Math.round(len * 0.7) : 0) + 10;
       if (can2.width !== size) can2.width = can2.height = size;
@@ -63799,7 +63912,7 @@ ${POINT_CSS}`;
       g.imageSmoothingEnabled = false;
       g.drawImage(can2, Math.round(c.x - size * PIX / 2), Math.round(c.y - size * PIX / 2), size * PIX, size * PIX);
       g.restore();
-      if (L2.bird) drawBird(g, c.x + Math.cos(L2.hdg - cam.hdg) * lenPx * 0.3, c.y + Math.sin(L2.hdg - cam.hdg) * lenPx * 0.3, L2.hdg - cam.hdg + 1.2, "booby", 0, k * 3, true);
+      if (L2.bird) drawBird(g, c.x + Math.cos(L2.hdg - cam.hdg) * lenPx2 * 0.3, c.y + Math.sin(L2.hdg - cam.hdg) * lenPx2 * 0.3, L2.hdg - cam.hdg + 1.2, "booby", 0, k * 3, true);
     }
   }
   function shaped(b, x0, len, dia, s, t, kind) {
@@ -64181,7 +64294,9 @@ ${POINT_CSS}`;
         drawFishes(g, cam, fs, sea);
         for (const f of fs.fish) drawnTourneyFish.push({ boat: B2.name, species: f.species, x: f.x, y: f.y, depth: f.depth, sizeM: f.sizeM });
       }
-      drawVessel(g, cam, fs ?? { t: state.t, boat: B2.boat }, { x: sp.x, y: sp.y, yaw: B2.hdg - cam.hdg }, CFG.view.liveries ? LIVERY[B2.name] ?? null : null);
+      const look = CFG.view.liveries ? LIVERY[B2.name] ?? null : null;
+      const vs = fs ?? { t: state.t, boat: B2.boat };
+      if (boatInSight(cam, sp, vs, look)) drawVesselPicture(g, cam, `tb:${B2.name}`, vs, sp, B2.hdg - cam.hdg, look, `${B2.fish ?? ""}|${B2.lines ? 1 : 0}|${B2.moored ? 1 : 0}`);
       if (fs) drawSpread(g, cam, fs, { x: B2.x, y: B2.y, hdg: B2.hdg });
       if (B2.moored && B2.tiedS > 25) continue;
       const label = B2.in ? `${B2.name} \xB7 ${B2.dq ? "back late" : "checked in"}` : `${B2.name} \xB7 ${B2.spd.toFixed(1)} kn${B2.fish ? ` \xB7 fish on${KIND_NAME[B2.fish] ? `: ${KIND_NAME[B2.fish]}` : ""}` : ""}`;
@@ -67720,15 +67835,26 @@ void main() {
     c.fillRect(0, 0, 64, 64);
     return s;
   }
+  function wakeInMemory() {
+    try {
+      const v = globalThis.localStorage?.getItem("fishon.wakeCpu");
+      if (v === "1" || v === "0") return v === "1";
+    } catch {
+    }
+    if (CFG.wake.cpu != null) return !!CFG.wake.cpu;
+    const N2 = globalThis.navigator ?? {}, ua = N2.userAgent ?? "";
+    return /iPhone|iPad|iPod/.test(ua) || N2.platform === "MacIntel" && N2.maxTouchPoints > 1 || /Safari\//.test(ua) && !/Chrome|Chromium|Edg|Firefox|OPR/.test(ua);
+  }
   function createWakeMap(extentM) {
     const px = CFG.wake.mapPx, extent = extentM ?? CFG.wake.extentM;
     const canvas2 = document.createElement("canvas");
     canvas2.width = canvas2.height = px;
-    const g = canvas2.getContext("2d");
-    const FOAM = sprite(255, 0, 0), CHURN = sprite(0, 255, 0), SHADOW2 = sprite(0, 0, 255);
+    const cpu = wakeInMemory();
+    const g = canvas2.getContext("2d", cpu ? { willReadFrequently: true } : void 0);
+    const FOAM = sprite(255, 0, 0, cpu), CHURN = sprite(0, 255, 0, cpu), SHADOW2 = sprite(0, 0, 255, cpu);
     const DIM = /* @__PURE__ */ new Map(), dimFoam = (v) => {
       const q = Math.max(1, Math.min(20, Math.round(v * 20)));
-      if (!DIM.has(q)) DIM.set(q, sprite(Math.round(255 * q / 20), 0, 0));
+      if (!DIM.has(q)) DIM.set(q, sprite(Math.round(255 * q / 20), 0, 0, cpu));
       return DIM.get(q);
     };
     const centre2 = { x: 0, y: 0 };
@@ -68022,7 +68148,7 @@ void main() {
       g.globalCompositeOperation = "source-over";
       g.globalAlpha = 1;
     }
-    const tmp = document.createElement("canvas"), tg = tmp.getContext("2d");
+    const tmp = document.createElement("canvas"), tg = tmp.getContext("2d", cpu ? { willReadFrequently: true } : void 0);
     function silhouetteFlat(wx2, wy, hdg, lengthM, alpha, draw) {
       const x = (wx2 - centre2.x) * scale + px / 2, y = (wy - centre2.y) * scale + px / 2, d = lengthM * scale, n = Math.ceil(d * 1.4) + 4;
       if (x < -d || x > px + d || y < -d || y > px + d) return;
@@ -68560,6 +68686,16 @@ void main() {
     });
     resize();
     function step2(dt) {
+      const pt0 = performance.now();
+      stepIn(dt);
+      perf.add("step", performance.now() - pt0);
+    }
+    const timed = (name, fn) => {
+      const a = performance.now();
+      fn();
+      perf.add(name, performance.now() - a);
+    };
+    function stepIn(dt) {
       if (state.hold || turnedAway()) {
         controls.apply(state, 0);
         prev = snapshot(state.boat);
@@ -68585,25 +68721,30 @@ void main() {
       stepAttitude(state, dt);
       stepSpread(state, dt);
       stepTangle(state, dt);
-      oceanFrenzies(state);
-      stepFrenzies(state, runtime, dt);
+      timed("s.frenzy", () => {
+        oceanFrenzies(state);
+        stepFrenzies(state, runtime, dt);
+      });
       oceanStepLogs(state, dt);
       stepLogFish(state, dt);
       stepRaiser(state, runtime, dt);
       stepMarks(state, runtime, dt);
-      stepStrikes(state, runtime, dt);
+      timed("s.strike", () => stepStrikes(state, runtime, dt));
       stepFight(state, runtime, dt);
-      stepFishes(state, dt);
+      timed("s.fishes", () => stepFishes(state, dt));
       stepLanding(state, dt);
-      stepTourney(state, dt);
-      stepTourneyBoats(state);
+      timed("s.tourney", () => {
+        stepTourney(state, dt);
+        stepTourneyBoats(state);
+      });
     }
     let lastDraw = performance.now();
     function draw(alpha = 1) {
+      perf.frame();
       const g = g0;
-      const now2 = performance.now();
-      const fdt = Math.min(0.1, Math.max(0, (now2 - lastDraw) / 1e3));
-      lastDraw = now2;
+      const now3 = performance.now();
+      const fdt = Math.min(0.1, Math.max(0, (now3 - lastDraw) / 1e3));
+      lastDraw = now3;
       const b = state.boat;
       const view3 = {
         x: prev.x + (b.x - prev.x) * alpha,
@@ -68625,33 +68766,43 @@ void main() {
         g.fillRect(0, 0, W5, H8);
       } else {
         const coverWant = wakeCoverWanted(state);
+        perf.lap("d.pre");
         wakeMap.paint(state, view3, cam, boatM, coverWant, [...friendWakes(), ...tourneyBoats(state).filter((B2) => Math.hypot(B2.x - state.boat.x, B2.y - state.boat.y) < 900)]);
+        perf.lap("d.wake");
         millOn(state);
         takeWakeCover(wakeMap, coverWant);
         const school = schoolFish(state);
         paintFishWake(wakeMap, state, sea, cam, spray, school);
         paintFrenzyWater(wakeMap, state);
+        perf.lap("d.wakeFish");
         {
           const on2 = jigScreen(state) || !!(state.landing && state.jigOn), dtc = Math.max(0, Math.min(0.25, state.t - (api.calmT ?? state.t)));
           api.calmT = state.t;
           api.calm = (api.calm ?? (on2 ? 1 : 0)) + ((on2 ? 1 : 0) - (api.calm ?? 0)) * (1 - Math.exp(-dtc / 0.6));
         }
         water?.draw(cam, sea, state.t, wakeMap, worldTex, api.calm);
+        perf.lap("d.water");
         g.clearRect(0, 0, W5, H8);
         drawPortLayer(g, cam, state.t);
         drawShallows(g, cam, state);
         drawShoreLife(g, cam, state);
         drawCurrents(g, cam, state);
         drawLogs(g, cam, state);
+        perf.lap("d.coast");
         drawFishes(g, cam, state, sea, school);
+        perf.lap("d.fish");
         sounds(state, fdt);
+        perf.lap("d.sound");
         drawFrenzies(g, cam, state);
+        perf.lap("d.frenzy");
         spray.update(state, view3, fdt, boatM);
         millOff();
         spray.draw(g, cam, sea.foam);
         drawMoored(g, cam, W5, H8);
         drawFriends(g, cam, state, sea);
+        perf.lap("d.others");
         drawTourneyBoats(g, cam, state, sea);
+        perf.lap("d.tourney");
         const wander = (b.roll ?? 0) * 0.022 + Math.sin(state.t * 0.7) * 0.01;
         const yaw = view3.hdg + (b.drift ?? 0) + wander - camPose.hdg;
         const hullView = { x: view3.x, y: view3.y, hdg: view3.hdg + (b.drift ?? 0), kind: b.kind };
@@ -68668,17 +68819,21 @@ void main() {
         drawLandingScene(g, cam, state);
         drawLandingLabels(g);
         drawPortLabels(g, cam, state, W5, H8);
+        perf.lap("d.boat");
       }
       if (!covered && !state.landing && !state.fight?.wire) controls.draw(g);
+      perf.lap("d.controls");
       drawHUD(g, state, W5, H8);
+      perf.lap("d.hud");
       drawSonar(g, state, jigScreen(state) ? controls.jigSonarRect : controls.sonarRect, W5, H8);
+      perf.lap("d.sonar");
       {
-        const now3 = performance.now(), F2 = draw.fps ?? (draw.fps = { last: now3, n: 0, t0: now3, v: 0 });
+        const now4 = performance.now(), F2 = draw.fps ?? (draw.fps = { last: now4, n: 0, t0: now4, v: 0 });
         F2.n++;
-        if (now3 - F2.t0 >= 500) {
-          F2.v = Math.round(F2.n * 1e3 / (now3 - F2.t0));
+        if (now4 - F2.t0 >= 500) {
+          F2.v = Math.round(F2.n * 1e3 / (now4 - F2.t0));
           F2.n = 0;
-          F2.t0 = now3;
+          F2.t0 = now4;
         }
         if (F2.v && (!APP || START_OVERRIDE != null)) {
           g.save();
@@ -68689,6 +68844,10 @@ void main() {
           g.fillText(`${F2.v} fps`, W5 / 2, 2);
           g.restore();
         }
+      }
+      {
+        const R4 = state.tourney;
+        perf.end({ tourney: R4 ? R4.phase : 0, boatsNear: R4?.boats ? R4.boats.filter((q) => Math.hypot(q.x - b.x, q.y - b.y) < 900).length : 0, school: school0(), fish: state.fish?.length ?? 0, covered: covered ? 1 : 0, fight: state.fight ? 1 : 0 });
       }
       const err = loop?.lastError && Date.now() - loop.errorT < 12e3 ? loop.lastError : window.__fishOnError;
       if (err) {
@@ -68701,6 +68860,12 @@ void main() {
         lines.forEach((l, i) => g.fillText(l.slice(0, 180), 10, H8 - 14 * lines.length - 4 + 14 * (i + 1)));
       }
     }
+    const school0 = () => {
+      let n = 0;
+      for (const F2 of state.frenzies ?? []) for (const bu of F2.school?.busts ?? []) n += bu.fish.length;
+      return n;
+    };
+    api.perf = perf;
     const loop = createLoop({ step: step2, draw, dt: CFG.sim.dt, maxFps });
     addEventListener("error", (e) => {
       window.__fishOnError = e.error ?? e.message;
@@ -69368,8 +69533,8 @@ void main() {
       box2.style.right = `${Math.max(4, right)}px`;
       box2.style.top = `${top}px`;
       box2.classList.toggle("fold", fold);
-      const B2 = boardOf(S5), me = B2.findIndex((b2) => b2.me), u = unitOf2(R4.def), now2 = S5.t;
-      const clock2 = R4.me.dq ? "Out of it: back too late" : R4.checkedIn || R4.inMarina && R4.phase !== "fishing" ? "Checked in" : R4.phase === "runout" ? `Lines in in ${mmss3(R4.linesIn - now2)}` : R4.phase === "fishing" ? `${mmss3(R4.linesOut - now2)} to lines out` : R4.phase === "return" ? R4.fightAtOut != null ? "Lines out \xB7 fight her in" : `Lines out \xB7 back by ${mmss3(R4.deadline - now2)}` : "Over";
+      const B2 = boardOf(S5), me = B2.findIndex((b2) => b2.me), u = unitOf2(R4.def), now3 = S5.t;
+      const clock2 = R4.me.dq ? "Out of it: back too late" : R4.checkedIn || R4.inMarina && R4.phase !== "fishing" ? "Checked in" : R4.phase === "runout" ? `Lines in in ${mmss3(R4.linesIn - now3)}` : R4.phase === "fishing" ? `${mmss3(R4.linesOut - now3)} to lines out` : R4.phase === "return" ? R4.fightAtOut != null ? "Lines out \xB7 fight her in" : `Lines out \xB7 back by ${mmss3(R4.deadline - now3)}` : "Over";
       const place = me >= 0 && B2[me].score > 0 ? ord3(me + 1) : "\u2014";
       const rows = B2.slice(0, 5).map((b2, i) => `<li class="${b2.me ? "me" : ""}${b2.dq ? " dq" : ""}${i === 0 && b2.score > 0 && !b2.dq ? " lead" : ""}"><span><b>${i + 1}</b>${esc2(b2.me ? `${b2.name} (you)` : b2.name)}</span><span>${b2.score ? fmt3(b2.score, u) : "\u2014"}</span></li>`);
       if (me >= 5) rows.push(`<li class="me"><span><b>${me + 1}</b>${esc2(B2[me].name)} (you)</span><span>${B2[me].score ? fmt3(B2[me].score, u) : "\u2014"}</span></li>`);
@@ -70094,8 +70259,8 @@ void main() {
     const { state } = game;
     let back = null, body2 = null, timer = null, sig = "";
     function boats(R4) {
-      const now2 = state.t - R4.linesIn, final = R4.phase === "over" || R4.checkedIn;
-      const out = R4.field.map((b, i) => ({ name: b.name, team: R4.pair ? Math.floor(i / 2) : null, dq: final && b.dq, catches: b.catches.filter((c) => final || c.t <= now2) }));
+      const now3 = state.t - R4.linesIn, final = R4.phase === "over" || R4.checkedIn;
+      const out = R4.field.map((b, i) => ({ name: b.name, team: R4.pair ? Math.floor(i / 2) : null, dq: final && b.dq, catches: b.catches.filter((c) => final || c.t <= now3) }));
       out.push({ name: R4.pair ? R4.pair.me : R4.myBoat, me: true, team: R4.pair ? "us" : null, dq: R4.me.dq, catches: R4.me.catches.filter((c) => c.legal), not: R4.me.catches.filter((c) => !c.legal) });
       if (R4.pair) out.push({ name: R4.pair.partner.name, partner: true, team: "us", dq: R4.pair.partner.dq, catches: R4.pair.partner.catches });
       if (R4.crew) {
@@ -70281,8 +70446,8 @@ void main() {
     return [].concat(a?.place ?? [])[0] ?? "sea";
   };
   async function until(f, ms = 4e3) {
-    const t0 = performance.now();
-    while (performance.now() - t0 < ms) {
+    const t02 = performance.now();
+    while (performance.now() - t02 < ms) {
       const v = f();
       if (v) return v;
       await sleep(60);
@@ -70463,9 +70628,9 @@ void main() {
       await sleep(600);
       game.tryFight("leaderWin");
     }
-    const t0 = performance.now();
+    const t02 = performance.now();
     await until(() => lessons.shouting || (fightAt ? (S5.fight || S5.landing) && S5.t - (S5.fight?.t0 ?? S5.t) > 14 : false), fightAt ? 4e4 : 6e3);
-    await until(() => !lessons.shouting && performance.now() - t0 > 1500, 6e3);
+    await until(() => !lessons.shouting && performance.now() - t02 > 1500, 6e3);
     if (!S5.landing) releaseAll(S5);
     for (const f of S5.fish ?? []) if (f.strike && !["landed"].includes(f.strike.stage)) {
       f.strike.stage = "fade";
@@ -70814,9 +70979,9 @@ void main() {
     window.story = missions_exports;
     if (town.town.introSeen && !inChapter0(town.town) || previewId) lessons.begin();
     {
-      const t0 = setInterval(() => {
+      const t02 = setInterval(() => {
         if (!inChapter0(town.town)) {
-          clearInterval(t0);
+          clearInterval(t02);
           if (town.town.introSeen) lessons.begin();
         }
       }, 500);
