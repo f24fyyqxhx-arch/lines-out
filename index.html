@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("64a7b71") : "dev";
+  var BUILD = true ? String("1daee8f") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -2835,7 +2835,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       lace: 0.8,
       sizeK: 0.8,
       lureSmoke: { life: 1.8, k: 0.9, r: 0.75 },
-      steps: { angle: 35, spaceK: 0.5, lenK: 0.6, a: 0.12 },
+      steps: { angle: 35, spaceK: 0.5, lenK: 0.6, a: 0.12, maxLenM: 7 },
+      travel: true,
       bowFeather: 0.28,
       // the thin feather of white off the stem (30 Oct: the old round lobes are gone, a little is back)
       backWash: 0.5,
@@ -68007,6 +68008,7 @@ void main() {
     const fr = kn * 0.5144 / Math.sqrt(9.81 * Math.max(3, lenM)), deg = Math.min(19.47, Math.max(N2.minDeg ?? 13, (N2.k ?? 11.5) / Math.max(0.01, fr)));
     return Math.tan(deg * Math.PI / 180);
   }
+  var runOf2 = (p, t) => Math.max(0, (p.spd ?? 0) * 0.5144 * (t - p.t));
   var accelOf = (p) => 1 + (CFG.wake.accelK ?? 0) * Math.max(0, Math.min(1.5, (p.acc ?? 0) / (CFG.wake.accelRef ?? 2)));
   function washSpeedK(kn) {
     const WC = CFG.wake.wash ?? {}, z = WC.zeroKn ?? 2, r = WC.refKn ?? 8;
@@ -68147,7 +68149,7 @@ void main() {
                 }
               }
             }
-            const arm = behind[i] * kelvinOf(p.spd ?? spd, boatM.len), up2 = accelOf(p);
+            const arm = (CFG.wake.travel === false ? behind[i] : runOf2(p, state.t)) * kelvinOf(p.spd ?? spd, boatM.len), up2 = accelOf(p);
             if (arm > 2) {
               const ph = p.hdg ?? hd;
               const ax = Math.cos(ph), ay = Math.sin(ph);
@@ -68243,11 +68245,11 @@ void main() {
             if (age >= 1 || dist > reachM || (p.spd ?? 0) < 1) continue;
             const id = Math.imul(Math.round(p.x * 4), 73856093) ^ Math.imul(Math.round(p.y * 4), 19349663) | 0;
             if (hash2(id, 97) / 4294967296 > (ST.pick ?? 0.5)) continue;
-            const off3 = dist * kelvinOf(p.spd, boatM.len);
+            const off3 = (CFG.wake.travel === false ? dist : runOf2(p, state.t) + t02) * kelvinOf(p.spd, boatM.len);
             if (off3 < 1.5) continue;
             const v = p.spd * 0.5144, lam = Math.max(ST.minM ?? 3.5, (ST.spaceK ?? 0.5) * 6.2832 * v * v / 9.81);
             const ph = p.hdg ?? hd, ax = Math.cos(ph), ay = Math.sin(ph), gx = Math.sin(ph), gy = -Math.cos(ph);
-            const left = 1 - dist / reachM, len = (ST.lenK ?? 0.6) * lam * (0.6 + 0.4 * left);
+            const left = 1 - dist / reachM, len = Math.min(ST.maxLenM ?? 7, (ST.lenK ?? 0.6) * lam * (0.6 + 0.4 * left));
             const a0 = (ST.a ?? 0.12) * Math.pow(Math.max(0, 1 - age), 2) * Math.min(1, p.spd / 9) * accelOf(p) * Math.sqrt(left) * (0.4 + 0.6 * SZ) * Math.min(1, (dist - 1.5 / KELVIN2) / 4);
             for (const sd of [-1, 1]) {
               const h = hash2(id, sd > 0 ? 3 : 5) / 4294967296;
