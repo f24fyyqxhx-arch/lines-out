@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("9a12a23") : "dev";
+  var BUILD = true ? String("c42b19b") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -260,6 +260,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         },
         // (prices, 21 Nov: the express 90000 and the sportfisher 250000 before; his note "way too much time", tools/career.mjs)
         express: {
+          wake: { wideK: 1.8, fadeK: 0.75, lenK: 0.8 },
+          // (a yacht's wash much wider, gone sooner than the 20 ft's: his note 5 Dec)
           name: "35 ft express",
           short: "the express",
           ft: 35,
@@ -297,8 +299,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         // bottom half of the lever (at) to 12 knots evenly, for trolling, then up to 65 exponentially (data/boats.js leverKn / leverFor);
         // 6-10 knots take 17% of its travel, not the 6% they had (the sportfisher's are 14%)
         cat: {
-          wake: { washK: 1, fadeK: 2.4, lenK: 2.2 },
-          // (four outboards: the wash on far astern, his note 5 Dec)
+          wake: { washK: 1, wideK: 2.2, fadeK: 1.5, lenK: 1.5 },
+          // (four outboards: the wash much wider, gone sooner than the 20 ft's — his notes 5 Dec)
           name: "42 ft center console",
           short: "the 42-footer",
           ft: 42,
@@ -336,6 +338,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
           hop: { roughFrom: 0.02, rateLo: 0.1, fromTop: 0.4 }
         },
         sport: {
+          wake: { wideK: 1.8, fadeK: 0.75, lenK: 0.8 },
+          // (a yacht's wash much wider, gone sooner than the 20 ft's: his note 5 Dec)
           name: "50 ft sportfisher",
           short: "the sportfisher",
           ft: 50,
@@ -68104,12 +68108,12 @@ void main() {
               const fromKn = BW.washFromKn ?? 0, topKn2 = CFG.boat?.classes?.[b2.kind]?.maxKn ?? 30, spK = fromKn ? Math.max(0, Math.min(1, ((p.spd ?? spd) - fromKn) / Math.max(1, topKn2 - fromKn))) : 1;
               if (behind[i] < wm && (WC.a ?? 0.045) > 0 && spK > 0) {
                 const h2 = hash2(i, 11) / 4294967296, h3 = hash2(i, 17) / 4294967296, side2 = (h2 - 0.5) * spread * (WC.side ?? 0.5);
-                const ax0 = Math.cos(p.hdg ?? hd), ay0 = Math.sin(p.hdg ?? hd), rr2 = Math.max(BW.washMinM ?? 0, spread * (0.35 + 0.35 * h3)) * (WC.rK ?? 1);
+                const ax0 = Math.cos(p.hdg ?? hd), ay0 = Math.sin(p.hdg ?? hd), rr2 = Math.max(BW.washMinM ?? 0, spread * (0.35 + 0.35 * h3)) * (WC.rK ?? 1) * (BW.wideK ?? 1);
                 const fr = behind[i] / wm, wide = 1 + (WC.grow ?? 0) * fr;
-                const wa = spK * (WC.a ?? 0.045) * (BW.washK ?? 1) * fade2 * dr * Math.exp(-behind[i] / ((WC.fadeM ?? 26) * SZ * (BW.fadeK ?? 1))) * ((WC.join ?? 1) > 1 ? 0.9 : 0.45 + 0.9 * h2) * (WC.tail ? 1 - Math.pow(fr, WC.tail) : 1);
+                const wa = spK * (WC.a ?? 0.045) * (BW.washK ?? 1) * fade2 * dr * Math.exp(-behind[i] / ((WC.fadeM ?? 26) * SZ * (BW.fadeK ?? 1))) * ((WC.join ?? 1) > 1 ? 0.9 : 0.45 + 0.9 * h2) / Math.pow(BW.wideK ?? 1, 0.9) * (WC.tail ? 1 - Math.pow(fr, WC.tail) : 1);
                 const q = w[i + 1], nj = q ? WC.join ?? 1 : 1;
                 for (let j = 0; j < nj; j++) {
-                  const u = (j + 0.5 * h3) / nj, hj = hash2(i * 13 + j, 23) / 4294967296, sj = nj > 1 ? (hj - 0.5) * spread * (WC.side ?? 0.5) : side2;
+                  const u = (j + 0.5 * h3) / nj, hj = hash2(i * 13 + j, 23) / 4294967296, sj = nj > 1 ? (hj - 0.5) * spread * (WC.side ?? 0.5) * (BW.wideK ?? 1) : side2;
                   stamp3(FOAM, p.x + (q ? (q.x - p.x) * u : 0) + ax0 * sj * wide, p.y + (q ? (q.y - p.y) * u : 0) + ay0 * sj * wide, rr2 * wide * (0.8 + 0.4 * hj), wa * (0.45 + 0.9 * (hash2(i * 13 + j, 41) / 4294967296)));
                 }
               }
