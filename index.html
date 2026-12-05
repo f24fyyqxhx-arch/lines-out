@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("8d9be32") : "dev";
+  var BUILD = true ? String("c364c7a") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -36476,11 +36476,11 @@ A cup face: more marlin and dorado.`,
     g.fillText(`\u2248 ${R4.lb} lb \xB7 ${R4.kg} kg`, tx + lw + 10, ty);
     ty += row + 6;
     const mm = Math.floor(R4.secs / 60), ss = String(Math.floor(R4.secs % 60)).padStart(2, "0");
-    const ord5 = (n) => n === 1 ? "first" : n === 2 ? "second" : n === 3 ? "third" : `${n}th`;
+    const ord4 = (n) => n === 1 ? "first" : n === 2 ? "second" : n === 3 ? "third" : `${n}th`;
     const lines = [
       `${mm}:${ss} on \xB7 rod ${R4.rod} \xB7 ${R4.bait ? /ballyhoo,/i.test(R4.lure ?? "") ? R4.lure.toLowerCase() : /tuna|strip/i.test(R4.lure ?? "") ? R4.lure.toLowerCase() : "rigged ballyhoo" : R4.lure}`,
       `${R4.jumps === 0 ? "never jumped" : R4.jumps === 1 ? "jumped once" : `jumped ${R4.jumps} times`} \xB7 ${R4.maxL} m out at most`,
-      `the wire on the ${ord5(R4.tries)} try`,
+      `the wire on the ${ord4(R4.tries)} try`,
       R4.where ? `${R4.where.nm.toFixed(1)} nm ${R4.where.point} of ${R4.where.town} \xB7 ${R4.depth} m${R4.sst != null ? ` \xB7 ${R4.sst.toFixed(1)} \xB0C` : ""}` : `${R4.depth} m of water`
     ];
     g.font = type(short3 ? 10 : 11);
@@ -41918,7 +41918,8 @@ A cup face: more marlin and dorado.`,
       }
     }
     const sel = state.bite?.selected ?? 0, spec = SPREAD[sel], ln = state.spread?.lines?.[sel];
-    if (spec && ln) {
+    HUD.banner = null;
+    if (spec && ln && !ROOM.panelsHidden) {
       const lure7 = lureOf(rigOf(ln, sel));
       const drag = Math.round((ln.drag ?? 1) * 10);
       const key = keyOn(state.boat, spec.id, spec.key) ?? "\xB7", m = Math.round(backOfTransomM(state, ln));
@@ -41934,12 +41935,14 @@ A cup face: more marlin and dorado.`,
       }
       g.textAlign = "left";
       const ph = !!ROOM.corners;
-      g.font = type(ph ? 9 : 12);
+      g.save();
+      if (ph) g.globalAlpha = 0.55;
+      g.font = type(ph ? 7.5 : 12);
       const w1 = g.measureText(`${keyS}`).width;
-      g.font = type(ph ? 8.5 : 11);
+      g.font = type(ph ? 7 : 11);
       const text3 = ph ? `${name} \xB7 ${word}` : `${name} \xB7 ${what} \xB7 ${word}`;
       const w2 = g.measureText(text3).width;
-      const bx = ROOM.corners?.banner.x ?? ROOM.edge ?? pad, by = ROOM.corners?.banner.y ?? (ROOM.edge ?? pad) - 4, bh = ph ? 16 : 26, bw = w1 + w2 + (ph ? 18 : 30);
+      const bx = ROOM.corners?.banner.x ?? ROOM.edge ?? pad, by = ROOM.corners?.banner.y ?? (ROOM.edge ?? pad) - 4, bh = ph ? 13 : 26, bw = w1 + w2 + (ph ? 14 : 30);
       g.fillStyle = paperFill(g);
       g.strokeStyle = state.bite?.line === sel ? ON_PAPER.hi : ON_PAPER.edge;
       g.lineWidth = 1;
@@ -41949,11 +41952,12 @@ A cup face: more marlin and dorado.`,
       g.stroke();
       HUD.banner = { x: bx, y: by, w: bw, h: bh };
       g.fillStyle = ON_PAPER.hi;
-      g.font = type(ph ? 9 : 12);
-      g.fillText(keyS, bx + (ph ? 6 : 10), by + (ph ? 11.5 : 17));
+      g.font = type(ph ? 7.5 : 12);
+      g.fillText(keyS, bx + (ph ? 5 : 10), by + (ph ? 9.5 : 17));
       g.fillStyle = ON_PAPER.ink;
-      g.font = type(ph ? 8.5 : 11);
-      g.fillText(text3, bx + (ph ? 6 : 10) + w1 + (ph ? 5 : 8), by + (ph ? 11.5 : 17));
+      g.font = type(ph ? 7 : 11);
+      g.fillText(text3, bx + (ph ? 5 : 10) + w1 + (ph ? 4 : 8), by + (ph ? 9.5 : 17));
+      g.restore();
     }
     if (CFG.view.keysHint && state.t < 300) {
       const listening = typeof document !== "undefined" && document.hasFocus() && document.activeElement?.tagName === "CANVAS";
@@ -69527,7 +69531,6 @@ void main() {
 
   // src/ui/tourney-at-sea.js
   var mmss3 = (s) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, "0")}`;
-  var ord3 = (n) => `${n}${n % 10 === 1 && n % 100 !== 11 ? "st" : n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th"}`;
   var fmt3 = (v, u) => u === "lb" ? `${Number.isInteger(v) ? v : v.toFixed(1)} lb` : u === "fish" ? `${v} ${v === 1 ? "fish" : "fish"}` : `${v} pts`;
   var esc2 = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
   var CSS13 = `
@@ -69544,7 +69547,10 @@ void main() {
 .tz .tz-radio{margin-top:5px;font-size:12px;color:#BFD2D2;font-style:italic;max-height:5.5em;overflow:hidden}
 .tz .tz-radio p{margin:1px 0}
 .tz .tz-note{margin-top:4px;font-size:12px;color:#F09A7A}
-.tz.fold .tz-clock,.tz.fold ol,.tz.fold .tz-radio,.tz.fold .tz-note{display:none}
+.tz.fold .tz-clock,.tz.fold ol,.tz.fold .tz-radio,.tz.fold .tz-note,.tz.fold h4 span{display:none}
+.tz.fold{width:auto;padding:1px 7px;border-radius:5px;background:rgba(6,24,34,.7);box-shadow:none}
+.tz.fold h4{font-size:11px}
+.tz.fold h4 i{font-variant-numeric:tabular-nums}
 `;
   function attachTourney(game, { stage: stage2, town }) {
     const T2 = town.tourney;
@@ -69650,12 +69656,12 @@ void main() {
       box2.classList.toggle("fold", fold);
       const B2 = boardOf(S5), me = B2.findIndex((b2) => b2.me), u = unitOf2(R4.def), now3 = S5.t;
       const clock2 = R4.me.dq ? "Out of it: back too late" : R4.checkedIn || R4.inMarina && R4.phase !== "fishing" ? "Checked in" : R4.phase === "runout" ? `Lines in in ${mmss3(R4.linesIn - now3)}` : R4.phase === "fishing" ? `${mmss3(R4.linesOut - now3)} to lines out` : R4.phase === "return" ? R4.fightAtOut != null ? "Lines out \xB7 fight her in" : `Lines out \xB7 back by ${mmss3(R4.deadline - now3)}` : "Over";
-      const place = me >= 0 && B2[me].score > 0 ? ord3(me + 1) : "\u2014";
+      const short3 = R4.me.dq ? "Out" : R4.checkedIn || R4.inMarina && R4.phase !== "fishing" ? "In" : R4.phase === "runout" ? `Start ${mmss3(R4.linesIn - now3)}` : R4.phase === "fishing" ? mmss3(R4.linesOut - now3) : R4.phase === "return" ? R4.fightAtOut != null ? "Lines out" : `Back ${mmss3(R4.deadline - now3)}` : "Over";
       const rows = B2.slice(0, 5).map((b2, i) => `<li class="${b2.me ? "me" : ""}${b2.dq ? " dq" : ""}${i === 0 && b2.score > 0 && !b2.dq ? " lead" : ""}"><span><b>${i + 1}</b>${esc2(b2.me ? `${b2.name} (you)` : b2.name)}</span><span>${b2.score ? fmt3(b2.score, u) : "\u2014"}</span></li>`);
       if (me >= 5) rows.push(`<li class="me"><span><b>${me + 1}</b>${esc2(B2[me].name)} (you)</span><span>${B2[me].score ? fmt3(B2[me].score, u) : "\u2014"}</span></li>`);
       const radio2 = R4.radio.slice(-3).reverse().map((q) => `<p>${esc2(q.text)}</p>`).join("");
       const note = R4.me.notes.length ? `<div class="tz-note">${esc2(R4.me.notes.at(-1))}</div>` : "";
-      const html = `<h4><span>${esc2(R4.def.name)}</span><i>${fold ? `${clock2.replace(/ to lines out/, " left")} \xB7 ${place}` : "\u25BE"}</i></h4><div class="tz-clock">${clock2}</div><ol>${rows.join("")}</ol><div class="tz-radio">${radio2}</div>${note}`;
+      const html = `<h4><span>${esc2(R4.def.name)}</span><i>${fold ? short3 : "\u25BE"}</i></h4><div class="tz-clock">${clock2}</div><ol>${rows.join("")}</ol><div class="tz-radio">${radio2}</div>${note}`;
       if (html !== lastHtml) {
         box2.innerHTML = html;
         lastHtml = html;
@@ -70338,7 +70344,7 @@ void main() {
     return m >= 60 ? m % 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}` : `${m / 60} hour${m === 60 ? "" : "s"}` : `${m} min`;
   };
   var fmt4 = (v, u) => u === "lb" ? `${Number.isInteger(v) ? v : v.toFixed(1)} lb` : u === "fish" ? `${v} fish` : `${v} pts`;
-  var ord4 = (n) => `${n}${n % 10 === 1 && n % 100 !== 11 ? "st" : n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th"}`;
+  var ord3 = (n) => `${n}${n % 10 === 1 && n % 100 !== 11 ? "st" : n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th"}`;
   var lb = (kg2) => Math.round(kg2 * LB);
   var dot3 = (k) => `<i class="tb-dot" style="background:${COL3[k] ?? "#FFE45A"}"></i>`;
   var TYPE = {
@@ -70416,7 +70422,7 @@ void main() {
         cards.append(d);
       };
       card2("The clock", R4.phase === "fishing" ? hms(R4.linesOut - t) : R4.phase === "runout" ? hms(R4.linesIn - t) : R4.phase === "return" && !R4.checkedIn ? hms(R4.deadline - t) : "\u2014", clock2);
-      card2(R4.pair ? "Your team" : "Your place", mine2 && mine2.score > 0 && !mine2.dq ? `${ord4(at3 + 1)} of ${B2.length}` : "\u2014", mine2 ? `${fmt4(mine2.score, u)}${R4.pair ? ` \xB7 ${esc4(mine2.name)}` : ""}` : "");
+      card2(R4.pair ? "Your team" : "Your place", mine2 && mine2.score > 0 && !mine2.dq ? `${ord3(at3 + 1)} of ${B2.length}` : "\u2014", mine2 ? `${fmt4(mine2.score, u)}${R4.pair ? ` \xB7 ${esc4(mine2.name)}` : ""}` : "");
       card2("The purse", usd2(P6.pool), `1st ${usd2(P6.places[0])}, 2nd ${usd2(P6.places[1])}, 3rd ${usd2(P6.places[2])}${R4.pair ? ", split between the two of you" : ""}${P6.biggest ? `; ${usd2(P6.biggest)} for the biggest of each kind` : ""}`);
       card2("What counts", { biggest: "The heaviest", most: "The most", release: "Billfish let go", meat: "By the pound", grand: "Everything" }[D2.type] ?? "\u2014", `${D2.kinds.map((k) => KIND_NAME[k]).join(", ")}; ${rulesText(D2)}`);
       body2.append(cards);
