@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("1daee8f") : "dev";
+  var BUILD = true ? String("e9e3a0d") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -40634,10 +40634,17 @@ A cup face: more marlin and dorado.`,
         g.letterSpacing = "0px";
         const o = this.optRect;
         paper(o, this.menuOpen ? "Options  \u25B4" : "Options  \u25BE", this.menuOpen);
-        if (this.menuOpen) {
-          this._placeMenu();
-          for (const it of this._menuItems()) paper(it.r, it.label, false);
-        }
+        if (this.menuOpen) this._drawPanel(g, (r, label, on3) => {
+          roundRect(g, r.x, r.y, r.w, r.h, 8);
+          g.fillStyle = paperFill(g);
+          g.fill();
+          g.strokeStyle = on3 ? ON_PAPER.hi : ON_PAPER.edge;
+          g.lineWidth = on3 ? 2 : 1;
+          g.stroke();
+          g.textAlign = "center";
+          g.fillStyle = ON_PAPER.ink;
+          g.fillText(label, r.x + r.w / 2, r.y + r.h / 2 + 4, r.w - 8);
+        });
         g.letterSpacing = "0px";
         g.textAlign = "left";
       }
@@ -40727,7 +40734,7 @@ A cup face: more marlin and dorado.`,
     }
     /** The Options menu's lines, in order, only those the game has (the tackle box and today's box come with the town). */
     _menuItems() {
-      const out = [{ id: "view", r: this.viewRect, label: `${CFG.view.lookAft ? "View \xB7 looking aft" : "View \xB7 astern"}${keyHint("view")}`, act: () => {
+      const out = [{ id: "view", r: this.viewRect, label: `${CFG.view.lookAft ? "View \xB7 looking aft" : "View \xB7 astern"}${keyHint("view")}`, set: "View", value: CFG.view.lookAft ? "Looking aft" : "Astern", act: () => {
         CFG.view.lookAft = !CFG.view.lookAft;
       } }];
       if (this.onCast && (this._full?.cast || canCast(this._full) && (this.featureOk?.("cast") ?? true))) out.push({ id: "cast", r: this.castRect, label: `Casting${keyHint("cast")}`, act: () => {
@@ -40761,33 +40768,117 @@ A cup face: more marlin and dorado.`,
         this.menuOpen = false;
         this.onSound();
       } });
-      if (this.onLook) out.push({ id: "look", r: this.lookRect, label: "Look \xB7 new and before", act: () => {
+      if (this.onLook) out.push({ id: "look", r: this.lookRect, label: "Look", act: () => {
         this.menuOpen = false;
         this.onLook();
       } });
-      if (this.glassesOwned) out.push({ id: "glasses", r: this.glassesRect, label: CFG.view.glasses !== false ? "Sunglasses: on" : "Sunglasses: off", act: () => {
+      if (this.glassesOwned) out.push({ id: "glasses", r: this.glassesRect, label: CFG.view.glasses !== false ? "Sunglasses: on" : "Sunglasses: off", set: "Sunglasses", sw: CFG.view.glasses !== false, act: () => {
         CFG.view.glasses = CFG.view.glasses === false;
       } });
-      out.push({ id: "split", r: this.splitRect, label: `Sounder split screen: ${sonarSplit() ? "on" : "off"}`, act: () => {
+      out.push({ id: "split", r: this.splitRect, label: `Sounder split screen: ${sonarSplit() ? "on" : "off"}`, set: "Sounder split screen", sw: sonarSplit(), act: () => {
         setSonarSplit(!sonarSplit());
       } });
-      if (this.onJig) out.push({ id: "bite", r: this.biteRect, label: `Bite chance while jigging: ${biteShow() ? "shown" : "hidden"}`, act: () => {
+      if (this.onJig) out.push({ id: "bite", r: this.biteRect, label: `Bite chance while jigging: ${biteShow() ? "shown" : "hidden"}`, set: "Bite chance, jigging", sw: biteShow(), act: () => {
         setBiteShow(!biteShow());
       } });
-      out.push({ id: "fps", r: this.fpsRect, label: `Frame rate: ${maxFps()} fps${batterySaver() ? " (battery saver)" : ""}`, act: () => {
+      out.push({ id: "fps", r: this.fpsRect, label: `Frame rate: ${maxFps()} fps${batterySaver() ? " (battery saver)" : ""}`, set: "Frame rate", value: `${maxFps()} fps${batterySaver() ? " \xB7 saver" : ""}`, act: () => {
         nextFps();
       } });
-      if (APP) out.push({ id: "sharp", r: this.sharpRect, label: `Sharpness: ${sharpness()}\xD7`, act: () => {
+      if (APP) out.push({ id: "sharp", r: this.sharpRect, label: `Sharpness: ${sharpness()}\xD7`, set: "Sharpness", value: `${sharpness()}\xD7`, act: () => {
         nextSharpness();
       } });
       return out;
     }
-    /** The lines go under the Options button, one under the other; a line the game hasn't got sits on the button. */
+    /**
+     * The Options panel (his note, 5 Dec: 'menus, specially Options, feel very hard and complicated to use'): one panel under the button,
+     * the places to go as a grid of buttons, the settings below (or beside it on a short screen) as rows — the name, and a switch or its
+     * value — and a ✕. Each item keeps its rect (the lessons point at them, the tournament's board sits clear of it). A line the game
+     * hasn't got sits on the button.
+     */
     _placeMenu() {
       const o = this.optRect;
       for (const r of [this.viewRect, this.castRect, this.jigRect, this.boxRect, this.tripRect, this.boardRect, this.tourneyRect, this.togetherRect, this.soundRect, this.lookRect, this.glassesRect, this.splitRect, this.biteRect, this.fpsRect, this.sharpRect]) Object.assign(r, { x: o.x, y: o.y, w: o.w, h: o.h });
-      const its = this._menuItems(), step2 = o.h + 6, H8 = this._H || 800, per = Math.max(3, Math.floor((H8 - (ROOM.edge ?? 10) - (o.y + step2)) / step2));
-      its.forEach((it, i) => Object.assign(it.r, { x: o.x - Math.floor(i / per) * (o.w + 8), y: o.y + (i % per + 1) * step2, w: o.w, h: o.h }));
+      const its = this._menuItems(), go = its.filter((i) => !i.set), st = its.filter((i) => i.set), I = ROOM.inset ?? {};
+      const H8 = this._H || 800, W5 = this._W || 1280, R4 = o.x + o.w, T2 = o.y + o.h + 6, room = H8 - T2 - (I.b || 0) - 8;
+      const pad = 10, gap = 6, bh = 32, rh = 30, head = 22, top = 30;
+      const stackH = (c) => top + Math.ceil(go.length / c) * (bh + gap) + head + st.length * rh + pad;
+      let w, x, side2 = false, cols = 3;
+      if (stackH(3) <= room || W5 < 560) {
+        w = Math.min(380, W5 - 16);
+      } else {
+        side2 = true;
+        cols = 2;
+        w = Math.min(W5 - (I.l || 0) - 24, 2 * 108 + gap + 3 * pad + 250);
+      }
+      x = R4 - w;
+      const gw2 = side2 ? 2 * 108 + gap : w - 2 * pad, cw = (gw2 - (cols - 1) * gap) / cols;
+      go.forEach((it, i) => Object.assign(it.r, { x: x + pad + i % cols * (cw + gap), y: T2 + top + Math.floor(i / cols) * (bh + gap), w: cw, h: bh }));
+      const gridBot = T2 + top + Math.ceil(go.length / cols) * (bh + gap);
+      const sx = side2 ? x + 2 * pad + gw2 : x + pad, sw = side2 ? w - 3 * pad - gw2 : w - 2 * pad, sy = side2 ? T2 + top + head : gridBot + head;
+      st.forEach((it, i) => Object.assign(it.r, { x: sx, y: sy + i * rh, w: sw, h: rh - 4 }));
+      const h = Math.max(side2 ? Math.max(gridBot, sy + st.length * rh) : sy + st.length * rh, T2 + top) - T2 + pad - (side2 ? 0 : 0);
+      this.menuPanel = { x, y: T2, w, h: Math.min(h, room), side: side2, head: { x: sx, y: sy - head }, close: { x: R4 - 30, y: T2 + 4, w: 24, h: 24 } };
+    }
+    /** The panel drawn: its ground, the title and ✕, the buttons (paper, as the rest), the settings' rows. */
+    _drawPanel(g, paper) {
+      this._placeMenu();
+      const P6 = this.menuPanel, its = this._menuItems();
+      roundRect(g, P6.x, P6.y, P6.w, P6.h, 10);
+      g.fillStyle = "rgba(6,24,34,0.93)";
+      g.fill();
+      g.strokeStyle = "rgba(224,166,58,0.9)";
+      g.lineWidth = 1.2;
+      g.stroke();
+      g.textAlign = "left";
+      g.font = type(12);
+      g.fillStyle = "#F0C060";
+      g.fillText("Go to", P6.x + 12, P6.y + 20);
+      g.textAlign = "center";
+      g.font = type(14);
+      g.fillStyle = "#E8E2D0";
+      g.fillText("\u2715", P6.close.x + 12, P6.close.y + 17);
+      g.font = type(11);
+      for (const it of its) if (!it.set) paper(it.r, it.label, false);
+      g.textAlign = "left";
+      g.font = type(12);
+      g.fillStyle = "#F0C060";
+      g.fillText("Settings", P6.head.x + 2, P6.head.y + 15);
+      for (const it of its) if (it.set) {
+        const r = it.r, cy = r.y + r.h / 2;
+        g.strokeStyle = "rgba(224,166,58,0.18)";
+        g.lineWidth = 1;
+        g.beginPath();
+        g.moveTo(r.x, r.y + r.h + 2);
+        g.lineTo(r.x + r.w, r.y + r.h + 2);
+        g.stroke();
+        g.textAlign = "left";
+        g.font = type(11);
+        g.fillStyle = "#E8E2D0";
+        g.fillText(it.set, r.x + 2, cy + 4, r.w - 96);
+        if (it.sw != null) {
+          const sw = 38, sh = 18, x0 = r.x + r.w - sw - 2, y0 = cy - sh / 2;
+          roundRect(g, x0, y0, sw, sh, 9);
+          g.fillStyle = it.sw ? "#C98F2E" : "rgba(120,138,142,0.55)";
+          g.fill();
+          g.fillStyle = "#F4EEDC";
+          g.beginPath();
+          g.arc(it.sw ? x0 + sw - 9 : x0 + 9, cy, 7, 0, 6.2832);
+          g.fill();
+        } else {
+          g.font = type(11);
+          const t = `${it.value}  \u203A`, tw = Math.min(110, g.measureText(t).width + 18), x0 = r.x + r.w - tw - 2;
+          roundRect(g, x0, cy - 11, tw, 22, 7);
+          g.fillStyle = paperFill(g);
+          g.fill();
+          g.strokeStyle = ON_PAPER.edge;
+          g.lineWidth = 1;
+          g.stroke();
+          g.textAlign = "center";
+          g.fillStyle = ON_PAPER.ink;
+          g.fillText(t, x0 + tw / 2, cy + 4, tw - 8);
+        }
+      }
+      g.textAlign = "left";
     }
     bindState(state) {
       this._state = state.boat;
@@ -40951,11 +41042,18 @@ A cup face: more marlin and dorado.`,
             continue;
           }
           if ((!fighting2 || castNow) && this.menuOpen) {
-            const it = this._menuItems().find((q) => near(p, q.r, 3));
+            const P6 = this.menuPanel;
+            if (P6 && near(p, P6.close, 6)) {
+              this.menuOpen = false;
+              continue;
+            }
+            const it = this._menuItems().find((q) => near(p, q.r, 2));
             if (it) {
+              tick();
               it.act();
               continue;
             }
+            if (P6 && near(p, P6, 0)) continue;
             this.menuOpen = false;
           }
           if (!fighting2) {
@@ -69779,6 +69877,7 @@ void main() {
       box2.style.right = `${Math.max(4, right)}px`;
       box2.style.top = `${top}px`;
       box2.classList.toggle("fold", fold);
+      box2.style.display = C7.menuOpen ? "none" : "";
       const B2 = boardOf(S5), me = B2.findIndex((b2) => b2.me), u = unitOf2(R4.def), now3 = S5.t;
       const clock2 = R4.me.dq ? "Out of it: back too late" : R4.checkedIn || R4.inMarina && R4.phase !== "fishing" ? "Checked in" : R4.phase === "runout" ? `Lines in in ${mmss3(R4.linesIn - now3)}` : R4.phase === "fishing" ? `${mmss3(R4.linesOut - now3)} to lines out` : R4.phase === "return" ? R4.fightAtOut != null ? "Lines out \xB7 fight her in" : `Lines out \xB7 back by ${mmss3(R4.deadline - now3)}` : "Over";
       const short3 = R4.me.dq ? "Out" : R4.checkedIn || R4.inMarina && R4.phase !== "fishing" ? "In" : R4.phase === "runout" ? `Start ${mmss3(R4.linesIn - now3)}` : R4.phase === "fishing" ? mmss3(R4.linesOut - now3) : R4.phase === "return" ? R4.fightAtOut != null ? "Lines out" : `Back ${mmss3(R4.deadline - now3)}` : "Over";
