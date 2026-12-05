@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("4603545") : "dev";
+  var BUILD = true ? String("9a12a23") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -171,8 +171,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         // (his note, 16 Nov: the skiff "should pull 1 2 3 with 2 in the middle": its own three rods, left to right looking aft;
         // `places` the spread line each one is, the tackle box's place for it, its number (its key), its name)
         skiff: {
-          wake: { washK: 3, washMinM: 0.9, fadeK: 2.4, lenK: 2.4 },
-          // (her outboard: the wash on astern, his note 5 Dec)
+          wake: { washK: 1.2, fadeK: 0.6, lenK: 0.6, washFromKn: 12 },
+          // (one small outboard: no white strip trolling, a short one only near full speed — his note 5 Dec: 'way too long and too much for the skiff')
           name: "12 ft skiff",
           short: "the skiff",
           ft: 12,
@@ -212,7 +212,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         // (his note, 24 Nov: 'the 20 ft needs to be much faster': 25 -> 40 knots, a 20-footer with a big outboard; accel 1.3 -> 2.2 to get there,
         // and the 42's lever — evenly to 12 knots over its bottom half — so trolling speeds stay easy to set)
         console: {
-          wake: { washK: 1.5, washMinM: 1.5, fadeK: 2.6, lenK: 2.4, propN: 7 },
+          wake: { washK: 0.6, washMinM: 1.2, fadeK: 2.6, lenK: 2.4, propN: 7 },
           // (the outboard's wash longer again, his note 5 Dec: fadeK 1.8, lenK 1.5 before)
           // (more white in her middle, his note 30 Nov: render/gl/wakemap.js)
           name: "20 ft center console",
@@ -297,7 +297,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         // bottom half of the lever (at) to 12 knots evenly, for trolling, then up to 65 exponentially (data/boats.js leverKn / leverFor);
         // 6-10 knots take 17% of its travel, not the 6% they had (the sportfisher's are 14%)
         cat: {
-          wake: { washK: 1.6, fadeK: 2.4, lenK: 2.2 },
+          wake: { washK: 1, fadeK: 2.4, lenK: 2.2 },
           // (four outboards: the wash on far astern, his note 5 Dec)
           name: "42 ft center console",
           short: "the 42-footer",
@@ -2816,7 +2816,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       // the wash astern a: its strength at the stern, fadeM: how it thins behind her, m: gone by (render/gl/wakemap.js)
       armK: 0.4,
       armGap: 0.55,
-      wash: { a: 0.7, fadeM: 30, m: 80, side: 0.3, rK: 0.8, join: 4 },
+      wash: { a: 0.3, fadeM: 30, m: 85, side: 0.55, rK: 1, join: 6, grow: 2, tail: 1.5 },
+      // (wider as it goes back and thinning away slowly: his note 5 Dec, 'the line is much wider and dies down with distance slowly')
       // (his picks, 5 Dec, from the looks on the phone and a photo of a boat from above: 'F with the shorter lure trails; the white water in
       // the middle runs a bit back, not just behind the boat, and longer for outboards'): the white a little finer and broken into lace,
       // the lures' bubble trails half as long, the arms' edge in steps (render/gl/wakemap.js), the wash straight astern narrower and on
@@ -68100,14 +68101,16 @@ void main() {
             const h = hash2(i, 3);
             {
               const WC = CFG.wake.wash ?? {}, BW = CFG.boat?.classes?.[b2.kind]?.wake ?? {}, wm = (WC.m ?? 70) * SZ * (BW.lenK ?? 1);
-              if (behind[i] < wm && (WC.a ?? 0.045) > 0) {
+              const fromKn = BW.washFromKn ?? 0, topKn2 = CFG.boat?.classes?.[b2.kind]?.maxKn ?? 30, spK = fromKn ? Math.max(0, Math.min(1, ((p.spd ?? spd) - fromKn) / Math.max(1, topKn2 - fromKn))) : 1;
+              if (behind[i] < wm && (WC.a ?? 0.045) > 0 && spK > 0) {
                 const h2 = hash2(i, 11) / 4294967296, h3 = hash2(i, 17) / 4294967296, side2 = (h2 - 0.5) * spread * (WC.side ?? 0.5);
                 const ax0 = Math.cos(p.hdg ?? hd), ay0 = Math.sin(p.hdg ?? hd), rr2 = Math.max(BW.washMinM ?? 0, spread * (0.35 + 0.35 * h3)) * (WC.rK ?? 1);
-                const wa = (WC.a ?? 0.045) * (BW.washK ?? 1) * fade2 * dr * Math.exp(-behind[i] / ((WC.fadeM ?? 26) * SZ * (BW.fadeK ?? 1))) * (0.45 + 0.9 * h2);
+                const fr = behind[i] / wm, wide = 1 + (WC.grow ?? 0) * fr;
+                const wa = spK * (WC.a ?? 0.045) * (BW.washK ?? 1) * fade2 * dr * Math.exp(-behind[i] / ((WC.fadeM ?? 26) * SZ * (BW.fadeK ?? 1))) * ((WC.join ?? 1) > 1 ? 0.9 : 0.45 + 0.9 * h2) * (WC.tail ? 1 - Math.pow(fr, WC.tail) : 1);
                 const q = w[i + 1], nj = q ? WC.join ?? 1 : 1;
                 for (let j = 0; j < nj; j++) {
-                  const u = j / nj, hj = j ? hash2(i * 13 + j, 23) / 4294967296 : 0.5, sj = j ? (hj - 0.5) * spread * (WC.side ?? 0.5) : side2;
-                  stamp3(FOAM, p.x + (q ? (q.x - p.x) * u : 0) + ax0 * sj, p.y + (q ? (q.y - p.y) * u : 0) + ay0 * sj, rr2 * (j ? 0.8 + 0.4 * hj : 1), wa * (j ? 0.75 + 0.5 * hj : 1));
+                  const u = (j + 0.5 * h3) / nj, hj = hash2(i * 13 + j, 23) / 4294967296, sj = nj > 1 ? (hj - 0.5) * spread * (WC.side ?? 0.5) : side2;
+                  stamp3(FOAM, p.x + (q ? (q.x - p.x) * u : 0) + ax0 * sj * wide, p.y + (q ? (q.y - p.y) * u : 0) + ay0 * sj * wide, rr2 * wide * (0.8 + 0.4 * hj), wa * (0.45 + 0.9 * (hash2(i * 13 + j, 41) / 4294967296)));
                 }
               }
             }
