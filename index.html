@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("5c1f135") : "dev";
+  var BUILD = true ? String("8d9be32") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -26194,15 +26194,6 @@ A cup face: more marlin and dorado.`,
       Fz.nextRaise = state.t + ev[0] + rt.fish() * (ev[1] - ev[0]);
       state.nextRaiseT = Math.max(state.nextRaiseT, state.t + 6);
       return;
-    }
-    if (START_OVERRIDE != null && START_OVERRIDE >= 1e6 && CFG.bite.testSkipjack !== false && !busy && !state.fight && !state.hooked && state.t >= (state.testBiteT ?? 0)) {
-      state.testBiteT = state.t + (CFG.bite.testEveryS ?? 5);
-      const m = rollMood(rt.fish, null, null, "skipjack");
-      Object.assign(m, { hunger: 1, aggression: 1, caution: 0 });
-      if (raiseFish(state, rt, { species: "skipjack", mood: m })) {
-        state.nextRaiseT = Math.max(state.nextRaiseT, state.t + 8);
-        return;
-      }
     }
     if (!busy && state.t >= state.nextRaiseT) {
       const fishy = !state.day ? 1 : CFG.world.ocean !== false ? oceanFishy(state, b.x, b.y) : Math.max(...MARLINS.map((id) => fishiness(b.x, b.y, state.day, KNOWLEDGE_KEY[id])));
