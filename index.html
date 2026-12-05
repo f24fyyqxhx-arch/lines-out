@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("104e05e") : "dev";
+  var BUILD = true ? String("1e9b7b7") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -2399,7 +2399,10 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     // (rock: anywhere over the rock off a SPREAD group; a tight one's share is GROUP.rock, sim/rock-fish.js — his answer 20 Nov)
     marks: { everyS: 20, p: 6e-3, topQ: 0.95, slopeQ: 0.8, depthM: [50, 80], aheadM: [100, 180], sideM: 12, reachM: 40, raiseP: 0.5, lifeS: 240, goneM: 700, beamM: 22, archM: [1.5, 1.1] },
     // archM: the arch's half-length along her track, m + m per m of fish (his note, 11 Nov)
-    tangle: { rateDps: 7.5, minKn: 4, holdS: 2, warnS: 5, easeK: 0.7, lockS: 120, deepM: 4, shallowM: 1.5, marinaM: 400 },
+    // (his note, 5 Dec: 'much more strict, it's too easy to turn with lines out — one has to be careful not to turn too hard'): any two
+    // lines out foul over rateDps (at 7 knots full helm is ~6.9 deg/s on the 30 m radius: this is about half helm), a deep lure on a
+    // longer line than a shallow one sooner (crossDps); was only the crossing, over 7.5 deg/s — never at trolling speed
+    tangle: { rateDps: 3.8, crossDps: 2.8, minKn: 4, holdS: 2, warnS: 4, easeK: 0.7, lockS: 120, deepM: 4, shallowM: 1.5, marinaM: 400 },
     // sim/tangle.js (his note, 11 Nov)
     bite: {
       setting: { k: 0.4, stillS: 2 },
@@ -41321,7 +41324,7 @@ A cup face: more marlin and dorado.`,
   }
 
   // src/sim/tangle.js
-  var T = () => ({ rateDps: 9, minKn: 4, holdS: 1.5, warnS: 5, easeK: 0.7, lockS: 120, deepM: 4, shallowM: 1.5, ...CFG.tangle ?? {} });
+  var T = () => ({ rateDps: 3.8, crossDps: 2.8, minKn: 4, holdS: 1.5, warnS: 5, easeK: 0.7, lockS: 120, deepM: 4, shallowM: 1.5, ...CFG.tangle ?? {} });
   var runsM = (ln, i) => itemOf(rigOf(ln, i).lure)?.depthM ?? 0;
   var say7 = (state, text3) => (state.calls ?? (state.calls = [])).push({ t: state.t, text: text3 });
   var wrap3 = (a) => {
@@ -41357,7 +41360,7 @@ A cup face: more marlin and dorado.`,
       return;
     }
     if (G3.phase === "warn") {
-      if (rate < P6.rateDps * P6.easeK) {
+      if (rate < (Number.isFinite(G3.thr) ? G3.thr : P6.rateDps) * P6.easeK) {
         G3.phase = null;
         G3.sharpS = 0;
         say7(state, "Lines clear.");
@@ -41383,8 +41386,11 @@ A cup face: more marlin and dorado.`,
       }
       return;
     }
-    G3.sharpS = rate > P6.rateDps ? G3.sharpS + dt : 0;
-    if (G3.sharpS >= P6.holdS && crossing(state)) {
+    const out = (state.spread.lines ?? []).filter((ln, i) => ln.inWater !== false && ln.hooked == null && lineLenM(ln, i) > 6 && !(SPREAD[i]?.kind === "teaser" && ln.lifted)).length;
+    const thr = out < 2 ? Infinity : crossing(state) ? P6.crossDps ?? P6.rateDps : P6.rateDps;
+    G3.thr = thr;
+    G3.sharpS = rate > thr ? G3.sharpS + dt : 0;
+    if (G3.sharpS >= P6.holdS) {
       G3.phase = "warn";
       G3.warnT0 = state.t;
       say7(state, "Easy on the turn \u2014 the lines are crossing!");
