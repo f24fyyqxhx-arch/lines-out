@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("708a73c") : "dev";
+  var BUILD = true ? String("1cbf08b") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -55985,10 +55985,40 @@ ${POINT_CSS}`;
       });
       const cy = ty + th + 8, chH = y + ph - cy - 8;
       st.pickBox = null;
+      let qw = 0;
       if (quick.length) {
         g.font = font(12);
-        const qw = quick.reduce((a, b) => a + measure(b.label).width + 36, 0);
+        qw = quick.reduce((a, b) => a + measure(b.label).width + 36, 0);
         buttons2(quick, x + pw - 10 - qw, cy - 5, x + pw - 10, 22);
+        qw += 8;
+      }
+      const bandW = BAND_SLOTS.includes(i) && wallet?.band ? 178 : 0;
+      if (bandW) {
+        const baitOn = !r.lure || byId(r.lure)?.family === "bait" || /^(live|tuna|sardine)/i.test(r.lure ?? "");
+        const on2 = wallet.band(i) && baitOn, nb = wallet.count?.(BAND_ID) ?? 0, bx0 = x + pw - 10 - qw - bandW, by0 = cy - 6, bs = 14;
+        panel(bx0, by0, bandW, 26, on2 ? C5.cardHi : C5.card, on2 ? C5.amber : C5.edge, 2);
+        g.fillStyle = on2 ? C5.amber : C5.board;
+        g.fillRect(bx0 + 7, by0 + 6, bs, bs);
+        g.strokeStyle = on2 ? C5.amber : C5.dim;
+        g.lineWidth = 2;
+        g.strokeRect(bx0 + 8, by0 + 7, bs - 2, bs - 2);
+        if (on2) {
+          g.strokeStyle = C5.board;
+          g.lineWidth = 2.5;
+          g.beginPath();
+          g.moveTo(bx0 + 10, by0 + 13);
+          g.lineTo(bx0 + 13, by0 + 16);
+          g.lineTo(bx0 + 18, by0 + 9);
+          g.stroke();
+        }
+        text3("RUBBER BAND", bx0 + bs + 13, by0 + 3, 11, baitOn ? C5.ink : C5.dim, 800);
+        text3(!baitOn ? "bait only" : nb ? `${nb} in the box` : "none in the box", bx0 + bandW - 7, by0 + 5, 9, nb && baitOn ? C5.note : C5.dim, 700, "right");
+        reg("band", { x: bx0, y: by0, w: bandW, h: 26 });
+        hit({ x: bx0, y: by0, w: bandW, h: 26, label: "RUBBER BAND", act: () => {
+          if (!baitOn) return say10("Only a bait goes in a rubber band, dead or live: this rod has a lure on it", 2.6);
+          if (wallet.setBand(i, !on2)) say10(!on2 ? `Rubber band on ${placeWords(i)}${nb ? "" : ": buy a bag of them in BAIT"}` : `No rubber band on ${placeWords(i)}`, 2.2);
+        } });
+        qw += bandW + 8;
       }
       if (!st.ppart || isWet) {
         text3(isWet ? "In the water: reel it all the way in to change it." : no ? `Won't fish: ${no}` : rigReady(i) ? "Ready to fish. Tap a part to change it, or pick another rod." : `Needs ${missing} more: tap a part to choose it.`, x + 12, cy, 12, isWet ? WET : no ? C5.amber : rigReady(i) ? C5.good : C5.dim, 700);
@@ -56038,7 +56068,7 @@ ${POINT_CSS}`;
         st.pmodel = null;
         st.pickX = 0;
       } })) : [];
-      const rowsEnd = clsBtns.length ? buttons2(clsBtns, x + 12, cy - 4, x + pw - 12 - (quick.length ? 200 : 0), 24) : (text3(`${partLabel(i, p)}: in your box`, x + 12, cy, 12, C5.amber, 800), cy + 16);
+      const rowsEnd = clsBtns.length ? buttons2(clsBtns, x + 12, cy - 4, x + pw - 12 - Math.max(qw, quick.length ? 200 : 0), 24) : (text3(`${partLabel(i, p)}: in your box`, x + 12, cy, 12, C5.amber, 800), cy + 16);
       if (st.pmodel && sizes.length < 2) text3(fit2(`${st.pmodel}: pick the colour`, pw - 160 - (quick.length ? 200 : 0), 12, 800), x + 100, cy, 12, C5.amber, 800);
       if (no) text3(fit2(`won't fish: ${no}`, pw * 0.4, 10, 700), x + 12 + pw * 0.3, rowsEnd + 4, 10, C5.amber, 700);
       const cardW = 112, cg = 8, rowY = rowsEnd + 6, cardH = Math.max(50, Math.min(110, y + ph - 8 - rowY - 6));
