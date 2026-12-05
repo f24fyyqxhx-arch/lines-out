@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("1e9b7b7") : "dev";
+  var BUILD = true ? String("c793036") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -484,6 +484,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       biteZoom: 8.5,
       zoomTau: 1.4,
       fightMinZoom: 1.3,
+      fightPhoneReelInPx: 27,
+      /* (a phone in a fight: the spool and her depth this much nearer the island than the edge's pad, a little room left beside it — his note, 5 Dec) */
       phoneFightMinZoom: 0.9,
       fightPhoneTopPx: 80,
       fightPhoneFootPx: 40,
@@ -493,8 +495,6 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       fightZoomBand: 1.5,
       fightZoomTau: 2.4,
       /* (a fight's camera in no closer than 1.5x the trolling view, back in only once she is well inside the frame, slower: his note 5 Dec 'too extreme') */
-      raiseZoomK: 1.15,
-      /* (a fish up in the spread: a little closer, his note 5 Dec) */
       // the fight is watched looking aft, locked to the boat — when she turns the view turns with her
       fightHeadingTau: 0.05,
       boatYFight: 0.66,
@@ -1722,17 +1722,18 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       // ...and what the pump wins over the give-back she comes in at no faster than this (m/s): led, not dragged
       dropTake: 1.63,
       // winding as the rod comes down, under the WIND mark only: the reel takes what the tip gives back and this much in all, the extra bringing her in (artificial, on purpose — the pump pays)
-      liftFree: 1.1,
+      liftFree: 1.25,
+      /* (his note, 5 Dec: 'the rod lifting is a bit too slow, up them all by a little': 1.1 -> 1.25, liftMin .2 -> .23, liftRate .55 -> .62, rodKeyRate 1.05 -> 1.15) */
       // (his note, 2 Nov: up and down too fast, too little felt of her weight next to side to side: 1.4 -> 1.1, and
       liftLoad: 0.55,
-      liftMin: 0.2,
+      liftMin: 0.23,
       // under her full pull the lift crawls at a fifth, as the side does, not half: 0.5 -> 0.2; the drop 1.7 -> 1.35)
       dropFree: 1.35,
       rodFollow: 4.6,
       // how hard the rod chases the hand as it closes on it (×the gap, a second)
-      rodKeyRate: 1.05,
+      rodKeyRate: 1.15,
       // the keys move the hand this fast (of the rod's travel a second)
-      liftRate: 0.55,
+      liftRate: 0.62,
       // of the rod's travel per second, holding up (a slow lift)
       dropRate: 0.6,
       // dropping, held: about what the reel can take up - let it go in one and the line is slack
@@ -6451,7 +6452,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       attraction: 0.1,
       strike: 0.15,
       hookup: 0.2,
-      note: "Washed out: trolled until the skin split and the belly went soft, or taken off a rod after it had been in the water, or kept more than five days in the box. It hangs limp on the line and hardly a fish looks at it. Take it off and put a fresh one on; Do\xF1a Rosa at the soda buys these back for a dollar apiece (chum, she says, or the cat).",
+      note: "Washed out: trolled until the skin split and the belly went soft, or taken off a rod after it had been in the water, or kept more than five days in the box. It spins and skips on the top instead of swimming, and hardly a fish looks at it. Take it off and put a fresh one on; Do\xF1a Rosa at the soda buys these back for a dollar apiece (chum, she says, or the cat).",
       source: "his note, 3 Nov"
     }
   };
@@ -6849,10 +6850,11 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         changed();
       },
       isWet: (i) => !!w.wear[i]?.wet,
-      /** rod i ticked RUBBER BAND (his note, 23 Nov): any rod but the stinger (BAND_SLOTS), and not while its line is out */
+      /** rod i ticked RUBBER BAND (his note, 23 Nov): any rod but the stinger (BAND_SLOTS); its line out or not (his note, 5 Dec: 'rubber band
+       *  turn on ??' — at sea, the line out, the tick did nothing): out, the band goes on once it has stood still (sim/spread.js) */
       band: (i) => BAND_SLOTS.includes(i) && !!w.wear[i]?.band,
       setBand(i, on2) {
-        if (!BAND_SLOTS.includes(i) || inWater2(i)) return false;
+        if (!BAND_SLOTS.includes(i)) return false;
         if (on2 && w.rigs[i]?.lure && itemOf(w.rigs[i].lure)?.family !== "bait") return false;
         if (!!w.wear[i].band === !!on2) return true;
         if (on2) w.wear[i].band = true;
@@ -13419,6 +13421,11 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     const yawW = clamp((ln.liveSwim - was) / Math.max(dt, 1e-3) * 0.35, -0.5, 0.5);
     ln.liveYaw = (ln.liveYaw ?? 0) + (yawW - (ln.liveYaw ?? 0)) * (1 - Math.exp(-dt / 0.25));
   }
+  function actLoad(ln) {
+    if (!/^ballyhoo/.test(ln?.lure ?? "") || ln.hooked != null || ln.held != null) return ln?.load ?? 0;
+    const k = CFG.bait?.slackK ?? 0.12;
+    return ln.worn ? Math.min(1, (ln.load ?? 0) / k) : (ln.load ?? 0) * k;
+  }
   function floatUp(ln, spec, dt) {
     const L2 = lureOf(spec);
     if (!L2?.hard || L2.topwater) return false;
@@ -13429,7 +13436,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   function runLure(state, ln, spec, i, len, dt) {
     const L2 = lureOf(spec), A = L2.action, b = state.boat;
     liveSwim(state, ln, dt);
-    if (ln.load < 0.15) {
+    ln.act = actLoad(ln);
+    if (ln.act < 0.15) {
       if (!floatUp(ln, spec, dt)) ln.lureDepth = Math.max(0, ln.lureDepth) * 0.9 + 0.03;
       ln.wig = 0;
       ln.yaw = 0;
@@ -18083,7 +18091,7 @@ A cup face: more marlin and dorado.`,
       optional: true,
       at: { place: "sea", when: (c) => calm(c) && !!c.S?.spread?.lines?.some((l) => l.worn), why: "a ballyhoo on a line has washed out" },
       point: null,
-      say: "That ballyhoo is washed out. One lasts about fifteen minutes at eight knots, and less the faster you go. Limp like that, it brings up and hooks almost nothing. Reel it in and put a fresh one on from the tackle box. Do\xF1a Rosa gives you a dollar for each used one.",
+      say: "That ballyhoo is washed out. One lasts about fifteen minutes at eight knots, and less the faster you go. Spinning and skipping like that, it brings up and hooks almost nothing. Reel it in and put a fresh one on from the tackle box. Do\xF1a Rosa gives you a dollar for each used one.",
       quip: ["It had a good life. Mostly dragged.", "Rosa makes soup of them. Do not ask for the soup.", "Old bait, old jokes. Both get thrown back."]
     },
     // the water's own colour (his note, 3 Dec: green water bends the colours the fish want a little; sim/ocean-core.js setWater): told once,
@@ -31829,7 +31837,7 @@ A cup face: more marlin and dorado.`,
       const ddx = ln.x - tw.x, ddy = ln.y - tw.y, dl = Math.hypot(ddx, ddy) || 1;
       const nx = -ddy / dl, ny = ddx / dl;
       const inMouth = spec.kind !== "teaser" && (ln.hooked != null || ln.held != null);
-      const swim = inMouth ? 0 : (ln.wig ?? 0) * (0.5 + 0.5 * ln.load) * CFG.view.lureSwimGain + (ln.liveSwim ?? 0) * lureScale(cam) * 15 / Math.max(1e-3, cam.pxPerM) * Math.min(1, lineLenM(ln, i) / 8);
+      const swim = inMouth ? 0 : (ln.wig ?? 0) * (0.5 + 0.5 * (ln.act ?? ln.load)) * CFG.view.lureSwimGain + (ln.liveSwim ?? 0) * lureScale(cam) * 15 / Math.max(1e-3, cam.pxPerM) * Math.min(1, lineLenM(ln, i) / 8);
       const lw = { x: ln.x + nx * swim, y: ln.y + ny * swim };
       const ride = CFG.look?.lures && !inMouth && state.sea ? lureRide(state, ln, i, lw) : null;
       if (ride) {
@@ -31883,7 +31891,7 @@ A cup face: more marlin and dorado.`,
       const tzFx = spec.kind === "teaser" && gone < 0.5;
       if (fxOn || tzFx) {
         const wl = Math.hypot(ddx, ddy) || 1, TL = lureOfLine(ln), tzK = tzFx ? Math.min(2.2, Math.max(0.45, (TL?.spec?.skirtIn ? TL.spec.skirtIn * 2.54 : TL?.sizeCm ?? 40) / 40)) : 1;
-        stepLureFx(ln, { t, x: lw.x, y: lw.y, bx: ddx / wl, by: ddy / wl, depth: ln.lureDepth ?? 0, load: tzFx ? Math.max(ln.load ?? 0, 0.6) : ln.load, kind: spec.kind, teaser: tzFx, A: TL?.action ?? {}, pop: ln.popT, sz: lureScale(cam, tzFx) * GLYPH_PX * tzK * (tzFx ? CFG.view.lureShrink?.teaser ?? 1 : lureShrinkOf(TL)) / Math.max(1e-3, cam.pxPerM) });
+        stepLureFx(ln, { t, x: lw.x, y: lw.y, bx: ddx / wl, by: ddy / wl, depth: ln.lureDepth ?? 0, load: tzFx ? Math.max(ln.load ?? 0, 0.6) : ln.act ?? ln.load, kind: spec.kind, teaser: tzFx, A: TL?.action ?? {}, pop: ln.popT, sz: lureScale(cam, tzFx) * GLYPH_PX * tzK * (tzFx ? CFG.view.lureShrink?.teaser ?? 1 : lureShrinkOf(TL)) / Math.max(1e-3, cam.pxPerM) });
         SK("lureFx") || drawLureFx(g, cam, ln, "under");
       } else if (spec.kind !== "teaser" && gone < 0.5) lureAction(g, cam, ln, b, ang, depth, since, t, i);
       const under = Math.min(1, depth / 2 + (ride ? ride.dip : 0));
@@ -31891,7 +31899,7 @@ A cup face: more marlin and dorado.`,
       if (show < 0.02) return;
       const UL = fxOn ? depth : null;
       const shrink = spec.kind === "teaser" ? CFG.view.lureShrink?.teaser ?? 1 : lureShrinkOf(lureOfLine(ln));
-      if (!SK("lures")) drawLure(g, b.x, b.y, ang + (ln.yaw ?? 0) + (ln.liveYaw ?? 0), rigOf(ln, i), { load: ln.load, t, i, skip: skip * (depth < 0.15 ? 1 : 0), grainK: shrink, scale: lureScale(cam, spec.kind === "teaser") * shrink * (ride ? ride.sc : 1) * (fxOn ? 1 - 0.14 * Math.min(1, depth / 1.4) : 1 - 0.3 * under), under, alpha: show, body: diverLine(state, i), depth: UL });
+      if (!SK("lures")) drawLure(g, b.x, b.y, ang + (ln.yaw ?? 0) + (ln.liveYaw ?? 0), rigOf(ln, i), { load: ln.act ?? ln.load, t, i, skip: skip * (depth < 0.15 ? 1 : 0), grainK: shrink, scale: lureScale(cam, spec.kind === "teaser") * shrink * (ride ? ride.sc : 1) * (fxOn ? 1 - 0.14 * Math.min(1, depth / 1.4) : 1 - 0.3 * under), under, alpha: show, body: diverLine(state, i), depth: UL });
       if ((fxOn || tzFx) && !SK("lureFx")) drawLureFx(g, cam, ln, "over");
     });
   }
@@ -32008,7 +32016,7 @@ A cup face: more marlin and dorado.`,
     }
   }
   function lureAction(g, cam, ln, b, ang, depth, since, t, i) {
-    if ((ln.load ?? 0) < 0.15) return;
+    if ((ln.act ?? ln.load ?? 0) < 0.15) return;
     const A = lureOfLine(ln)?.action;
     if (!A) return;
     const G3 = Math.max(1, (CFG.water.pixel || 1) / screenDpr());
@@ -32028,7 +32036,7 @@ A cup face: more marlin and dorado.`,
       }
     }
     if (depth < 0.15 && (A.push ?? 0) > 0.2) {
-      const len = (0.5 + 1.1 * A.push) * m, alpha = 0.18 + 0.4 * A.push * ln.load;
+      const len = (0.5 + 1.1 * A.push) * m, alpha = 0.18 + 0.4 * A.push * (ln.act ?? ln.load);
       g.fillStyle = `rgba(240,248,252,${alpha.toFixed(2)})`;
       const steps = Math.max(3, Math.round(len / (G3 * 2)));
       for (let s = 1; s <= steps; s++) {
@@ -39823,6 +39831,7 @@ A cup face: more marlin and dorado.`,
 
   // src/input/controls.js
   var ANGLER_ALPHA = 0.4;
+  var phoneFoot = (I) => Math.max(10, (I?.b || 0) + (CFG.view.phoneFootPx ?? 1));
   var ROOM = { fightTextLeft: 0, fightTextRight: 0, tallyX: 0, tallyY: 0 };
   var Controls = class _Controls {
     constructor(canvas2) {
@@ -39919,7 +39928,7 @@ A cup face: more marlin and dorado.`,
      *  fighting as well, everything much more to the sides'): the angler's pad and the casting circle against the right edge, the drag, the
      *  reel's button and the gear in the bottom-left corner under the island; jigging's sounder along the bottom between them. */
     _fightCorners(W5, H8, I, castLay = false) {
-      const CL = 24, CR = W5 - 18, CB = H8 - 10;
+      const CL = 24, CR = W5 - 18, CB = H8 - phoneFoot(I);
       ROOM.fightPhone = !castLay;
       const rs = this.rodSlider, top = 102;
       rs.w = Math.round(Math.min(200, Math.max(rs.w, (CB - top) * 0.62)));
@@ -40067,7 +40076,7 @@ A cup face: more marlin and dorado.`,
       g.restore();
     }
     _corners(W5, H8, I) {
-      const CL = 24, CT = 6, CR = W5 - 18, CB = H8 - 10;
+      const CL = 24, CT = 6, CR = W5 - 18, CB = H8 - phoneFoot(I);
       const isl = { top: H8 / 2 - 70, bot: H8 / 2 + 70 };
       const radar = !!this._full?.boat?.radar;
       this._cornerRadar = radar;
@@ -40099,7 +40108,7 @@ A cup face: more marlin and dorado.`,
         r.x += dx;
         if (typeof r.base === "number") r.base += dx;
       }
-      this.dragRect.y = H8 - 24 - this.dragRect.h;
+      this.dragRect.y = CB - 14 - this.dragRect.h;
       {
         const r = this.reelRect;
         r.w = Math.max(90, Math.round(r.w * 1.6));
@@ -40420,7 +40429,32 @@ A cup face: more marlin and dorado.`,
         g.restore();
       }
     }
+    /**
+     * The Options panel, drawn last of all: over the chart, the radar and the sounder, small or opened (his note, 5 Dec: 'the options menu
+     * should pop up above the radar and chart plotter always'). main.js calls it after them; only while drawControls showed the button.
+     */
+    drawMenu(g, covered = false) {
+      if (!this.menuOpen || !(this._menuShown || covered)) return;
+      g.save();
+      g.letterSpacing = "0px";
+      const paper = (r, label, on2) => {
+        roundRect(g, r.x, r.y, r.w, r.h, 8);
+        g.fillStyle = paperFill(g);
+        g.fill();
+        g.strokeStyle = on2 ? ON_PAPER.hi : ON_PAPER.edge;
+        g.lineWidth = on2 ? 2 : 1;
+        g.stroke();
+        g.textAlign = "center";
+        g.fillStyle = ON_PAPER.ink;
+        g.fillText(label, r.x + r.w / 2, r.y + r.h / 2 + 4, r.w - 8);
+      };
+      g.font = type(10);
+      paper(this.optRect, "Options  \u25B4", true);
+      this._drawPanel(g, paper);
+      g.restore();
+    }
     drawControls(g) {
+      this._menuShown = false;
       const fight = fightOnScreen(this._full) || !!this._full?.jig || !!this._full?.cast || !!this._full?.jigOn && !this._full?.landing;
       const st = this._state, bite = this._bite, lines = this._full?.spread?.lines;
       if (!fight || this._full?.cast) {
@@ -40644,17 +40678,7 @@ A cup face: more marlin and dorado.`,
         g.letterSpacing = "0px";
         const o = this.optRect;
         paper(o, this.menuOpen ? "Options  \u25B4" : "Options  \u25BE", this.menuOpen);
-        if (this.menuOpen) this._drawPanel(g, (r, label, on3) => {
-          roundRect(g, r.x, r.y, r.w, r.h, 8);
-          g.fillStyle = paperFill(g);
-          g.fill();
-          g.strokeStyle = on3 ? ON_PAPER.hi : ON_PAPER.edge;
-          g.lineWidth = on3 ? 2 : 1;
-          g.stroke();
-          g.textAlign = "center";
-          g.fillStyle = ON_PAPER.ink;
-          g.fillText(label, r.x + r.w / 2, r.y + r.h / 2 + 4, r.w - 8);
-        });
+        this._menuShown = this.menuOpen;
         g.letterSpacing = "0px";
         g.textAlign = "left";
       }
@@ -40685,10 +40709,11 @@ A cup face: more marlin and dorado.`,
       g.fillStyle = tired ? "#7A1408" : wearing ? "#6A3A06" : held ? ON_PAPER.hi : ON_PAPER.dim;
       g.font = type(fight || tr.h >= 64 ? 14 : 11);
       g.letterSpacing = "0px";
-      g.fillText("reel", tr.x + tr.w / 2, tr.y + tr.h / 2 - 2);
-      const holding = fight && (FF?.holdMul ?? 1) > 1.3;
-      g.font = type(tr.h >= 64 ? 10 : 9);
-      g.fillText(fight ? tired ? "tired" : holding ? "let go \u2014 in bursts" : stamina < 0.7 ? "wearing out" : touchUI() ? "hold" : `hold \xB7 ${keyFor("reel").toLowerCase()}` : "hold", tr.x + tr.w / 2, tr.y + tr.h / 2 + 11);
+      g.fillText("reel", tr.x + tr.w / 2, tr.y + tr.h / 2 + (fight ? 5 : -2));
+      if (!fight) {
+        g.font = type(tr.h >= 64 ? 10 : 9);
+        g.fillText("hold", tr.x + tr.w / 2, tr.y + tr.h / 2 + 11);
+      }
       g.letterSpacing = "0px";
       g.textAlign = "left";
       g.restore();
@@ -40930,6 +40955,29 @@ A cup face: more marlin and dorado.`,
         }
       };
       const near = (p, r, slop = 26) => p.x > r.x - slop && p.x < r.x + r.w + slop && p.y > r.y - slop && p.y < r.y + r.h + slop;
+      this.menuTap = (p) => {
+        const fighting2 = !!this._full?.fight || !!this._full?.jig || !!this._full?.cast, castNow = !!(this._full?.cast && !this._full?.fight);
+        if (fighting2 && !castNow || this._full?.landing || !this.optRect.w) return false;
+        if (near(p, this.optRect, 6)) {
+          this.menuOpen = !this.menuOpen;
+          return true;
+        }
+        if (!this.menuOpen) return false;
+        const P6 = this.menuPanel;
+        if (P6 && near(p, P6.close, 6)) {
+          this.menuOpen = false;
+          return true;
+        }
+        const it = this._menuItems().find((q) => near(p, q.r, 2));
+        if (it) {
+          tick();
+          it.act();
+          return true;
+        }
+        if (P6 && near(p, P6, 0)) return true;
+        this.menuOpen = false;
+        return false;
+      };
       const set = (kind, p) => {
         const b = this._state;
         if (kind === "throttle") {
@@ -41014,6 +41062,7 @@ A cup face: more marlin and dorado.`,
             this.onCast();
             continue;
           }
+          if (this.menuTap(p)) continue;
           if (CFG.world?.fullRadar) {
             const rb = RADAR.btns.find((q) => near(p, q.r, 4));
             if (rb) rb.act();
@@ -41045,26 +41094,6 @@ A cup face: more marlin and dorado.`,
               CFG.world.fullMap = false;
             }
             continue;
-          }
-          const castNow = !!(this._full?.cast && !this._full?.fight);
-          if ((!fighting2 || castNow) && near(p, this.optRect, 6)) {
-            this.menuOpen = !this.menuOpen;
-            continue;
-          }
-          if ((!fighting2 || castNow) && this.menuOpen) {
-            const P6 = this.menuPanel;
-            if (P6 && near(p, P6.close, 6)) {
-              this.menuOpen = false;
-              continue;
-            }
-            const it = this._menuItems().find((q) => near(p, q.r, 2));
-            if (it) {
-              tick();
-              it.act();
-              continue;
-            }
-            if (P6 && near(p, P6, 0)) continue;
-            this.menuOpen = false;
           }
           if (!fighting2) {
             const rb = RADAR.btns.find((q) => near(p, q.r, 3));
@@ -42316,7 +42345,7 @@ A cup face: more marlin and dorado.`,
       g.letterSpacing = "0px";
     }
     const ly = P6 ? ty0 + 50 : gy + gh2 + 48;
-    const lx = P6 ? pad : gx;
+    const lx = P6 ? pad - (CFG.view.fightPhoneReelInPx ?? 27) : gx;
     HUD.lineout = { x: lx, y: ly - 36, w: 190, h: 54 };
     HUD.rod = { x: lx + 244, y: ly - 54, w: 200, h: 70 };
     HUD.captain = { x: lx, y: ly + 34, w: 240, h: 14 };
@@ -42462,7 +42491,7 @@ A cup face: more marlin and dorado.`,
     g.font = type(9);
     g.textAlign = "left";
     g.letterSpacing = "0px";
-    g.fillText(F2.captain ?? (F2.jig ? driftWords(state, state.jigOn?.rock) : null) ?? (F2.under?.near ? F2.under.clear ? "Swinging the stern round onto her" : "She is under the boat" : F2.phase === "charge" ? b.goingAhead ? `Going ahead \xB7 she is coming at us` : "She is coming at us" : b.backing ? `Backing down \xB7 ${Math.abs(b.spd).toFixed(1)} kn astern` : b.chasing ? `Chasing her round \xB7 ${Math.abs(b.spd).toFixed(1)} kn ahead` : Math.abs(b.spd) > 0.5 ? "Skip is stopping her" : "Stopped on her"), lx, ly + 44);
+    if (!state.fight) g.fillText(F2.captain ?? (F2.jig ? driftWords(state, state.jigOn?.rock) : null) ?? (F2.under?.near ? F2.under.clear ? "Swinging the stern round onto her" : "She is under the boat" : F2.phase === "charge" ? b.goingAhead ? `Going ahead \xB7 she is coming at us` : "She is coming at us" : b.backing ? `Backing down \xB7 ${Math.abs(b.spd).toFixed(1)} kn astern` : b.chasing ? `Chasing her round \xB7 ${Math.abs(b.spd).toFixed(1)} kn ahead` : Math.abs(b.spd) > 0.5 ? "Skip is stopping her" : "Stopped on her"), lx, ly + 44);
     g.letterSpacing = "0px";
     if (C7.showHer) {
       const f = state.fish?.find((x) => x.id === F2.fishId);
@@ -47188,7 +47217,12 @@ ${POINT_CSS}`;
       return r;
     };
     const rRange = row2(bRmin, bRpls), rTypes = row2(...bTypes), rZoom = row2(bOut, bIn, bBoat);
-    bar.append(bAdd, bList, bNames, bShow, rTypes, el3("div", "wp-sp"), rZoom, rRange, bSplit, bRadar, bClose);
+    const bOpts = btn2("Options", "", () => {
+      if (game.controls) {
+        game.controls.menuOpen = !game.controls.menuOpen;
+      }
+    });
+    bar.append(bAdd, bList, bNames, bShow, rTypes, el3("div", "wp-sp"), rZoom, rRange, bSplit, bRadar, bOpts, bClose);
     const chartKeys = [bAdd, bList, bNames, bShow, rTypes, rZoom];
     const pages = el3("div", "wp-pages"), pName = el3("span");
     pages.append(btn2("\u25C0\uFE0E", "", () => showPage(boat(), -1)), pName, btn2("\u25B6\uFE0E", "", () => showPage(boat(), 1)));
@@ -47372,6 +47406,13 @@ ${POINT_CSS}`;
     const sonarOn = (p) => (V.mode === "place" || E) && !inFrame(p) && !!sonarPosAt(p.x, p.y);
     layer.addEventListener("pointerdown", (e) => {
       if (e.target !== layer) return;
+      {
+        const was = !!game.controls?.menuOpen;
+        if (game.controls?.menuTap?.(pt(e)) || was) {
+          e.preventDefault();
+          return;
+        }
+      }
       closeMenu();
       try {
         layer.setPointerCapture(e.pointerId);
@@ -47529,6 +47570,11 @@ ${POINT_CSS}`;
       const f = F2();
       if (!f) return;
       bar.classList.toggle("side", !!V.side);
+      bOpts.classList.toggle("wp-hide", !V.side || !game.controls);
+      {
+        const up3 = !!game.controls?.menuOpen;
+        bar.style.visibility = pages.style.visibility = up3 ? "hidden" : "";
+      }
       if (!f) return;
       if (V.side && V.keys) Object.assign(bar.style, { left: `${V.keys.x + 4}px`, top: `${V.keys.y + 2}px`, width: `${V.keys.w - 6}px` });
       else Object.assign(bar.style, { left: `${f.x}px`, top: `${f.y - 66}px`, width: `${f.w}px` });
@@ -55821,9 +55867,16 @@ ${POINT_CSS}`;
         text3(money(price), inX + 14, yy + 12, 20, C5.amber, 800);
         g.font = font(20);
         text3(unitOf(L2), inX + 22 + measure(money(price)).width, yy + 18, 11, C5.dim, 600);
-        if (inW > 360) {
-          const nw = L2.livewell ? wallet?.count("liveSardine") ?? 0 : n;
-          text3(L2.livewell ? nw ? `in the livewell: ${nw}` : "none in the livewell" : n ? `in your tackle box: ${n}` : "none in your tackle box", inX + inW - 14, yy + 16, 12, (L2.livewell ? nw : n) ? C5.bright : C5.dim, 700, "right");
+        {
+          const nw = L2.livewell ? wallet?.count("liveSardine") ?? 0 : n, k = L2.livewell ? nw : n;
+          g.font = font(20);
+          const pw = measure(money(price)).width;
+          g.font = font(11);
+          const left = inX + 22 + pw + measure(unitOf(L2)).width + 16;
+          const say22 = L2.livewell ? [nw ? `in the livewell: ${nw}` : "none in the livewell", `livewell: ${nw}`] : [n ? `in your tackle box: ${n}` : "none in your tackle box", `in the box: ${n}`];
+          g.font = font(12);
+          const lab = say22.find((s) => inX + inW - 14 - measure(s).width > left);
+          if (lab) text3(lab, inX + inW - 14, yy + 16, 12, k ? C5.bright : C5.dim, 700, "right");
         }
         buttons2(row, bx, yy + 44, maxX);
         return yy + hgt2 + 14;
@@ -56237,7 +56290,7 @@ ${POINT_CSS}`;
         text3("RUBBER BAND", bx + bs + 12, yy + 9, 12, C5.ink, 800);
         text3(fit2(!baitOn ? "only for a bait, dead or live: this rod has a lure" : !rigs ? "no outriggers on this boat: nothing to hold it" : n ? `${n} in the box  \xB7  for a bait: held in the clip, the reel in free spool` : "none in the box: a bag is in BAIT", inW - bs - 44, 10, 600), bx + bs + 12, yy + 27, 10, !rigs || !n ? C5.dim : C5.note, 600);
         reg("band", { x: inX, y: yy, w: inW, h: bh });
-        if (!locked2 && baitOn) hit({ x: inX, y: yy, w: inW, h: bh, act: () => {
+        if (baitOn) hit({ x: inX, y: yy, w: inW, h: bh, act: () => {
           if (wallet.setBand(i, !on2)) say10(!on2 ? `Rubber band on ${placeWords(i)}${n ? "" : ": buy a bag of them in BAIT"}` : `No rubber band on ${placeWords(i)}`, 2.2);
         }, label: "RUBBER BAND" });
         yy += bh + 8;
@@ -56549,15 +56602,23 @@ ${POINT_CSS}`;
     let drag = null;
     const inBox2 = (b, x, y) => b && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
     cv.addEventListener("pointerdown", (e) => {
+      if (drag && drag.id !== e.pointerId && performance.now() - drag.t < 400) return;
       const r = cv.getBoundingClientRect(), k = cv.clientWidth ? r.width / cv.clientWidth : 1, x = (e.clientX - r.left) / k, y = (e.clientY - r.top) / k;
-      drag = { x, y, x0: x, y0: y, moved: false, zone: inBox2(st.pickBox, x, y) ? "pick" : inBox2(st.listBox, x, y) ? "list" : inBox2(st.detBox, x, y) ? "det" : null };
+      drag = { id: e.pointerId, t: performance.now(), x, y, x0: x, y0: y, moved: false, zone: inBox2(st.pickBox, x, y) ? "pick" : inBox2(st.listBox, x, y) ? "list" : inBox2(st.detBox, x, y) ? "det" : null };
       try {
         cv.setPointerCapture(e.pointerId);
       } catch {
       }
     });
+    cv.addEventListener("pointercancel", (e) => {
+      if (drag?.id === e.pointerId) drag = null;
+    });
+    cv.addEventListener("lostpointercapture", (e) => {
+      if (drag?.id === e.pointerId) drag = null;
+    });
     cv.addEventListener("pointermove", (e) => {
-      if (!drag) return;
+      if (!drag || drag.id !== e.pointerId) return;
+      drag.t = performance.now();
       const r = cv.getBoundingClientRect(), kk = cv.clientWidth ? r.width / cv.clientWidth : 1, y = (e.clientY - r.top) / kk, x = (e.clientX - r.left) / kk;
       if (Math.abs(y - drag.y0) > 6 || Math.abs(x - drag.x0) > 6) drag.moved = true;
       if (drag.moved && drag.zone === "pick") {
@@ -56574,6 +56635,7 @@ ${POINT_CSS}`;
       drag.y = y;
     });
     cv.addEventListener("pointerup", (e) => {
+      if (drag && drag.id !== e.pointerId) return;
       if (drag && !drag.moved) {
         const r = cv.getBoundingClientRect(), k = cv.clientWidth ? r.width / cv.clientWidth : 1, x = (e.clientX - r.left) / k, y = (e.clientY - r.top) / k;
         for (let i = st.hits.length - 1; i >= 0; i--) {
@@ -65942,7 +66004,7 @@ ${POINT_CSS}`;
         if (need < cam.fightZ) cam.fightZ = need;
         else if (need > cam.fightZ * band3) cam.fightZ = need / Math.sqrt(band3);
         zoom = cam.fightZ;
-      } else if (f && !fight && !Ld) zoom = base * (CFG.view.raiseZoomK ?? 1.15);
+      }
       if (!(f && frame3 && fight) || close || jig || cast) cam.fightZ = null;
       const zt = fight && !close && !jig && !cast ? CFG.view.fightZoomTau ?? 2.4 : zoomTau;
       cam.zoom = (cam.zoom ?? pxPerM) + (zoom - (cam.zoom ?? pxPerM)) * (1 - Math.exp(-dt / zt));
@@ -69119,6 +69181,11 @@ void main() {
       const sea = seaState(state.sea);
       Object.assign(boatM, boatMetres(b.kind));
       const covered = !!state.day && (CFG.world.fullMap && CHART.side > 0 || CFG.world.fullSonar && !!sonarUnit());
+      if (state.boxOpen) {
+        sounds(state, fdt);
+        perf.end({ boxed: 1, tourney: state.tourney ? state.tourney.phase : 0 });
+        return;
+      }
       if (covered) {
         sounds(state, fdt);
         g.clearRect(0, 0, W5, H8);
@@ -69194,6 +69261,7 @@ void main() {
       if (!off3("hud")) drawHUD(g, state, W5, H8);
       perf.lap("d.hud");
       if (!off3("sonar")) drawSonar(g, state, jigScreen(state) ? controls.jigSonarRect : controls.sonarRect, W5, H8);
+      if (!state.landing && !state.fight?.wire && !off3("controls")) controls.drawMenu(g, covered);
       perf.lap("d.sonar");
       {
         const now4 = performance.now(), F2 = draw.fps ?? (draw.fps = { last: now4, n: 0, t0: now4, v: 0 });
@@ -69520,12 +69588,14 @@ void main() {
       else if (game.state.jig || game.state.jigOn) menu.rig(JIG_SLOT);
       api.menu = menu;
       api.opens++;
+      game.state.boxOpen = true;
     }
     function close() {
       menu?.destroy();
       host?.remove();
       menu = host = wallet = null;
       api.menu = null;
+      game.state.boxOpen = false;
       stage2.querySelector("canvas.top")?.focus();
     }
     const onKey = (e) => {
