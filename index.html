@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("b868438") : "dev";
+  var BUILD = true ? String("21fd52f") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -2061,6 +2061,28 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       raiseK: 0.2,
       logShare: 0.45,
       look: { band: 0.5, passes: 24, tone: [6, 22, 30], scum: 0.1, weedEveryM: 7, weedP: 0.55, bitP: 0.08 }
+    },
+    // flying fish (his note, 5 Dec; sim/flyers.js): n patches a day (none on noneP of the days), rM wide, apartM apart, on the best of tries
+    // looks at the chart for the dorado and the billfish (kindW), skipP of the best passed over; near one (inside it, fading edgeM past it)
+    // a flight goes up ratePerS × its density a second while she runs over minKn, strayPerS anywhere; up to groupMax fish in a flight near
+    // one; round them the kinds in lean added and the raise raiseK the surer (sim/ocean-game.js oceanNear)
+    flyers: {
+      n: [3, 7],
+      noneP: 0.15,
+      rM: [180, 420],
+      apartM: 1500,
+      tries: 400,
+      skipP: 0.35,
+      depthM: [60, 3e3],
+      kindW: { mahi: 1.2, sail: 1, blue: 1, black: 0.8, striped: 0.8 },
+      edgeM: 150,
+      ratePerS: 0.12,
+      strayPerS: 4e-3,
+      minKn: 2.5,
+      maxFlights: 4,
+      groupMax: 7,
+      lean: { mahi: 0.6, sail: 0.3, blue: 0.25, black: 0.2, striped: 0.2 },
+      raiseK: 0.15
     },
     logs: {
       noneP: 0.05,
@@ -12761,6 +12783,74 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     return sinceFull < 0.12 ? 0.65 + 2.9 * sinceFull : 1;
   }
 
+  // src/sim/flyers.js
+  var KINDS = ["mahi", "sail", "blue", "black", "striped"];
+  function placeFlyers(state) {
+    const F2 = CFG.flyers ?? {}, day = state.day;
+    if (!day) return [];
+    const rand = rng2(day.n * 15485863 ^ 520677), [n0, n1] = F2.n ?? [3, 7];
+    const n = rand() < (F2.noneP ?? 0.15) ? 0 : Math.round(n0 + (n1 - n0) * rand());
+    const [d0, d1] = F2.depthM ?? [60, 3e3], W5 = WORLD.gw * WORLD.cellM, H8 = WORLD.gh * WORLD.cellM, cand = [];
+    for (let t = 0; t < (F2.tries ?? 400) && n; t++) {
+      const x = rand() * W5, y = rand() * H8;
+      let d;
+      try {
+        d = depthAt(x, y);
+      } catch {
+        continue;
+      }
+      if (isLand(x, y) || !(d >= d0 && d <= d1)) continue;
+      let w = 0;
+      for (const k of KINDS) {
+        try {
+          w += (F2.kindW?.[k] ?? 1) * (fishiness(x, y, day, k) || 0);
+        } catch {
+        }
+      }
+      cand.push({ x, y, w });
+    }
+    cand.sort((a, b) => b.w - a.w);
+    const out = [], [r0, r12] = F2.rM ?? [180, 420];
+    for (const c of cand) {
+      if (out.length >= n) break;
+      if (out.some((p) => Math.hypot(p.x - c.x, p.y - c.y) < (F2.apartM ?? 1500))) continue;
+      if (rand() < (F2.skipP ?? 0.35)) continue;
+      out.push({ id: out.length + 1, x: c.x, y: c.y, r: r0 + (r12 - r0) * rand(), dens: 0.5 + 0.5 * rand() });
+    }
+    state.flyers = out;
+    state.flyersDay = day.n;
+    state.flights = [];
+    return out;
+  }
+  function flyersNear(state, x, y) {
+    const F2 = CFG.flyers ?? {};
+    let near = 0;
+    for (const p of state.flyers ?? []) near = Math.max(near, p.dens * clamp(1 - (Math.hypot(p.x - x, p.y - y) - p.r) / (F2.edgeM ?? 150), 0, 1));
+    return near;
+  }
+  function stepFlyers(state, dt, rand = Math.random) {
+    const F2 = CFG.flyers ?? {}, b = state.boat, fl = state.flights ?? (state.flights = []);
+    for (let i = fl.length - 1; i >= 0; i--) if (state.t - fl[i].t0 > fl[i].dur + 1.5) fl.splice(i, 1);
+    if (F2.on === false || !b || Math.abs(b.spd ?? 0) < (F2.minKn ?? 2.5) || state.fight || state.landing || fl.length >= (F2.maxFlights ?? 4)) return;
+    const near = flyersNear(state, b.x, b.y), rate = (F2.ratePerS ?? 0.2) * near + (F2.strayPerS ?? 4e-3);
+    if (rand() < rate * dt) launch(state, b, near, rand);
+  }
+  function launch(state, b, near, rand) {
+    const F2 = CFG.flyers ?? {}, fx = Math.sin(b.hdg), fy = -Math.cos(b.hdg), sx = Math.cos(b.hdg), sy = Math.sin(b.hdg);
+    const ahead = 10 + rand() * 45, side2 = (rand() - 0.5) * 70, x = b.x + fx * ahead + sx * side2, y = b.y + fy * ahead + sy * side2;
+    if (isLand(x, y)) return;
+    const away2 = Math.atan2(y - b.y, x - b.x), ang = away2 + (rand() - 0.5) * 0.9;
+    const n = 1 + Math.floor(rand() * (near > 0.3 ? F2.groupMax ?? 7 : 2)), sp = 11 + rand() * 6, dur = 1.6 + rand() * 2.6;
+    const fish = [];
+    for (let k = 0; k < n; k++) fish.push({ dx: (rand() - 0.5) * 8, dy: (rand() - 0.5) * 8, da: (rand() - 0.5) * 0.35, t0: rand() * 0.6, dur: dur * (0.7 + 0.5 * rand()), curl: (rand() - 0.5) * 0.25, tap: rand() < 0.3 });
+    state.flights.push({ x, y, ang, sp, t0: state.t, dur: dur * 1.3, fish });
+    state.flightSeenT = state.t;
+  }
+  function flyerAt(fl, f, u) {
+    const a = fl.ang + f.da + f.curl * u, d = fl.sp * u, h = Math.sin(Math.PI * clamp(u / f.dur, 0, 1)) * (f.tap ? 0.6 + 0.6 * Math.abs(Math.cos(Math.PI * u / f.dur)) : 1.2);
+    return { x: fl.x + f.dx + Math.cos(fl.ang + f.da + f.curl * u * 0.5) * d, y: fl.y + f.dy + Math.sin(fl.ang + f.da + f.curl * u * 0.5) * d, h, a };
+  }
+
   // src/sim/geometry.js
   function riggerTip(L2, hb, side2, out, t, k = 1) {
     const ang = (10 + out * 72) * Math.PI / 180;
@@ -15631,6 +15721,11 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         raise = Math.max(raise, (L2.raise ?? 0.2) * c);
       }
     }
+    const FY = CFG.flyers, fy = FY?.lean && state.flyers?.length ? flyersNear(state, x, y) : 0;
+    if (fy > 0) {
+      for (const [key, v] of Object.entries(FY.lean)) add2[key] = (add2[key] ?? 0) + v * fy * (0.4 + 0.6 * (o.POSSIBLE[key]?.[k] ?? 1));
+      raiseK *= 1 + (FY.raiseK ?? 0.15) * fy;
+    }
     const CU = CFG.currents, cu = CU?.lean ? onCurrent(state, x, y) : 0;
     if (cu > 0) {
       for (const [key, v] of Object.entries(CU.lean)) add2[key] = (add2[key] ?? 0) + v * cu * (0.4 + 0.6 * (o.POSSIBLE[key]?.[k] ?? 1));
@@ -15711,7 +15806,13 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     frenziesOf(state);
     currentLines(state, oceanOf(state.day));
     placeLogs(state, oceanOf(state.day));
+    placeFlyers(state);
     state.sonarBaitAt = (x, y) => baitAt(oceanOf(state.day), x, y);
+  }
+  function oceanStepFlyers(state, dt) {
+    if (!on() || !state.day) return;
+    if (state.flyersDay !== state.day.n) placeFlyers(state);
+    stepFlyers(state, dt);
   }
   function oceanStepLogs(state, dt) {
     if (!on() || !state.day || !state.logs?.length) return;
@@ -17699,6 +17800,23 @@ A rod needs five things: rod, reel, line, leader and a lure. If one is missing, 
         "The old crews counted waves in the wake. I got to eleven and lost count.",
         "Fifty metres is a long way to swim for lunch. Even for a marlin.",
         "Near enough is near enough. Mostly. Don't tell Gordo I said that."
+      ]
+    },
+    // flying fish (his note, 5 Dec: sim/flyers.js): the first time a few go up near her
+    {
+      id: "flyers",
+      who: "Skip",
+      title: "Flying fish",
+      info: true,
+      optional: true,
+      sea: true,
+      after: ["lineout"],
+      at: { place: "sea", when: (c) => calm(c) && (c.S?.t ?? 0) - (c.S?.flightSeenT ?? -99) < 6, why: "flying fish just went up near the boat" },
+      say: "See those? Flying fish, scared up by the boat. They gather in patches, and the dorado and the billfish hunt them. Where they keep going up around us, the fishing is better for those, so stay and troll round there. One alone doesn't promise much: now and then one goes up anywhere.",
+      quip: [
+        "Fish that fly. And people said Mars was the strange place.",
+        "If I were that small and that tasty, I would fly too.",
+        "Dorado can jump after them. I've seen one take a flying fish out of the air."
       ]
     },
     // shy days (his note, 5 Dec: 'tuna and wahoo sometimes like very very long lines, 100 m or more — very shy; deep divers or hard baits'):
@@ -51636,7 +51754,7 @@ ${POINT_CSS}`;
   var chlTone = (v) => v > 0.7 ? CHL_RAMP[4] : v > 0.5 ? CHL_RAMP[3] : v > 0.3 ? CHL_RAMP[2] : v > 0.15 ? CHL_RAMP[1] : CHL_RAMP[0];
   var SST_RAMP = ["#2F5FB8", "#2FA6A8", "#8FD8B8", "#F2C53D", "#F28A2E", "#D8352B"];
   var EXAMPLE_DAYS = [104729, 208651, 311447];
-  var KINDS = ["mahi", "yellowfin", "sail", "wahoo", "blue", "striped"];
+  var KINDS2 = ["mahi", "yellowfin", "sail", "wahoo", "blue", "striped"];
   function exampleDay(seed4) {
     const o = oceanNow(), d = o.rollDay(seed4);
     oceanOf(d);
@@ -51644,7 +51762,7 @@ ${POINT_CSS}`;
     const score = (x, y) => {
       const k = Math.floor(y / C7) * gw2 + Math.floor(x / C7);
       let s = 0, n = 0;
-      for (const id of KINDS) {
+      for (const id of KINDS2) {
         const a = today[id];
         if (a) {
           s += a[k] ?? 0;
@@ -55091,17 +55209,17 @@ ${POINT_CSS}`;
     kite: "kite"
   };
   var SPECIES2 = { black: "black marlin", blue: "blue marlin", striped: "striped marlin", sail: "sailfish", tuna: "tuna", wahoo: "wahoo", mahi: "mahi" };
-  var KINDS2 = [
+  var KINDS3 = [
     { key: "skirted", label: "SKIRTED", families: ["hardHead", "straightRunner", "bullet", "plunger", "reversePlunger", "cupFace", "tube"] },
     { key: "hard", label: "HARD-BODIED", families: ["divingMinnow", "highSpeedMinnow", "twitchbait", "cedarPlug"] },
     { key: "teasers", label: "TEASERS", families: ["big", "daisyChain", "birdChain", "spreaderBar"] }
   ];
   var secOf = (L2) => LURE_SHAPES.has(L2.family) && !["daisyChain", "birdChain", "spreaderBar"].includes(L2.family) && isTeaser(L2) ? "big" : L2.family;
-  var LURE_FAMILIES = KINDS2.flatMap((k) => k.families);
+  var LURE_FAMILIES = KINDS3.flatMap((k) => k.families);
   var FAM_ORDER = new Map(LURE_FAMILIES.map((f, i) => [f, i]));
   var LURE_SHAPES = new Set(LURE_FAMILIES);
   var shopOf = (family) => LURE_FAMILIES.includes(family) ? "lures" : SHOP.find((t) => t.families?.includes(family))?.key ?? "lures";
-  var familiesOf = (shop, kind) => shop === "lures" ? (KINDS2.find((k) => k.key === kind) ?? KINDS2[0]).families : SHOP.find((t) => t.key === shop)?.families ?? [];
+  var familiesOf = (shop, kind) => shop === "lures" ? (KINDS3.find((k) => k.key === kind) ?? KINDS3[0]).families : SHOP.find((t) => t.key === shop)?.families ?? [];
   var SECTION = {
     hardHead: "Hard heads",
     straightRunner: "Straight runners",
@@ -55164,7 +55282,7 @@ ${POINT_CSS}`;
     spreaderBar: "spreader bar"
   };
   var NOTE = { big: "teaser-sized: run them as teasers to raise fish, or rig one with a hook" };
-  var kindOf2 = (family) => KINDS2.find((t) => t.families.includes(family))?.key ?? "skirted";
+  var kindOf2 = (family) => KINDS3.find((t) => t.families.includes(family))?.key ?? "skirted";
   var money = (n) => "$" + n.toLocaleString("en-US");
   var PLATE_CM = 46;
   var extents = /* @__PURE__ */ new Map();
@@ -55673,11 +55791,11 @@ ${POINT_CSS}`;
         g.font = font(16);
         const cashL = wallet && !(atSea2 && narrow2) ? right - 34 - measure(money(wallet.cash)).width - 30 : right;
         g.font = font(12);
-        const ws = KINDS2.map((k) => measure(k.label).width + 40), tot = ws.reduce((a, b) => a + b, 0) + 6 * (KINDS2.length - 1);
+        const ws = KINDS3.map((k) => measure(k.label).width + 40), tot = ws.reduce((a, b) => a + b, 0) + 6 * (KINDS3.length - 1);
         if (mx + 4 + tot <= cashL) {
           kindsUp = true;
           let kx = mx + 4;
-          KINDS2.forEach((k, i) => {
+          KINDS3.forEach((k, i) => {
             const n = st.mode === "box" ? owned((L2) => k.families.includes(secOf(L2))) : lures.filter((L2) => k.families.includes(secOf(L2)) && !L2.notForSale).length, on2 = st.kind === k.key, tw = ws[i], ky = pad + 6;
             panel(kx, ky, tw, 28, on2 ? C5.cardHi : C5.card, on2 ? C5.amber : C5.edge, 2);
             text3(k.label, kx + 10, ky + 8, 12, on2 ? C5.amber : C5.dim, 800);
@@ -55715,7 +55833,7 @@ ${POINT_CSS}`;
         cyy += 42;
       }
       if (st.shop === "lures" && !kindsUp) {
-        for (const k of KINDS2) {
+        for (const k of KINDS3) {
           const n = st.mode === "box" ? owned((L2) => k.families.includes(secOf(L2))) : lures.filter((L2) => k.families.includes(secOf(L2)) && !L2.notForSale).length, on2 = st.kind === k.key;
           g.font = font(12);
           const tw = measure(k.label).width + 46;
@@ -56117,7 +56235,7 @@ ${POINT_CSS}`;
         const f = secOf(q);
         return f === "big" ? "teasers" : LURE_SHAPES.has(f) ? kindOf2(f) : f;
       };
-      const clsName = (c) => KINDS2.find((t) => t.key === c)?.label ?? (CHIP[c] ?? SECTION[c] ?? c).toUpperCase();
+      const clsName = (c) => KINDS3.find((t) => t.key === c)?.label ?? (CHIP[c] ?? SECTION[c] ?? c).toUpperCase();
       const classes = [...new Set(mine2.map(clsOf))], fitted2 = r[p] && byId(r[p]);
       if (st.pclassFor !== `${i}:${p}`) {
         st.pclassFor = `${i}:${p}`;
@@ -56204,7 +56322,7 @@ ${POINT_CSS}`;
         st.rigKind = st.rig === JIG_SLOT ? "jigging" : st.rig === CAST_SLOT ? "casting" : "trolling";
         st.rigSeen = st.rig;
       }
-      const KINDS6 = [["trolling", "TROLLING"], ["jigging", "JIGGING"], ["casting", "CASTING"]], kindNow2 = st.rigKind ?? "trolling";
+      const KINDS7 = [["trolling", "TROLLING"], ["jigging", "JIGGING"], ["casting", "CASTING"]], kindNow2 = st.rigKind ?? "trolling";
       const ROWS2 = kindNow2 === "jigging" ? PLACES4.filter((i) => i === JIG_SLOT) : kindNow2 === "casting" ? PLACES4.filter((i) => i === CAST_SLOT) : PLACES4.filter((i) => i !== JIG_SLOT && i !== CAST_SLOT);
       const ddW = 124, ddX = x + lw - 12 - ddW, ddY = y + 8, ddH = 24;
       text3(fit2("tap an empty place to fill it", ddX - (x + 110) - 8, 11, 500), x + 110, y + 17, 11, C5.dim, 500);
@@ -56300,7 +56418,7 @@ ${POINT_CSS}`;
         st.rigSeen = st.rig;
       };
       panel(ddX, ddY, ddW, ddH, st.kindOpen ? C5.cardHi : C5.card, st.kindOpen ? C5.amber : C5.edgeHi, 3);
-      text3(KINDS6.find(([k]) => k === kindNow2)[1], ddX + 10, ddY + 6, 12, C5.ink, 800);
+      text3(KINDS7.find(([k]) => k === kindNow2)[1], ddX + 10, ddY + 6, 12, C5.ink, 800);
       text3(st.kindOpen ? "\u25B4" : "\u25BE", ddX + ddW - 10, ddY + 6, 12, C5.amber, 800, "right");
       reg("rigkind", { x: ddX, y: ddY, w: ddW, h: ddH });
       if (st.kindOpen) hit({ x, y, w: lw, h: lh, act: () => {
@@ -56311,8 +56429,8 @@ ${POINT_CSS}`;
       }, label: "RODS FOR" });
       if (st.kindOpen) {
         const rh = 28, my = ddY + ddH + 2;
-        panel(ddX, my, ddW, KINDS6.length * rh + 4, C5.card, C5.amber, 3);
-        KINDS6.forEach(([k, label], n) => {
+        panel(ddX, my, ddW, KINDS7.length * rh + 4, C5.card, C5.amber, 3);
+        KINDS7.forEach(([k, label], n) => {
           const ry = my + 2 + n * rh, on2 = k === kindNow2;
           if (on2) {
             g.fillStyle = C5.cardHi;
@@ -56823,7 +56941,7 @@ ${POINT_CSS}`;
       filter(key) {
         if (key === "rigs") goMode("box", "rigs");
         else if (SHOP.some((t) => t.key === key)) go(key);
-        else if (KINDS2.some((k) => k.key === key)) go("lures", key);
+        else if (KINDS3.some((k) => k.key === key)) go("lures", key);
         else {
           go(shopOf(key), kindOf2(key));
           st.jump = key;
@@ -57178,7 +57296,7 @@ ${POINT_CSS}`;
   }
 
   // src/ui/fillet-game.js
-  var KINDS3 = ["yellowfin", "skipjack", "bonito", "mahiCow", "mahiBull", "wahoo"];
+  var KINDS4 = ["yellowfin", "skipjack", "bonito", "mahiCow", "mahiBull", "wahoo"];
   var FLESH = { yellowfin: "#B8343A", skipjack: "#9E2C33", bonito: "#A8343B", mahiCow: "#E8C8B4", mahiBull: "#E8C8B4", wahoo: "#EAD6C8" };
   var PAY2 = [1, 4];
   var TOL = 16;
@@ -57218,7 +57336,7 @@ ${POINT_CSS}`;
     return boardArt = c;
   }
   function newFish(rand) {
-    const sp = KINDS3[Math.floor(rand() * KINDS3.length)], pic = renderSide({ species: sp, pxPerL: 236, lit: 0.1 });
+    const sp = KINDS4[Math.floor(rand() * KINDS4.length)], pic = renderSide({ species: sp, pxPerL: 236, lit: 0.1 });
     const k = Math.min(W3 * 0.78 / pic.width, H6 * 0.72 / pic.height), fw = pic.width * k, fh = pic.height * k, ox = (W3 - fw) / 2, oy = (H6 - fh) / 2;
     const g = pic.getContext("2d"), d = g.getImageData(0, 0, pic.width, pic.height).data, tops = [], bots = [];
     let x0 = pic.width, x1 = 0;
@@ -57429,7 +57547,7 @@ ${POINT_CSS}`;
   }
 
   // src/data/orders.js
-  var KINDS4 = {
+  var KINDS5 = {
     bonito: { ids: ["bonito"], key: "bonito", one: "bonito", many: "bonito", cls: "small", base: 14, n: [2, 5] },
     skipjack: { ids: ["skipjack"], key: "skipjack", one: "skipjack", many: "skipjack", cls: "small", base: 16, n: [2, 5] },
     jack: { ids: ["jack"], key: "jack", one: "jack", many: "jacks", cls: "small", base: 14, n: [2, 4], boost: 1.7 },
@@ -57517,7 +57635,7 @@ ${POINT_CSS}`;
   };
   var kgTxt = (v) => v % 1 ? v.toFixed(1) : String(v);
   function sizesOf(o, kind) {
-    const K5 = KINDS4[kind] ?? (kind === "bull" ? BULL : null);
+    const K5 = KINDS5[kind] ?? (kind === "bull" ? BULL : null);
     if (K5?.jig != null) {
       const R4 = rng2(hash2(20942, kind.length * 977 + kind.charCodeAt(0))), all2 = [];
       for (let n = 0; n < 500; n++) all2.push(kgAt(K5.ids[0], jigFishSizeM(K5.ids[0], R4)));
@@ -57536,7 +57654,7 @@ ${POINT_CSS}`;
   }
   function availOf(o, boat) {
     const r = rangeOf(boat), P6 = gameRates(o, Number.isFinite(r) ? { ...RANGE_AT(), r } : null), out = {};
-    for (const [k, K5] of Object.entries(KINDS4)) out[k] = K5.jig != null ? K5.jig * (o.runs?.runs?.[K5.key] ?? 0.78) / 0.78 : (P6[K5.key]?.raw ?? 0) * (K5.boost ?? 1);
+    for (const [k, K5] of Object.entries(KINDS5)) out[k] = K5.jig != null ? K5.jig * (o.runs?.runs?.[K5.key] ?? 0.78) / 0.78 : (P6[K5.key]?.raw ?? 0) * (K5.boost ?? 1);
     return out;
   }
   function makeOrders(day, { boat = "skiff", filled = 0 } = {}) {
@@ -57563,7 +57681,7 @@ ${POINT_CSS}`;
     const rare = (k) => Math.max(1, Math.min(5, Math.sqrt((C6().commonRate ?? 0.15) / Math.max(4e-3, A[k] ?? 0))));
     const used = /* @__PURE__ */ new Map();
     const free = (k) => (used.get(k) ?? 0) < 2;
-    const kindsWhere = (cls, min) => Object.keys(KINDS4).filter((k) => [].concat(cls).includes(KINDS4[k].cls) && A[k] >= min && free(k));
+    const kindsWhere = (cls, min) => Object.keys(KINDS5).filter((k) => [].concat(cls).includes(KINDS5[k].cls) && A[k] >= min && free(k));
     const by = (min, cls) => wpick(kindsWhere(cls, min), (k) => Math.pow(A[k], 0.8));
     const slot2 = (k, mid, half) => {
       const Q = sizes(k);
@@ -57578,19 +57696,19 @@ ${POINT_CSS}`;
     T0.easy.push([3, () => {
       const k = by(0.03, "small");
       if (!k) return null;
-      const K5 = KINDS4[k];
+      const K5 = KINDS5[k];
       const n = between2(...K5.n);
       return { items: [item(k, n)], base: K5.base * n + 10 };
     }]);
     T0.easy.push([1.4, () => {
       const k = by(0.03, ["small", "mid"]);
-      if (!k || KINDS4[k].cls === "mid" && A[k] < 0.08) return null;
-      return { items: [item(k, 1)], base: KINDS4[k].base * 1.1 };
+      if (!k || KINDS5[k].cls === "mid" && A[k] < 0.08) return null;
+      return { items: [item(k, 1)], base: KINDS5[k].base * 1.1 };
     }]);
     T0.easy.push([1.6, () => {
       const k = wpick(kindsWhere("small", 0.04).filter((q) => ["bonito", "skipjack", "jack", "sierra", "mahi"].includes(q)), (q) => A[q]);
       if (!k) return null;
-      const K5 = KINDS4[k], n = Math.max(1, between2(K5.n[0], K5.n[1] - 1)), Q = sizes(k);
+      const K5 = KINDS5[k], n = Math.max(1, between2(K5.n[0], K5.n[1] - 1)), Q = sizes(k);
       if (!Q) return null;
       const under = up(Q(0.5));
       return { items: [item(k, n, { hi: under })], base: K5.base * n * 1.2 + 15 };
@@ -57600,7 +57718,7 @@ ${POINT_CSS}`;
       if (!k) return null;
       const s = slot2(k, 0.3 + rand() * 0.4, 0.22);
       if (!s) return null;
-      return { items: [item(k, 1, { lo: s[0], hi: s[1] })], base: KINDS4[k].base * 1.5 + 15 };
+      return { items: [item(k, 1, { lo: s[0], hi: s[1] })], base: KINDS5[k].base * 1.5 + 15 };
     }]);
     T0.easy.push([1, () => {
       const g = pick3(["tuna", "coast", "any", "cheap"]), ks = GROUPS[g].kinds.filter((k) => A[k] >= 0.02);
@@ -57610,14 +57728,14 @@ ${POINT_CSS}`;
     }]);
     T0.easy.push([1, () => {
       if (A.roosterfish < 0.08 || !free("roosterfish")) return null;
-      return { items: [item("roosterfish", 1, { photo: true })], base: KINDS4.roosterfish.base * 0.8 };
+      return { items: [item("roosterfish", 1, { photo: true })], base: KINDS5.roosterfish.base * 0.8 };
     }]);
     T0.medium.push([2, () => {
       const k = by(0.02, ["small", "mid"]);
       if (!k) return null;
       const s = slot2(k, 0.35 + rand() * 0.35, 0.18);
       if (!s) return null;
-      return { items: [item(k, 1, { lo: s[0], hi: s[1] })], base: KINDS4[k].base * 2 + 20 };
+      return { items: [item(k, 1, { lo: s[0], hi: s[1] })], base: KINDS5[k].base * 2 + 20 };
     }]);
     T0.medium.push([1.5, () => {
       const k = by(0.05, "small");
@@ -57625,15 +57743,15 @@ ${POINT_CSS}`;
       const s = slot2(k, 0.35 + rand() * 0.3, 0.22);
       if (!s) return null;
       const n = between2(2, 3);
-      return { items: [item(k, n, { lo: s[0], hi: s[1] })], base: KINDS4[k].base * n * 1.8 + 25 };
+      return { items: [item(k, n, { lo: s[0], hi: s[1] })], base: KINDS5[k].base * n * 1.8 + 25 };
     }]);
     T0.medium.push([2, () => {
       const a = by(0.04, ["small", "mid"]);
       if (!a) return null;
       const b = wpick(kindsWhere("small", 0.04).filter((k) => k !== a), (k) => Math.pow(A[k], 0.8));
       if (!b) return null;
-      const na = KINDS4[a].cls === "mid" ? 1 : between2(1, 2), nb = between2(1, KINDS4[b].n[1] - 1);
-      return { items: [item(a, na), item(b, Math.max(1, nb))], base: KINDS4[a].base * na + KINDS4[b].base * nb + 30 };
+      const na = KINDS5[a].cls === "mid" ? 1 : between2(1, 2), nb = between2(1, KINDS5[b].n[1] - 1);
+      return { items: [item(a, na), item(b, Math.max(1, nb))], base: KINDS5[a].base * na + KINDS5[b].base * nb + 30 };
     }]);
     T0.medium.push([1.2, () => {
       const k = wpick(kindsWhere("small", 0.05).filter((q) => q !== "snook"), (q) => A[q]), cheap = rand() < 0.35;
@@ -57650,7 +57768,7 @@ ${POINT_CSS}`;
       if (!k) return null;
       const Q = sizes(k);
       if (!Q) return null;
-      return { items: [item(k, 1, { lo: up(Q(0.72)) })], base: KINDS4[k].base * 2.4 + 25 };
+      return { items: [item(k, 1, { lo: up(Q(0.72)) })], base: KINDS5[k].base * 2.4 + 25 };
     }]);
     T0.medium.push([0.8, () => {
       if (A.mahi < 0.08 || !free("mahi")) return null;
@@ -57660,41 +57778,41 @@ ${POINT_CSS}`;
     T0.medium.push([2.6, () => {
       const k = wpick(["sailfish", "roosterfish"].filter((q) => A[q] >= 0.05 && free(q)), (q) => A[q]);
       if (!k) return null;
-      return { items: [item(k, 1, { photo: true })], base: KINDS4[k].base };
+      return { items: [item(k, 1, { photo: true })], base: KINDS5[k].base };
     }]);
     T0.medium.push([1, () => {
-      const ks = Object.keys(KINDS4).filter((k) => ["small", "mid"].includes(KINDS4[k].cls) && A[k] >= 0.06).sort((p, q) => A[q] - A[p]).slice(0, 5);
+      const ks = Object.keys(KINDS5).filter((k) => ["small", "mid"].includes(KINDS5[k].cls) && A[k] >= 0.06).sort((p, q) => A[q] - A[p]).slice(0, 5);
       if (ks.length < 3) return null;
       const three = [];
       while (three.length < 3) {
         const k = pick3(ks);
         if (!three.includes(k)) three.push(k);
       }
-      return { items: three.map((k) => item(k, 1)), base: three.reduce((s, k) => s + KINDS4[k].base, 0) + 50, mix: true };
+      return { items: three.map((k) => item(k, 1)), base: three.reduce((s, k) => s + KINDS5[k].base, 0) + 50, mix: true };
     }]);
     T0.hard.push([1.5, () => {
       const k = by(0.06, ["mid", "small"]);
       if (!k || !["yellowfin", "wahoo", "mahi", "snook"].includes(k)) return null;
       const Q = sizes(k);
       if (!Q) return null;
-      return { items: [item(k, 1, { lo: up(Q(0.88)) })], base: KINDS4[k].base * 5 + 60 };
+      return { items: [item(k, 1, { lo: up(Q(0.88)) })], base: KINDS5[k].base * 5 + 60 };
     }]);
     T0.hard.push([1.5, () => {
       const k = wpick(["cubera", "amberjack", "bigeye", "silk", "cabrilla", "almaco", "seriola"].filter((q) => A[q] >= 8e-3 && free(q)), (q) => A[q]);
       if (!k) return null;
       const Q = sizes(k), big = rand() < 0.4 && Q;
-      return { items: [item(k, 1, big ? { lo: up(Q(0.5)) } : {})], base: KINDS4[k].base * (big ? 2.2 : 1.4) };
+      return { items: [item(k, 1, big ? { lo: up(Q(0.5)) } : {})], base: KINDS5[k].base * (big ? 2.2 : 1.4) };
     }]);
     T0.hard.push([1.2, () => {
       if (T2.level < 2) return null;
       const k = wpick(["blueMarlin", "blackMarlin", "stripedMarlin"].filter((q) => A[q] >= 5e-3 && free(q)), (q) => A[q]);
-      return k ? { items: [item(k, 1, { photo: true })], base: KINDS4[k].base } : null;
+      return k ? { items: [item(k, 1, { photo: true })], base: KINDS5[k].base } : null;
     }]);
     T0.hard.push([0.8, () => {
       if (A.sailfish < 0.05 || !free("sailfish")) return null;
       const Q = sizes("sailfish");
       if (!Q) return null;
-      return { items: [item("sailfish", 1, { photo: true, lo: up(Q(0.75)) })], base: KINDS4.sailfish.base * 2.2 };
+      return { items: [item("sailfish", 1, { photo: true, lo: up(Q(0.75)) })], base: KINDS5.sailfish.base * 2.2 };
     }]);
     T0.hard.push([0.6, () => {
       if (T2.level < 1) return null;
@@ -57707,8 +57825,8 @@ ${POINT_CSS}`;
       if (!k || !["mahi", "yellowfin", "skipjack", "bonito"].includes(k)) return null;
       const s = slot2(k, 0.4 + rand() * 0.2, 0.1);
       if (!s) return null;
-      const n = KINDS4[k].cls === "mid" || k === "mahi" ? 2 : 3;
-      return { items: [item(k, n, { lo: s[0], hi: s[1] })], base: KINDS4[k].base * n * 2.6 + 40 };
+      const n = KINDS5[k].cls === "mid" || k === "mahi" ? 2 : 3;
+      return { items: [item(k, n, { lo: s[0], hi: s[1] })], base: KINDS5[k].base * n * 2.6 + 40 };
     }]);
     T0.hard.push([1, () => {
       const ks = ["mahi", "yellowfin", "wahoo", "skipjack"].filter((k) => A[k] >= 0.04);
@@ -57716,17 +57834,17 @@ ${POINT_CSS}`;
         const rooster = A.roosterfish >= 0.06 && free("roosterfish"), coast = ["snook", "jack", "sierra"].filter((k) => A[k] >= 0.03 && free(k));
         if (!rooster || !coast.length) return null;
         const c = pick3(coast);
-        return { items: [item("roosterfish", 1, { photo: true }), item(c, 2)], base: KINDS4.roosterfish.base + KINDS4[c].base * 2 + 60 };
+        return { items: [item("roosterfish", 1, { photo: true }), item(c, 2)], base: KINDS5.roosterfish.base + KINDS5[c].base * 2 + 60 };
       }
-      return { items: ks.map((k) => item(k, 1)), base: ks.reduce((s, k) => s + KINDS4[k].base, 0) + 120, mix: true };
+      return { items: ks.map((k) => item(k, 1)), base: ks.reduce((s, k) => s + KINDS5[k].base, 0) + 120, mix: true };
     }]);
     T0.hard.push([0.5, () => {
       if (T2.level < 3 || A.broomtail < 8e-4 || !free("broomtail")) return null;
-      return { items: [item("broomtail", 1)], base: KINDS4.broomtail.base };
+      return { items: [item("broomtail", 1)], base: KINDS5.broomtail.base };
     }]);
     T0.hard.push([0.4, () => {
       if (T2.level < 3 || A.tarpon < 3e-4 || !free("tarpon")) return null;
-      return { items: [item("tarpon", 1, { photo: true })], base: KINDS4.tarpon.base };
+      return { items: [item("tarpon", 1, { photo: true })], base: KINDS5.tarpon.base };
     }]);
     const want = { easy: T2.mix[0], medium: T2.mix[1], hard: T2.mix[2] }, out = [], seen = /* @__PURE__ */ new Set(), asked = /* @__PURE__ */ new Set();
     for (const [tier, down2] of [["hard", "medium"], ["medium", "easy"], ["easy", null]]) {
@@ -57774,7 +57892,7 @@ ${POINT_CSS}`;
     return { name: w.name, why: lines[Math.floor(rand() * lines.length)] };
   }
   var NUM2 = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
-  var kindOf3 = (i) => i.kind === "bull" ? BULL : KINDS4[i.kind];
+  var kindOf3 = (i) => i.kind === "bull" ? BULL : KINDS5[i.kind];
   function itemWords(i) {
     const g = i.group && GROUPS[i.group], K5 = i.kind && kindOf3(i);
     const noun = (n2) => g ? n2 === 1 ? g.one : g.many : n2 === 1 ? K5.one : K5.many;
@@ -57807,7 +57925,7 @@ ${POINT_CSS}`;
     return list;
   }
   var kgShown = (f) => Math.round(kgOf3(f) * 10) / 10;
-  var kindsOf = (i) => i.group ? GROUPS[i.group].kinds.flatMap((k) => KINDS4[k].ids) : kindOf3(i).ids;
+  var kindsOf = (i) => i.group ? GROUPS[i.group].kinds.flatMap((k) => KINDS5[k].ids) : kindOf3(i).ids;
   function fits(i, f) {
     if (!!i.photo !== !!f.photo) return false;
     const id = idOf(f);
@@ -60321,7 +60439,7 @@ ${POINT_CSS}`;
     if (html != null) e.innerHTML = html;
     return e;
   };
-  var KINDS5 = [
+  var KINDS6 = [
     { key: "black", name: "Black marlin", where: "out past the drop-off, over deep water, like the blue", note: "Almost all of them around three metres. Strong, stubborn, and they do not quit." },
     { key: "blue", name: "Blue marlin", where: "past the drop-off over deep water, fewer on the slope itself", note: "Lots of small ones, and now and then a monster." },
     { key: "striped", name: "Striped marlin", where: "from the shelf edge out, only when the water runs cool", note: "Very rare here. If you get one, frame the picture." },
@@ -60619,19 +60737,19 @@ ${POINT_CSS}`;
       pick3("front");
       page2.innerHTML = "";
       mark2("front");
-      const kinds = KINDS5.filter((k) => listOf(k.key).length || legacy(k.key)), heavy = all.reduce((a, c) => (c.kg ?? 0) > (a?.kg ?? 0) ? c : a, null);
+      const kinds = KINDS6.filter((k) => listOf(k.key).length || legacy(k.key)), heavy = all.reduce((a, c) => (c.kg ?? 0) > (a?.kg ?? 0) ? c : a, null);
       const totalKg = all.reduce((a, c) => a + (c.kg ?? 0), 0), longest = all.reduce((a, c) => (c.secs ?? 0) > (a?.secs ?? 0) ? c : a, null), jumps = all.reduce((a, c) => (c.jumps ?? 0) > (a?.jumps ?? 0) ? c : a, null);
       page2.append(el11("h3", null, "The Book"), el11("p", "bk-sub", "Every fish landed from this town, the records on the wall, and yours."));
       const cards = el11("div", "bk-cards");
       cards.append(
-        el11("div", "bk-card", `<h4>Landed</h4><div class="bk-big">${all.length || Object.values(town.book ?? {}).reduce((a, t) => a + (t.count ?? 0), 0)} <small>fish</small></div><p>${kinds.length} of ${KINDS5.length} kinds \xB7 ${kgs(totalKg)} kg in all</p>`),
-        el11("div", "bk-card", `<h4>Town records held</h4><div class="bk-big">${KINDS5.filter((k) => holds(k.key)).length} <small>of ${KINDS5.length}</small></div><p class="bk-dim">${KINDS5.filter((k) => holds(k.key)).map((k) => k.name).join(", ") || "the old captains still have them all"}</p>`),
+        el11("div", "bk-card", `<h4>Landed</h4><div class="bk-big">${all.length || Object.values(town.book ?? {}).reduce((a, t) => a + (t.count ?? 0), 0)} <small>fish</small></div><p>${kinds.length} of ${KINDS6.length} kinds \xB7 ${kgs(totalKg)} kg in all</p>`),
+        el11("div", "bk-card", `<h4>Town records held</h4><div class="bk-big">${KINDS6.filter((k) => holds(k.key)).length} <small>of ${KINDS6.length}</small></div><p class="bk-dim">${KINDS6.filter((k) => holds(k.key)).map((k) => k.name).join(", ") || "the old captains still have them all"}</p>`),
         el11("div", "bk-card", `<h4>Heaviest</h4>${heavy ? `<div class="bk-big">${kgs(heavy.kg)} <small>kg</small></div><p>${heavy.species ?? ""}, ${m2(heavy.lengthM)}</p>` : '<p class="bk-dim">nothing yet</p>'}`),
         el11("div", "bk-card", `<h4>Longest fight \xB7 most jumps</h4>${longest ? `<p>${mmss(longest.secs)} with a ${longest.species}</p>` : '<p class="bk-dim">nothing yet</p>'}${jumps?.jumps ? `<p>${jumps.jumps} jumps from a ${jumps.species}</p>` : ""}`)
       );
       page2.append(cards);
-      const bars = el11("div", "bk-bars"), maxN = Math.max(1, ...KINDS5.map((k) => listOf(k.key).length));
-      for (const k of KINDS5) {
+      const bars = el11("div", "bk-bars"), maxN = Math.max(1, ...KINDS6.map((k) => listOf(k.key).length));
+      for (const k of KINDS6) {
         const n = listOf(k.key).length;
         bars.append(el11("span", null, k.name), el11("span", null, `<u style="width:${Math.round(n / maxN * 100)}%;background:${COL3[k.key]};${n ? "" : "border:0;background:none"}"></u>`), el11("span", "bk-dim", String(n)));
       }
@@ -60672,7 +60790,7 @@ ${POINT_CSS}`;
         const st = el11("div", "bk-stage"), grid = el11("div", "bk-fish");
         st.append(el11("div", "bk-h", `<h4>Stage ${S5.n}: ${S5.name}</h4>`), el11("p", null, S5.say));
         for (const key of S5.kinds) {
-          const sp = KINDS5.find((k) => k.key === key), L2 = levelOf(town, key), next = ladderOf(key).find((m) => !isDone(town, m.id));
+          const sp = KINDS6.find((k) => k.key === key), L2 = levelOf(town, key), next = ladderOf(key).find((m) => !isDone(town, m.id));
           const a = el11("a", null, sp?.name ?? FISH[key].one);
           a.onclick = () => sp && show(sp);
           grid.append(a, el11("span", null, `${pips(key)} <span class="w">${L2.word}</span>`), el11("span", "nx", next ? `next: ${next.text.replace(/^./, (c) => c.toLowerCase())}` : "all done"));
@@ -60765,7 +60883,7 @@ ${POINT_CSS}`;
       pr.dataset.id = "progress";
       pr.onclick = progress;
       list.append(pr);
-      for (const sp of KINDS5) {
+      for (const sp of KINDS6) {
         const n = listOf(sp.key).length || legacy(sp.key)?.count || 0;
         const li = el11("li", "", `<span>${n ? "\u25CF" : "\u25CB"} ${sp.name}${holds(sp.key) ? ' <b style="color:#9A6A10">\u2605</b>' : ""}</span><i>${ladderOf(sp.key).length ? pips(sp.key) : n || ""}</i>`);
         li.dataset.id = sp.key;
@@ -64531,6 +64649,92 @@ ${POINT_CSS}`;
     }
     b.fillStyle = "#3E5A2C";
     for (let i = 0; i < 5; i++) b.fillRect(Math.round(R4 + i), Math.round(Math.sin(t * 1.5 + i + s) * 1.2), 1, 1);
+  }
+
+  // src/render/flyers.js
+  var flyRing = ring(16);
+  function drawFlyer(g, x, y, rot, len, shade5 = false, beat = 0) {
+    const pix = 2, L2 = Math.max(4, len / pix), size = Math.ceil(L2 * 1.5) + 4;
+    const { c, g: b } = flyRing(size, size);
+    b.setTransform(1, 0, 0, 1, 0, 0);
+    b.clearRect(0, 0, size, size);
+    b.translate(size / 2, size / 2);
+    b.rotate(rot + Math.PI / 2);
+    const span = L2 * (0.95 + 0.08 * beat), back = shade5 ? "rgba(6,16,22,0.32)" : "#16305E", belly = shade5 ? "rgba(6,16,22,0.32)" : "#C9D6DE", wing = shade5 ? "rgba(6,16,22,0.22)" : "rgba(214,236,246,0.9)";
+    b.fillStyle = wing;
+    for (const sd of [-1, 1]) {
+      b.beginPath();
+      b.moveTo(0, -L2 * 0.18);
+      b.lineTo(sd * span * 0.5, L2 * 0.05);
+      b.lineTo(sd * span * 0.42, L2 * 0.2);
+      b.lineTo(0, L2 * 0.12);
+      b.closePath();
+      b.fill();
+    }
+    b.beginPath();
+    b.moveTo(0, L2 * 0.22);
+    b.lineTo(-L2 * 0.16, L2 * 0.36);
+    b.lineTo(0, L2 * 0.3);
+    b.lineTo(L2 * 0.16, L2 * 0.36);
+    b.closePath();
+    b.fill();
+    b.fillStyle = belly;
+    b.beginPath();
+    b.ellipse(0, 0, Math.max(1, L2 * 0.085), L2 * 0.42, 0, 0, 6.283);
+    b.fill();
+    if (!shade5) {
+      b.fillStyle = back;
+      b.fillRect(-Math.max(0.5, L2 * 0.04), -L2 * 0.38, Math.max(1, L2 * 0.08), L2 * 0.74);
+    }
+    b.fillStyle = shade5 ? back : back;
+    b.beginPath();
+    b.moveTo(0, L2 * 0.38);
+    b.lineTo(-L2 * 0.12, L2 * 0.55);
+    b.lineTo(0, L2 * 0.47);
+    b.lineTo(L2 * 0.12, L2 * 0.55);
+    b.closePath();
+    b.fill();
+    g.drawImage(c, Math.round(x - size * pix / 2), Math.round(y - size * pix / 2), size * pix, size * pix);
+  }
+  function drawFlyers(g, cam, state) {
+    const fl = state.flights;
+    if (!fl?.length) return;
+    const m = cam.pxPerM, len = Math.max(15, 2.3 * m), t = state.t;
+    g.save();
+    g.imageSmoothingEnabled = false;
+    for (const F2 of fl) for (const f of F2.fish) {
+      const u = t - F2.t0 - f.t0;
+      if (u < 0) continue;
+      const P6 = flyerAt(F2, f, Math.min(u, f.dur)), s = cam.toScreen(P6.x, P6.y);
+      if (s.x < -60 || s.y < -60 || s.x > cam.W + 60 || s.y > cam.H + 60) continue;
+      if (u < 0.45) {
+        const k = 1 - u / 0.45, s0 = cam.toScreen(F2.x + f.dx, F2.y + f.dy), s1 = cam.toScreen(F2.x + f.dx - Math.cos(F2.ang + f.da) * 4, F2.y + f.dy - Math.sin(F2.ang + f.da) * 4);
+        g.strokeStyle = `rgba(236,246,250,${(0.55 * k).toFixed(2)})`;
+        g.lineWidth = Math.max(1, m * 0.12);
+        g.beginPath();
+        g.moveTo(s1.x, s1.y);
+        g.lineTo(s0.x, s0.y);
+        g.stroke();
+        g.fillStyle = `rgba(240,248,252,${(0.6 * k).toFixed(2)})`;
+        g.beginPath();
+        g.ellipse(s0.x, s0.y, m * (0.35 + 0.4 * (1 - k)), m * (0.25 + 0.3 * (1 - k)), 0, 0, 6.283);
+        g.fill();
+      }
+      if (u > f.dur) {
+        const k = (u - f.dur) / 0.9;
+        if (k >= 1) continue;
+        g.strokeStyle = `rgba(236,246,250,${(0.5 * (1 - k)).toFixed(2)})`;
+        g.lineWidth = Math.max(1, m * 0.1);
+        g.beginPath();
+        g.ellipse(s.x, s.y, m * (0.3 + 1.1 * k), m * (0.22 + 0.8 * k), 0, 0, 6.283);
+        g.stroke();
+        continue;
+      }
+      const d = cam.toScreen(P6.x + Math.cos(P6.a), P6.y + Math.sin(P6.a)), rot = Math.atan2(d.y - s.y, d.x - s.x);
+      drawFlyer(g, s.x + P6.h * m * 0.35, s.y + P6.h * m * 0.5, rot, len, true);
+      drawFlyer(g, s.x, s.y - P6.h * m * 0.25, rot, len, false, Math.sin(t * 30 + f.dx));
+    }
+    g.restore();
   }
 
   // src/render/currents.js
@@ -69262,6 +69466,7 @@ void main() {
         stepFrenzies(state, runtime, dt);
       });
       oceanStepLogs(state, dt);
+      oceanStepFlyers(state, dt);
       stepLogFish(state, dt);
       stepRaiser(state, runtime, dt);
       stepMarks(state, runtime, dt);
@@ -69338,6 +69543,7 @@ void main() {
         sounds(state, fdt);
         perf.lap("d.sound");
         if (!off3("frenzy")) drawFrenzies(g, cam, state);
+        if (!off3("flyers")) drawFlyers(g, cam, state);
         perf.lap("d.frenzy");
         spray.update(state, view3, fdt, boatM);
         millOff();
@@ -69881,7 +70087,7 @@ void main() {
           byKind[k] = (byKind[k] ?? 0) + 1;
         }
         const maxN = Math.max(1, ...Object.values(byKind));
-        for (const k of KINDS5) {
+        for (const k of KINDS6) {
           const n = byKind[k.key] ?? 0;
           if (!n) continue;
           bars.append(el16("span", null, `<i class="tb-dot" style="background:${COL3[k.key]}"></i>${k.name}`), el16("span", null, `<u style="width:${Math.round(n / maxN * 100)}%;background:${COL3[k.key]}"></u>`), el16("span", "bk-dim", String(n)));
