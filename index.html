@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("b6b77ec") : "dev";
+  var BUILD = true ? String("627abc3") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -12986,7 +12986,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     const D2 = CFG.spread ?? {};
     if (!D2.lenByKind || !state.spread) return 1;
     const band3 = idealLenFor(state.day, key);
-    let s = 0, n = 0, top = 0;
+    let s = 0, n = 0;
     SPREAD.forEach((spec, i) => {
       const ln = state.spread.lines[i];
       if (spec.kind === "teaser" || !ln || ln.inWater === false) return;
@@ -12994,11 +12994,10 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       bd.shy = band3.shy;
       const k = bandK(spec.lenBL * boatLen() * (ln.out ?? 1), st ? stingerBand(bd) : bd, D2.kindOff ?? 0.12, st ? stingerD(D2) : D2) * (band3.shy ? shyLureK(state, i) : 1);
       s += k;
-      top = Math.max(top, k);
       n++;
     });
     if (!n) return 1;
-    return band3.shy ? 0.5 * s / n + 0.5 * top : s / n;
+    return s / n;
   }
   function distK(state, i, species = null) {
     const ln = state.spread?.lines?.[i], spec = SPREAD[i];
@@ -17685,9 +17684,9 @@ A rod needs five things: rod, reel, line, leader and a lure. If one is missing, 
       after: ["length"],
       at: { place: "sea", when: calm, why: "after How far back" },
       point: "hud:banner",
-      say: "Some days the yellowfin and the wahoo are shy of the boat. They stay away from our wash, and the usual lines hardly get a look from them. On those days, let one line way back: a hundred metres or more. A diving lure or a hard bait is best that far out; a skirt works too, just less. Nobody tells you which days. If the tuna and the wahoo have gone quiet, try one way back. Other fish can take a lure that far back too, but they don't go looking for it.",
+      say: "Some days the yellowfin and the wahoo are shy of the boat. They stay away from our wash, and the usual lines hardly get a look from them. On those days, let your lines way back: a hundred metres or more, all of them if you can. A diving lure or a hard bait is best that far out; a skirt works too, just less. Nobody tells you which days. If the tuna and the wahoo have gone quiet, put one line way back to test it, and if they start to come, send the rest back too. Other fish can take a lure that far back too, but they don't go looking for it.",
       quip: [
-        "A hundred metres of line and one lure on the end. Patience, mostly.",
+        "A hundred metres of line on every rod. Patience, mostly.",
         "Shy tuna. Like my cousin at a wedding: there, but at the very back.",
         "If you can barely see it, neither can the boat's noise. That's the point."
       ]
