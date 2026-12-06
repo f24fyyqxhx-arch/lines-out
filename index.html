@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("627abc3") : "dev";
+  var BUILD = true ? String("b868438") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -727,7 +727,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       // hard baits; others can also bite there so far back'): shy days (sim/spread.js shyToday) — p of the days for the yellowfin and bigeye
       // together and for the wahoo; that day her band starts from m back, width wide; closer in nearK of it (ramping up over rampM before
       // the band), past it falling over softM; a soft lure softK of a hard body. Past workM any kind keeps farFloor out to farM (was nothing)
-      shy: { p: { tuna: 0.2, wahoo: 0.2 }, from: [90, 120], width: [25, 45], nearK: 0.35, rampM: 30, softM: 25, softK: 0.7 },
+      shy: { p: { tuna: 0.2, wahoo: 0.2 }, seaK: { glass: 2.4, blueWater: 1.1, trades: 0.3, squall: 0 }, green: [0.3, 0.65], from: [90, 120], width: [25, 45], nearK: 0.35, rampM: 30, softM: 25, softK: 0.7 },
+      /* (seaK: the day's sea bends p — glass calm far more, a squall never; green: from the first water colour the shy fade starts, by the second they are not shy at all — his note 5 Dec, 'more on very clear calm days') */
       farFloor: 0.25,
       farM: 220,
       workM: [15, 65],
@@ -12934,11 +12935,28 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   function shyToday(day, key) {
     const S5 = CFG.spread?.shy, g = SHY_GROUP[key];
     if (!S5 || !g || !day) return false;
-    return hash2(day.n ?? 0, g === "tuna" ? 9771 : 9773) / 4294967296 < (S5.p?.[g] ?? 0);
+    const sea = weatherOf(day).sea;
+    return hash2(day.n ?? 0, g === "tuna" ? 9771 : 9773) / 4294967296 < (S5.p?.[g] ?? 0) * (S5.seaK?.[sea] ?? 1);
   }
-  function idealLenFor(day, key) {
+  function clearHere(state) {
+    const S5 = CFG.spread?.shy ?? {}, b = state?.boat;
+    if (!b || !state.day) return 1;
+    const C7 = state._clear ?? (state._clear = { t: -9, v: 1 });
+    if (Math.abs((state.t ?? 0) - C7.t) < 1) return C7.v;
+    let gr = 0;
+    try {
+      gr = greenAt(b.x, b.y, state.day) ?? 0;
+    } catch {
+      gr = 0;
+    }
+    const [a, z] = S5.green ?? [0.3, 0.65], u = clamp((gr - a) / Math.max(0.01, z - a), 0, 1);
+    C7.t = state.t ?? 0;
+    C7.v = 1 - u * u * (3 - 2 * u);
+    return C7.v;
+  }
+  function idealLenFor(day, key, shyOK = true) {
     const D2 = CFG.spread ?? {}, g = LEN_GROUP[key];
-    if (shyToday(day, key)) {
+    if (shyOK && shyToday(day, key)) {
       const S5 = D2.shy, n2 = day?.n ?? 0, h2 = SHY_GROUP[key] === "tuna" ? 1 : 2, [a02, a12] = S5.from ?? [90, 120], [w02, w12] = S5.width ?? [25, 45];
       const a2 = a02 + (a12 - a02) * (hash2(n2, 9801 + h2) / 4294967296), band3 = [a2, a2 + w02 + (w12 - w02) * (hash2(n2, 9803 + h2) / 4294967296)];
       band3.shy = true;
@@ -12985,32 +13003,43 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   function spreadLenFit(state, key) {
     const D2 = CFG.spread ?? {};
     if (!D2.lenByKind || !state.spread) return 1;
+    const fitOf2 = (band4) => {
+      let s = 0, n = 0;
+      SPREAD.forEach((spec, i) => {
+        const ln = state.spread.lines[i];
+        if (spec.kind === "teaser" || !ln || ln.inWater === false) return;
+        const st = spec.id === "stinger" && !band4.shy, bd = bandFor(band4, backOfLine(state, i));
+        bd.shy = band4.shy;
+        s += bandK(spec.lenBL * boatLen() * (ln.out ?? 1), st ? stingerBand(bd) : bd, D2.kindOff ?? 0.12, st ? stingerD(D2) : D2) * (band4.shy ? shyLureK(state, i) : 1);
+        n++;
+      });
+      return n ? s / n : 1;
+    };
     const band3 = idealLenFor(state.day, key);
-    let s = 0, n = 0;
-    SPREAD.forEach((spec, i) => {
-      const ln = state.spread.lines[i];
-      if (spec.kind === "teaser" || !ln || ln.inWater === false) return;
-      const st = spec.id === "stinger" && !band3.shy, bd = bandFor(band3, backOfLine(state, i));
-      bd.shy = band3.shy;
-      const k = bandK(spec.lenBL * boatLen() * (ln.out ?? 1), st ? stingerBand(bd) : bd, D2.kindOff ?? 0.12, st ? stingerD(D2) : D2) * (band3.shy ? shyLureK(state, i) : 1);
-      s += k;
-      n++;
-    });
-    if (!n) return 1;
-    return s / n;
+    if (!band3.shy) return fitOf2(band3);
+    const c = clearHere(state);
+    return c >= 1 ? fitOf2(band3) : c * fitOf2(band3) + (1 - c) * fitOf2(idealLenFor(state.day, key, false));
   }
   function distK(state, i, species = null) {
     const ln = state.spread?.lines?.[i], spec = SPREAD[i];
     if (!ln || spec?.kind === "teaser" || ln.inWater === false) return 1;
     const D2 = CFG.spread ?? {}, setLen = (q) => SPREAD[q].lenBL * boatLen() * (state.spread.lines[q].out ?? 1);
     const len = setLen(i), key = species ? MODEL_KEY[species] ?? species : null;
-    const kb3 = key && D2.lenByKind ? idealLenFor(state.day, key) : idealLen(state.day), band0 = bandFor(kb3, backOfLine(state, i));
-    band0.shy = kb3.shy;
-    const stinger = spec.id === "stinger" && !kb3.shy, band3 = stinger ? stingerBand(band0) : band0, DD = stinger ? stingerD(D2) : D2;
-    let k = key && D2.lenByKind ? bandK(len, band3, D2.kindOff ?? 0.12, DD) : bandK(len, band3, D2.offIdeal ?? 0.15, DD);
-    if (kb3.shy) k *= shyLureK(state, i);
-    if (stinger) k *= stingerLongest(state, i, len, setLen);
-    k *= placeK(state, i, len, band3, setLen);
+    const lenK = (kb4) => {
+      const band0 = bandFor(kb4, backOfLine(state, i));
+      band0.shy = kb4.shy;
+      const stinger = spec.id === "stinger" && !kb4.shy, band3 = stinger ? stingerBand(band0) : band0, DD = stinger ? stingerD(D2) : D2;
+      let k2 = key && D2.lenByKind ? bandK(len, band3, D2.kindOff ?? 0.12, DD) : bandK(len, band3, D2.offIdeal ?? 0.15, DD);
+      if (kb4.shy) k2 *= shyLureK(state, i);
+      if (stinger) k2 *= stingerLongest(state, i, len, setLen);
+      return k2 * placeK(state, i, len, band3, setLen);
+    };
+    const kb3 = key && D2.lenByKind ? idealLenFor(state.day, key) : idealLen(state.day);
+    let k = lenK(kb3);
+    if (kb3.shy) {
+      const c = clearHere(state);
+      if (c < 1) k = c * k + (1 - c) * lenK(idealLenFor(state.day, key, false));
+    }
     const p = ROD_ORDER.indexOf(i), sameMin = D2.sameMin ?? 0.5;
     for (const q of [ROD_ORDER[p - 1], ROD_ORDER[p + 1]]) {
       if (q == null || SPREAD[q].kind === "teaser" || state.spread.lines[q]?.inWater === false) continue;
@@ -17684,7 +17713,7 @@ A rod needs five things: rod, reel, line, leader and a lure. If one is missing, 
       after: ["length"],
       at: { place: "sea", when: calm, why: "after How far back" },
       point: "hud:banner",
-      say: "Some days the yellowfin and the wahoo are shy of the boat. They stay away from our wash, and the usual lines hardly get a look from them. On those days, let your lines way back: a hundred metres or more, all of them if you can. A diving lure or a hard bait is best that far out; a skirt works too, just less. Nobody tells you which days. If the tuna and the wahoo have gone quiet, put one line way back to test it, and if they start to come, send the rest back too. Other fish can take a lure that far back too, but they don't go looking for it.",
+      say: "Some days the yellowfin and the wahoo are shy of the boat, mostly on calm, clear days when they can see everything. They stay away from our wash, and the usual lines hardly get a look from them. In green water they can't see us so well, and they forget about it. On those days, let your lines way back: a hundred metres or more, all of them if you can. A diving lure or a hard bait is best that far out; a skirt works too, just less. Nobody tells you which days. If the tuna and the wahoo have gone quiet, put one line way back to test it, and if they start to come, send the rest back too. Other fish can take a lure that far back too, but they don't go looking for it.",
       quip: [
         "A hundred metres of line on every rod. Patience, mostly.",
         "Shy tuna. Like my cousin at a wedding: there, but at the very back.",
