@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("21fd52f") : "dev";
+  var BUILD = true ? String("e0204c2") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -4794,7 +4794,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   var BONZE = "Bonze Lures";
   var AK = "Ali'i Kai Lures";
   var GZ = "GZ product page";
-  var nomad = (base, o) => Object.freeze({ ...LURES_NOMAD[base], isNew: true, ...o });
+  var nomad = (base2, o) => Object.freeze({ ...LURES_NOMAD[base2], isNew: true, ...o });
   var LURES_NOV9 = {
     /* ---------------------------------------------------------------------------- skirted heads --- */
     aliiKaiTube: lure4({
@@ -5111,14 +5111,14 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     for (const M4 of MODELS) {
       const colours = M4.colours.map((id) => ALL4[id]).filter(Boolean);
       for (const [size, def] of Object.entries(M4.sizes)) {
-        const base = typeof def === "string" ? ALL4[def] : { ...ALL4[def.from], sizeCm: def.sizeCm, depthM: def.depthM, diveM: def.depthM, name: def.name, ...def.cast ? { cast: def.cast } : {} };
-        if (!base) continue;
-        const have = (pattern) => Object.values(ALL4).some((L2) => L2.sizeCm === base.sizeCm && L2.look?.pattern === pattern && sizeName(L2).startsWith(sizeName(base).split(" ").slice(0, 2).join(" ")));
+        const base2 = typeof def === "string" ? ALL4[def] : { ...ALL4[def.from], sizeCm: def.sizeCm, depthM: def.depthM, diveM: def.depthM, name: def.name, ...def.cast ? { cast: def.cast } : {} };
+        if (!base2) continue;
+        const have = (pattern) => Object.values(ALL4).some((L2) => L2.sizeCm === base2.sizeCm && L2.look?.pattern === pattern && sizeName(L2).startsWith(sizeName(base2).split(" ").slice(0, 2).join(" ")));
         for (const C7 of colours) {
           const pattern = C7.look?.pattern;
           if (!pattern || have(pattern)) continue;
           const id = `${M4.key}${size}${camel(pattern)}`;
-          out[id] = Object.freeze({ ...base, id, name: `${sizeName(base)}, ${pattern.toLowerCase()}`, look: { ...C7.look }, isNew: true, sizeOf: M4.key });
+          out[id] = Object.freeze({ ...base2, id, name: `${sizeName(base2)}, ${pattern.toLowerCase()}`, look: { ...C7.look }, isNew: true, sizeOf: M4.key });
         }
       }
     }
@@ -5626,8 +5626,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     // his 9 Nov folder (lures-nov9.js)
   ]);
   function catalogue() {
-    const base = Object.fromEntries(Object.entries(LURES).map(([k, v]) => [k, LURE_UPDATES[k] ? { ...v, ...LURE_UPDATES[k] } : v]));
-    return { ...base, ...LURES_MORE, ...LURES_NOMAD, ...LURES_NOV, ...LURES_NOV9, ...LURES_SIZES };
+    const base2 = Object.fromEntries(Object.entries(LURES).map(([k, v]) => [k, LURE_UPDATES[k] ? { ...v, ...LURE_UPDATES[k] } : v]));
+    return { ...base2, ...LURES_MORE, ...LURES_NOMAD, ...LURES_NOV, ...LURES_NOV9, ...LURES_SIZES };
   }
   function specOf(id) {
     const l = catalogue()[id];
@@ -6502,9 +6502,9 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     if (LIVE_ITEMS[id]) return { ...specOf("ballyhoo"), ...LIVE_ITEMS[id], hasPhoto: false };
     if (LIVEWELL_ITEMS[id]) return { ...specOf("ballyhoo"), ...LIVEWELL_ITEMS[id], hasPhoto: false };
     if (BAITS_MORE[id]) {
-      const base = specOf("ballyhoo");
+      const base2 = specOf("ballyhoo");
       const b = BAITS_MORE[id];
-      return { ...base, ...b, position: b.position ?? base.position, speed: b.speed ?? base.speed, hasPhoto: false };
+      return { ...base2, ...b, position: b.position ?? base2.position, speed: b.speed ?? base2.speed, hasPhoto: false };
     }
     return { ...specOf(id), ...BAIT_PRICE[id] };
   }
@@ -9270,7 +9270,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     return null;
   }
   var STORY_BOAT_PRICE = { skiff: 0, console: 6e3, express: 25e3, cat: 45e3, sport: 6e4 };
-  var boatPrice = (town, id, base) => isFree(town) ? base : STORY_BOAT_PRICE[id] ?? base;
+  var boatPrice = (town, id, base2) => isFree(town) ? base2 : STORY_BOAT_PRICE[id] ?? base2;
   function boatLock(town, id) {
     if (isFree(town) || id === "skiff" || unlocked(town, id)) return null;
     const m = MISSIONS.find((q) => q.unlock?.includes(id));
@@ -10463,9 +10463,9 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       const m = schoolMean(s.clump);
       const grp = WATERS_OF[s.id] ?? "bill", TW = territoryOf(day)[grp], terr = TW ? TW[k] : 1, tie = TERRITORY.tie[grp] ?? 1;
       const F2 = Math.max(B2.bait[k] * m, Math.pow(Math.max(0, B2.spread[k]), 0.7) * 0.3 * (0.55 + 0.45 * m)), Fk = s.inshore ? INSHORE_FEED + (1 - INSHORE_FEED) * F2 : tie >= 1 ? F2 : (1 - tie) * flatOf(B2, m) + tie * F2;
-      const base = H8 * taste * school * SCHOOL_GAIN * s.abund * 1.25 * RUNS3.runs[s.id], st = TERRITORY.stray[grp] ?? STRAY3;
-      KEEP3.was += clamp01(base * (STRAY3 + (1 - STRAY3) * F2));
-      const v = clamp01(base * (st + (1 - st) * Fk * terr));
+      const base2 = H8 * taste * school * SCHOOL_GAIN * s.abund * 1.25 * RUNS3.runs[s.id], st = TERRITORY.stray[grp] ?? STRAY3;
+      KEEP3.was += clamp01(base2 * (STRAY3 + (1 - STRAY3) * F2));
+      const v = clamp01(base2 * (st + (1 - st) * Fk * terr));
       KEEP3.now += v;
       return v;
     }
@@ -11851,7 +11851,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       }
       if (R4.bars) for (let s = 220 + rnd6() * 80; s < len - 250; s += 150 + rnd6() * 110) islandAt(s, "bar");
       const creekFrom = (s, side2, cl, w, back) => {
-        const p = pointAt(P6, s), base = Math.atan2(p.ty, p.tx), ang = base + side2 * (0.65 + rnd6() * 0.6);
+        const p = pointAt(P6, s), base2 = Math.atan2(p.ty, p.tx), ang = base2 + side2 * (0.65 + rnd6() * 0.6);
         const pts = [[p.x, p.y]];
         if (back) {
           const q = pointAt(P6, s + cl * 0.75), ox = -p.ty * side2, oy = p.tx * side2, bow = cl * (0.28 + rnd6() * 0.15);
@@ -12855,12 +12855,12 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   function riggerTip(L2, hb, side2, out, t, k = 1) {
     const ang = (10 + out * 72) * Math.PI / 180;
     const nod = Math.sin(t * 1.4 + side2) * 6e-3 * out;
-    const len = L2 * 0.86 * (CFG.spread?.riggerLenK ?? 1) * k, base = -L2 * 0.06;
+    const len = L2 * 0.86 * (CFG.spread?.riggerLenK ?? 1) * k, base2 = -L2 * 0.06;
     return {
       rootX: side2 * hb * 0.62,
-      rootY: base,
+      rootY: base2,
       x: side2 * Math.sin(ang + nod) * len,
-      y: base + Math.cos(ang + nod) * len * 0.95
+      y: base2 + Math.cos(ang + nod) * len * 0.95
     };
   }
   function rodTip(L2, hb, side2) {
@@ -13686,20 +13686,20 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/sim/jumps.js
   function jumpWeights(f) {
     const sp = f.species ?? "blackMarlin", [b0, bs] = CFG.fight.jumpBig?.[sp] ?? [2.6, 1.6], big = Math.max(0, Math.min(1, (f.sizeM - b0) / bs));
-    const base = CFG.fight.jumpWeights?.[sp] ?? CFG.fight.jumpWeights?.blackMarlin ?? { shake: 0.4, launch: 0.25, greyhound: 0.15, tailwalk: 0.1, twist: 0.1 };
+    const base2 = CFG.fight.jumpWeights?.[sp] ?? CFG.fight.jumpWeights?.blackMarlin ?? { shake: 0.4, launch: 0.25, greyhound: 0.15, tailwalk: 0.1, twist: 0.1 };
     return {
-      shake: base.shake,
-      launch: base.launch * (0.6 + 0.8 * big),
+      shake: base2.shake,
+      launch: base2.launch * (0.6 + 0.8 * big),
       // the big ones clear out
-      greyhound: base.greyhound * (1.5 - 1.1 * big),
+      greyhound: base2.greyhound * (1.5 - 1.1 * big),
       // the small ones greyhound
-      tailwalk: base.tailwalk * (1.4 - 0.9 * big),
-      twist: base.twist,
-      thrash: (base.thrash ?? 0.15) * (0.7 + 0.7 * big),
+      tailwalk: base2.tailwalk * (1.4 - 0.9 * big),
+      twist: base2.twist,
+      thrash: (base2.thrash ?? 0.15) * (0.7 + 0.7 * big),
       // the big ones throw their heads more than they fly
-      skip: (base.skip ?? 0.12) * (1.2 - 0.4 * big),
+      skip: (base2.skip ?? 0.12) * (1.2 - 0.4 * big),
       // low and fast across the top: every size, the smaller more
-      backflip: (base.backflip ?? 0) * Math.max(0.05, 1.6 - 1.5 * big)
+      backflip: (base2.backflip ?? 0) * Math.max(0.05, 1.6 - 1.5 * big)
       // the small ones go right over; a big one hardly ever
     };
   }
@@ -15686,10 +15686,10 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   }
   var teaserFit = (kind, key, day = oceanNow()?.day) => {
     if (!kind) return 1;
-    const base = CFG.bite.teaserFit?.[kind]?.[key] ?? CFG.bite.teaserRaiseK ?? 1.3, D2 = CFG.bite.teaserDay, best2 = D2 ? idealTeaser(day, key) : null;
-    if (!best2) return base;
+    const base2 = CFG.bite.teaserFit?.[kind]?.[key] ?? CFG.bite.teaserRaiseK ?? 1.3, D2 = CFG.bite.teaserDay, best2 = D2 ? idealTeaser(day, key) : null;
+    if (!best2) return base2;
     const top = Math.max(...TEASER_KINDS.map((k) => CFG.bite.teaserFit?.[k]?.[key] ?? CFG.bite.teaserRaiseK ?? 1.3));
-    return best2 === kind ? top * (1 + (D2.k ?? 0.18)) : base * (1 - (D2.k ?? 0.18) / 2);
+    return best2 === kind ? top * (1 + (D2.k ?? 0.18)) : base2 * (1 - (D2.k ?? 0.18) / 2);
   };
   function oceanTeaserK(state) {
     const tk = teaserKind(state);
@@ -16532,9 +16532,9 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     draw(c.getContext("2d"), w, h);
     return `url(${c.toDataURL()})`;
   }
-  function paperTile(seed4, base = PAPER) {
+  function paperTile(seed4, base2 = PAPER) {
     return sheet(180, 120, (g, w, h) => {
-      const r = rng3(seed4), [br, bg, bb] = hex(base), im = g.createImageData(w, h);
+      const r = rng3(seed4), [br, bg, bb] = hex(base2), im = g.createImageData(w, h);
       const spots = Array.from({ length: 16 }, () => ({ x: r() * w, y: r() * h, s: 12 + r() * 26, a: 3 + r() * 8 }));
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
         let d = (r() - 0.5) * 7;
@@ -16574,10 +16574,10 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       }
     });
   }
-  function plankTile(seed4, base = PLANK, light = PLANK_L) {
+  function plankTile(seed4, base2 = PLANK, light = PLANK_L) {
     return sheet(160, 48, (g, w, h) => {
       const r = rng3(seed4);
-      g.fillStyle = base;
+      g.fillStyle = base2;
       g.fillRect(0, 0, w, h);
       for (let row = 0; row < 3; row++) {
         const y = row * 16;
@@ -21151,11 +21151,11 @@ A cup face: more marlin and dorado.`,
     const mood = G3.mood * (B2.offFeed + (1 - B2.offFeed) * N2.feed);
     const many = clamp5(Math.pow(G3.n / (2 * K5.mark.nHalf), B2.manyPow), 0.12, B2.manyMax);
     const lb2 = state.jigRig?.outfit?.leaderLb, okLb = CFG.jig?.leaderOk ?? 100, lead = lb2 > okLb ? Math.pow(okLb / lb2, CFG.jig?.leaderPow ?? 0.7) : 1;
-    const stray = G3.stray ? CFG.jig?.strayK ?? 0.5 : 1, base = K5.rate * (CFG.jig?.biteK ?? 1);
+    const stray = G3.stray ? CFG.jig?.strayK ?? 0.5 : 1, base2 = K5.rate * (CFG.jig?.biteK ?? 1);
     const line3 = J.slantK ?? 1;
     const hour = state.day && G3.rock ? rockWindow(state.day, G3.rock, tau) : 1, quiet = rockSpookK(state, G3.rock);
-    if (parts) Object.assign(parts, { base, many, near, dens, depth, tech, jig, fit: fit2, mood, lead, stray, line: line3, hour, quiet, on: on2, band: [lo, hi], N: N2, tight: !!G3.tight });
-    return base * many * near * dens * depth * tech * jig * fit2 * mood * lead * stray * line3 * hour * quiet;
+    if (parts) Object.assign(parts, { base: base2, many, near, dens, depth, tech, jig, fit: fit2, mood, lead, stray, line: line3, hour, quiet, on: on2, band: [lo, hi], N: N2, tight: !!G3.tight });
+    return base2 * many * near * dens * depth * tech * jig * fit2 * mood * lead * stray * line3 * hour * quiet;
   }
   function rockMarks(state, x, y, d, rnd6, beat = 0.1, spdMs = 0) {
     const out = [];
@@ -22642,8 +22642,8 @@ A cup face: more marlin and dorado.`,
     F2.shakeOff = 0;
     F2.T += (peak - F2.T) * (1 - Math.exp(-dt / ((C7.tensionTau ?? 0.18) * (F2.airLoad > 0.02 ? C7.airTau ?? 0.4 : 1) * (1 + (C7.softTau ?? 2.5) * soft))));
     {
-      const sh = F2.T > 0.05 ? stepShake(state, f, F2, dt, r) : 0, base = Math.max(F2.T, 0.15);
-      const off3 = sh > 0 ? Math.min(sh * base, Math.max(0, F2.dragLine * (1 + (C7.shakes?.over ?? 0.25)) - F2.T)) : Math.max(sh * base, -F2.T);
+      const sh = F2.T > 0.05 ? stepShake(state, f, F2, dt, r) : 0, base2 = Math.max(F2.T, 0.15);
+      const off3 = sh > 0 ? Math.min(sh * base2, Math.max(0, F2.dragLine * (1 + (C7.shakes?.over ?? 0.25)) - F2.T)) : Math.max(sh * base2, -F2.T);
       F2.T += off3;
       F2.shakeOff = off3;
       F2.shakeNow = sh;
@@ -23726,7 +23726,7 @@ A cup face: more marlin and dorado.`,
   }
   function lureWork(C7, t, feed, eager = 1) {
     const m = C7.mode, st = styleOf(C7), kind = st === "stick" ? "stick" : st, pk = feed?.picky ?? 0.4;
-    let draw = 0.1, base = 0.04, q = 1;
+    let draw = 0.1, base2 = 0.04, q = 1;
     if (st === "popper") {
       const P6 = C7.pops, L2 = P6?.last, since = L2 ? t - L2.t : 99, win = Math.max(2.8, (feed?.popper?.pauseS ?? 1.5) + 1.8);
       const popQ = (v) => {
@@ -23741,16 +23741,16 @@ A cup face: more marlin and dorado.`,
       };
       if (m === "chug") {
         draw = 0.5 + 0.5 * Math.min(1.3, C7.chug ?? 0);
-        base = 0.62;
+        base2 = 0.62;
         q = popQ(P6?.peakV ?? 0) * wayQ(P6?.cur);
       } else if (since < win) {
         const k = Math.sqrt(1 - since / win);
         draw = Math.max(0.3, 0.75 * k);
-        base = 0.85 * k;
+        base2 = 0.85 * k;
         q = popQ(L2.v) * wayQ(L2);
       } else {
         draw = m === "glide" ? 0.08 : 0.05;
-        base = m === "glide" ? 0.03 : 0.02;
+        base2 = m === "glide" ? 0.03 : 0.02;
       }
     } else if (st === "stick") {
       const like = feed?.stick ?? "walk";
@@ -23758,39 +23758,39 @@ A cup face: more marlin and dorado.`,
       const stopS = C7.workT != null ? t - C7.workT : 99;
       if (m === "walk") {
         draw = 0.8;
-        base = 0.7;
+        base2 = 0.7;
         q = like === "walk" ? 1.2 : 0.95;
       } else if (m === "dive") {
         draw = 0.75;
-        base = 0.7;
+        base2 = 0.7;
         q = like === "dive" ? 1.2 : 0.95;
       } else if (m === "rise" || m !== "skate" && stopS < 3) {
         const k = Math.sqrt(clamp6(1 - stopS / 3, 0.2, 1));
         draw = 0.8;
-        base = 0.95 * k;
+        base2 = 0.95 * k;
         q = 1.15;
       } else if (m === "skate") {
         draw = 0.65;
-        base = 0.13;
+        base2 = 0.13;
       } else {
         draw = 0.12;
-        base = 0.04;
+        base2 = 0.04;
       }
     } else {
       const F2 = st === "diver" ? feed?.diver : feed?.swim, running = m === "swim" || m === "run";
       if (running) {
         const ring2 = C7.ring ?? 2, speed = ring2 >= 2 ? "fast" : ring2 === 1 ? "mid" : "slow";
         draw = 0.65;
-        base = 0.62;
+        base2 = 0.62;
         q = speed === "slow" ? 0.45 : speed === (F2?.speed ?? speed) ? 1.2 : 0.95;
       } else {
         draw = 0.15;
-        base = 0.05;
+        base2 = 0.05;
       }
       if (t - (C7.jerkT ?? -9) < 1.2) q *= F2?.jerk > 0 ? 1.35 : F2?.jerk < 0 ? 0.55 : 1;
     }
     const love = feed?.love?.[kind] ?? 1;
-    const tempt = base * Math.pow(q, 0.6 + 1.4 * pk) * Math.pow(love, 0.6 + pk) * eager;
+    const tempt = base2 * Math.pow(q, 0.6 + 1.4 * pk) * Math.pow(love, 0.6 + pk) * eager;
     return { draw: draw * Math.min(1.25, Math.max(0.6, love)) * Math.min(1.2, eager), tempt, q };
   }
   function schoolNear(state, x, y, R4, B2) {
@@ -24021,11 +24021,11 @@ A cup face: more marlin and dorado.`,
   function relHere(state, sp, x, y) {
     const day = state.day;
     if (!day) return 0;
-    const key = MODEL_KEY[sp === "mahi" ? "mahiBull" : sp] ?? sp, base = Math.min(1.5, fishiness(x, y, day, key) / refOf(day, key));
+    const key = MODEL_KEY[sp === "mahi" ? "mahiBull" : sp] ?? sp, base2 = Math.min(1.5, fishiness(x, y, day, key) / refOf(day, key));
     const H8 = ROCK_HOLD[sp];
-    if (!H8) return base;
+    if (!H8) return base2;
     const N2 = shallowsNear(x, y), on2 = Math.max(N2.reef, N2.islet, N2.rocky * 0.85);
-    return Math.min(1.8, base + H8 * on2 * sectorK(x, y, day, key));
+    return Math.min(1.8, base2 + H8 * on2 * sectorK(x, y, day, key));
   }
   function prefOf(S5, C7) {
     const kind = styleOf(C7), cm = C7.lure?.sizeCm ?? 15;
@@ -24241,9 +24241,9 @@ A cup face: more marlin and dorado.`,
   function pickLine(state, out, species, rand) {
     const sp = state.spread, ocean = CFG.world.ocean !== false && !!state.day, B2 = CFG.bite;
     const noise = () => Math.exp(gauss(rand) * (B2.lineNoise ?? 0.6));
-    const base = (i) => ocean ? oceanLineDraw(state, i) * distK(state, i) : 0.15 + lureNow(state, sp.lines[i], i).attraction;
+    const base2 = (i) => ocean ? oceanLineDraw(state, i) * distK(state, i) : 0.15 + lureNow(state, sp.lines[i], i).attraction;
     const tz = out.filter((i) => SPREAD[i]?.kind === "teaser"), rods = out.filter((i) => SPREAD[i]?.kind !== "teaser");
-    const wT = tz.map((i) => base(i) * (B2.teaserPull ?? 1.2) * noise()), wR = rods.reduce((a, i) => a + base(i) * (isBaitLine(sp.lines[i], i) ? B2.baitLove ?? 1.2 : 1) * noise(), 0);
+    const wT = tz.map((i) => base2(i) * (B2.teaserPull ?? 1.2) * noise()), wR = rods.reduce((a, i) => a + base2(i) * (isBaitLine(sp.lines[i], i) ? B2.baitLove ?? 1.2 : 1) * noise(), 0);
     let r = rand() * (wT.reduce((a, c) => a + c, 0) + wR);
     for (let k = 0; k < tz.length; k++) {
       r -= wT[k];
@@ -24268,7 +24268,7 @@ A cup face: more marlin and dorado.`,
       });
       const sD = q.reduce((a, c) => a + c.d, 0) || 1, sT = q.reduce((a, c) => a + c.t, 0) || 1, ST = B2.lineStay ?? 0.3, g = groupOf(species);
       w = rods.map((i, n) => (ST * q[n].d / sD + (1 - ST) * q[n].t / sT) * (isBaitLine(sp.lines[i], i) ? B2.lineBait?.[g] ?? 1 : 1) * noise());
-    } else w = rods.map((i) => base(i) * (isBaitLine(sp.lines[i], i) ? B2.baitLove ?? 1.2 : 1) * noise());
+    } else w = rods.map((i) => base2(i) * (isBaitLine(sp.lines[i], i) ? B2.baitLove ?? 1.2 : 1) * noise());
     if (species) w = w.map((x, n) => x * wireK(state, rods[n], species, "raise"));
     let r22 = rand() * w.reduce((a, c) => a + c, 0);
     for (let k = 0; k < rods.length; k++) {
@@ -25062,13 +25062,13 @@ A cup face: more marlin and dorado.`,
       return true;
     }
     const entice = (m) => {
-      const base = (CFG.bite.entice ?? {})[st.stage];
-      if (base == null || billToLure > 12) return false;
+      const base2 = (CFG.bite.entice ?? {})[st.stage];
+      if (base2 == null || billToLure > 12) return false;
       st.twitch.n++;
       state.log.enticed = (state.log.enticed ?? 0) + 1;
       const [lo, hi] = CFG.bite.sweetM ?? [1, 4], again = st.twitch.n - 1;
       const k = m < lo ? m / lo : m <= hi ? 1 : Math.max(0.15, 1 - (m - hi) * 0.18);
-      const pGo = clamp((base + mood.aggression * 0.3 + mood.hunger * 0.15 - mood.caution * 0.2 + st.hot * 0.2) * k * Math.pow(0.65, again), 0.02, 0.85);
+      const pGo = clamp((base2 + mood.aggression * 0.3 + mood.hunger * 0.15 - mood.caution * 0.2 + st.hot * 0.2) * k * Math.pow(0.65, again), 0.02, 0.85);
       const pSpook = clamp((CFG.bite.spook ?? 0.15) + mood.caution * 0.35 - mood.aggression * 0.1 + Math.max(0, m - hi) * 0.07 + again * 0.12, 0.04, 0.85);
       const r = rand() * Math.max(1, pGo + pSpook);
       if (r < pGo) {
@@ -26958,9 +26958,9 @@ A cup face: more marlin and dorado.`,
       const arm = Math.max(JIG.armMin, J.stamina) + (1 - Math.max(JIG.armMin, J.stamina)) * (J.lightK ?? 0);
       const rPrev = J.rPrev ?? Math.max(0, L0 - tip);
       if (bite.reel && J.L > tip + 0.4) {
-        const base = (bite.gear === "low" ? JIG.reelLow : JIG.reelHigh) * (J.reelK ?? 1) * P6.upK * arm * Math.max(JIG.windFloor, 0.55 + 0.65 * Math.min(1.6, J.strokeRate ?? 0)) * (J.rodSpec?.action === "slow" ? JIG.slowReelK : 1) * Math.pow(J.heavyK ?? 1, 0.6) * Math.pow(clamp7((J.rig?.outfit?.reel?.power ?? 0.8) / 0.8, 0.5, 1.2), 0.7);
+        const base2 = (bite.gear === "low" ? JIG.reelLow : JIG.reelHigh) * (J.reelK ?? 1) * P6.upK * arm * Math.max(JIG.windFloor, 0.55 + 0.65 * Math.min(1.6, J.strokeRate ?? 0)) * (J.rodSpec?.action === "slow" ? JIG.slowReelK : 1) * Math.pow(J.heavyK ?? 1, 0.6) * Math.pow(clamp7((J.rig?.outfit?.reel?.power ?? 0.8) / 0.8, 0.5, 1.2), 0.7);
         const pump = (J.rodRate ?? 0) < 0 ? JIG.pumpTake * -J.rodRate * span * Math.max(0.4, arm) : 0;
-        J.L = Math.max(tip + 0.4, J.L - Math.min(JIG.lineMax, base + pump) * dt);
+        J.L = Math.max(tip + 0.4, J.L - Math.min(JIG.lineMax, base2 + pump) * dt);
         J.pumping = pump > 0.05;
       } else J.pumping = false;
       const r = Math.max(0, J.L - tip);
@@ -28176,14 +28176,14 @@ A cup face: more marlin and dorado.`,
   function midLayer(g, K5, L2, hb) {
     const f = VESSEL_LAYERS.underChairRod;
     if (!f || !LAYER_BASE) return;
-    const T2 = g.getTransform(), inv = T2.inverse(), base = LAYER_BASE, baseInv = base.inverse();
+    const T2 = g.getTransform(), inv = T2.inverse(), base2 = LAYER_BASE, baseInv = base2.inverse();
     const pt = (M4, N2, p) => {
       const q = M4.transformPoint(N2.transformPoint(new DOMPoint(p.x, p.y)));
       return { x: q.x, y: q.y };
     };
     g.save();
     try {
-      f(g, { K: K5, L: L2, hb, toLocal: (p) => pt(inv, base, p), toScreen: (p) => pt(baseInv, T2, p) });
+      f(g, { K: K5, L: L2, hb, toLocal: (p) => pt(inv, base2, p), toScreen: (p) => pt(baseInv, T2, p) });
     } finally {
       g.restore();
     }
@@ -28252,7 +28252,7 @@ A cup face: more marlin and dorado.`,
     marks = {};
     const pix = matte ? CFG.view.jigBoatPixel ?? 2 : (CFG.water.pixel || 1) > 1 ? CFG.view.boatPixel || CFG.water.pixel : 1;
     if (!matte && (pix <= 1 || CFG.view.boatCrisp !== false || k >= CLOSE_ROD)) {
-      const base = g.getTransform().inverse();
+      const base2 = g.getTransform().inverse();
       LAYER_BASE = g.getTransform();
       g.save();
       g.translate(pose.x, pose.y);
@@ -28263,7 +28263,7 @@ A cup face: more marlin and dorado.`,
         g.restore();
         LAYER_BASE = null;
       }
-      publish((p) => base.transformPoint(p), state);
+      publish((p) => base2.transformPoint(p), state);
       return;
     }
     const size = Math.ceil(L2 * k * 2.3 / pix) + 2;
@@ -28391,16 +28391,16 @@ A cup face: more marlin and dorado.`,
     else skiffBoat(g, L2, hb, roll, A, face);
     if (K5 !== "skiff") tubes2(g, L2, hb, b, t);
     const rodsIn = !loads.jig;
-    const rod2 = (side2, base, tip, load7, name, w = 0.5) => {
-      const bend2 = load7 * 4 + Math.sin(t * 17 + side2 * 3 + base.y) * load7 * 0.5;
-      const end2 = { x: tip.x - side2 * load7 * 1, y: tip.y + bend2 }, mid = { x: base.x + (end2.x - base.x) * 0.55, y: base.y + (end2.y - base.y) * 0.55 + bend2 * 0.4 };
-      if (DETAIL) detailedRod(g, base, mid, end2, w, { handle: side2, reelAt: 0.14, cast: !!loads.cast?.[name] });
+    const rod2 = (side2, base2, tip, load7, name, w = 0.5) => {
+      const bend2 = load7 * 4 + Math.sin(t * 17 + side2 * 3 + base2.y) * load7 * 0.5;
+      const end2 = { x: tip.x - side2 * load7 * 1, y: tip.y + bend2 }, mid = { x: base2.x + (end2.x - base2.x) * 0.55, y: base2.y + (end2.y - base2.y) * 0.55 + bend2 * 0.4 };
+      if (DETAIL) detailedRod(g, base2, mid, end2, w, { handle: side2, reelAt: 0.14, cast: !!loads.cast?.[name] });
       else {
         g.strokeStyle = C2.rod;
         g.lineWidth = 1.3;
         g.lineCap = "round";
         g.beginPath();
-        g.moveTo(base.x, base.y);
+        g.moveTo(base2.x, base2.y);
         g.quadraticCurveTo(mid.x, mid.y, end2.x, end2.y);
         g.stroke();
       }
@@ -28673,7 +28673,7 @@ A cup face: more marlin and dorado.`,
     g.fillRect(hb * 0.82, -L2, hb * 0.18, L2 * 2);
     g.restore();
     if (face > 0) {
-      const top = hb * 0.885, base = Math.max(hb * 0.3, top - face);
+      const top = hb * 0.885, base2 = Math.max(hb * 0.3, top - face);
       g.save();
       g.beginPath();
       g.rect(0, -L2 * 0.34, hb * 2, L2 * 0.79);
@@ -28681,7 +28681,7 @@ A cup face: more marlin and dorado.`,
       const band3 = () => {
         g.beginPath();
         const l = L2 * 0.975 / 2;
-        for (const [w, sgn] of [[top, 1], [base, -1]]) {
+        for (const [w, sgn] of [[top, 1], [base2, -1]]) {
           const pts = [];
           for (let i = 0; i <= 16; i++) {
             const t = 0.35 + 0.65 * i / 16, u = 1 - t;
@@ -28692,7 +28692,7 @@ A cup face: more marlin and dorado.`,
         }
         g.closePath();
       };
-      const gr = g.createLinearGradient(base, 0, top, 0);
+      const gr = g.createLinearGradient(base2, 0, top, 0);
       gr.addColorStop(0, "#9CA8AF");
       gr.addColorStop(0.45, "#C2CBD0");
       gr.addColorStop(1, "#D9DFE2");
@@ -30223,8 +30223,8 @@ A cup face: more marlin and dorado.`,
     let i = 0;
     for (let x = -w + 1.2; x < w - 1.2; x += PL, i++) {
       const h = Math.sin(i * 12.9898) * 43758.5453, u = h - Math.floor(h);
-      const shade5 = 0.9 + 0.18 * u, base = [176, 122, 68].map((v) => Math.round(Math.min(255, v * shade5)));
-      g.fillStyle = `rgb(${base.join(",")})`;
+      const shade5 = 0.9 + 0.18 * u, base2 = [176, 122, 68].map((v) => Math.round(Math.min(255, v * shade5)));
+      g.fillStyle = `rgb(${base2.join(",")})`;
       const j = top + (bot - top) * (0.3 + 0.4 * (i * 0.37 % 1));
       g.fillRect(x + seam / 2, top + 1.1, PL - seam, j - top - 1.1 - seam / 2);
       g.fillRect(x + seam / 2, j + seam / 2, PL - seam, bot - 1.1 - j - seam / 2);
@@ -31356,13 +31356,13 @@ A cup face: more marlin and dorado.`,
     const order = [...Array(N2).keys()].sort((p, q) => Math.abs(q - (N2 - 1) / 2) - Math.abs(p - (N2 - 1) / 2));
     const flashAt = /* @__PURE__ */ new Set([Math.floor(N2 * 0.3), Math.ceil(N2 * 0.7) - 1]);
     for (const k of order) {
-      const base = feathers || hair ? SK2[k % SK2.length] : SK2[PAT[k] % SK2.length], darkR = lum(base) < 60, side2 = shade2(base, darkR ? 1.9 : 0.72);
-      used.add(base);
+      const base2 = feathers || hair ? SK2[k % SK2.length] : SK2[PAT[k] % SK2.length], darkR = lum(base2) < 60, side2 = shade2(base2, darkR ? 1.9 : 0.72);
+      used.add(base2);
       used.add(side2);
       g.fillStyle = darkR ? SEAM : OUT2;
       ribbon(k, 1);
       g.fill();
-      g.fillStyle = base;
+      g.fillStyle = base2;
       const { len, y0 } = ribbon(k, 0);
       g.fill();
       g.strokeStyle = side2;
@@ -32171,7 +32171,7 @@ A cup face: more marlin and dorado.`,
     const B2 = mouth ?? te;
     const cB = { x: B2.x - te.x, y: B2.y - (te.y - LIFT * Math.max(0, hm)) };
     const uB = Math.min(0.5, 6 / len), uL = Math.min(0.7, 12 / len);
-    const base = 0.42 + (ln.load ?? 0) * 0.3, t = state.t;
+    const base2 = 0.42 + (ln.load ?? 0) * 0.3, t = state.t;
     const N2 = 40, pts = [];
     for (let k2 = 0; k2 <= N2; k2++) {
       const u = k2 / N2, d = depthAt2(u), p = straight(u), b = bow(u);
@@ -32188,7 +32188,7 @@ A cup face: more marlin and dorado.`,
     g.lineWidth = 1;
     g.lineCap = "butt";
     g.lineJoin = "round";
-    const alOf = (k2) => base * vis(0.5 * (pts[k2].d + pts[k2 + 1].d));
+    const alOf = (k2) => base2 * vis(0.5 * (pts[k2].d + pts[k2 + 1].d));
     const kLead = Math.max(0, Math.min(N2, Math.round((1 - leaderM() / len) * N2)));
     const rgbOf = (k2) => k2 >= kLead ? LEADER_RGB : rgb3;
     let k = 0;
@@ -32370,15 +32370,15 @@ A cup face: more marlin and dorado.`,
     };
     const tilt = (o.roll ?? 0) + 0.5 * Math.cos(ph) * (amp / 0.12);
     const proj = Math.sin(tilt) * M3.tail.upper * L2;
-    const base = pt(M3.tail.base), d = dir(M3.tail.base);
+    const base2 = pt(M3.tail.base), d = dir(M3.tail.base);
     const n = { x: -d.y, y: d.x };
-    const along2 = (k) => ({ x: base.x + d.x * k * L2, y: base.y + d.y * k * L2 });
+    const along2 = (k) => ({ x: base2.x + d.x * k * L2, y: base2.y + d.y * k * L2 });
     const fork = along2(M3.tail.fork - M3.tail.base), end2 = along2(M3.tail.tip - M3.tail.base);
     return {
       pt,
       dir,
       n,
-      base,
+      base: base2,
       fork,
       end: end2,
       tipU: { x: end2.x + n.x * proj, y: end2.y + n.y * proj },
@@ -32734,9 +32734,9 @@ A cup face: more marlin and dorado.`,
         g.globalAlpha = (1 - under) * 0.4;
         g.fillStyle = C7.combSpine ?? C7.finDark;
         {
-          const base = sp.map((q) => q[0]), tips = sp.map((q) => q[q.length - 1]);
+          const base2 = sp.map((q) => q[0]), tips = sp.map((q) => q[q.length - 1]);
           g.beginPath();
-          base.forEach((q, i) => i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y));
+          base2.forEach((q, i) => i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y));
           for (let i = tips.length - 1; i >= 0; i--) g.lineTo(tips[i].x, tips[i].y);
           g.closePath();
           g.fill();
@@ -32842,9 +32842,9 @@ A cup face: more marlin and dorado.`,
         g.fillStyle = C7.wetFin;
         g.globalAlpha = 0.55;
         {
-          const base = sp.map((q) => q[0]), tips = sp.map((q) => q[q.length - 1]);
+          const base2 = sp.map((q) => q[0]), tips = sp.map((q) => q[q.length - 1]);
           g.beginPath();
-          base.forEach((q, i) => i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y));
+          base2.forEach((q, i) => i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y));
           for (let i = tips.length - 1; i >= 0; i--) g.lineTo(tips[i].x, tips[i].y);
           g.closePath();
           g.fill();
@@ -32911,11 +32911,11 @@ A cup face: more marlin and dorado.`,
   var TUNA_BANDS = [0, 0.18, 0.36, 0.5, 0.78];
   function bandsOf(M4, C7) {
     if (!BILLFISH.includes(M4.id)) {
-      const f = BANDS[M4.id] ?? TUNA_BANDS, base = [C7.back, C7.upper, C7.mid, C7.silver, C7.belly].map((c, i) => [c, f[i]]);
+      const f = BANDS[M4.id] ?? TUNA_BANDS, base2 = [C7.back, C7.upper, C7.mid, C7.silver, C7.belly].map((c, i) => [c, f[i]]);
       const Bd = M4.marks?.band;
-      if (!Bd || !C7.band) return base;
-      const at3 = (x) => base.filter(([, y]) => y <= x).pop()[0];
-      return [...base.filter(([, y]) => y < Bd.f0), [C7.band, Bd.f0], [at3(Bd.f1), Bd.f1], ...base.filter(([, y]) => y > Bd.f1)];
+      if (!Bd || !C7.band) return base2;
+      const at3 = (x) => base2.filter(([, y]) => y <= x).pop()[0];
+      return [...base2.filter(([, y]) => y < Bd.f0), [C7.band, Bd.f0], [at3(Bd.f1), Bd.f1], ...base2.filter(([, y]) => y > Bd.f1)];
     }
     const b = [[C7.back, 0], [C7.upper, 0.27], [C7.mid, 0.48]];
     if (M4.band && C7.band) b.push([C7.band, M4.band.f0], [C7.silver, M4.band.f1]);
@@ -32995,23 +32995,23 @@ A cup face: more marlin and dorado.`,
     };
     const surf2 = (s, S5, th) => add(mul(D2, S5.m + S5.hh * Math.cos(th)), Lt, S5.w * Math.sin(th));
     const dorsalPts = () => {
-      const x0 = M4.sail ? M4.sail.pts[0][0] : M4.dorsal1.x0, x1 = M4.sail ? M4.sail.pts[M4.sail.pts.length - 1][0] : M4.dorsal1.x1, base = [], tip = [];
+      const x0 = M4.sail ? M4.sail.pts[0][0] : M4.dorsal1.x0, x1 = M4.sail ? M4.sail.pts[M4.sail.pts.length - 1][0] : M4.dorsal1.x1, base2 = [], tip = [];
       for (let s = x0; s <= x1 + 1e-6; s += 8e-3) {
         const t = topAt(s, o.species), h = dorsalH(M4, s, sailK);
-        base.push(at3(s, mul(D2, t - 4e-3)));
+        base2.push(at3(s, mul(D2, t - 4e-3)));
         tip.push(at3(s + h * 0.12, mul(D2, t + h)));
       }
-      return { base, tip };
+      return { base: base2, tip };
     };
     const finPlane = (F2, down2, hf = finH) => {
       if (!F2) return null;
-      const base = [], tip = [], hm = Math.max(1e-6, F2.h ?? F2.hMax ?? F2.h0 ?? 0.05);
+      const base2 = [], tip = [], hm = Math.max(1e-6, F2.h ?? F2.hMax ?? F2.h0 ?? 0.05);
       for (let s = F2.x0; s <= F2.x1 + 1e-6; s += 6e-3) {
         const y = down2 ? botAt(s, o.species) : topAt(s, o.species), h = hf(F2, s);
-        base.push(at3(s, mul(D2, y + (down2 ? 4e-3 : -4e-3))));
+        base2.push(at3(s, mul(D2, y + (down2 ? 4e-3 : -4e-3))));
         tip.push(at3(s + h * 0.35 + (F2.rake ?? 0) * h / hm, mul(D2, down2 ? y - h : y + h)));
       }
-      return [...base, ...tip.reverse()];
+      return [...base2, ...tip.reverse()];
     };
     const bill = BILLFISH.includes(o.species);
     const finlets = (down2) => {
@@ -33027,13 +33027,13 @@ A cup face: more marlin and dorado.`,
       const Cb = M4.comb;
       if (!Cb) return;
       const k = Math.max(0, Math.min(1, sailK));
-      const r0 = Cb.roots[0], r12 = Cb.roots[Cb.roots.length - 1], bh = Cb.base * (0.25 + 0.75 * k), base = [], tipB = [];
+      const r0 = Cb.roots[0], r12 = Cb.roots[Cb.roots.length - 1], bh = Cb.base * (0.25 + 0.75 * k), base2 = [], tipB = [];
       for (let s = r0; s <= r12 + 0.04 + 1e-6; s += 0.01) {
         const t = topAt(s, o.species);
-        base.push(at3(s, mul(D2, t - 4e-3)));
+        base2.push(at3(s, mul(D2, t - 4e-3)));
         tipB.push(at3(s + 0.01, mul(D2, t + bh * (s > r12 ? 0.4 : 1))));
       }
-      poly([...base, ...tipB.reverse()], C7.comb ?? C7.fin);
+      poly([...base2, ...tipB.reverse()], C7.comb ?? C7.fin);
       for (let i = 0; i < Cb.roots.length; i++) {
         const x = Cb.roots[i], y = topAt(x, o.species), [dx, dy] = Cb.tips[i], len = Math.hypot(dx, dy) * (0.35 + 0.65 * k), a0 = Math.atan2(dy, dx), a = a0 * (0.08 + 0.92 * k);
         const tx = Math.cos(a) * len, ty = Math.sin(a) * len, pts = [];
@@ -33060,16 +33060,16 @@ A cup face: more marlin and dorado.`,
         finlets(false);
         return;
       }
-      const { base, tip } = dorsalPts();
-      poly([...base, ...tip.slice().reverse()], C7.fin);
+      const { base: base2, tip } = dorsalPts();
+      poly([...base2, ...tip.slice().reverse()], C7.fin);
       if (M4.sail) {
-        for (let i = 0; i < base.length; i += 3) line3([base[i], tip[i]], C7.finDark, Math.max(0.5, minW * 0.8));
+        for (let i = 0; i < base2.length; i += 3) line3([base2[i], tip[i]], C7.finDark, Math.max(0.5, minW * 0.8));
         if (M4.sail.spots && C7.sailSpot && sailK > 0.4) {
           g.fillStyle = C7.sailSpot;
           const d = Math.max(1, L2 * 6e-3);
-          for (let i = 2; i < base.length - 3; i += 2) for (const k of [0.35, 0.6, 0.82]) {
+          for (let i = 2; i < base2.length - 3; i += 2) for (const k of [0.35, 0.6, 0.82]) {
             if ((i * 7 + k * 10) % 3 < 1) continue;
-            const q = { x: base[i].x + (tip[i].x - base[i].x) * k, y: base[i].y + (tip[i].y - base[i].y) * k };
+            const q = { x: base2[i].x + (tip[i].x - base2[i].x) * k, y: base2[i].y + (tip[i].y - base2[i].y) * k };
             g.fillRect(q.x - d / 2, q.y - d / 2, d, d);
           }
         }
@@ -33997,12 +33997,12 @@ A cup face: more marlin and dorado.`,
       for (let x = PX; x >= 0; x -= 2e-3) g.lineTo(X(x), Y(botAt2(x)));
       g.closePath();
     };
-    const rays = (base, tip, n, col2) => {
+    const rays = (base2, tip, n, col2) => {
       if (!detail) return;
       g.strokeStyle = col2;
       g.lineWidth = 1;
       for (let i = 1; i < n; i++) {
-        const u = i / n, b = base(u), t = tip(u);
+        const u = i / n, b = base2(u), t = tip(u);
         g.beginPath();
         g.moveTo(X(b[0]), Y(b[1]));
         g.lineTo(X(t[0]), Y(t[1]));
@@ -51250,7 +51250,7 @@ ${POINT_CSS}`;
   function createMusic(S5) {
     if (!MUSIC.length || typeof Audio === "undefined" || typeof location === "undefined") return null;
     const graph = /^(https?|capacitor|ionic):$/.test(location.protocol) && !!S5?.musicBus;
-    let base = 0, found = false, misses = 0, bag = [], last = -1, stopped = false, hidden = false;
+    let base2 = 0, found = false, misses = 0, bag = [], last = -1, stopped = false, hidden = false;
     const playing = [];
     const pick3 = () => {
       if (!bag.length) {
@@ -51283,8 +51283,8 @@ ${POINT_CSS}`;
       }
       el19.addEventListener("error", () => {
         drop2(T2);
-        if (!found && base < BASES.length - 1) {
-          base++;
+        if (!found && base2 < BASES.length - 1) {
+          base2++;
           start(i);
           return;
         }
@@ -51303,7 +51303,7 @@ ${POINT_CSS}`;
         drop2(T2);
         if (!playing.some((p) => !p.out)) start();
       });
-      el19.src = BASES[base] + MUSIC[i].file;
+      el19.src = BASES[base2] + MUSIC[i].file;
       playing.push(T2);
       play(T2);
     }
@@ -51649,14 +51649,14 @@ ${POINT_CSS}`;
     return d > 1e3 ? "#04162E" : d > 300 ? "#0B3A45" : d > 60 ? "#17646F" : "#256050";
   };
   var ARROW_K = 4;
-  function hiChart(base) {
+  function hiChart(base2) {
     const c = document.createElement("canvas");
     c.width = W2 * ARROW_K;
     c.height = H5 * ARROW_K;
     c.className = "wr-chart";
     const g = c.getContext("2d");
     g.imageSmoothingEnabled = false;
-    return { c, g, under: () => g.drawImage(base, 0, 0, c.width, c.height) };
+    return { c, g, under: () => g.drawImage(base2, 0, 0, c.width, c.height) };
   }
   function drawArrowsHi(g, list, t, K5 = ARROW_K) {
     const th = Math.max(2, Math.round(K5 * 0.45));
@@ -51858,10 +51858,10 @@ ${POINT_CSS}`;
     current(day) {
       const c = canvas(), g = c.getContext("2d");
       eachCell(g, depthTone);
-      const base = document.createElement("canvas");
-      base.width = W2;
-      base.height = H5;
-      base.getContext("2d").drawImage(c, 0, 0);
+      const base2 = document.createElement("canvas");
+      base2.width = W2;
+      base2.height = H5;
+      base2.getContext("2d").drawImage(c, 0, 0);
       const list = [];
       for (let j = 5; j < H5; j += 10) for (let i = 5; i < W2; i += 10) {
         const [x, y] = at2(i, j);
@@ -51882,7 +51882,7 @@ ${POINT_CSS}`;
       }
       const word = day.current > 0.7 ? "strong" : day.current > 0.45 ? "moderate" : "weak";
       const wind = day.wind === "onshore" ? WATER.current.windIn : "an offshore wind pushes the warm water back out: fewer dorado and sail about, more bonito";
-      const hi = hiChart(base);
+      const hi = hiChart(base2);
       return {
         c: hi.c,
         title: "Currents",
@@ -51898,17 +51898,17 @@ ${POINT_CSS}`;
     seastate(day, seaKey) {
       const c = canvas(), g = c.getContext("2d"), st = seaState(seaKey), rough3 = day?.rough != null ? weatherOf(day, frontToday(day)).rough : seaRough(seaKey);
       eachCell(g, depthTone);
-      const base = document.createElement("canvas");
-      base.width = W2;
-      base.height = H5;
-      base.getContext("2d").drawImage(c, 0, 0);
+      const base2 = document.createElement("canvas");
+      base2.width = W2;
+      base2.height = H5;
+      base2.getContext("2d").drawImage(c, 0, 0);
       const rad = st.swellDeg * Math.PI / 180, ax = Math.sin(rad), ay = -Math.cos(rad), list = [], len = Math.round(5 + st.swellAmp * 7);
       for (let j = 8; j < H5; j += 14) for (let i = 8; i < W2; i += 14) {
         const [x, y] = at2(i, j);
         if (!isLand2(x, y) && !isLand2(...at2(Math.round(i + ax * len), Math.round(j + ay * len)))) list.push({ i, j, ax, ay, len, ph: i + j, c: "#CFE6EA" });
       }
       const word = rough3 < 0.15 ? "flat" : rough3 < 0.4 ? "easy" : rough3 < 0.7 ? "lumpy" : "rough", caps = Math.round(st.capDensity * 400);
-      const hi = hiChart(base), K5 = ARROW_K;
+      const hi = hiChart(base2), K5 = ARROW_K;
       return {
         c: hi.c,
         title: "Sea state",
@@ -55129,12 +55129,12 @@ ${POINT_CSS}`;
     s = s * 1664525 + 1013904223 >>> 0;
     return s / 4294967296;
   };
-  function paperTile2(seed4, base) {
+  function paperTile2(seed4, base2) {
     const c = document.createElement("canvas");
     c.width = 420;
     c.height = 200;
     const g = c.getContext("2d"), r = rng4(seed4), w = c.width, h = c.height, im = g.createImageData(w, h);
-    const [br, bg, bb] = [1, 3, 5].map((i) => parseInt(base.slice(i, i + 2), 16));
+    const [br, bg, bb] = [1, 3, 5].map((i) => parseInt(base2.slice(i, i + 2), 16));
     const spots = Array.from({ length: 40 }, () => ({ x: r() * w, y: r() * h, s: 12 + r() * 26, a: 3 + r() * 8 }));
     for (let y2 = 0; y2 < h; y2++) for (let x = 0; x < w; x++) {
       let d = (r() - 0.5) * 7;
@@ -55648,16 +55648,16 @@ ${POINT_CSS}`;
     const paper = () => pat("paper", () => paperTile2(7, C5.paper));
     const plank2 = () => pat("plank", () => plankTile2(3));
     const measure = (t) => g.measureText(disp(t));
-    const BASE5 = /* @__PURE__ */ new Map();
+    const BASE6 = /* @__PURE__ */ new Map();
     const baseOf = (f) => {
-      let b = BASE5.get(f);
+      let b = BASE6.get(f);
       if (b == null) {
         const was = g.textBaseline;
         g.textBaseline = "alphabetic";
         const m = g.measureText("H"), px = parseFloat(/(\d+(?:\.\d+)?)px/.exec(f)?.[1] ?? "12");
         b = (m.actualBoundingBoxAscent || px * 0.72) + px * 9e-3;
         g.textBaseline = was;
-        if (document.fonts?.check?.(f) !== false) BASE5.set(f, b);
+        if (document.fonts?.check?.(f) !== false) BASE6.set(f, b);
       }
       return b;
     };
@@ -58633,11 +58633,11 @@ ${POINT_CSS}`;
     g.beginPath();
     g.roundRect(x, y, w, h, r);
   }
-  function text(g, s, x, y, size, col2, align = "center", base = "middle") {
+  function text(g, s, x, y, size, col2, align = "center", base2 = "middle") {
     g.font = `${size}px ${FONT}`;
     g.fillStyle = col2;
     g.textAlign = align;
-    g.textBaseline = base;
+    g.textBaseline = base2;
     g.fillText(s, x, y);
   }
   var nap = null;
@@ -61729,8 +61729,8 @@ ${POINT_CSS}`;
         say10(`A turbo on ${mine2().short}? She'd jump out of the water. Only the big one takes it.`);
         return;
       }
-      const T2 = TURBO(), on2 = !!town.boat?.turbo, price = money6(T2.price), base = CFG.boat.maxKn ?? 28;
-      const info = board3(`<p><b>${on2 ? `The turbo is on her: ${base + T2.kn} knots flat out.` : `No turbo on her: ${base} knots flat out.`}</b></p><p>A turbo gives the engines ${T2.kn} knots more at the top: ${base} knots flat out becomes ${base + T2.kn}. You get further out and back home sooner, and you reach the birds before the other boats.</p><p>It only comes in with the throttle right up. Trolling speeds, and everything the captain does with a fish on, are exactly as they were. In a big sea she still can't make her full speed.</p>`);
+      const T2 = TURBO(), on2 = !!town.boat?.turbo, price = money6(T2.price), base2 = CFG.boat.maxKn ?? 28;
+      const info = board3(`<p><b>${on2 ? `The turbo is on her: ${base2 + T2.kn} knots flat out.` : `No turbo on her: ${base2} knots flat out.`}</b></p><p>A turbo gives the engines ${T2.kn} knots more at the top: ${base2} knots flat out becomes ${base2 + T2.kn}. You get further out and back home sooner, and you reach the birds before the other boats.</p><p>It only comes in with the throttle right up. Trolling speeds, and everything the captain does with a fish on, are exactly as they were. In a big sea she still can't make her full speed.</p>`);
       const nav = el14("div", "wr-opts");
       if (!on2) {
         const buy = option("Fit the turbo", `${price}${(town.purse ?? 0) < T2.price ? " \xB7 not enough in the purse" : ""}`, () => {
@@ -61740,14 +61740,14 @@ ${POINT_CSS}`;
           save2();
           getSfx()?.play.coins?.();
           turboView();
-          say10(`Done. ${base + T2.kn} knots, if you push her. Don't push her all day: the engines are older than you.`);
+          say10(`Done. ${base2 + T2.kn} knots, if you push her. Don't push her all day: the engines are older than you.`);
         });
         if ((town.purse ?? 0) < T2.price) buy.disabled = true;
         nav.append(buy);
       }
       nav.append(option("Back", "to the yard", menu));
       main.append(titled("A turbo", on2), info, nav);
-      say10(on2 ? `The turbo's on. ${base + T2.kn} knots with the throttle right up.` : `A turbo, ${price}. ${T2.kn} knots more at the top. It won't help you troll, it gets you there.`);
+      say10(on2 ? `The turbo's on. ${base2 + T2.kn} knots with the throttle right up.` : `A turbo, ${price}. ${T2.kn} knots more at the top. It won't help you troll, it gets you there.`);
     }
     function radarView() {
       main.innerHTML = "";
@@ -62630,10 +62630,10 @@ ${POINT_CSS}`;
       else im.onload = again;
     }
     function house2(o, Hs, front) {
-      const back = Hs.back ?? 0, base = front - back;
-      Hs.top = base - 120;
+      const back = Hs.back ?? 0, base2 = front - back;
+      Hs.top = base2 - 120;
       if (!ready3(Hs.art)) return;
-      const im = IMG[Hs.art], top = base + 3 - im.naturalHeight;
+      const im = IMG[Hs.art], top = base2 + 3 - im.naturalHeight;
       if (back) {
         const c = document.createElement("canvas");
         c.width = im.naturalWidth;
@@ -62694,9 +62694,9 @@ ${POINT_CSS}`;
       for (let bx = 60; bx < WORLD_W - 40; bx += 92) if (hash3(bx, 3) < 0.7) drawBollard(o, bx, quayBot - 4);
       for (let lx = 100; lx < WORLD_W; lx += 190) lights.push({ x: lx, y: quayBot - 8, kind: "post" });
     }
-    function lighthouse(o, base) {
+    function lighthouse(o, base2) {
       if (!ready3("lighthouse")) return;
-      const im = IMG.lighthouse, top = base + 3 - im.naturalHeight;
+      const im = IMG.lighthouse, top = base2 + 3 - im.naturalHeight;
       o.drawImage(im, LIGHTHOUSE.x, top);
       lights.push({ x: LIGHTHOUSE.x + LIGHTHOUSE.lampX, y: top + LIGHTHOUSE.lampY, kind: "light" });
     }
@@ -62740,9 +62740,9 @@ ${POINT_CSS}`;
           let pick3 = Math.floor(bs() * FAR2.length);
           if (pick3 === last) pick3 = (pick3 + 1) % FAR2.length;
           last = pick3;
-          const A = IMG[FAR2[pick3]], base = quayTop - yk - Math.round(bs() * 5), flip = bs() < 0.5;
+          const A = IMG[FAR2[pick3]], base2 = quayTop - yk - Math.round(bs() * 5), flip = bs() < 0.5;
           ob2.save();
-          ob2.translate(fxx + (flip ? A.naturalWidth : 0), base - A.naturalHeight);
+          ob2.translate(fxx + (flip ? A.naturalWidth : 0), base2 - A.naturalHeight);
           ob2.scale(flip ? -1 : 1, 1);
           ob2.drawImage(A, 0, 0);
           ob2.restore();
@@ -64317,76 +64317,126 @@ ${POINT_CSS}`;
     while (wake.length && state.t - wake[0].t > CFG.wake.life) wake.shift();
   }
 
+  // src/render/pixel-sprites.js
+  var PAL = {
+    W: "#F4F2EA",
+    w: "#CFCBBE",
+    Y: "#E8B830",
+    K: "#2A2620",
+    // egret: white, its shade, the yellow bill, the legs
+    R: "#D0301F",
+    r: "#93231A",
+    B: "#2D55B0",
+    y: "#E8C22A",
+    b: "#EDE5CC",
+    // macaw: red, dark red, blue, yellow, the pale beak
+    N: "#5A4532",
+    n: "#7A6248",
+    v: "#E9E2D2",
+    // booby: brown, its lighter head and edges, white
+    F: "#17181F",
+    f: "#2C2F3A",
+    p: "#C8343A",
+    // frigatebird: black, its sheen, the red throat
+    G: "#4E5636",
+    g: "#2E3423",
+    L: "#7E8558",
+    E: "#D8C456",
+    // crocodile: green-brown, dark, the light flank, eye
+    S: "#000000"
+    // (the shadow, coloured by its alpha)
+  };
+  var ART6 = {
+    egret: {
+      mid: [".....Y.....", ".....W.....", "....WWW....", ".wWWWWWWWw.", "wWWWWWWWWWw", "w...WWW...w", "....WWW....", ".....W.....", "....K.K...."],
+      up: [".....Y.....", ".....W.....", "....WWW....", "..wWWWWWw..", ".wWWWWWWWw.", ".w..WWW..w.", "....WWW....", ".....W.....", "....K.K...."],
+      down: [".....Y.....", ".....W.....", "w...WWW...w", "wWWWWWWWWWw", ".wWWWWWWWw.", "....WWW....", "....WWW....", ".....W.....", "....K.K...."],
+      stand: [".....Y.", ".....W.", "....W..", "...WWW.", "..WWWWW", "..WwWWW", "...WWW.", "....w.."]
+    },
+    macaw: {
+      mid: [".....b.....", "....RRR....", "....RRR....", "BByyRRRyyBB", ".BByRRRyBB.", "..B.RRR.B..", "....RRR....", ".....R.....", ".....R.....", ".....r.....", ".....r.....", ".....B....."],
+      up: [".....b.....", "....RRR....", "....RRR....", "..ByRRRyB..", ".ByyRRRyyB.", ".B..RRR..B.", "....RRR....", ".....R.....", ".....R.....", ".....r.....", ".....r.....", ".....B....."],
+      down: [".....b.....", "....RRR....", "B...RRR...B", "BByyRRRyyBB", "..yyRRRyy..", "....RRR....", "....RRR....", ".....R.....", ".....R.....", ".....r.....", ".....r.....", ".....B....."]
+    },
+    booby: {
+      mid: [".....n.....", "....nNn....", "....NNN....", ".nNNNNNNNn.", "nNNNNNNNNNn", "n...NNN...n", "....NNN....", "....NNN....", ".....N....."],
+      up: [".....n.....", "....nNn....", "....NNN....", "..nNNNNNn..", ".nNNNNNNNn.", ".n..NNN..n.", "....NNN....", "....NNN....", ".....N....."],
+      down: [".....n.....", "....nNn....", "n...NNN...n", "nNNNNNNNNNn", ".nNNNNNNNn.", "....NNN....", "....NNN....", "....NNN....", ".....N....."],
+      fold: [".....n.....", "....nNn....", "...NNNNN...", "...NNNNN...", "....NNN....", "....NNN....", "....NNN....", ".....N.....", "..........."],
+      sit: [".....n.....", "....nNn....", "....NNN....", "...NNNNN...", "...NvvvN...", "....NNN....", ".....N.....", "...........", "..........."]
+    },
+    frigate: {
+      mid: ["......f......", ".....FpF.....", ".....FFF.....", "..ffFFFFFff..", ".fFFFFFFFFFf.", "fFF..FFF..FFf", "f....FFF....f", "......F......", ".....F.F.....", "....F...F...."],
+      up: ["......f......", ".....FpF.....", ".....FFF.....", "...fFFFFFf...", "..fFFFFFFFf..", ".fF..FFF..Ff.", ".f...FFF...f.", "......F......", ".....F.F.....", "....F...F...."],
+      down: ["......f......", ".....FpF.....", "f....FFF....f", "fFffFFFFFffFf", ".fFFFFFFFFFf.", ".....FFF.....", ".....FFF.....", "......F......", ".....F.F.....", "....F...F...."],
+      fold: ["......f......", ".....FpF.....", "....FFFFF....", "....FFFFF....", ".....FFF.....", ".....FFF.....", "......F......", ".....F.F.....", "....F...F....", "............."],
+      sit: ["......f......", ".....FpF.....", ".....FFF.....", "....FFFFF....", "....FFFFF....", ".....FFF.....", "......F......", ".....F.F.....", ".............", "............."]
+    },
+    croc: {
+      // snout to the right
+      lie: [".....gg.......gg....", ".....gGg.....gGg....", "...gggGGgggggGGggg..", "..gGGLGLGLGLGGGGEGg.", "ggGLGLGLGLGLGGGGGGGg", "..gGGLGLGLGLGGGGEGg.", "...gggGGgggggGGggg..", ".....gGg.....gGg....", ".....gg.......gg...."]
+    }
+  };
+  var TURNS = 32;
+  var BASE5 = /* @__PURE__ */ new Map();
+  var TURNED = /* @__PURE__ */ new Map();
+  function base(name, frame3, shade5) {
+    const key = `${name}|${frame3}|${shade5 ? 1 : 0}`;
+    let c = BASE5.get(key);
+    if (c) return c;
+    const rows = ART6[name]?.[frame3] ?? ART6[name]?.mid ?? Object.values(ART6[name] ?? ART6.booby)[0], w = Math.max(...rows.map((r) => r.length)), h = rows.length;
+    c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    const g = c.getContext("2d");
+    rows.forEach((row, y) => [...row].forEach((ch, x) => {
+      if (ch === "." || !PAL[ch]) return;
+      g.fillStyle = shade5 ? PAL.S : PAL[ch];
+      g.fillRect(x, y, 1, 1);
+    }));
+    BASE5.set(key, c);
+    return c;
+  }
+  function turned(name, frame3, rot, shade5) {
+    const ti = (Math.round(rot / (2 * Math.PI) * TURNS) % TURNS + TURNS) % TURNS, key = `${name}|${frame3}|${shade5 ? 1 : 0}|${ti}`;
+    let c = TURNED.get(key);
+    if (c) return c;
+    const src = base(name, frame3, shade5), D2 = Math.ceil(Math.hypot(src.width, src.height)) + 2;
+    c = document.createElement("canvas");
+    c.width = c.height = D2;
+    const g = c.getContext("2d");
+    g.imageSmoothingEnabled = false;
+    g.translate(D2 / 2, D2 / 2);
+    g.rotate(ti / TURNS * 2 * Math.PI);
+    g.drawImage(src, -src.width / 2, -src.height / 2);
+    const img = g.getImageData(0, 0, D2, D2), a = img.data;
+    for (let i = 3; i < a.length; i += 4) a[i] = a[i] >= 110 ? 255 : 0;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.putImageData(img, 0, 0);
+    if (TURNED.size > 3e3) TURNED.clear();
+    TURNED.set(key, c);
+    return c;
+  }
+  var spriteSize = (name, frame3 = "mid") => {
+    const r = ART6[name]?.[frame3] ?? ART6[name]?.mid ?? Object.values(ART6[name])[0];
+    return { w: Math.max(...r.map((q) => q.length)), h: r.length };
+  };
+  function drawSprite(g, name, frame3, x, y, rot, wantPx = 0, alpha = 1, shade5 = false) {
+    if (typeof document === "undefined") return;
+    const G3 = Math.max(1, (CFG.water?.pixel || 3) / screenDpr()), sz = spriteSize(name, frame3), k = Math.max(1, Math.round(wantPx / (sz.w * G3))), px = G3 * k;
+    const c = turned(name, frame3, rot, shade5), S5 = c.width * px;
+    g.save();
+    g.imageSmoothingEnabled = false;
+    if (alpha !== 1) g.globalAlpha *= alpha;
+    g.drawImage(c, Math.round((x - S5 / 2) / G3) * G3, Math.round((y - S5 / 2) / G3) * G3, S5, S5);
+    g.restore();
+  }
+
   // src/render/birds.js
-  var birdRing = ring(24);
-  var FEATHERS = { egret: ["#F3F1E8", "#DEDBD0"], macaw: ["#C92A1E", "#B4241C"], shade: ["#0C140C", "#0C140C"] };
-  function drawBird(g, x, y, rot, kind, flap, pxPerM, sit = false, fold = 0) {
-    const pix = 2, span = (kind === "frigate" ? 2.2 : 1.5) * pxPerM / pix, size = Math.ceil(span * 1.2) + 4;
-    const { c: birdCanvas, g: b } = birdRing(size, size);
-    b.setTransform(1, 0, 0, 1, 0, 0);
-    b.clearRect(0, 0, size, size);
-    b.translate(size / 2, size / 2);
-    b.rotate(rot);
-    const L2 = span * (kind === "frigate" ? 0.45 : 0.55), body2 = FEATHERS[kind]?.[0] ?? (kind === "frigate" ? "#15161C" : "#4E3C2C"), wing = FEATHERS[kind]?.[1] ?? (kind === "frigate" ? "#1E2028" : "#5C4834");
-    const ws = sit ? 0.18 : (0.55 + 0.45 * Math.abs(Math.cos(flap * 1.4))) * (1 - 0.75 * fold), sweep2 = kind === "frigate" ? 0.32 : 0.12 + 0.3 * fold;
-    b.fillStyle = wing;
-    for (const sd of [-1, 1]) {
-      const tipX = sd * span / 2 * ws, tipY = L2 * (sweep2 + 0.1), wristX = sd * span / 4 * ws, wristY = kind === "frigate" ? -L2 * 0.08 : L2 * 0.02;
-      b.beginPath();
-      b.moveTo(0, -L2 * 0.15);
-      b.lineTo(wristX, wristY - L2 * 0.06);
-      b.lineTo(tipX, tipY);
-      b.lineTo(wristX * 0.9, wristY + L2 * 0.12);
-      b.lineTo(0, L2 * 0.12);
-      b.closePath();
-      b.fill();
-      if (kind === "macaw") {
-        b.fillStyle = "#2A4C9E";
-        b.beginPath();
-        b.moveTo(wristX, wristY - L2 * 0.06);
-        b.lineTo(tipX, tipY);
-        b.lineTo(wristX * 0.9, wristY + L2 * 0.12);
-        b.closePath();
-        b.fill();
-        b.fillStyle = "#E6BE22";
-        b.fillRect(Math.round(wristX * 0.78) - (L2 > 8 ? 1 : 0), Math.round(wristY - L2 * 0.05), L2 > 8 ? 2 : 1, Math.max(1, Math.round(L2 * 0.16)));
-        b.fillStyle = wing;
-      }
-    }
-    b.fillStyle = body2;
-    b.beginPath();
-    b.ellipse(0, 0, Math.max(1, L2 * 0.11), L2 * 0.42, 0, 0, 6.283);
-    b.fill();
-    if (kind === "frigate") {
-      b.beginPath();
-      b.moveTo(-L2 * 0.04, L2 * 0.35);
-      b.lineTo(-L2 * 0.12, L2 * 0.85);
-      b.lineTo(0, L2 * 0.5);
-      b.lineTo(L2 * 0.12, L2 * 0.85);
-      b.lineTo(L2 * 0.04, L2 * 0.35);
-      b.closePath();
-      b.fill();
-    } else if (kind === "macaw") {
-      b.beginPath();
-      b.moveTo(-L2 * 0.07, L2 * 0.3);
-      b.lineTo(-L2 * 0.03, L2 * 1.05);
-      b.lineTo(L2 * 0.03, L2 * 1.05);
-      b.lineTo(L2 * 0.07, L2 * 0.3);
-      b.closePath();
-      b.fill();
-      b.fillStyle = "#EFE6D2";
-      b.fillRect(-1, -L2 * 0.46, 2, Math.max(1, L2 * 0.08));
-    } else {
-      b.beginPath();
-      b.moveTo(-L2 * 0.06, L2 * 0.3);
-      b.lineTo(0, L2 * 0.62);
-      b.lineTo(L2 * 0.06, L2 * 0.3);
-      b.closePath();
-      b.fill();
-      b.fillStyle = kind === "shade" ? body2 : kind === "egret" ? "#E8B830" : "#E8D8A8";
-      b.fillRect(-1, -L2 * 0.48, 2, L2 * 0.12);
-    }
-    g.drawImage(birdCanvas, Math.round(x - size * pix / 2), Math.round(y - size * pix / 2), size * pix, size * pix);
+  function drawBird(g, x, y, rot, kind, flap, pxPerM, sit = false, fold = 0, as = null) {
+    const shade5 = kind === "shade", who = shade5 ? as ?? "booby" : kind;
+    const frame3 = sit ? who === "egret" ? "stand" : "sit" : fold > 0.5 && who !== "egret" && who !== "macaw" ? "fold" : flap > 0.35 ? "up" : flap < -0.35 ? "down" : "mid";
+    drawSprite(g, who, frame3, x, y, rot, (who === "frigate" ? 2.2 : 1.5) * pxPerM, 1, shade5);
   }
 
   // src/render/frenzy.js
@@ -65247,47 +65297,10 @@ ${POINT_CSS}`;
     }
     return out;
   }
-  var CROC = null;
-  function crocArt() {
-    if (CROC) return CROC;
-    const W5 = 48, H8 = 22, make = (shade5) => {
-      const c = document.createElement("canvas");
-      c.width = W5;
-      c.height = H8;
-      const g = c.getContext("2d");
-      const base = shade5 ? "#0E130C" : "#4C5134", dark = shade5 ? "#0E130C" : "#2D3222", lite = shade5 ? "#0E130C" : "#7B7F56", eye = shade5 ? "#0E130C" : "#D8C456";
-      const mid = (i) => 11 + (i < 17 ? Math.sin((17 - i) / 17 * 2.4) * 2.2 : 0);
-      const half = (i) => i < 17 ? 0.8 + i / 17 * 2.6 : i < 31 ? 3.4 + Math.sin((i - 17) / 14 * Math.PI) * 1.5 : i < 38 ? 3.1 : Math.max(1.5, 2.9 - (i - 38) * 0.17);
-      g.fillStyle = base;
-      for (const [lx, back] of [[20, 1], [29, -1]]) for (const sd of [-1, 1]) for (let q = 0; q < 6; q++) g.fillRect(Math.round(lx - back * q * 0.5), Math.round(11 + sd * (4 + q)), 2, 1);
-      for (const [lx, back] of [[20, 1], [29, -1]]) for (const sd of [-1, 1]) g.fillRect(Math.round(lx - back * 3.5) - (back > 0 ? 1 : 0), Math.round(11 + sd * 9.5), 3, 1);
-      for (let i = 0; i < 47; i++) {
-        const m = mid(i), h = half(i);
-        g.fillStyle = base;
-        g.fillRect(i, Math.round(m - h), 1, Math.max(1, Math.round(2 * h)));
-      }
-      for (let i = 3; i < 36; i += 2) {
-        g.fillStyle = dark;
-        g.fillRect(i, Math.round(mid(i) - 0.5), 1, 1);
-      }
-      for (let i = 18; i < 44; i++) {
-        g.fillStyle = lite;
-        g.fillRect(i, Math.round(mid(i) - half(i)), 1, 1);
-      }
-      g.fillStyle = eye;
-      g.fillRect(36, 8, 1, 1);
-      g.fillRect(36, 13, 1, 1);
-      g.fillStyle = dark;
-      g.fillRect(45, 10, 1, 1);
-      g.fillRect(45, 12, 1, 1);
-      return c;
-    };
-    return CROC = { W: W5, H: H8, body: make(false), shade: make(true) };
-  }
   function croc(g, cam, state, sp, k, t, boatD, onScreen) {
     let L2 = LIVE2.get(sp.key);
     if (!L2) LIVE2.set(sp.key, L2 = { mode: 0, t0: 0 });
-    const len = (2.9 + 1.5 * sp.s2) * 2, A = crocArt();
+    const len = (2.9 + 1.5 * sp.s2) * 2;
     if (L2.mode === 0 && boatD < 30 + 8 * sp.s2) {
       L2.mode = 1;
       L2.t0 = t;
@@ -65305,23 +65318,10 @@ ${POINT_CSS}`;
     const lie = (hh2(sp.s, sp.s2, 7) - 0.5) * 2.6, turn = lie * (1 - go);
     const wx2 = -sp.nx, wy = -sp.ny, ax = wx2 * Math.cos(turn) - wy * Math.sin(turn), ay = wx2 * Math.sin(turn) + wy * Math.cos(turn);
     const up2 = 2.6 - (3.2 + len) * go, cx = sp.x + sp.nx * up2, cy = sp.y + sp.ny * up2;
-    const p = cam.toScreen(cx, cy), q = cam.toScreen(cx + ax, cy + ay), rot = Math.atan2(q.y - p.y, q.x - p.x), sc = len * k / A.W;
+    const p = cam.toScreen(cx, cy), q = cam.toScreen(cx + ax, cy + ay), rot = Math.atan2(q.y - p.y, q.x - p.x);
     const alpha = a < 1 ? 1 : a < 2.2 ? 1 - 0.6 * (a - 1) / 1.2 : Math.max(0, 0.4 * (1 - (a - 2.2) / 1.8));
-    g.save();
-    g.imageSmoothingEnabled = false;
-    g.translate(p.x, p.y);
-    if (a < 0.9) {
-      g.save();
-      g.translate(SHADE[0] * 2, SHADE[1] * 2);
-      g.rotate(rot);
-      g.globalAlpha = 0.28;
-      g.drawImage(A.shade, -A.W * sc / 2, -A.H * sc / 2, A.W * sc, A.H * sc);
-      g.restore();
-    }
-    g.rotate(rot);
-    g.globalAlpha = alpha;
-    g.drawImage(A.body, -A.W * sc / 2, -A.H * sc / 2, A.W * sc, A.H * sc);
-    g.restore();
+    if (a < 0.9) drawSprite(g, "croc", "lie", p.x + SHADE[0] * 2, p.y + SHADE[1] * 2, rot, len * k, 0.28, true);
+    drawSprite(g, "croc", "lie", p.x, p.y, rot, len * k, alpha);
     if (a > 0.9 && a < 3.6) {
       const e = cam.toScreen(sp.x - sp.nx * 0.8, sp.y - sp.ny * 0.8), u = (a - 0.9) / 2.7;
       g.strokeStyle = `rgba(214,206,176,${(0.5 * (1 - u)).toFixed(2)})`;
@@ -65332,25 +65332,6 @@ ${POINT_CSS}`;
         g.stroke();
       }
     }
-  }
-  var STAND = /* @__PURE__ */ new Map();
-  var TURNS = 48;
-  function standing2(face, bk) {
-    const ti = (Math.round(face / 6.2832 * TURNS) % TURNS + TURNS) % TURNS, zi = Math.round(bk * 4), key = ti * 4096 + zi;
-    let A = STAND.get(key);
-    if (A) return A;
-    const z = zi / 4, S5 = (Math.ceil(1.5 * z / 2 * 1.2) + 4) * 2 + 8, c = document.createElement("canvas");
-    c.width = c.height = S5;
-    const g = c.getContext("2d");
-    g.imageSmoothingEnabled = false;
-    g.fillStyle = "rgba(12,20,12,0.26)";
-    g.beginPath();
-    g.ellipse(S5 / 2 + SHADE[0] * 1.6, S5 / 2 + SHADE[1] * 1.6, Math.max(1.5, 0.22 * z), Math.max(1, 0.13 * z), -0.72, 0, 6.2832);
-    g.fill();
-    drawBird(g, S5 / 2, S5 / 2, ti / TURNS * 6.2832, "egret", 0, z, true);
-    if (STAND.size > 400) STAND.clear();
-    STAND.set(key, A = { c, S: S5 });
-    return A;
   }
   function egret(g, cam, state, sp, k, t, boatD, onScreen) {
     let L2 = LIVE2.get(sp.key);
@@ -65380,7 +65361,7 @@ ${POINT_CSS}`;
       const fade2 = a > 7 ? 1 - (a - 7) / 2 : 1, flap = Math.sin(a * (11 - 4 * h));
       g.save();
       g.globalAlpha = 0.24 * fade2;
-      drawBird(g, p2.x + SHADE[0] * (2 + 9 * h) * k * 0.5, p2.y + SHADE[1] * (2 + 9 * h) * k * 0.5, rot, "shade", flap, bk);
+      drawBird(g, p2.x + SHADE[0] * (2 + 9 * h) * k * 0.5, p2.y + SHADE[1] * (2 + 9 * h) * k * 0.5, rot, "shade", flap, bk, false, 0, "egret");
       g.restore();
       g.save();
       g.globalAlpha = fade2;
@@ -65389,8 +65370,8 @@ ${POINT_CSS}`;
       return;
     }
     const p = cam.toScreen(sp.x + sp.nx * 0.6, sp.y + sp.ny * 0.6), face = Math.atan2(-sp.nx, sp.ny) + (sp.s - 0.5) * 1.6 - cam.hdg;
-    const A = standing2(face, bk);
-    g.drawImage(A.c, Math.round(p.x - A.S / 2), Math.round(p.y - A.S / 2));
+    drawSprite(g, "egret", "stand", p.x + SHADE[0] * 1.6, p.y + SHADE[1] * 1.6, face, 1.05 * bk, 0.26, true);
+    drawSprite(g, "egret", "stand", p.x, p.y, face, 1.05 * bk);
   }
   var JUMPS = [];
   var slot = -1;
@@ -65451,16 +65432,21 @@ ${POINT_CSS}`;
       return;
     }
     const bk = k * 3, rot = Math.atan2(F2.vx, -F2.vy) - cam.hdg;
-    for (const [back, side2, ph] of [[0, 0, 0], [3.4, 2.3, 1.7]]) {
+    for (const [back, side2, ph] of [[0, 0, 0], [7.5, 5.5, 1.7]]) {
       const x = F2.x + F2.vx * (13 * a - back) - F2.vy * side2, y = F2.y + F2.vy * (13 * a - back) + F2.vx * side2, p = cam.toScreen(x, y);
       if (p.x < -80 || p.y < -80 || p.x > cam.W + 80 || p.y > cam.H + 80) continue;
       const flap = Math.sin(a * 9 + ph);
       g.save();
       g.globalAlpha = 0.24;
-      drawBird(g, p.x + SHADE[0] * 6.5 * k, p.y + SHADE[1] * 6.5 * k, rot, "shade", flap, bk);
+      drawBird(g, p.x + SHADE[0] * 6.5 * k, p.y + SHADE[1] * 6.5 * k, rot, "shade", flap, bk * 1.35, false, 0, "macaw");
       g.restore();
       drawBird(g, p.x, p.y, rot, "macaw", flap, bk * 1.35);
     }
+  }
+  function lifeMacawsNow() {
+    MAC.fl = null;
+    MAC.next = 0;
+    return MAC;
   }
   var lastT = 0;
   var NEAR = { x: 1e9, y: 1e9, R: 0, list: [] };
@@ -66000,7 +65986,7 @@ ${POINT_CSS}`;
     const q = (J.phys?.grams ?? rs?.grams ?? 200) / (rs?.grams ?? 200), gK = Math.max(0.5, Math.min(3.5, Math.pow(q, 0.75)));
     const lb2 = state.jigRig?.outfit?.lineLb ?? 65, lineK = Math.max(0.9, Math.min(1.1, Math.pow(lb2 / 65, 0.2)));
     const cap4 = Math.min(0.95, (slow ? 0.8 : 0.5) * Math.max(1, Math.pow(q, 0.6)));
-    const base = (J.phys?.grams ?? 200) / 1e3 * 0.05 + 0.01, liftK = Math.max(0, Math.min(1.4, ((J.T ?? 0) - base) / 0.12));
+    const base2 = (J.phys?.grams ?? 200) / 1e3 * 0.05 + 0.01, liftK = Math.max(0, Math.min(1.4, ((J.T ?? 0) - base2) / 0.12));
     const hard = v.bang != null && state.t - v.bang < 0.35;
     const onHer = !!J.fishHold?.tight || J.fishHold?.feltAt != null && (J.slack ?? 0) < 0.3, tight = hard || onHer;
     const HB = CFG.view.jigHoldBend ?? { slow: 0.2, fast: 0.15 }, tightK = Math.max(0, Math.min(1, 1 - (J.slack ?? 0) / 0.3));
@@ -66297,13 +66283,13 @@ ${POINT_CSS}`;
     if (state) {
       const want = fight || jig || cast ? 0 : 1 - (state.boat.rigOut ?? 0);
       cam.look = (cam.look ?? 1) + (want - (cam.look ?? 1)) * (1 - Math.exp(-dt / lookTau));
-      const base = aftView ? CFG.view.aftPxPerM * (smallTouch() ? CFG.view.phoneAftK ?? 1 : 1) : CFG.view.forePxPerM * (smallTouch() ? CFG.view.phoneForeK ?? 1 : 1);
+      const base2 = aftView ? CFG.view.aftPxPerM * (smallTouch() ? CFG.view.phoneAftK ?? 1 : 1) : CFG.view.forePxPerM * (smallTouch() ? CFG.view.phoneForeK ?? 1 : 1);
       const cap4 = aftView ? CFG.view.aftBiteZoom : biteZoom;
-      let zoom = base;
+      let zoom = base2;
       const f = state.fish?.find((x) => x.strike && !x.gone && x.strike.stage !== "fade" && !unseenFish(state, x));
       if (jig) zoom = (CFG.view.jigZoom ?? 44) / (boatOf(state.boat).figK ?? 1);
       else if (cast) zoom = (CFG.view.castZoom ?? 6) * (smallTouch() ? CFG.view.phoneCastK ?? 1 : 1);
-      else if (close && frame3) zoom = Math.max(base, Math.min(CFG.landing.zoomMax, CFG.landing.zoomFill * (V.stage === "leader" ? 0.8 : 1) * frame3.W / Math.max(1, V.Lm ?? 8)));
+      else if (close && frame3) zoom = Math.max(base2, Math.min(CFG.landing.zoomMax, CFG.landing.zoomFill * (V.stage === "leader" ? 0.8 : 1) * frame3.W / Math.max(1, V.Lm ?? 8)));
       else if (f && frame3 && fight) {
         const px = f;
         const dx = px.x - target.x, dy = px.y - target.y;
@@ -66317,9 +66303,9 @@ ${POINT_CSS}`;
         const fitH = (room - 40) / Math.max(Math.abs(along2) + 8, 4);
         const fitW = (frame3.W / 2 - (phone ? CFG.view.fightPhoneSidePx ?? 220 : 40)) / Math.max(abeam, 3);
         const floor = phone ? CFG.view.phoneFightMinZoom ?? 0.9 : CFG.view.fightMinZoom;
-        const need = Math.max(floor, Math.min(cap4, base * (CFG.view.fightInK ?? 1.5), fitH, fitW));
+        const need = Math.max(floor, Math.min(cap4, base2 * (CFG.view.fightInK ?? 1.5), fitH, fitW));
         const band3 = CFG.view.fightZoomBand ?? 1.5;
-        cam.fightZ ?? (cam.fightZ = Math.min(cam.zoom ?? base, need));
+        cam.fightZ ?? (cam.fightZ = Math.min(cam.zoom ?? base2, need));
         if (need < cam.fightZ) cam.fightZ = need;
         else if (need > cam.fightZ * band3) cam.fightZ = need / Math.sqrt(band3);
         zoom = cam.fightZ;
@@ -67644,8 +67630,8 @@ void main() {
     for (let k = 0; k < t.length; k++) a[k] = t.charCodeAt(k);
     return a;
   };
-  var ART6 = {};
-  for (const [k, a] of Object.entries(HARBOUR_ART)) ART6[k] = { w: a.w, h: a.h, pal: b64(a.pal), px: b64(a.px) };
+  var ART7 = {};
+  for (const [k, a] of Object.entries(HARBOUR_ART)) ART7[k] = { w: a.w, h: a.h, pal: b64(a.pal), px: b64(a.px) };
   var colOf = (sp, k) => [sp.pal[3 * k - 3], sp.pal[3 * k - 2], sp.pal[3 * k - 1]];
   var bodyOf = (sp) => {
     if (sp.body) return sp.body;
@@ -67677,7 +67663,7 @@ void main() {
     const { U0, V0, RES: RES2, W: W5, H: H8 } = PORT;
     const NS2 = 0.5 / RES2, vnoise3 = (i, j, sc) => vnoiseT(i, j, sc * NS2);
     const px = new Uint8Array(W5 * H8 * 4), occ = new Uint8Array(W5 * H8);
-    let base = false;
+    let base2 = false;
     const I = (u) => Math.floor((u - U0) / RES2), J = (v) => Math.floor((v - V0) / RES2);
     const U2 = (i) => U0 + (i + 0.5) * RES2, V = (j) => V0 + (j + 0.5) * RES2;
     const set = (i, j, c, a = 255) => {
@@ -67687,7 +67673,7 @@ void main() {
       px[k + 1] = c[1];
       px[k + 2] = c[2];
       px[k + 3] = a;
-      if (!base) occ[j * W5 + i] = 1;
+      if (!base2) occ[j * W5 + i] = 1;
     };
     const takenRect = (u0, v0, u1, v1) => {
       for (let j = J(v0); j <= J(v1); j++) for (let i = I(u0); i <= I(u1); i++) if (i < 0 || j < 0 || i >= W5 || j >= H8 || occ[j * W5 + i]) return true;
@@ -67793,17 +67779,17 @@ void main() {
       const a = along2(u, v), storey = hUp * floors, inStorey = storey - Math.floor(storey);
       if (o.open) return (a % 3 + 3) % 3 < 0.6 ? P5.woodD : mul2(wall, 0.3);
       if (o.bands) return Math.floor(storey * 1.5) & 1 ? P5.black : P5.white;
-      const base2 = mul2(wall, 0.82);
-      if (hUp > 0.86) return mul2(base2, 0.72);
+      const base3 = mul2(wall, 0.82);
+      if (hUp > 0.86) return mul2(base3, 0.72);
       if (storey < 0.8 && Math.abs(a - mid) < 0.7) return P5.door;
       const win = (a % 2.6 + 2.6) % 2.6;
-      if (inStorey > 0.3 && inStorey < 0.8 && win > 0.7 && win < 2) return win < 0.95 || win > 1.75 ? o.win ? col(o.win) : mul2(base2, 0.7) : P5.glass;
-      if (hUp < 0.1) return mul2(base2, 0.85);
-      return base2;
+      if (inStorey > 0.3 && inStorey < 0.8 && win > 0.7 && win < 2) return win < 0.95 || win > 1.75 ? o.win ? col(o.win) : mul2(base3, 0.7) : P5.glass;
+      if (hUp < 0.1) return mul2(base3, 0.85);
+      return base3;
     };
     const building = (u0, v0, u1, v1, o) => {
       const floors = o.floors ?? 1, wall = col(o.wall), roof = col(o.roof ?? "#888888"), hgt = floors * 1.4;
-      const sp = CFG.view?.portArt === true && o.art && ART6[o.art], ou = SUN[0] * hgt, ov = SUN[1] * hgt;
+      const sp = CFG.view?.portArt === true && o.art && ART7[o.art], ou = SUN[0] * hgt, ov = SUN[1] * hgt;
       const shape = o.shape ?? (() => true);
       let inFoot = (u, v) => u >= u0 && u <= u1 && v >= v0 && v <= v1 && shape(u, v);
       if (sp) {
@@ -67832,7 +67818,7 @@ void main() {
       });
     };
     const town = (u, v) => u > -84 - 14 * vnoise3(I(u), J(v), 18) && u < 120 + 12 * vnoise3(I(u) + 50, J(v), 18) && v > -116 + 22 * vnoise3(I(u), J(v) + 70, 16);
-    base = true;
+    base2 = true;
     fill(U0, V0, U0 + W5 * RES2, V0 + H8 * RES2, (u, v, i, j) => {
       const s = sdfAt(u, v);
       if (s < 0.3) return null;
@@ -67847,7 +67833,7 @@ void main() {
       if (n > 0.66 || v < -80 + 20 * vnoise3(i + 9, j, 20)) return vnoise3(i + 31, j + 17, 5) > 0.6 ? P5.grassD : P5.grass;
       return n > 0.5 ? P5.earthL : P5.earth;
     });
-    base = false;
+    base2 = false;
     {
       const [fu0, fu1] = MARINA.front, DK = MARINA.deck;
       fill(fu0 - 1.2, DK, fu1 + 1.2, DK + 1.4, [0, 0, 0], 128);
@@ -69652,6 +69638,7 @@ void main() {
       sonarDepth,
       CHART,
       lifeSpotsNear,
+      lifeMacawsNow,
       // (CFG, WORLD and the depth for drives)
       refreshWorld: () => {
         try {
@@ -70252,8 +70239,8 @@ void main() {
     }
     const orig = S5.rigShort;
     S5.rigShort = (k) => {
-      const base = orig?.(k);
-      if (base) return base;
+      const base2 = orig?.(k);
+      if (base2) return base2;
       const R4 = S5.tourney;
       if (!R4 || R4.phase === "over") return null;
       if (R4.phase === "runout") return `Lines in at the start: ${mmss3(R4.linesIn - S5.t)} to go`;
