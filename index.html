@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("e0204c2") : "dev";
+  var BUILD = true ? String("9959984") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -727,10 +727,12 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       // hard baits; others can also bite there so far back'): shy days (sim/spread.js shyToday) — p of the days for the yellowfin and bigeye
       // together and for the wahoo; that day her band starts from m back, width wide; closer in nearK of it (ramping up over rampM before
       // the band), past it falling over softM; a soft lure softK of a hard body. Past workM any kind keeps farFloor out to farM (was nothing)
-      shy: { p: { tuna: 0.2, wahoo: 0.2 }, seaK: { glass: 2.4, blueWater: 1.1, trades: 0.3, squall: 0 }, green: [0.3, 0.65], from: [90, 120], width: [25, 45], nearK: 0.35, rampM: 30, softM: 25, softK: 0.7 },
+      shy: { p: { tuna: 0.2, wahoo: 0.2 }, seaK: { glass: 2.4, blueWater: 1.1, trades: 0.3, squall: 0 }, green: [0.3, 0.65], from: [90, 120], width: [25, 40], nearK: 0.35, rampM: 30, softM: 25, softK: 0.7 },
       /* (seaK: the day's sea bends p — glass calm far more, a squall never; green: from the first water colour the shy fade starts, by the second they are not shy at all — his note 5 Dec, 'more on very clear calm days') */
       farFloor: 0.25,
-      farM: 220,
+      capM: 150,
+      capSoftM: 80,
+      /* (capM: the far end, a shy day's band never past it, and past it every lure less and less over capSoftM — his note 5 Dec, 'cap at 150 m, more than that decrease gradually') */
       workM: [15, 65],
       idealFrom: [18, 40],
       idealWidth: [8, 18],
@@ -1903,7 +1905,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       },
       picky: { share: 0.45, floor: 0.35, okCm: 14, spanCm: 16, minK: 0.1 },
       // (some yellowfin frenzies want small lures only: sim/frenzy.js frenzyPicky, his note 28 Nov)
-      spook: { p: 0.75, inM: 25, edgeM: 15, kn: 5, rearmM: 150, minS: 600, maxS: 1500, rangeK: [0.5, 2.2], pK: [0.55, 0.9] },
+      spook: { p: 0.75, inM: 25, edgeM: 15, kn: 5, rearmM: 150, minS: 600, maxS: 1500, rangeK: [0.5, 2.2], pK: [0.55, 0.9], shyK: 1.9, shyP: 0.95 },
+      /* (shyK, shyP: on the tuna's shy days, his note 5 Dec) */
       // (rangeK, pK: each frenzy its own, his note 30 Nov)   // (run over or passed very close, most times it dies down: sim/frenzy.js spook, his note 28 Nov)
       chance: 0.6,
       inPatchM: 1500,
@@ -13048,7 +13051,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     const D2 = CFG.spread ?? {}, g = LEN_GROUP[key];
     if (shyOK && shyToday(day, key)) {
       const S5 = D2.shy, n2 = day?.n ?? 0, h2 = SHY_GROUP[key] === "tuna" ? 1 : 2, [a02, a12] = S5.from ?? [90, 120], [w02, w12] = S5.width ?? [25, 45];
-      const a2 = a02 + (a12 - a02) * (hash2(n2, 9801 + h2) / 4294967296), band3 = [a2, a2 + w02 + (w12 - w02) * (hash2(n2, 9803 + h2) / 4294967296)];
+      const a2 = a02 + (a12 - a02) * (hash2(n2, 9801 + h2) / 4294967296), band3 = [a2, Math.min(D2.capM ?? 150, a2 + w02 + (w12 - w02) * (hash2(n2, 9803 + h2) / 4294967296))];
       band3.shy = true;
       return band3;
     }
@@ -13057,7 +13060,11 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     const a = a0 + (a1 - a0) * (hash2(n, 301 + h) / 4294967296);
     return [a, a + w0 + (w1 - w0) * (hash2(n, 607 + h) / 4294967296)];
   }
+  var capK = (len, D2) => len <= (D2.capM ?? 150) ? 1 : Math.exp(-Math.pow((len - (D2.capM ?? 150)) / (D2.capSoftM ?? 80), 2));
   function bandK(len, band3, off3, D2) {
+    return bandK0(len, band3, off3, D2) * capK(len, D2);
+  }
+  function bandK0(len, band3, off3, D2) {
     const [a, b] = band3, [lo, hi] = D2.workM ?? [15, 65];
     if (len >= a && len <= b) return 1;
     if (band3.shy) {
@@ -13067,7 +13074,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     }
     if (len >= lo && len <= hi) return 1 - off3 * Math.min(1, (len < a ? a - len : len - b) / 10);
     if (len < lo) return (1 - off3) * Math.exp(-Math.pow((lo - len) / (D2.outSoftM ?? 6), 2));
-    const ex = len - hi, far = len <= (D2.farM ?? 220) ? D2.farFloor ?? 0.25 : 0;
+    const ex = len - hi, far = D2.farFloor ?? 0.25;
     return (1 - off3) * (far + (1 - far) * Math.exp(-Math.pow(ex / (D2.outSoftM ?? 6), 2)));
   }
   var shyLureK = (state, i) => lureOf(rigOf(state.spread.lines[i], i))?.hard ? 1 : CFG.spread?.shy?.softK ?? 0.7;
@@ -14610,6 +14617,11 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       };
       const RK = S5.rangeK ?? [0.5, 2.2], PK = S5.pK ?? [0.55, 0.9], u = h(0.0371);
       F2.nerve = { k: RK[0] + (RK[1] - RK[0]) * u * u, p: PK[0] + (PK[1] - PK[0]) * h(0.0613) };
+      if (state.day && shyToday(state.day, "yellowfin")) {
+        F2.nerve.k *= S5.shyK ?? 1.9;
+        F2.nerve.p = Math.max(F2.nerve.p, S5.shyP ?? 0.95);
+        F2.nerve.shy = true;
+      }
     }
     const nk = F2.nerve.k, d = Math.hypot(F2.x - b.x, F2.y - b.y), close = d < Math.max((S5.inM ?? 25) * nk, F2.r * 0.6) || d < F2.r + (S5.edgeM ?? 15) * nk;
     if (F2.spookUntil > state.t) {
@@ -17831,7 +17843,7 @@ A rod needs five things: rod, reel, line, leader and a lure. If one is missing, 
       after: ["length"],
       at: { place: "sea", when: calm, why: "after How far back" },
       point: "hud:banner",
-      say: "Some days the yellowfin and the wahoo are shy of the boat, mostly on calm, clear days when they can see everything. They stay away from our wash, and the usual lines hardly get a look from them. In green water they can't see us so well, and they forget about it. On those days, let your lines way back: a hundred metres or more, all of them if you can. A diving lure or a hard bait is best that far out; a skirt works too, just less. Nobody tells you which days. If the tuna and the wahoo have gone quiet, put one line way back to test it, and if they start to come, send the rest back too. Other fish can take a lure that far back too, but they don't go looking for it.",
+      say: "Some days the yellowfin and the wahoo are shy of the boat, mostly on calm, clear days when they can see everything. They stay away from our wash, and the usual lines hardly get a look from them. In green water they can't see us so well, and they forget about it. On those days the tuna frenzies are jumpy too: come anywhere near and they go down. Not every calm day, mind: some. On those days, let your lines way back: a hundred metres or more, all of them if you can. A diving lure or a hard bait is best that far out; a skirt works too, just less. Nobody tells you which days. If the tuna and the wahoo have gone quiet, put one line way back to test it, and if they start to come, send the rest back too. Other fish can take a lure that far back too, but they don't go looking for it.",
       quip: [
         "A hundred metres of line on every rod. Patience, mostly.",
         "Shy tuna. Like my cousin at a wedding: there, but at the very back.",
