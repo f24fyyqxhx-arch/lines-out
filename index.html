@@ -31,6 +31,29 @@
 html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}</style>
 </head>
 <body>
+<script>/* The home-screen copy on an iPhone (his pictures, 7 Dec: a dark band on top, then at the bottom). Opened from the home screen, iOS
+   lays the page out shorter than the screen by the status bar's height, and keeps doing so with the phone on its side, where there
+   is no status bar: the page ends early and the rest is an empty band. The screen's own size is right, so the page is made as tall
+   as the screen says. Only on an iPhone, only from the home screen, only while the page is short by about a status bar. */
+(function () {
+  var nav = window.navigator, mm = window.matchMedia ? function (q) { return window.matchMedia(q).matches; } : function () { return false; };
+  var home = nav.standalone === true || mm('(display-mode: standalone)') || mm('(display-mode: fullscreen)');
+  if (!home || !/iPhone|iPod/.test(nav.userAgent || '')) return;
+  function fit() {
+    var a = screen.width, b = screen.height, land = window.innerWidth > window.innerHeight, h = land ? Math.min(a, b) : Math.max(a, b);
+    var gap = h - window.innerHeight, on = gap > 8 && gap < 140, v = on ? h + 'px' : '';
+    document.documentElement.style.height = v;
+    if (document.body) document.body.style.height = v;
+    if (window.scrollY) window.scrollTo(0, 0);
+  }
+  function soon() { fit(); setTimeout(fit, 80); setTimeout(fit, 400); setTimeout(function () { fit(); window.dispatchEvent(new Event('resize')); }, 900); }
+  var busy = false;
+  window.addEventListener('resize', function () { if (busy) return; busy = true; fit(); busy = false; });
+  window.addEventListener('orientationchange', soon);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) soon(); });
+  document.addEventListener('DOMContentLoaded', soon);
+  fit();
+})();</script>
 <div id="bar"></div><div id="stage"></div>
 <script>var Town = (() => {
   var __defProp = Object.defineProperty;
@@ -61,7 +84,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("6e3dcf1") : "dev";
+  var BUILD = true ? String("bc6eed1") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
