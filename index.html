@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("6f2d8df") : "dev";
+  var BUILD = true ? String("e3603c4") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -2228,7 +2228,11 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       // (line lb / 50)^linePow / (jig g / 200)^jigPow, at most maxTan; shear: the share of the current that moves the water it hangs in
       // less than the boat; on the bites x cos(slant)^pow (never under minK), on the hook-set that ^setPow; the rod loaded loadK x ...;
       // the mate past sayDeg
-      slant: { k: 0.75, lPow: 1, linePow: 0.5, jigPow: 1, maxTan: 3, shear: 0.6, fallK: 1, windK: 0.3, topM: 15, pow: 1.2, minK: 0.08, setPow: 0.5, loadK: 0.015, sayDeg: 40 },
+      // (his note, 6 Dec evening: "light line and a heavy jig; reeling pulls the line back; three to five moves of 30 m" — tools/jig-drift.mjs: in a
+      // normal drift of 0.75 kn a 30 lb line with a 300 g jig gets about 7 work-ups of 30 m before the mate calls it at sayDeg, 50 lb and 200 g 4,
+      // 80 lb and 100 g 1; at 1 kn 4, 3 and 1. fallLine, fallJig: how far the jig is left behind on the way down; windK: winding takes that
+      // share of the slant back; pow 2: at 30 degrees three quarters of the jig's work, at 40 six tenths, at 50 four tenths)
+      slant: { k: 1.6, lPow: 1, linePow: 0.8, jigPow: 1, maxTan: 3, shear: 0.6, fallK: 1, fallLine: 0.5, fallJig: 0.5, windK: 0.45, topM: 15, pow: 2, minK: 0.08, setPow: 0.5, loadK: 0.015, sayDeg: 30 },
       // (his note, 19 Nov: lying on the bottom past 3 s, a 20% chance a second it snags — sim/jig.js)
       maxKn: 3,
       minDepthM: 6,
@@ -20561,7 +20565,7 @@ A cup face: more marlin and dorado.`,
       sea: true,
       after: ["jig-rock"],
       at: { place: "sea", when: (c) => !!c.S?.jig && (c.S.jig.slantDeg ?? 0) > 25, why: "jigging with the line drifted off straight down, after A rock with fish" },
-      say: "While you jig, the boat keeps drifting and the water drags your line, so it slowly leans off straight down and lifts the jig off the bottom. You let more line out to get back down, and that makes it lean even more. The further off straight down it is, the worse the jig works: fewer bites, a weaker hook-set, and the rod loaded by all that line in the water. Wind up and drop again, or run back up the drift. In a strong drift, fish a heavier jig: it keeps the line straighter.",
+      say: "While you jig, the boat keeps drifting and the water drags your line, so it slowly leans off straight down and lifts the jig off the bottom. You let more line out to get back down, and that makes it lean even more. The further off straight down it is, the worse the jig works: fewer bites, a weaker hook-set, and the rod loaded by all that line in the water. A thin line and a heavy jig stay straight the longest: a thick line with a light jig is far off after one or two drops. Winding pulls the line back toward straight. In a normal drift you get about three to five work-ups of 30 metres before it is too far out. Then wind up and drop again, or run back up the drift.",
       quip: ["Straight down is the whole trick. The rest is detail.", "A hundred metres out for forty deep is not jigging. That is trolling, slowly.", "Heavier jig, straighter line, happier fish."]
     },
     // (his note, 20 Nov: "all snapper and grouper once elevated around 45 m above where they were hooked… get embolised and basically drown,
@@ -27524,6 +27528,10 @@ A cup face: more marlin and dorado.`,
     const g = J.phys?.grams ?? J.jigSpec?.grams ?? 200, lb2 = J.rig?.outfit?.lineLb ?? state.jigRig?.outfit?.lineLb ?? 50;
     return Math.min(SL.maxTan ?? 3, (SL.k ?? 0.75) * Math.pow(v / 0.257, 2) * Math.pow(Math.max(1, r) / 40, SL.lPow ?? 1) * Math.pow(lb2 / 50, SL.linePow ?? 0.5) / Math.pow(g / 200, SL.jigPow ?? 1));
   }
+  function fallLean(state, J, SL) {
+    const g = J.phys?.grams ?? J.jigSpec?.grams ?? 200, lb2 = J.rig?.outfit?.lineLb ?? state.jigRig?.outfit?.lineLb ?? 50;
+    return clamp7((SL.fallK ?? 1) * Math.pow(lb2 / 50, SL.fallLine ?? 0) / Math.pow(g / 200, SL.fallJig ?? 0), SL.fallMin ?? 0.45, SL.fallMax ?? 2.2);
+  }
   var overrunOf = (v) => {
     const C7 = CFG.jig ?? {};
     return Math.min(C7.overrunMax ?? 2.5, (C7.overrunM ?? 0.6) + (C7.overrunK ?? 0.6) * Math.max(0, v));
@@ -27630,7 +27638,7 @@ A cup face: more marlin and dorado.`,
         J.zv += (sink - J.zv) * (1 - Math.exp(-dt / 0.15));
         J.z = Math.min(B2, J.z + J.zv * dt);
         J.fluttering = J.fallT < flS;
-        J.h += sv * (SL.fallK ?? 1) * dt;
+        J.h += sv * fallLean(state, J, SL) * dt;
         if (J.z >= B2 - 1e-3) {
           J.L = Math.max(J.L, tip + Math.hypot(B2, J.h)) + overrunOf(J.zv);
           J.onBottom = true;
