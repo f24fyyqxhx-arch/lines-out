@@ -84,7 +84,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("549b61d") : "dev";
+  var BUILD = true ? String("f70125d") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -41281,7 +41281,7 @@ A cup face: more marlin and dorado.`,
      *  (one out: through all of them; two out: through the pairs; then the driving page); the driving page puts the plotter and the sounder
      *  large side by side along the top. Returns the screens' foot. */
     _deskScreens(W6, H9, pad) {
-      const boat = this._full?.boat, S5 = screensOf(boat), cw = this.chartRect.w, ch = this.chartRect.h, x0 = pad, y0 = this.chartRect.y, y1 = y0 + ch + 42;
+      const SH = 20, boat = this._full?.boat, S5 = screensOf(boat), cw = this.chartRect.w, ch = this.chartRect.h, x0 = pad, y0 = this.chartRect.y, y1 = y0 + ch + 14;
       const twoFit = H9 - pad - (y1 + ch + 40) >= 150;
       const drive = !!CFG.world?.drivePage && hasSonar(boat) && !this.panelHidden && CFG.world?.plotter !== false;
       this._deskDrive = drive;
@@ -41310,7 +41310,7 @@ A cup face: more marlin and dorado.`,
       const C8 = at3("chart"), So = at3("sonar"), Ra = at3("radar");
       if (C8) Object.assign(this.chartRect, C8);
       ROOM.deskNoChart = !C8;
-      Object.assign(this.sonarRect, So && hasSonar(boat) ? So : { x: x0, y: y1, w: cw, h: 0 });
+      Object.assign(this.sonarRect, So && hasSonar(boat) ? { x: So.x, y: So.y + SH, w: So.w, h: So.h - SH } : { x: x0, y: y1, w: cw, h: 0 });
       if (Ra && boat?.radar) {
         this._deskRadarSlot = Ra;
         ROOM.deskRadar = { ...Ra };
