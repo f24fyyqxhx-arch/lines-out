@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("31f9c6c") : "dev";
+  var BUILD = true ? String("00c93d5") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -488,7 +488,9 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       fightMinZoom: 1.3,
       tensionBar: { phoneW: 0.56, deskW: 0.5, maxW: 640, h: 18 },
       /* (the fight's tension bar: this share of the screen's width, centred, this tall — was the full width, 26 px; his note, 5 Dec) */
-      fightPhoneCornerX: 12,
+      fightPhoneCornerX: 30,
+      fightPhoneSpoolY: 50,
+      fightPhoneRodY: 58,
       fightPhoneBarY: 6,
       /* (a phone in a fight, his note 6 Dec: 'with more room, move the reel, the line % and the depth up to the corner above the island'; 'all the banners for the tension under the bar and push the bar up'): the spool's left edge from the screen's edge, the bar's top */
       phoneRodAlpha: 0.45,
@@ -639,8 +641,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       // (the view looking forward on a phone this much further out: his note 3 Dec, 'the front view too zoomed in' — 3.4 -> 2.1 px a metre)
       phoneAftK: 0.56,
       // (0.36 -> 0.56, his note 3 Dec: 'the back view is too zoomed out' — the last two changes were meant for the forward view; 0.5 -> 0.36, his note 3 Dec: 'view looking front needs much more zoom out'; 0.64 -> 0.5, his note 3 Dec: 'the front view more zoomed out, I can't see anything'; 0.74 -> 0.64, his note 2 Dec on the phone: 'zoom out a bit more for trolling on the back view')
-      phoneAsternDown: 0.08,
-      // (the astern view on a phone, the boat this much further down the screen: his note, 3 Dec)
+      phoneAsternDown: 0.14,
+      // (the astern view on a phone, the boat this much further down the screen: his note, 3 Dec; 0.08 -> 0.14, 6 Dec evening: 'even a bit more down to see the spread')
       phoneCastK: 0.72,
       // (casting on a phone: further out, the lure lands in view — his note, 2 Dec)
       _phoneAftWas: 0.74,
@@ -1654,6 +1656,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       // the angler: winding always costs him, as the square of the tension over the drag — grinding against her at the drag costs this much a second
       tireBase: 0.012,
       // ...and even winding a slack line costs a little
+      tireLowK: 0.6,
+      // low gear: an easier crank, the arm tires at this share (his note 6 Dec evening)
       anglerRecover: 0.06,
       // ...and regained per second when he is not
       // the rod to the side: worked from the side opposite the fish it turns her head and puts more
@@ -2431,7 +2435,9 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         yellowfin: { offK: 0.5, strength: 1.55, tuna: { dive: [40, 200], diveP: 0.9 }, stamina: 2.7, staminaFrom: 1.2, bigStamina: 1, burst: 0.4, bursts: [1, 2], jumpy: 0, runSpeed: 1.3, runLen: 1.2, punch: 1.2, hookHold: 0.3, chafeK: 0.45, style: "deep", runDown: 25, soundDown: 30, phases: { sound: 0.35, circle: 0.3, run: 0.25, hold: 0.1 } },
         bigeye: { offK: 0.5, strength: 1.65, tuna: { dive: [50, 200], diveP: 0.9 }, stamina: 1.7, burst: 0.4, bursts: [1, 2], jumpy: 0, runSpeed: 1.2, runLen: 1.1, punch: 1.3, hookHold: 0.2, style: "deep", runDown: 30, soundDown: 35, phases: { sound: 0.4, circle: 0.3, run: 0.2, hold: 0.1 } },
         skipjack: { offK: 0.35, strength: 1.32, tuna: { dive: [15, 60], diveP: 0.9 }, stamina: 5, burst: 0.3, bursts: [1, 1], jumpy: 0, runSpeed: 1.4, runLen: 0.8, punch: 1, hookHold: 0.4, style: "deep", runDown: 15, phases: { run: 0.4, sound: 0.3, circle: 0.15, hold: 0.15 } },
-        bonito: { offK: 0.35, strength: 1.21, tuna: { dive: [12, 45], diveP: 0.9 }, stamina: 6.5, burst: 0.3, bursts: [1, 1], jumpy: 0, runSpeed: 1.4, runLen: 0.8, punch: 1, hookHold: 0.4, style: "deep", runDown: 12, phases: { run: 0.4, sound: 0.3, circle: 0.15, hold: 0.15 } },
+        // (his note, 6 Dec evening: 'took me like 6 min to get a bonito up on the 100 g, a bonito should be 4 max': stamina 6.5 -> 3, the sim's
+        // median about 3:10-3:40 on both 100 g rods, a big one 4:30 — tools/jig-fight-sim.mjs KINDS=bonito ROD=jigFast100)
+        bonito: { offK: 0.35, strength: 1.21, tuna: { dive: [12, 45], diveP: 0.9 }, stamina: 3, burst: 0.3, bursts: [1, 1], jumpy: 0, runSpeed: 1.4, runLen: 0.8, punch: 1, hookHold: 0.4, style: "deep", runDown: 12, phases: { run: 0.4, sound: 0.3, circle: 0.15, hold: 0.15 } },
         wahoo: { rough: "teeth", offK: 0.35, strength: 0.9, stamina: 2.2, bigStamina: 0.8, burst: 0.05, bursts: [1, 1], bigBurst: 0.5, jumpy: 0, runSpeed: 2.5, runLen: 1.5, punch: 1.6, runDrain: 2.6, firstMul: 2.8, hookHold: 0.35, cut: { atBite: 0.1, hazard: 0.02, tau: 10 }, style: "deep", runDown: 8, phases: { run: 0.55, hold: 0.3, sound: 0.15 } },
         sierra: { rough: "teeth", offK: 0.35, strength: 1, stamina: 4.5, burst: 0.1, bursts: [2, 3], jumpy: 0, runSpeed: 1.9, runLen: 0.9, punch: 1.3, runDrain: 1.5, firstMul: 2.2, hookHold: 0.5, cut: { atBite: 0.04, hazard: 0.018, tau: 10 }, style: "deep", runDown: 8, phases: { run: 0.5, hold: 0.35, sound: 0.15 } },
         antenita: { offK: 0.25, strength: 0.6, stamina: 0.12, bigStamina: 0, burst: 0, bursts: [0, 0], jumpy: 0, runSpeed: 0.4, runLen: 0.2, punch: 0.3, runDrain: 3, firstMul: 1, hookHold: 0.4, style: "deep", phases: { hold: 0.5, tired: 0.5 } }
@@ -6174,15 +6180,16 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     },
     tcurve37: {
       family: "standUp",
-      name: "T-Curve 37 kg stand-up",
+      name: "T-Curve 31 kg stand-up",
       maker: "Shimano",
       price: 1400,
       cls: "80",
-      classLb: [80, 80],
+      classLb: [60, 80],
       reels: ["talica40"],
+      // (31 kg now, the chair rod alone 37 — his note 6 Dec evening: 'why two 37 kg rods')
       look: TC,
-      rows: [["line class", "37 kg / 80 lb"], ["length", `1.68 m (5'6"), one piece`], ["butt", "straight, AFTCO gimbal"], ["guides", "AFTCO full rollers"]],
-      note: "The 80 lb class stand-up, the heaviest you fight standing: blue marlin and big tuna on the Talica 50.",
+      rows: [["line class", "31 kg / 68 lb"], ["length", `1.68 m (5'6"), one piece`], ["butt", "straight, AFTCO gimbal"], ["guides", "AFTCO full rollers"]],
+      note: "The heaviest stand-up, about 68 lb, the most you fight standing: blue marlin and big tuna on the Talica 50.",
       source: "Shimano T-Curve Tiagra spec table (TCURVE37STANDUP, RRP AU$1,379)"
     },
     tcurve60: {
@@ -6615,6 +6622,23 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   var USED_BAIT_ID = "ballyhooUsed";
   var sodaPriceOf = (L2) => L2?.sodaPrice ?? 0;
   var BAIT_PRICE = { ballyhooSmall: { price: 65, unit: "for six", pack: 6 }, ballyhoo: { price: 90, unit: "for six", pack: 6 }, ballyhooHorse: { price: 130, unit: "for six", pack: 6 } };
+  var BAIT_DAY = null;
+  var setBaitDay = (d) => {
+    if (Number.isFinite(d)) BAIT_DAY = d;
+  };
+  function baitToday(id, day = BAIT_DAY) {
+    if (!BAIT_PRICE[id] || day == null) return { k: 1, out: false };
+    const r = (n) => {
+      let h = (Math.imul(day + 1, 2654435761) ^ Math.imul(Object.keys(BAIT_PRICE).indexOf(id) + 7, 40503) ^ Math.imul(n, 2246822519)) >>> 0;
+      h ^= h >>> 15;
+      h = Math.imul(h, 2246822507) >>> 0;
+      h ^= h >>> 13;
+      return (h >>> 0) / 4294967296;
+    };
+    return { k: 0.8 + 0.55 * r(1), out: r(2) < (CFG_BAIT_OUT ?? 0.2) };
+  }
+  var CFG_BAIT_OUT = 0.2;
+  var SOLD_OUT_WORDS = "None came in today. Rig your own at Do\xF1a Rosa's yard, on the back street.";
   function shopIds() {
     return [...Object.keys(catalogue()), ...Object.keys(BAITS_MORE), ...Object.keys(USED_BAIT), ...Object.keys(LIVE_ITEMS), ...Object.keys(LIVEWELL_ITEMS), ...Object.keys(GEAR)];
   }
@@ -6627,6 +6651,10 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       const base2 = specOf("ballyhoo");
       const b = BAITS_MORE[id];
       return { ...base2, ...b, position: b.position ?? base2.position, speed: b.speed ?? base2.speed, hasPhoto: false };
+    }
+    if (BAIT_PRICE[id]) {
+      const T2 = baitToday(id);
+      return { ...specOf(id), ...BAIT_PRICE[id], price: Math.round(BAIT_PRICE[id].price * T2.k / 5) * 5, soldOut: T2.out };
     }
     return { ...specOf(id), ...BAIT_PRICE[id] };
   }
@@ -6726,6 +6754,15 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       }
     };
   }
+  function giveTown(town, id, n = 1) {
+    town.shop ?? (town.shop = { owned: {}, rigs: [] });
+    let st = null;
+    const w = createWallet({ owned: town.shop.owned, rigs: town.shop.rigs, wear: town.shop.wear, lots: town.shop.lots, cash: town.purse ?? 0 }, (s) => {
+      st = s;
+    }, { day: town.dayNo ?? null });
+    w.give(id, n);
+    if (st) town.shop = { ...town.shop, owned: st.owned, lots: st.lots };
+  }
   function fillTown(town, n = 5) {
     town.shop ?? (town.shop = { owned: {}, rigs: [] });
     let st = null;
@@ -6765,6 +6802,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       const d = typeof day === "function" ? day() : day;
       return Number.isFinite(d) ? d : null;
     };
+    setBaitDay(today());
     const addLot = (id, d, n) => {
       var _a3;
       const L2 = (_a3 = w.lots)[id] ?? (_a3[id] = []), same = L2.find((l) => l.day === d);
@@ -6867,12 +6905,12 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       count: (id) => id === LIVE_ID ? live2?.count() ?? 0 : id === SARDINE_ID ? well?.count() ?? 0 : w.owned[id] ?? 0,
       // the live tuna: the free ones in the tube; the sardines, in the well
       total: () => Object.values(w.owned).reduce((a, b) => a + b, 0),
-      canBuy: (L2) => !L2.notForSale && w.cash >= priceOf(L2) && (!L2.livewell || (well?.room() ?? 0) >= (L2.pack ?? 1)),
+      canBuy: (L2) => !L2.notForSale && !L2.soldOut && w.cash >= priceOf(L2) && (!L2.livewell || (well?.room() ?? 0) >= (L2.pack ?? 1)),
       /** why L can't be bought now, in words (the livewell's sardines: no well, or no room in it), or null */
-      whyNotBuy: (L2) => !L2.livewell ? null : !well?.has() ? "Live sardines need a livewell on the boat: the Shipyard fits one" : well.room() < (L2.pack ?? 1) ? `The livewell is full: room for ${well.room()} more` : null,
+      whyNotBuy: (L2) => L2.soldOut ? SOLD_OUT_WORDS : !L2.livewell ? null : !well?.has() ? "Live sardines need a livewell on the boat: the Shipyard fits one" : well.room() < (L2.pack ?? 1) ? `The livewell is full: room for ${well.room()} more` : null,
       buy(L2) {
         const p = priceOf(L2);
-        if (L2.notForSale || w.cash < p) return false;
+        if (L2.notForSale || L2.soldOut || w.cash < p) return false;
         if (L2.livewell) {
           if (!well || well.room() < (L2.pack ?? 1)) return false;
           w.cash -= p;
@@ -19715,6 +19753,22 @@ A cup face: more marlin and dorado.`,
         "You want sword fish? Go to Mars."
       ]
     },
+    // (his note, 6 Dec evening: 'ballyhoo price should fluctuate and sometimes there are none to buy and one needs to make them')
+    {
+      id: "rig-own",
+      who: "Do\xF1a Rosa",
+      title: "Rig your own",
+      info: true,
+      after: ["parts"],
+      at: { place: "room:back:yard", why: "Rosa's yard on the back street" },
+      point: "dom:.wr-opts",
+      say: "Gordo's ballyhoo cost more some days and less on others, and some days none come in at all. Then you rig your own, here at my table: Rigging for my boat. I don't pay you for those, but every good one goes in your tackle box. A bad one goes in my chum bucket.",
+      quip: [
+        "A ballyhoo you rigged yourself swims better. Or you know who to blame.",
+        "Gordo buys them from the same boats I do. Some mornings the boats sleep in.",
+        "Fresh, mijo. Five days in the box and they go soft."
+      ]
+    },
     {
       id: "orders",
       who: "Do\xF1a Rosa",
@@ -22763,8 +22817,8 @@ A cup face: more marlin and dorado.`,
     const holdOver = Math.max(0, (F2.reelHoldT ?? 0) - (C7.holdGrace ?? 1.5)), holdMul = 1 + (C7.holdTire ?? 1.5) * holdOver * holdOver;
     F2.holdMul = holdMul;
     if (F2.reeling) {
-      const rel3 = clamp(T2 / Math.max(drag, 0.05), 0, 1.5);
-      F2.stamina = clamp(F2.stamina - ((C7.tireBase ?? 0.012) + (C7.tireRate ?? 0.14) * rel3 * rel3) * holdMul * dt, 0, 1);
+      const rel3 = clamp(T2 / Math.max(drag, 0.05), 0, 1.5), lowK = gearOf(bite).label === "LOW" ? C7.tireLowK ?? 0.6 : 1;
+      F2.stamina = clamp(F2.stamina - ((C7.tireBase ?? 0.012) + (C7.tireRate ?? 0.14) * rel3 * rel3) * holdMul * lowK * dt, 0, 1);
     } else F2.stamina = clamp(F2.stamina + (C7.anglerRecover ?? 0.06) * dt, 0, 1);
     F2.outRate += ((F2.L - L0) / Math.max(dt, 1e-3) - F2.outRate) * (1 - Math.exp(-dt / (F2.jig || F2.cast ? 0.12 : 0.5)));
     const topK = 1 + (C7.topRisk ?? 2) * Math.pow(clamp((drag - (C7.topFrom ?? 0.75)) / (C7.topSpan ?? 0.3), 0, 1), 2);
@@ -37787,11 +37841,12 @@ A cup face: more marlin and dorado.`,
         else if (marinaSolid(x, y)) v = 0.85;
         if (!v && rough3 > 0.15) {
           const c = (rough3 - 0.15) * 0.45 * Math.exp(-r / (110 + 260 * rough3));
-          if (rnd2() < c) v = 0.06 + 0.16 * rnd2();
+          if (rnd2() < c * (RADAR.dotK > 1 ? 1.4 : 1)) v = 0.06 + 0.16 * rnd2();
         }
         if (v > 0) {
+          const dk = v < 0.3 ? RADAR.dotK ?? 1 : 1;
           g.fillStyle = echoCol(v);
-          g.fillRect(half + sx * (k + 0.5) * px - 1, half + sy * (k + 0.5) * px - 1, 2.4, 2.4);
+          g.fillRect(half + sx * (k + 0.5) * px - 1.2 * dk, half + sy * (k + 0.5) * px - 1.2 * dk, 2.4 * dk, 2.4 * dk);
         }
       }
       for (const q of T2.boats) {
@@ -37813,13 +37868,15 @@ A cup face: more marlin and dorado.`,
           if (e > 1 || rnd2() > 0.5 * F2.k * (1 - 0.6 * e)) continue;
           const rr2 = (F2.r + j) / binM * px;
           if (rr2 <= 0 || rr2 >= half) continue;
+          const dk = RADAR.dotK ?? 1;
           g.fillStyle = echoCol(0.32 + 0.3 * rnd2() * (1 - e));
-          g.fillRect(half + sx * rr2 - 1, half + sy * rr2 - 1, 2.2, 2.2);
+          g.fillRect(half + sx * rr2 - 1.1 * dk, half + sy * rr2 - 1.1 * dk, 2.2 * dk, 2.2 * dk);
         }
       }
     }
   }
   function screen2(g, state, cx, cy, R4, big) {
+    RADAR.dotK = big ? 1 : Math.max(1, Math.min(3, BUF / (2 * R4) * 0.85));
     sweep(state);
     const nm = RANGES_NM[RADAR.ri], a = RADAR.a ?? 0;
     g.save();
@@ -37960,15 +38017,20 @@ A cup face: more marlin and dorado.`,
   var drivable = (boat) => !!(ROOM.corners && !ROOM.corners.portrait && touchUI() && hasSonar(boat) && CFG.world?.plotter !== false);
   var phonePairs = () => !!(ROOM.corners && !ROOM.corners.portrait && touchUI() && CHART.ui);
   var screensOf = (boat) => ["chart", ...hasSonar(boat) ? ["sonar"] : [], ...boat?.radar ? ["radar"] : []];
+  var oneOf = (boat) => {
+    const S5 = screensOf(boat);
+    return S5.includes(CHART.one) ? CHART.one : S5[0];
+  };
+  var oneMode = (boat) => !!CHART.oneOut && screensOf(boat).length > 1;
   function pairsFor(boat) {
     const P6 = screensOf(boat);
     return P6.length < 2 ? [P6] : P6.length === 2 ? [P6] : [["chart", "sonar"], ["sonar", "radar"], ["radar", "chart"]];
   }
-  var pairNow = (boat) => phonePairs() ? pairsFor(boat)[Math.min(CHART.pair ?? 0, pairsFor(boat).length - 1)] : null;
-  var pagesFor = (boat) => phonePairs() ? [...pairsFor(boat).map((q, k) => `pair${k}`), ...drivable(boat) ? ["drive"] : []] : ["chart", ...hasSonar(boat) ? ["sonar"] : [], ...boat?.radar ? ["radar"] : [], ...drivable(boat) ? ["drive"] : []];
+  var pairNow = (boat) => phonePairs() ? oneMode(boat) ? [oneOf(boat)] : pairsFor(boat)[Math.min(CHART.pair ?? 0, pairsFor(boat).length - 1)] : null;
+  var pagesFor = (boat) => phonePairs() ? [...oneMode(boat) ? screensOf(boat).map((k) => `one:${k}`) : pairsFor(boat).map((q, k) => `pair${k}`), ...drivable(boat) ? ["drive"] : []] : ["chart", ...hasSonar(boat) ? ["sonar"] : [], ...boat?.radar ? ["radar"] : [], ...drivable(boat) ? ["drive"] : []];
   function pageNow() {
     const W7 = CFG.world ?? {};
-    if (phonePairs()) return W7.fullMap ? `pair${CHART.pair ?? 0}` : W7.drivePage ? "drive" : null;
+    if (phonePairs()) return W7.fullMap ? CHART.oneOut ? `one:${CHART.one ?? "chart"}` : `pair${CHART.pair ?? 0}` : W7.drivePage ? "drive" : null;
     return W7.fullSonar ? "sonar" : W7.fullRadar || W7.fullMap && CHART.radar ? "radar" : W7.fullMap ? "chart" : W7.drivePage ? "drive" : null;
   }
   function openPair(boat, first) {
@@ -37991,6 +38053,11 @@ A cup face: more marlin and dorado.`,
       W7.fullMap = true;
       return;
     }
+    if (n.startsWith("one:")) {
+      CHART.one = n.slice(4);
+      W7.fullMap = true;
+      return;
+    }
     if (n === "chart") W7.fullMap = true;
     else if (n === "sonar") W7.fullSonar = true;
     else if (CHART.ui && touchUI()) {
@@ -38001,7 +38068,7 @@ A cup face: more marlin and dorado.`,
   function drawPageArrows(g, state, cx, y, close = false) {
     const P6 = pagesFor(state.boat);
     if (P6.length < 2) return;
-    const now3 = pageNow(), bw = 34, bh = 24, name = now3?.startsWith("pair") ? pairNow(state.boat)?.join(" + ") ?? "" : { chart: "chart", sonar: "sonar", radar: "radar", drive: "driving" }[now3] ?? "";
+    const now3 = pageNow(), bw = 34, bh = 24, name = now3?.startsWith("pair") || now3?.startsWith("one:") ? pairNow(state.boat)?.join(" + ") ?? "" : { chart: "chart", sonar: "sonar", radar: "radar", drive: "driving" }[now3] ?? "";
     g.save();
     g.font = type(11);
     const tw = Math.max(44, g.measureText(name).width + 12);
@@ -38500,7 +38567,7 @@ A cup face: more marlin and dorado.`,
     const mid = r.x + r.w / 2, hot = o.drag === 0 ? ON_PAPER.hi : o.drag >= o.breakAt ? ON_PAPER.hot : ON_PAPER.ink;
     if (o.head !== false) chip(g, o.word, mid, r.y + 14, 11, hot, "center", o.on ? ON_PAPER.hi : ON_PAPER.edge);
     if (o.head !== false) chip(g, o.rod, mid, r.y + 31, 8, ON_PAPER.dim);
-    chip(g, o.drag === 0 ? "Free spool" : "free (tap)", r.x + (o.freeBig ? 4 : 8), r.y + r.h - (o.freeBig ? 2 : 5), o.freeBig ? 13 : 9, o.drag === 0 ? ON_PAPER.hi : ON_PAPER.dim, "left");
+    if (!o.noFree) chip(g, o.drag === 0 ? "Free spool" : "free (tap)", r.x + (o.freeBig ? 4 : 8), r.y + r.h - (o.freeBig ? 2 : 5), o.freeBig ? 13 : 9, o.drag === 0 ? ON_PAPER.hi : ON_PAPER.dim, "left");
     g.restore();
   }
   function drawDragSlot(g, x, y0, y1, o) {
@@ -39310,14 +39377,18 @@ A cup face: more marlin and dorado.`,
     g.restore();
     if (!big && S3.phone != null) depthStrip(g, at3, cols);
   }
-  function drawSonar(g, state, at3, W7 = 0, H10 = 0) {
+  function sonarTick(state) {
     if (!state.boat) return;
-    if ((state.fight || state.landing) && CFG.world?.fullSonar) CFG.world.fullSonar = false;
     if (state.t - S3.lastT >= BEAT || S3.lastT < 0 || state.t < S3.lastT) {
       S3.lastT = state.t;
       S3.cols.push(sample(state));
       if (S3.cols.length > COLS_BIG) S3.cols.shift();
     }
+  }
+  function drawSonar(g, state, at3, W7 = 0, H10 = 0) {
+    if (!state.boat) return;
+    if ((state.fight || state.landing) && CFG.world?.fullSonar) CFG.world.fullSonar = false;
+    sonarTick(state);
     if (!hasSonar(state.boat)) {
       if (CFG.world) CFG.world.fullSonar = false;
       return;
@@ -40325,6 +40396,14 @@ A cup face: more marlin and dorado.`,
           return false;
         }
       })();
+      this.panelOne = (() => {
+        try {
+          return JSON.parse(localStorage.getItem("fishon.hud.v1") ?? "{}").panelsOne === true;
+        } catch {
+          return false;
+        }
+      })();
+      this.panelTab2Rect = { x: -200, y: -200, w: 0, h: 0 };
       this.active = /* @__PURE__ */ new Map();
       this.keys = /* @__PURE__ */ new Set();
       this._prev = /* @__PURE__ */ new Set();
@@ -40347,6 +40426,7 @@ A cup face: more marlin and dorado.`,
       ROOM.corners = null;
       this.radarSlotRect = null;
       ROOM.fightPhone = false;
+      this.freeRect = null;
       if (!this._fightLayout && touchUI() && H10 > W7 * 1.2) this._portrait(W7, H10, I);
       const castLay = !!(this._full?.cast && !this._full?.fight);
       if ((!this._fightLayout || castLay) && touchUI() && H10 < 500 && W7 > H10 && Math.max(I.l, I.r) >= 30) this._corners(W7, H10, I);
@@ -40369,6 +40449,9 @@ A cup face: more marlin and dorado.`,
       d.h = Math.max(d.h, this.spinSel() || this._full?.cast ? 156 : 152);
       d.x = CL + 14;
       d.y = CB - d.h - 14;
+      const sep = !!(this._full?.jig || this._full?.jigOn || this._full?.cast) && !this.spinSel();
+      this.freeRect = sep ? { x: d.x, y: CB - 30, w: 104, h: 30 } : null;
+      if (sep) d.y = CB - d.h - 54;
       const r = this.reelRect;
       r.w = Math.max(r.w, 148);
       r.h = Math.max(r.h, 78);
@@ -40384,6 +40467,7 @@ A cup face: more marlin and dorado.`,
       }
       ROOM.fightTextLeft = r.x - I.l;
       ROOM.fightTextRight = rs.x - 12 - I.l;
+      ROOM.fightTimer = { x: rs.x + rs.w, y: rs.y - 24 };
       Object.assign(this.jigOffRect, castLay ? { x: CR - 118, y: this.optRect.y + this.optRect.h + 8, w: 118, h: 26 } : { x: rs.x + rs.w - 118, y: 66, w: 118, h: 26 });
       {
         const cr = Math.max(70, Math.min(100, (H10 - 150) / 2));
@@ -40513,14 +40597,20 @@ A cup face: more marlin and dorado.`,
       Object.assign(this.chartRect, { x: CL, y: cy, w: cw, h: chh });
       const hasSo = this.sonarRect.h > 0 || !this.panelHidden && hasSonar(this._full?.boat);
       if (hasSo && !this.panelHidden) Object.assign(this.sonarRect, { x: CL + cw + 12, y: cy, w: cw, h: chh });
-      const pr = pairsFor(this._full?.boat)[Math.min(CHART.pair ?? 0, pairsFor(this._full?.boat).length - 1)] ?? ["chart", "sonar"];
-      this._cornerPair = pr.join();
+      const pr = this._prNow(this._full?.boat);
+      this._cornerPair = pr.join() + (CHART.oneOut ? "#1" : "");
       const slotOf = (k) => {
         const j = pr.indexOf(k);
         return j < 0 ? null : { x: CL + j * (cw + 12), y: cy, w: cw, h: chh };
       };
       let radarSlot = null;
-      if (hasSo && !this.panelHidden && pr.length === 2) {
+      if (!this.panelHidden && pr.length === 1 && screensOf(this._full?.boat).length > 1) {
+        const sc = slotOf("chart"), ss = slotOf("sonar");
+        radarSlot = slotOf("radar");
+        if (sc) Object.assign(this.chartRect, sc);
+        if (ss) Object.assign(this.sonarRect, ss);
+        else Object.assign(this.sonarRect, { x: CL + cw + 12, y: cy, w: cw, h: 0 });
+      } else if (hasSo && !this.panelHidden && pr.length === 2) {
         const sc = slotOf("chart"), ss = slotOf("sonar");
         radarSlot = slotOf("radar");
         Object.assign(this.chartRect, sc ?? radarSlot);
@@ -40528,7 +40618,9 @@ A cup face: more marlin and dorado.`,
         else Object.assign(this.sonarRect, { x: CL + cw + 12, y: cy, w: cw, h: 0 });
       }
       this.radarSlotRect = radarSlot ?? { x: -999, y: -999, w: 0, h: 0 };
-      Object.assign(this.panelTabRect, this.panelHidden ? { x: CL, y: cy, w: 18, h: 38 } : { x: CL + 2 * cw + 12 + 6, y: cy, w: 18, h: 38 });
+      const one = !this.panelHidden && pr.length === 1, more2 = one && this._maxOut(this._full?.boat) > 1;
+      Object.assign(this.panelTabRect, this.panelHidden ? { x: CL, y: cy, w: 18, h: 38 } : one ? { x: CL + cw + 6, y: cy, w: 18, h: 38 } : { x: CL + 2 * cw + 12 + 6, y: cy, w: 18, h: 38 });
+      Object.assign(this.panelTab2Rect, more2 ? { x: CL + cw + 6 + 22, y: cy, w: 18, h: 38 } : { x: -200, y: -200, w: 0, h: 0 });
       const tw = 40, ty = Math.max(isl.bot, H10 - 10 - 150);
       const oldT = { ...this.throttleRect };
       Object.assign(this.throttleRect, { x: CL + 2, y: ty, w: tw, h: CB - ty });
@@ -40567,14 +40659,36 @@ A cup face: more marlin and dorado.`,
         Object.assign(this.chartRect, { x: x0, y: CT + 6, w: gw2, h: dh });
         Object.assign(this.sonarRect, { x: x0 + gw2 + 14, y: CT + 6, w: gw2, h: dh });
         Object.assign(this.panelTabRect, { x: -200, y: -200, w: 0, h: 0 });
+        Object.assign(this.panelTab2Rect, { x: -200, y: -200, w: 0, h: 0 });
         D2 = { x: x0 - I.l, y: CT + 6 - I.t, w: x1 - x0, h: dh };
       }
       const ban = drive ? { x: this.chartRect.x - I.l, y: CT + 6 + this.chartRect.h + 10 - I.t } : { x: Math.max(CL, I.l - 8) - I.l, y: cy + chh + 8 - I.t };
       const RS = !drive && radarSlot ? { x: radarSlot.x - I.l, y: radarSlot.y - I.t, w: radarSlot.w, h: radarSlot.h } : null;
       if (drive) this.radarSlotRect = { x: -999, y: -999, w: 0, h: 0 };
-      ROOM.corners = { banner: ban, drive: D2, radarSlot: RS, noChart: !drive && !!radarSlot && !pr.includes("chart"), capTop: 0, readout: { x: CR - readW - I.l, y: CT - I.t }, lever: oldT };
+      ROOM.corners = { banner: ban, drive: D2, radarSlot: RS, noChart: !drive && !pr.includes("chart"), capTop: 0, readout: { x: CR - readW - I.l, y: CT - I.t }, lever: oldT };
       ROOM.chart = { x: this.chartRect.x - I.l, y: this.chartRect.y - I.t, w: this.chartRect.w, h: this.chartRect.h };
       Object.assign(ROOM, { tallyX: CR - I.l, tallyY: this.rudderRect.y - 10 - I.t });
+    }
+    /** How many small screens may be out at once on a phone on its side (his note, 6 Dec evening: two on the 20 ft console, the 35, the 42
+     *  and the 50; the skiff one at a time). */
+    _maxOut(boat) {
+      return boatOf(boat)?.id === "skiff" ? 1 : 2;
+    }
+    /** The small screens out now: one (CHART.one) or the pair he last opened; CHART.oneOut for the big case's arrows (render/pages.js). */
+    _prNow(boat) {
+      const S5 = screensOf(boat), one = !this.panelHidden && S5.length > 1 && (this.panelOne || this._maxOut(boat) < 2);
+      CHART.oneOut = one;
+      if (one) {
+        CHART.one = oneOf(boat);
+        return [CHART.one];
+      }
+      return pairsFor(boat)[Math.min(CHART.pair ?? 0, pairsFor(boat).length - 1)] ?? ["chart", "sonar"];
+    }
+    _savePanels() {
+      try {
+        localStorage.setItem("fishon.hud.v1", JSON.stringify({ panelsHidden: this.panelHidden, panelsOne: this.panelOne }));
+      } catch {
+      }
     }
     _moveBoxes(dx, dy) {
       if (!dx && !dy) return;
@@ -40713,8 +40827,17 @@ A cup face: more marlin and dorado.`,
         this.menuOpen = false;
         if (this._W) this.layout(this._W, this._H);
       } else if (ROOM.corners && this._W && !!state.boat?.radar !== !!this._cornerRadar) this.layout(this._W, this._H);
-      else if (ROOM.corners && this._W && !ROOM.corners.portrait && (pairsFor(state.boat)[Math.min(CHART.pair ?? 0, pairsFor(state.boat).length - 1)] ?? []).join() !== this._cornerPair && this._cornerPair != null) this.layout(this._W, this._H);
+      else if (ROOM.corners && this._W && !ROOM.corners.portrait && this._prNow(state.boat).join() + (CHART.oneOut ? "#1" : "") !== this._cornerPair && this._cornerPair != null) this.layout(this._W, this._H);
       else if (ROOM.corners && this._W && !ROOM.corners.portrait && !!(CFG.world.drivePage && hasSonar(state.boat) && !this.panelHidden) !== !!this._cornerDrive) this.layout(this._W, this._H);
+      {
+        const M4 = this._mag, ln = M4?.want != null ? state.spread?.lines?.[state.bite?.selected ?? 0] : null;
+        if (ln) {
+          const N2 = CFG.fight.dragSteps ?? 40, was = ln.drag ?? 1;
+          M4.acc = (M4.acc ?? was) + Math.sign(M4.want - (M4.acc ?? was)) * Math.min(Math.abs(M4.want - (M4.acc ?? was)), (CFG.view.dragHiRate ?? 0.35) * dt);
+          ln.drag = Math.round(M4.acc * N2) / N2;
+          if (ln.drag !== was) tick();
+        }
+      }
       if ((!state.fight || this.menuOpen) && this._lockOff) this._lockOff();
       const Ld = state.landing;
       if (Ld || state.fight?.wire) {
@@ -40903,6 +41026,22 @@ A cup face: more marlin and dorado.`,
           g.lineTo(cx - d2 * 3, cy + 6);
           g.closePath();
           g.fill();
+          if (this.panelTab2Rect.w > 0) {
+            const q = this.panelTab2Rect, qx = q.x + q.w / 2, qy = q.y + q.h / 2;
+            roundRect(g, q.x, q.y, q.w, q.h, 5);
+            g.fillStyle = paperFill(g);
+            g.fill();
+            g.strokeStyle = ON_PAPER.edge;
+            g.lineWidth = 1;
+            g.stroke();
+            g.fillStyle = ON_PAPER.ink;
+            g.beginPath();
+            g.moveTo(qx + 4, qy);
+            g.lineTo(qx - 3, qy - 6);
+            g.lineTo(qx - 3, qy + 6);
+            g.closePath();
+            g.fill();
+          }
         }
       }
       if (!fight) {
@@ -40976,6 +41115,7 @@ A cup face: more marlin and dorado.`,
         else drawReel(g2, d, {
           head,
           freeBig: !head,
+          noFree: !!this.freeRect,
           drag,
           strike: strike2,
           breakAt: breakAt2,
@@ -40988,6 +41128,23 @@ A cup face: more marlin and dorado.`,
           rod: (this._full?.jig ?? this._full?.jigOn)?.line === sel ? "jigging rod" : SPREAD[sel].id.replace(/([A-Z])/g, " $1").toLowerCase()
         });
       });
+      if (this.freeRect) {
+        const r = this.freeRect, fr = drag === 0;
+        roundRect(g, r.x, r.y, r.w, r.h, 8);
+        g.fillStyle = paperFill(g);
+        g.globalAlpha = CFG.view.dragAlpha ?? 0.8;
+        g.fill();
+        g.globalAlpha = 1;
+        g.strokeStyle = fr ? ON_PAPER.hi : ON_PAPER.edge;
+        g.lineWidth = fr ? 2 : 1;
+        g.stroke();
+        g.textAlign = "center";
+        g.font = type(12);
+        g.letterSpacing = "0px";
+        g.fillStyle = fr ? ON_PAPER.hi : ON_PAPER.ink;
+        g.fillText("Free spool", r.x + r.w / 2, r.y + 20);
+        g.textAlign = "left";
+      }
       if (this._mag && this.dragMag()) this._drawMag(g, { drag, strike: strike2, breakAt: breakAt2, N: N2, on: on2, sel, notch });
       if (!fight && this._tmag && this.dragMag()) this._drawTmag(g, this._state?.throttle ?? 0);
       if (fight && this._full?.cast && !this._full.fight) drawCastPad(g, this.rodSlider, this._full.cast, bite, this._full.t ?? 0);
@@ -41075,21 +41232,21 @@ A cup face: more marlin and dorado.`,
         g.letterSpacing = "0px";
         g.textAlign = "left";
         g.restore();
-        if ((this._full?.jig && this.onJig || this._full?.cast && this.onCast) && !this._full.fight) {
-          const r = this.jigOffRect;
-          roundRect(g, r.x, r.y, r.w, r.h, 8);
-          g.fillStyle = paperFill(g);
-          g.fill();
-          g.strokeStyle = ON_PAPER.edge;
-          g.lineWidth = 1;
-          g.stroke();
-          g.textAlign = "center";
-          g.font = type(10);
-          g.letterSpacing = "0px";
-          g.fillStyle = ON_PAPER.ink;
-          g.fillText(`Rod away${keyHint(this._full?.cast ? "cast" : "jig")}`, r.x + r.w / 2, r.y + 17);
-          g.textAlign = "left";
-        }
+      }
+      if ((this._full?.jig && this.onJig || this._full?.cast && this.onCast) && !this._full.fight) {
+        const r = this.jigOffRect;
+        roundRect(g, r.x, r.y, r.w, r.h, 8);
+        g.fillStyle = paperFill(g);
+        g.fill();
+        g.strokeStyle = ON_PAPER.edge;
+        g.lineWidth = 1;
+        g.stroke();
+        g.textAlign = "center";
+        g.font = type(10);
+        g.letterSpacing = "0px";
+        g.fillStyle = ON_PAPER.ink;
+        g.fillText(`Rod away${keyHint(this._full?.cast ? "cast" : "jig")}`, r.x + r.w / 2, r.y + 17);
+        g.textAlign = "left";
       }
       if (!fight || this._full?.cast && !this._full.fight) {
         const paper = (r, label, on3) => {
@@ -41441,9 +41598,13 @@ A cup face: more marlin and dorado.`,
           const ln = this._full?.spread?.lines?.[this._bite?.selected ?? 0], N2 = CFG.fight.dragSteps ?? 40, M4 = this._mag;
           if (!ln || !M4) return;
           const lo = this.spinSel() ? 1 / N2 : 0, d = M4.y0 - p.y, v = _Controls.strikeStop(M4, clamp(M4.d0 + (d > 0 ? d * (1 - M4.d0) / M4.up : d * (M4.d0 - lo) / M4.down), lo, 1), p.y);
+          if (Math.abs(p.y - M4.y0) > 4) M4.moved = true;
+          if (M4.hi) {
+            M4.want = Math.round(v * N2) / N2;
+            return;
+          }
           const was = ln.drag;
           ln.drag = Math.round(v * N2) / N2;
-          if (Math.abs(p.y - M4.y0) > 4) M4.moved = true;
           if (ln.drag !== was && M4.atY == null) {
             if (ln.drag === 0) knock();
             else tick();
@@ -41531,12 +41692,22 @@ A cup face: more marlin and dorado.`,
               continue;
             }
           }
+          if ((!fighting2 || this._full?.cast) && this.panelTab2Rect.w > 0 && near(p, this.panelTab2Rect, 2)) {
+            this.panelOne = false;
+            this._savePanels();
+            this.layout(this._W, this._H);
+            continue;
+          }
           if ((!fighting2 || this._full?.cast) && near(p, this.panelTabRect, 4)) {
-            this.panelHidden = !this.panelHidden;
-            try {
-              localStorage.setItem("fishon.hud.v1", JSON.stringify({ panelsHidden: this.panelHidden }));
-            } catch {
-            }
+            if (ROOM.corners && !ROOM.corners.portrait) {
+              const nS = screensOf(this._full?.boat).length;
+              if (this.panelHidden) {
+                this.panelHidden = false;
+                this.panelOne = nS > 1;
+              } else if (CHART.oneOut || nS <= 1) this.panelHidden = true;
+              else this.panelOne = true;
+            } else this.panelHidden = !this.panelHidden;
+            this._savePanels();
             this.layout(this._W, this._H);
             continue;
           }
@@ -41572,14 +41743,21 @@ A cup face: more marlin and dorado.`,
             this.active.set(id, "rudder");
             this._wheel = null;
             set("rudder", p);
+          } else if (this.freeRect && near(p, this.freeRect, 6)) {
+            const ln = this._full?.spread?.lines?.[this._bite?.selected ?? 0];
+            if (ln && !this._full?.fight) {
+              ln.drag = 0;
+              knock();
+            }
           } else if (near(p, this.dragRect, 10) && this.dragMag()) {
             const ln = this._full?.spread?.lines?.[this._bite?.selected ?? 0];
-            if (ln && !this.spinSel() && onFree(this.dragRect, p, true) && !this._full?.fight) {
+            if (ln && !this.spinSel() && !this.freeRect && onFree(this.dragRect, p, true) && !this._full?.fight) {
               ln.drag = 0;
               knock();
             } else if (ln) {
+              const hi = (ln.drag ?? 1) >= (CFG.fight.strikeDrag ?? 0.5) - 1e-6;
               this.active.set(id, "mag");
-              this._mag = { x0: p.x, y0: p.y, d0: ln.drag ?? 1, moved: false, ...this._reach(p.y, ln.drag ?? 1, this.spinSel() ? 1 / (CFG.fight.dragSteps ?? 40) : 0, 1, CFG.view.dragMagSpan ?? 260) };
+              this._mag = { x0: p.x, y0: p.y, d0: ln.drag ?? 1, moved: false, hi, ...this._reach(p.y, ln.drag ?? 1, this.spinSel() ? 1 / (CFG.fight.dragSteps ?? 40) : 0, 1, hi ? CFG.view.dragMagSpanHi ?? 520 : CFG.view.dragMagSpan ?? 260) };
             }
           } else if (near(p, this.dragRect, 10) && this.spinSel()) {
             this.active.set(id, "knob");
@@ -42653,7 +42831,14 @@ A cup face: more marlin and dorado.`,
     g.fillText(title, tx0, ty0);
     g.fillStyle = PALETTE.dim;
     g.font = type(11);
-    g.fillText(`${Math.floor(secs / 60)}:${String(Math.floor(secs % 60)).padStart(2, "0")}`, tx0 + tw0 + 10, ty0);
+    const clock2 = `${Math.floor(secs / 60)}:${String(Math.floor(secs % 60)).padStart(2, "0")}`, TR = P6 && state.fight && ROOM.fightTimer;
+    if (TR) {
+      g.font = type(15);
+      g.fillStyle = PALETTE.ink;
+      g.textAlign = "right";
+      g.fillText(clock2, TR.x - (I.l || 0), TR.y - (I.t || 0));
+      g.textAlign = "left";
+    } else g.fillText(clock2, tx0 + tw0 + 10, ty0);
     g.letterSpacing = "0px";
     HUD.fighthead = { x: tx0, y: ty0 - 14, w: P6 ? tw0 + 10 + secsW : gw2, h: 20 };
     HUD.tension = { x: gx, y: gy - 4, w: gw2, h: gh2 + 26 };
@@ -42788,11 +42973,11 @@ A cup face: more marlin and dorado.`,
       g.font = type(12 + Math.min(8, idle * 2));
       g.textAlign = "center";
       g.letterSpacing = "0px";
-      g.fillText("Work the rod!", gx + gw2 / 2, P6 ? gy + gh2 + 98 : gy + gh2 + 42);
+      g.fillText("Work the rod!", gx + gw2 / 2, P6 ? gy + gh2 + (CFG.view.fightPhoneRodY ?? 58) + 26 : gy + gh2 + 42);
       g.letterSpacing = "0px";
     }
-    const ly = P6 ? 42 - (I.t || 0) : gy + gh2 + 48;
-    const lx = P6 ? (CFG.view.fightPhoneCornerX ?? 12) - (I.l || 0) : pad;
+    const ly = P6 ? (CFG.view.fightPhoneSpoolY ?? 50) - (I.t || 0) : gy + gh2 + 48;
+    const lx = P6 ? (CFG.view.fightPhoneCornerX ?? 30) - (I.l || 0) : pad;
     HUD.lineout = { x: lx, y: ly - 36, w: 190, h: 54 };
     HUD.rod = P6 ? { x: SW / 2 - (I.l || 0) - 30, y: gy + gh2 + 30, w: 60, h: 46 } : { x: lx + 244, y: ly - 54, w: 200, h: 70 };
     HUD.captain = { x: lx, y: ly + 34, w: 240, h: 14 };
@@ -42812,7 +42997,7 @@ A cup face: more marlin and dorado.`,
     }
     {
       const f = F2.depthNow != null ? { depth: F2.depthNow } : state.fish?.find((x) => x.id === F2.fishId);
-      if (f) {
+      if (f && !(P6 && F2.jig && !state.fight)) {
         const air = !!f.jump || f.depth < 0, z = Math.max(0, f.depth ?? 0);
         const dt = state.t - depthTrack.t;
         if (dt > 0 && dt < 0.5) depthTrack.rate += ((z - depthTrack.z) / dt - depthTrack.rate) * (1 - Math.exp(-dt / 0.6));
@@ -42823,7 +43008,7 @@ A cup face: more marlin and dorado.`,
         const yOf = (m) => gTop + gH * Math.sqrt(Math.min(m, maxM) / maxM);
         g.textAlign = "left";
         g.letterSpacing = "0px";
-        if (F2.jig) {
+        if (F2.jig && !P6) {
           g.fillStyle = PALETTE.ink;
           g.font = type(22);
           g.fillText(`${z < 10 ? z.toFixed(1) : Math.round(z)} m`, gxD + 64, dy - 4);
@@ -42831,7 +43016,7 @@ A cup face: more marlin and dorado.`,
           g.font = type(10);
           g.fillText(z < 1 ? "the jig \xB7 at the top" : F2.onBottom ? "the jig \xB7 on the bottom" : "the jig", gxD + 64, dy + 12);
         }
-        if (F2.jig) {
+        if (F2.jig && !P6) {
           const st = F2.style ?? (F2.reeling ? "retrieve" : F2.lifting ? "jig" : "still"), word = { speed: "fast jigging", jig: "steady jigging", slowPitch: "slow pitch", retrieve: "just winding", still: "held still", drop: "falling", bottom: "lying on the bottom" }[st] ?? "held still";
           const working = st === "speed" || st === "jig" || st === "slowPitch";
           g.fillStyle = working ? PALETTE.amber : PALETTE.dim;
@@ -42901,7 +43086,7 @@ A cup face: more marlin and dorado.`,
         g.fillText(`${maxM} m`, gxD + 16, gTop + gH);
       }
     }
-    const rl = P6 ? 30 : 54, rx = P6 ? Math.round(SW / 2 - (I.l || 0) - rl / 2) : lx + 250, ry = P6 ? gy + gh2 + 72 : ly + 6, a = -(0.12 + 1.25 * F2.rod);
+    const rl = P6 ? 30 : 54, rx = P6 ? Math.round(SW / 2 - (I.l || 0) - rl / 2) : lx + 250, ry = P6 ? gy + gh2 + (CFG.view.fightPhoneRodY ?? 58) : ly + 6, a = -(0.12 + 1.25 * F2.rod);
     const stickCol = F2.pressK > 1.15 ? "#E05A3A" : F2.pressK < 0.85 ? "#4FA8B4" : PALETTE.amber;
     const tx = H10 < 500 ? Math.max(rx + rl + 14, W7 / 2 + 56) : rx + rl + 14;
     g.strokeStyle = PALETTE.panelEdge;
@@ -42939,7 +43124,7 @@ A cup face: more marlin and dorado.`,
     g.font = type(9);
     g.textAlign = "left";
     g.letterSpacing = "0px";
-    if (!state.fight) g.fillText(F2.captain ?? (F2.jig ? driftWords(state, state.jigOn?.rock) : null) ?? (F2.under?.near ? F2.under.clear ? "Swinging the stern round onto her" : "She is under the boat" : F2.phase === "charge" ? b.goingAhead ? `Going ahead \xB7 she is coming at us` : "She is coming at us" : b.backing ? `Backing down \xB7 ${Math.abs(b.spd).toFixed(1)} kn astern` : b.chasing ? `Chasing her round \xB7 ${Math.abs(b.spd).toFixed(1)} kn ahead` : Math.abs(b.spd) > 0.5 ? "Skip is stopping her" : "Stopped on her"), lx, ly + 44);
+    if (!state.fight && !(P6 && F2.jig)) g.fillText(F2.captain ?? (F2.jig ? driftWords(state, state.jigOn?.rock) : null) ?? (F2.under?.near ? F2.under.clear ? "Swinging the stern round onto her" : "She is under the boat" : F2.phase === "charge" ? b.goingAhead ? `Going ahead \xB7 she is coming at us` : "She is coming at us" : b.backing ? `Backing down \xB7 ${Math.abs(b.spd).toFixed(1)} kn astern` : b.chasing ? `Chasing her round \xB7 ${Math.abs(b.spd).toFixed(1)} kn ahead` : Math.abs(b.spd) > 0.5 ? "Skip is stopping her" : "Stopped on her"), lx, ly + 44);
     g.letterSpacing = "0px";
     if (C7.showHer) {
       const f = state.fish?.find((x) => x.id === F2.fishId);
@@ -43262,6 +43447,14 @@ A cup face: more marlin and dorado.`,
           return;
         }
         ({ x, y, w, h } = chartR);
+      } else if (PR && PR.length === 1 && PR[0] !== "chart") {
+        if (PR[0] === "radar") {
+          drawRadarScreen(g, state, x, y, w, h);
+          plotterStrips(g, state, x, y, w, h, 1, null, true, V);
+        } else if (!CFG.view.skip?.includes?.("sonarGlass")) drawSonarGlass(g, state, { x, y, w, h });
+        V.frame = { x: -1e4, y: -1e4, w: 0, h: 0, s: 1, ox: 0, oy: 0 };
+        g.restore();
+        return;
       }
       s0 = Math.max(w / CHART_W, h / CHART_H);
     } else {
@@ -43733,6 +43926,9 @@ A cup face: more marlin and dorado.`,
   var NAV = { z: 6, cx: null, cy: null, cursor: null, get town() {
     return CHART.town;
   } };
+  var MINI = { z: 1, cx: null, cy: null, cursor: null, get town() {
+    return CHART.town;
+  } };
   function drawChart(g, state, x, y, w) {
     const h = Math.round(w * gh / gw), b = state.boat;
     const img = chartImage();
@@ -43762,6 +43958,12 @@ A cup face: more marlin and dorado.`,
         return;
       }
     } else CFG.world.radar = false;
+    if ((CHART.z ?? 1) > 1.05 && CFG.world?.plotter !== false) {
+      MINI.z = CHART.z;
+      drawFullMap(g, state, 0, 0, 0, { into: { x, y, w, h }, view: MINI });
+      g.restore();
+      return;
+    }
     const sx = w / CHART_W, sy = h / CHART_H;
     {
       const T2 = g.getTransform(), dpr = Math.hypot(T2.a, T2.b) || 1, key = `${w}x${h}@${dpr.toFixed(3)}`;
@@ -55895,7 +56097,7 @@ ${POINT_CSS}`;
         say10(`${L2.name}: on your plotter at sea from now on`);
       } }] : [];
       const n = wallet?.count(L2.id) ?? 0, price = priceOf(L2), ok2 = !wallet || wallet.canBuy(L2), half = Math.floor(price / (L2.pack ?? 1) / 2), noBuy = wallet?.whyNotBuy?.(L2);
-      const cantLabel = noBuy ? /full/.test(noBuy) ? "LIVEWELL FULL" : "NEEDS A LIVEWELL" : "NOT ENOUGH CASH";
+      const cantLabel = noBuy ? /came in/.test(noBuy) ? "SOLD OUT TODAY" : /full/.test(noBuy) ? "LIVEWELL FULL" : "NEEDS A LIVEWELL" : "NOT ENOUGH CASH";
       const T2 = st.target && partFor(st.target.slot, L2) === st.target.part ? st.target : null;
       const bx = inX + 14, maxX = inX + inW - 12;
       const lk = st.mode === "shop" ? locked?.(L2.id) : null;
@@ -62116,8 +62318,8 @@ ${POINT_CSS}`;
   var LIMBER = [0.62, 0.9];
   var TENSE = [0.6, 0.86];
   var SNAP = 15;
-  function riggingGame({ pay, say: say10, rand = Math.random }) {
-    const S5 = shell({ pay, say: say10, quit: "Done rigging", quitLine: (S6) => S6.count ? `${S6.count} ballyhoo rigged. The boats will take them in the morning. Here, $${S6.earned}.` : "Not one? The ballyhoo go back on ice." });
+  function riggingGame({ pay, say: say10, rand = Math.random, keep: keep5 = null }) {
+    const S5 = shell({ pay, say: say10, quit: "Done rigging", quitLine: (S6) => keep5 ? S6.count ? `${S6.count} rigged for your own boat, in your tackle box. Use them before they go soft.` : "Not one? The ballyhoo go back on ice." : S6.count ? `${S6.count} ballyhoo rigged. The boats will take them in the morning. Here, $${S6.earned}.` : "Not one? The ballyhoo go back on ice." });
     const { g, cv } = S5;
     const pickOf = (r) => SIZES[Math.floor(r * 3)];
     const tray = () => {
@@ -62147,7 +62349,7 @@ ${POINT_CSS}`;
       getSfx()?.play.clipPop?.();
     };
     const paintStats = () => {
-      S5.stats.innerHTML = `<span>rigged <b>${S5.count}</b></span><span>earned <b>$${S5.earned}</b></span>${last ? `<span>last one <b>${money7(last)}</b></span>` : ""}<span>${RIG_STEPS.map((k) => k === B2.step ? `<b>${RIG_WORDS[k]}</b>` : RIG_WORDS[k]).join(" \xB7 ")}</span>`;
+      S5.stats.innerHTML = `<span>rigged <b>${S5.count}</b></span>${keep5 ? "<span><b>for your own boat</b></span>" : `<span>earned <b>$${S5.earned}</b></span>`}${last ? `<span>last one <b>${money7(last)}</b></span>` : ""}<span>${RIG_STEPS.map((k) => k === B2.step ? `<b>${RIG_WORDS[k]}</b>` : RIG_WORDS[k]).join(" \xB7 ")}</span>`;
     };
     function finish3() {
       const q = B2.q, wr = B2.wraps.length ? B2.wraps.reduce((a, b) => a + b, 0) / WRAPS.length : 0;
@@ -62160,11 +62362,21 @@ ${POINT_CSS}`;
       const worst2 = Object.keys(W8).sort((a, b) => W8[b] * (1 - parts[b]) - W8[a] * (1 - parts[a]))[0];
       const hs = B2.hook.s, id = idealS();
       const why = B2.bait.fault ? `${FAULTS[B2.bait.fault][0].toUpperCase() + FAULTS[B2.bait.fault].slice(1)}: it washes out in ten minutes. Look at them on the ice before you pick.` : B2.cut ? "The wire bit into the head. It will tear off at the first wave." : Q > 0.85 ? ["That one swims like it is alive. Next.", "Bueno. The captains will fight over it.", "Straight and tight. Next."][Math.floor(rand() * 3)] : worst2 === "size" ? hs > id ? `A ${B2.hook.n} is too long for a ${B2.bait.n} one: the point comes out too far back and it swims stiff.` : `A ${B2.hook.n} is too short for a ${B2.bait.n} one: the point sits in the head and it tears out.` : worst2 === "wire" ? "The wraps are loose. Pull them tight, but not so tight they cut." : worst2 === "limber" ? B2.soft > 1 ? "You broke its back. It flops like a rag." : "It is stiff as a stick. Work it softer before the hook." : worst2 === "belly" ? B2.wrongWay ? "Head to tail when you squeeze, mijo, not the other way." : "Its belly is still full. It will bloat and spin." : worst2 === "bill" ? B2.snapX >= 17 ? "You snapped it inside the wraps." : "The bill is left too long. Snap it just ahead of the wire." : worst2 === "pin" ? "The pin went in crooked. Straight up through both jaws." : "The hook went in crooked. Gill to belly, one straight push.";
+      B2.off = performance.now() / 1e3;
+      B2.spins = Q < 0.55 || !!B2.bait.fault;
+      if (keep5) {
+        const ok2 = !B2.bait.fault && !B2.cut && Q >= 0.35;
+        if (ok2) {
+          keep5({ small: "ballyhooSmall", medium: "ballyhoo", horse: "ballyhooHorse" }[B2.bait.n]);
+          S5.count++;
+        }
+        last = null;
+        say10(`${why} ${ok2 ? `Into your box: a ${B2.bait.n} one.` : "That one goes in the chum bucket, not your box."}`);
+        return;
+      }
       last = v;
       S5.count++;
       S5.give(v);
-      B2.off = performance.now() / 1e3;
-      B2.spins = Q < 0.55 || !!B2.bait.fault;
       say10(`${why} ${money7(v)}.`);
     }
     cv.addEventListener("pointerdown", (e) => {
@@ -63275,6 +63487,7 @@ ${POINT_CSS}`;
     roomCss();
     css7();
     const { town, save: save2, rand, toast, day } = ctx;
+    setBaitDay(town.dayNo);
     const root = el17("div", "wr bs"), bg = el17("img", "wr-bg"), main = el17("div", "wr-main"), side2 = el17("div", "wr-side"), guy = el17("div", "wr-guy"), face = el17("img"), bubble = el17("div", "wr-bubble");
     bg.src = back_street_default;
     bg.alt = "";
@@ -63342,6 +63555,10 @@ ${POINT_CSS}`;
     const S5 = Object.fromEntries(SPOTS2.map((s) => [s.k, s]));
     const fillet = game(S5.yard, "Filleting", "work", () => filletGame({ pay, say: say10, rand, purse: () => town.purse ?? 0 }));
     const rig = game(S5.yard, "Rigging ballyhoo", "work-rig", () => riggingGame({ pay, say: say10, rand }));
+    const rigMine = game(S5.yard, "Rigging ballyhoo for my boat", "work-rig-mine", () => riggingGame({ pay, say: say10, rand, keep: (id) => {
+      giveTown(town, id, 1);
+      save2();
+    } }));
     const bait = game(S5.slip, "Catching live bait", "work-bait", () => baitGame({ pay, say: say10, rand }));
     const hull2 = game(S5.slip, "Cleaning a hull", "work-hull", () => hullGame({ pay, say: say10, rand }));
     function plaza() {
@@ -63377,7 +63594,7 @@ ${POINT_CSS}`;
     function open5(k) {
       if (k === "yard") return choices(
         S5.yard,
-        [["Filleting", "$1 to $4 a fish", fillet], ["Rigging ballyhoo", "up to $3 a bait, for the morning boats", rig]],
+        [["Filleting", "$1 to $4 a fish", fillet], ["Rigging ballyhoo", "up to $3 a bait, for the morning boats", rig], ["Rigging for my boat", `no pay: the good ones go in your box${["ballyhooSmall", "ballyhoo", "ballyhooHorse"].some((id) => baitToday(id).out) ? " \xB7 Gordo is out of some today" : ""}`, rigMine]],
         pick3(["My back door, my table, my knives. Wash your hands first.", "The fish for the knife, the ballyhoo on the ice. Which one?", "Hands are hands, mijo. Knife or wire?"])
       );
       if (k === "slip") return choices(
@@ -70927,6 +71144,7 @@ void main() {
       const covered = !!state.day && (CFG.world.fullMap && CHART.side > 0 || CFG.world.fullSonar && !!sonarUnit());
       if (state.boxOpen) {
         sounds(state, fdt);
+        sonarTick(state);
         perf.end({ boxed: 1, tourney: state.tourney ? state.tourney.phase : 0 });
         return;
       }
