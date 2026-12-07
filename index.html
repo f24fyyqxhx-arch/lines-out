@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("fffce76") : "dev";
+  var BUILD = true ? String("2e959d7") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -628,6 +628,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       // bridge chair. Toggle with v. Trying it; the default is still astern.
       lookAft: false,
       boatYAftTrolling: 0.8,
+      phoneAftDown: 0.06,
+      // (a phone, the look-aft view trolling: the boat this much lower, more of the spread above it — his note 7 Dec)
       boatYAftRunning: 0.74,
       // Looking aft is for fishing, so it sits closer in: the spread and the
       // lures read in detail. The astern view stays at pxPerM, wider, for
@@ -20862,114 +20864,115 @@ A cup face: more marlin and dorado.`,
 
   // src/data/rock-identity.js
   var ROCK_IDENTITY = {
-    1: { kinds: { bonito: 2.6, broomtail: 2.8, cabrilla: 0.17 }, size: { bonito: 1.22 }, bait: 0.71 },
-    2: { kinds: { amberjack: 2.8, cabrilla: 3, seriola: 0.11, bonito: 0.38 }, bait: 0.19 },
-    3: { kinds: { skipjack: 2.1, seriola: 0.25, wahoo: 0.17, amberjack: 0.15 }, bait: 0.78 },
-    4: { kinds: { silk: 2.7, wahoo: 0.39, almaco: 0.11, broomtail: 0.19 }, size: { silk: 1.18 }, bait: 0.07 },
-    5: { kinds: { antenita: 2.9, broomtail: 2.9, wahoo: 0.27, cabrilla: 0.39 }, bait: 0.17 },
-    6: { kinds: { sierra: 2.1, cubera: 2.9, antenita: 0.12, almaco: 0.27 }, bait: 0.04 },
-    7: { kinds: { bonito: 2.6, almaco: 0.36, cabrilla: 0.11 }, size: { bonito: 1.12 }, bait: 0.19 },
-    8: { kinds: { seriola: 2.8, broomtail: 0.38 }, bait: 0.24 },
-    9: { kinds: { sierra: 2.6, broomtail: 2.4, amberjack: 0.32, cabrillaRoja: 0.13 }, size: { sierra: 1.24 }, bait: 0 },
-    10: { kinds: { corvina: 2.3, mangrove: 0.38 }, bait: 0.53 },
-    11: { kinds: { mangrove: 2.4, sierra: 2.3, cubera: 0.2 }, bait: 0 },
-    12: { kinds: { jack: 2.2, sierra: 0.13, wahoo: 0.28, bonito: 0.19 }, bait: 0.14 },
-    13: { kinds: { cabrillaRoja: 2.4, amberjack: 2.8, wahoo: 0.34, skipjack: 0.4, almaco: 0.23 }, bait: 0.55 },
-    14: { kinds: { bonito: 2, cubera: 0.3, skipjack: 0.17 }, bait: 0.03 },
-    15: { kinds: { amberjack: 2, bonito: 2.9, jack: 0.15 }, size: { amberjack: 1.13 }, bait: 0.87 },
-    16: { kinds: { cubera: 2.6, cabrillaRoja: 0.26, bonito: 0.14 }, bait: 0.26 },
-    17: { kinds: { cubera: 3, jack: 0.36 }, bait: 0.52 },
-    18: { kinds: { seriola: 2.5, wahoo: 2.4, broomtail: 0.12, sierra: 0.16 }, bait: 0.04 },
-    19: { kinds: { bonito: 2.8, cubera: 2.7, cabrilla: 0.28, seriola: 0.36, broomtail: 0.3 }, bait: 0.08 },
-    20: { kinds: { jack: 2.8, seriola: 2.4, broomtail: 0.33, sierra: 0.26, cubera: 0.16 }, size: { jack: 1.22 }, bait: 0.24 },
-    21: { kinds: { amberjack: 2.9, cubera: 2.7, antenita: 0.2 }, bait: 0.57 },
-    22: { kinds: { silk: 2.1, cabrilla: 2.8, amberjack: 0.34, bonito: 0.13 }, size: { cubera: 0.89 }, bait: 0.16 },
-    23: { kinds: { bonito: 2.8, skipjack: 2.1, antenita: 0.11 }, bait: 0.12 },
-    24: { kinds: { broomtail: 2.5, bonito: 0.27, skipjack: 0.15, jack: 0.14 }, size: { broomtail: 1.14 }, bait: 0.75 },
-    25: { kinds: { cubera: 2.5, broomtail: 2.4, antenita: 0.12 }, size: { bigeye: 0.9 }, bait: 0.92 },
-    26: { kinds: { antenita: 2.8, almaco: 2.3, bonito: 0.24, amberjack: 0.4 }, size: { cabrilla: 0.84 }, bait: 0.7 },
-    27: { kinds: { bonito: 2.6, cabrillaRoja: 2.6, amberjack: 0.39 }, size: { bonito: 1.22 }, bait: 0.21 },
-    28: { kinds: { sierra: 2.6, bonito: 0.32 }, size: { amberjack: 0.88 }, bait: 0.1 },
-    29: { kinds: { cubera: 2.5, amberjack: 0.12, cabrilla: 0.2, seriola: 0.34 }, bait: 0.54 },
-    30: { kinds: { skipjack: 2.8, bonito: 2.5, wahoo: 0.18, jack: 0.31 }, bait: 0.33 },
-    31: { kinds: { almaco: 2.3, broomtail: 2.5, seriola: 0.28, jack: 0.39, amberjack: 0.28 }, bait: 0 },
-    32: { kinds: { skipjack: 2.3, seriola: 2.4, broomtail: 0.24 }, size: { skipjack: 1.15 }, bait: 0.52 },
-    33: { kinds: { jack: 2.9, amberjack: 0.19, wahoo: 0.29 }, bait: 0.32 },
-    34: { kinds: { sierra: 2.9, silk: 2.6, almaco: 0.35 }, size: { almaco: 0.84 }, bait: 0.09 },
-    35: { kinds: { silk: 3, antenita: 0.09, wahoo: 0.29, skipjack: 0.12 }, bait: 0.19 },
-    36: { kinds: { skipjack: 2.6, silk: 0.38, amberjack: 0.39 }, size: { skipjack: 1.25, broomtail: 0.86 }, bait: 0.86 },
-    37: { kinds: { seriola: 2.5, skipjack: 0.21, bonito: 0.1, amberjack: 0.1 }, size: { seriola: 1.25 }, bait: 0.12 },
-    38: { kinds: { wahoo: 2.2, almaco: 0.16, sierra: 0.15 }, size: { wahoo: 1.21 }, bait: 0.09 },
-    39: { kinds: { sierra: 2.5, bonito: 2.8, broomtail: 0.37 }, bait: 0.71 },
-    40: { kinds: { broomtail: 2, amberjack: 2.2, seriola: 0.14 }, bait: 0.94 },
-    41: { kinds: { skipjack: 2.9, sierra: 0.4, cubera: 0.33, amberjack: 0.23 }, size: { skipjack: 1.13 }, bait: 0.01 },
-    42: { kinds: { bonito: 2.9, broomtail: 0.3 }, size: { bonito: 1.23 }, bait: 0.42 },
-    43: { kinds: { seriola: 2.7, amberjack: 0.27 }, size: { seriola: 1.18 }, bait: 0.13 },
-    44: { kinds: { silk: 2.2, sierra: 0.27 }, size: { cabrillaRoja: 0.84 }, bait: 0.86 },
-    45: { kinds: { amberjack: 2.3, cabrillaRoja: 0.4, wahoo: 0.1, bonito: 0.1 }, bait: 0.1 },
-    46: { kinds: { skipjack: 2.3, seriola: 0.11, antenita: 0.22 }, bait: 0.06 },
-    47: { kinds: { skipjack: 2.8, yellowfin: 0.34, bigeye: 0.09, cabrillaRoja: 0.38 }, bait: 0.8 },
-    48: { kinds: { cubera: 2.6, bonito: 0.16, amberjack: 0.14 }, size: { cubera: 1.15 }, bait: 0.21 },
-    49: { kinds: { corvina: 2.8, bonito: 0.26 }, bait: 0.02 },
-    50: { kinds: { seriola: 2.4, wahoo: 0.21 }, bait: 0.02 },
-    51: { kinds: { broomtail: 2.4, bonito: 0.34, wahoo: 0.35 }, bait: 0.1 },
-    52: { kinds: { mangrove: 2.8, bonito: 0.3 }, bait: 0.32 },
-    53: { kinds: { jack: 2.4, skipjack: 2.4, wahoo: 0.22 }, size: { amberjack: 0.81 }, bait: 0.04 },
-    54: { kinds: { cabrilla: 2.9, broomtail: 0.14, almaco: 0.35 }, bait: 0.11 },
-    55: { kinds: { mangrove: 2.9, cubera: 0.36, broomtail: 0.4, corvina: 0.12 }, size: { mangrove: 1.23, skipjack: 0.89 }, bait: 0.56 },
-    56: { kinds: { skipjack: 2.7, wahoo: 0.26, bonito: 0.28, sierra: 0.33 }, bait: 0.88 },
-    57: { kinds: { skipjack: 2.1, jack: 0.32 }, size: { skipjack: 1.15 }, bait: 0.6 },
-    58: { kinds: { bonito: 2.6, broomtail: 2.9, seriola: 0.32, cubera: 0.34 }, size: { bonito: 1.11 }, bait: 0 },
-    59: { kinds: { sierra: 2.5, mangrove: 2.8, jack: 0.39 }, size: { sierra: 1.2, broomtail: 0.8 }, bait: 0.3 },
-    60: { kinds: { seriola: 2.9, cubera: 0.21 }, size: { seriola: 1.15 }, bait: 0.48 },
-    61: { kinds: { bonito: 2.8, antenita: 2.9, cabrillaRoja: 0.33, cabrilla: 0.37, wahoo: 0.11 }, bait: 0.44 },
-    62: { kinds: { sierra: 2.1, skipjack: 0.26 }, size: { skipjack: 0.84 }, bait: 0.46 },
-    63: { kinds: { skipjack: 3, wahoo: 0.19, cabrilla: 0.31, antenita: 0.17 }, bait: 0.74 },
-    64: { kinds: { antenita: 2.9, skipjack: 2.5, cabrilla: 0.17 }, size: { antenita: 1.18 }, bait: 0.79 },
-    65: { kinds: { almaco: 2.1, skipjack: 2.4, wahoo: 0.15, amberjack: 0.34 }, size: { almaco: 1.16 }, bait: 0.58 },
-    66: { kinds: { broomtail: 2.3, skipjack: 2.4, cabrillaRoja: 0.2 }, bait: 0.09 },
-    67: { kinds: { jack: 2.3, broomtail: 2.2, almaco: 0.17, seriola: 0.33, wahoo: 0.15 }, bait: 0.81 },
-    68: { kinds: { sierra: 2.3, seriola: 2.5, jack: 0.32, amberjack: 0.32 }, size: { sierra: 1.17 }, bait: 0.51 },
-    69: { kinds: { jack: 2.8, broomtail: 0.32, amberjack: 0.27, bonito: 0.29 }, size: { jack: 1.12 }, bait: 0.84 },
-    70: { kinds: { sierra: 2.5, cubera: 2.9, broomtail: 0.4, amberjack: 0.23, almaco: 0.24 }, size: { sierra: 1.16 }, bait: 0.58 },
-    71: { kinds: { cubera: 2.7, skipjack: 2.5, jack: 0.34, amberjack: 0.34 }, bait: 0.5 },
-    72: { kinds: { amberjack: 3, wahoo: 2.7, bonito: 0.12, corvina: 0.38, sierra: 0.2 }, size: { amberjack: 1.22, broomtail: 0.83 }, bait: 0.61 },
-    73: { kinds: { wahoo: 2.3, sierra: 0.16, amberjack: 0.34 }, bait: 0.85 },
-    74: { kinds: { cubera: 2.3, bonito: 0.27, mangrove: 0.29, skipjack: 0.11 }, size: { cubera: 1.17 }, bait: 0.05 },
-    75: { kinds: { mangrove: 2.9, cubera: 0.23, sierra: 0.4 }, size: { mangrove: 1.15 }, bait: 0.39 },
-    76: { kinds: { cubera: 2.4, amberjack: 0.09, cabrilla: 0.16, bonito: 0.14 }, bait: 0.95 },
-    77: { kinds: { cubera: 2.9, corvina: 2.4, broomtail: 0.36, sierra: 0.33, mangrove: 0.29 }, bait: 0.57 },
-    78: { kinds: { mangrove: 2.5, amberjack: 2.8, skipjack: 0.28, bonito: 0.39, broomtail: 0.33 }, bait: 0.64 },
-    79: { kinds: { mangrove: 3, bonito: 2.3, amberjack: 0.24, skipjack: 0.25 }, bait: 0.26 },
-    80: { kinds: { jack: 2.4, bonito: 0.13, mangrove: 0.19, amberjack: 0.25 }, size: { jack: 1.17 }, bait: 0.65 },
-    81: { kinds: { amberjack: 2.6, skipjack: 2.7, broomtail: 0.35, jack: 0.16 }, bait: 0.35 },
-    82: { kinds: { silk: 2.9, almaco: 2.6, skipjack: 0.1 }, bait: 0.36 },
-    83: { kinds: { silk: 2.6, broomtail: 0.32 }, bait: 0.24 },
-    84: { kinds: { antenita: 2.5, silk: 0.28, broomtail: 0.18 }, size: { antenita: 1.2 }, bait: 0.94 },
-    85: { kinds: { silk: 2.9, cabrillaRoja: 2.2, cubera: 0.31 }, size: { antenita: 0.89 }, bait: 0.16 },
-    86: { kinds: { cabrilla: 2.1, amberjack: 0.16 }, size: { cabrilla: 1.21 }, bait: 0.8 },
-    87: { kinds: { cubera: 2.2, wahoo: 0.26 }, size: { skipjack: 0.88 }, bait: 0.1 },
-    88: { kinds: { amberjack: 2.5, corvina: 2.7, sierra: 0.13, cubera: 0.08 }, bait: 0.29 },
-    89: { kinds: { bonito: 2.1, skipjack: 2, amberjack: 0.09 }, size: { bonito: 1.24 }, bait: 0.03 },
-    90: { kinds: { jack: 2.3, amberjack: 2.8, seriola: 0.18, wahoo: 0.25 }, bait: 0.24 },
-    91: { kinds: { cubera: 2.6, jack: 2.4, wahoo: 0.29, broomtail: 0.36 }, bait: 0.31 },
-    92: { kinds: { seriola: 2, bonito: 0.38 }, size: { seriola: 1.23, broomtail: 0.89 }, bait: 0.22 },
-    93: { kinds: { amberjack: 2, skipjack: 0.26 }, size: { amberjack: 1.19 }, bait: 0.36 },
-    94: { kinds: { broomtail: 2.3, bonito: 2.3, cubera: 0.34 }, bait: 0.86 },
-    95: { kinds: { silk: 2.1, cubera: 2.3, almaco: 0.12 }, bait: 0.02 },
-    96: { kinds: { skipjack: 2.8, almaco: 0.4, cabrillaRoja: 0.34, seriola: 0.31 }, size: { skipjack: 1.16 }, bait: 0.03 },
-    97: { kinds: { jack: 2.9, bonito: 2.7, seriola: 0.27, skipjack: 0.4 }, bait: 0.99 },
-    98: { kinds: { almaco: 2.7, cabrillaRoja: 2.5, cubera: 0.21, broomtail: 0.27, skipjack: 0.32 }, bait: 0.41 },
-    99: { kinds: { sierra: 2, cubera: 3, silk: 0.32, bonito: 0.09, skipjack: 0.3 }, size: { cubera: 0.88 }, bait: 0.58 },
-    100: { kinds: { bonito: 2, skipjack: 0.36 }, bait: 0.69 },
-    101: { kinds: { wahoo: 3, amberjack: 2.4, silk: 0.1 }, bait: 0.75 },
-    102: { kinds: { seriola: 2.8, sierra: 0.09 }, bait: 0.17 },
-    103: { kinds: { cabrillaRoja: 2.8, almaco: 0.39 }, bait: 0.06 },
-    104: { kinds: { sierra: 2.3, cabrilla: 2.8, cabrillaRoja: 0.38 }, bait: 0.55 },
-    105: { kinds: { bonito: 2.2, cubera: 2.7, jack: 0.36 }, bait: 0.19 },
-    106: { kinds: { bonito: 2.1, skipjack: 2.5, yellowfin: 0.37, antenita: 0.12, cabrillaRoja: 0.36 }, bait: 0.3 }
+    1: { kinds: { cabrillaRoja: 2.9, sierra: 1.7, skipjack: 1.3, bonito: 1.7, amberjack: 0.28, bigeye: 0.25 }, size: { bonito: 1.28, amberjack: 1.19, bigeye: 0.94 }, bait: 0.38 },
+    2: { kinds: { cabrilla: 3.4, skipjack: 1.9, almaco: 1.6, sierra: 0.16, silk: 0.33, cabrillaRoja: 0.36 }, size: { cabrilla: 1.15, skipjack: 1.12, almaco: 0.87, silk: 1.12, cabrillaRoja: 0.8 }, bait: 0.98 },
+    3: { kinds: { bonito: 3.3, cabrilla: 1.4, seriola: 0.24 }, size: { bonito: 1.4, cabrilla: 1.19, seriola: 1.18 }, bait: 0.18 },
+    4: { kinds: { skipjack: 2.5, amberjack: 1.8, bonito: 0.2 }, size: { skipjack: 1.06, amberjack: 1.15 }, bait: 0.86 },
+    5: { kinds: { amberjack: 2.8, almaco: 3.1, antenita: 1.9, seriola: 1.6, cubera: 1.9, bonito: 0.36, skipjack: 0.28, sierra: 0.33 }, size: { amberjack: 1.24, almaco: 0.75, seriola: 1.19, cubera: 1.07, skipjack: 0.84, sierra: 1.14 }, bait: 0.77 },
+    6: { kinds: { antenita: 2.3, bonito: 1.5, almaco: 0.37 }, size: { antenita: 0.88, bonito: 1.06, almaco: 1.21 }, bait: 0.96 },
+    7: { kinds: { amberjack: 2.6, cabrillaRoja: 3.3, seriola: 1.6, silk: 1.3, cubera: 0.27, sierra: 0.23, bonito: 0.31 }, size: { amberjack: 1.07, cabrillaRoja: 1.14, seriola: 1.09, silk: 1.12, cubera: 0.94 }, bait: 0.22 },
+    8: { kinds: { almaco: 3.2, seriola: 1.8, skipjack: 0.19, sierra: 0.25, amberjack: 0.19 }, size: { almaco: 1.19, seriola: 0.75, sierra: 0.81 }, bait: 0.68 },
+    9: { kinds: { skipjack: 2.5, amberjack: 1.9, cabrilla: 1.5, silk: 0.32 }, size: { skipjack: 1.07, amberjack: 1.07, cabrilla: 1.16 }, bait: 0.01 },
+    10: { kinds: { cubera: 2.5, amberjack: 1.5, skipjack: 1.8, corvina: 0.19 }, size: { cubera: 1.26, corvina: 1.08 }, bait: 0.73 },
+    11: { kinds: { corvina: 2.5, sierra: 1.7, cubera: 1.4, mangrove: 0.36, bonito: 0.16 }, size: { corvina: 1.34, mangrove: 0.88 }, bait: 0.78 },
+    12: { kinds: { seriola: 2.6, cubera: 1.6, corvina: 1.8, bonito: 1.8, amberjack: 0.36, jack: 0.37, sierra: 0.29 }, size: { seriola: 0.91, cubera: 1.13, corvina: 1.12, amberjack: 0.94, jack: 1.23, sierra: 0.86 }, bait: 0.16 },
+    13: { kinds: { almaco: 3.5, sierra: 2.3, bonito: 1.7, cubera: 0.3 }, size: { almaco: 1.15, sierra: 1.16, bonito: 1.21, cubera: 0.75 }, bait: 0.16 },
+    14: { kinds: { seriola: 3.4, antenita: 1.4, bonito: 1.7, cubera: 0.31, amberjack: 0.13, almaco: 0.28 }, size: { seriola: 1.05, cubera: 1.09, amberjack: 0.87, almaco: 0.89 }, bait: 0.58 },
+    15: { kinds: { seriola: 2.7, bonito: 1.8, silk: 1.9, skipjack: 0.17 }, size: { seriola: 0.9, bonito: 1.05, silk: 1.15 }, bait: 0.72 },
+    16: { kinds: { antenita: 2.2, cubera: 1.8, skipjack: 1.6, bonito: 0.11, amberjack: 0.21, cabrilla: 0.27 }, size: { antenita: 1.35, cubera: 1.15, skipjack: 1.2, bonito: 0.86, amberjack: 0.8 }, bait: 0.16 },
+    17: { kinds: { amberjack: 2.3, bonito: 1.4, seriola: 1.8, almaco: 0.22 }, size: { amberjack: 1.09, bonito: 0.93, almaco: 0.9 }, bait: 0.05 },
+    18: { kinds: { broomtail: 0.12, seriola: 2.5, sierra: 0.16 }, bait: 0.04, his: true },
+    19: { kinds: { bonito: 3.2, amberjack: 2.1, sierra: 1.2, antenita: 0.19, almaco: 0.34 }, size: { bonito: 1.1, amberjack: 1.11, sierra: 1.08, almaco: 0.87 }, bait: 0.76 },
+    20: { kinds: { jack: 2.1, corvina: 1.4, cubera: 0.31 }, size: { corvina: 0.8, cubera: 1.05, amberjack: 1.27 }, bait: 0.28 },
+    21: { kinds: { amberjack: 3.6, antenita: 0.2, cubera: 2.7 }, size: { amberjack: 1.35, cubera: 1.3 }, bait: 0.57, his: true },
+    22: { kinds: { cubera: 3, almaco: 1.5, antenita: 1.3, cabrillaRoja: 0.22, cabrilla: 0.23, sierra: 0.27 }, size: { cubera: 1.13, almaco: 0.93, cabrillaRoja: 0.91, cabrilla: 0.78, sierra: 0.81 }, bait: 0.11 },
+    23: { kinds: { amberjack: 1.4, antenita: 0.11, bonito: 2.8, broomtail: 1.1, cabrilla: 1.1, skipjack: 2.1 }, bait: 0.12, his: true },
+    24: { kinds: { bonito: 0.27, broomtail: 1.8, corvina: 1.4, cubera: 1.3, jack: 1.4, sierra: 2, skipjack: 0.15 }, size: { broomtail: 1.14 }, bait: 0.75, his: true },
+    25: { kinds: { antenita: 3.3, bonito: 2.6, skipjack: 1.5, bigeye: 0.37, amberjack: 0.18 }, size: { antenita: 1.5, skipjack: 1.17, amberjack: 0.88, cubera: 1.15 }, bait: 0.09 },
+    26: { kinds: { skipjack: 2.1, seriola: 1.3, bonito: 1.5, cabrilla: 1.3, sierra: 0.2, almaco: 0.35 }, size: { bonito: 1.08, cabrilla: 1.14, sierra: 1.11, almaco: 1.21 }, bait: 0.02 },
+    27: { kinds: { amberjack: 0.5, antenita: 1.3, bonito: 2.6, broomtail: 1.3, cabrilla: 2.4, cabrillaRoja: 3, cubera: 1.1, silk: 1.9 }, size: { bonito: 1.22, cabrillaRoja: 1.5 }, bait: 0.21, his: true },
+    28: { kinds: { bonito: 2.9, skipjack: 1.6, jack: 1.8, amberjack: 0.19, sierra: 0.37, cabrilla: 0.35 }, size: { bonito: 1.42, skipjack: 1.21, sierra: 0.75, cabrilla: 1.15 }, bait: 0.67 },
+    29: { kinds: { bonito: 3.1, cabrillaRoja: 2.3, cabrilla: 1.5, seriola: 1.7, silk: 1.8, skipjack: 0.15, almaco: 0.16 }, size: { cabrillaRoja: 1.13, cabrilla: 1.13, seriola: 1.11, silk: 1.21, skipjack: 0.75, almaco: 0.94 }, bait: 0.73 },
+    30: { kinds: { almaco: 2.1, seriola: 1.9, jack: 0.2, silk: 0.09 }, size: { seriola: 1.22, jack: 1.1 }, bait: 0.45 },
+    31: { kinds: { almaco: 2.3, amberjack: 0.28, broomtail: 2, jack: 0.39, seriola: 0.28 }, bait: 0, his: true },
+    32: { kinds: { jack: 3.4, sierra: 1.5, skipjack: 1.9, seriola: 1.3, cubera: 0.32, amberjack: 0.4, silk: 0.38 }, size: { jack: 1.05, sierra: 1.26, seriola: 1.1, silk: 0.75 }, bait: 0.17 },
+    33: { kinds: { almaco: 2.1, seriola: 2.5, jack: 1.4, bonito: 1.8, amberjack: 0.18 }, size: { almaco: 1.06, seriola: 0.9, jack: 1.17, bonito: 1.11, amberjack: 0.88 }, bait: 0.09 },
+    34: { kinds: { jack: 3.3, bonito: 3.1, seriola: 1.8, cubera: 1.7, amberjack: 1.6, almaco: 0.1, silk: 0.3 }, size: { jack: 1.18, bonito: 1.06, seriola: 0.89, cubera: 0.77, almaco: 0.88, silk: 0.93, sierra: 0.88 }, bait: 0.9 },
+    35: { kinds: { cabrillaRoja: 2.7, cubera: 1.3, almaco: 1.8, amberjack: 0.18 }, size: { cabrillaRoja: 1.07, cubera: 1.07, almaco: 1.23, amberjack: 0.75 }, bait: 0.4 },
+    36: { kinds: { sierra: 2.4, bonito: 1.8, amberjack: 1.9, seriola: 1.4, jack: 0.26 }, size: { sierra: 1.06, bonito: 1.15, amberjack: 0.82, seriola: 0.88, jack: 0.83 }, bait: 0.07 },
+    37: { kinds: { almaco: 3, skipjack: 1.2, seriola: 0.31, sierra: 0.34 }, size: { almaco: 1.05, skipjack: 1.24, seriola: 0.94, sierra: 0.77 }, bait: 0.02 },
+    38: { kinds: { almaco: 0.16, sierra: 0.15 }, size: { wahoo: 1.21 }, bait: 0.09, his: true },
+    39: { kinds: { bonito: 2.8, jack: 3.3, sierra: 1.6, amberjack: 0.2 }, size: { bonito: 1.12, jack: 1.27, sierra: 0.86, amberjack: 0.87 }, bait: 0.14 },
+    40: { kinds: { skipjack: 2.3, jack: 2.9, sierra: 1.3, cubera: 0.31, amberjack: 0.23 }, size: { skipjack: 1.09, jack: 1.33, amberjack: 0.93 }, bait: 0.13 },
+    41: { kinds: { jack: 2.4, bonito: 1.4, sierra: 0.26, mangrove: 0.15 }, size: { bonito: 1.28, mangrove: 0.91, cubera: 1.28 }, bait: 0.01 },
+    42: { kinds: { sierra: 2.4, mangrove: 1.7, cubera: 1.8, corvina: 0.17, skipjack: 0.13, amberjack: 0.29 }, size: { mangrove: 1.33, cubera: 1.17, corvina: 0.77, skipjack: 0.84, amberjack: 1.06 }, bait: 0.22 },
+    43: { kinds: { cabrilla: 3.4, bonito: 2.7, cabrillaRoja: 1.3, skipjack: 1.9, amberjack: 0.33, silk: 0.21, almaco: 0.24 }, size: { cabrilla: 1.28, bonito: 1.17, cabrillaRoja: 1.17, skipjack: 1.19, amberjack: 0.75, silk: 1.13, almaco: 0.81 }, bait: 0.21 },
+    44: { kinds: { cubera: 2.7, sierra: 1.8, cabrilla: 1.6, cabrillaRoja: 0.12, amberjack: 0.22, skipjack: 0.11 }, size: { cubera: 1.22, cabrilla: 1.12, cabrillaRoja: 0.92, sierra: 0.81 }, bait: 0.29 },
+    45: { kinds: { bonito: 2.3, skipjack: 1.8, sierra: 1.7, cabrillaRoja: 1.7, cubera: 0.3, silk: 0.32 }, size: { bonito: 1.3, sierra: 1.1, cabrillaRoja: 1.11, cubera: 1.07, silk: 1.07, skipjack: 0.89 }, bait: 0.28 },
+    46: { kinds: { bonito: 2, cabrilla: 1.3, cubera: 1.9, bigeye: 0.13, silk: 0.16, skipjack: 0.33 }, size: { bonito: 1.07, cubera: 1.15, bigeye: 1.11, silk: 1.31, skipjack: 0.75 }, bait: 0.49 },
+    47: { kinds: { bigeye: 0.09, cabrillaRoja: 0.38, skipjack: 2.8, yellowfin: 0.3 }, bait: 0.8, his: true },
+    48: { kinds: { sierra: 3.2, jack: 1.6, amberjack: 1.2, bonito: 1.6, corvina: 0.17, wahoo: 2.9 }, size: { sierra: 1.11, jack: 1.19, amberjack: 1.2, corvina: 0.92, wahoo: 1.15 }, bait: 0.04 },
+    49: { kinds: { bonito: 0.26, corvina: 2.8 }, bait: 0.02, his: true },
+    50: { kinds: { skipjack: 2.1, bonito: 1.3, seriola: 0.09, cubera: 0.35, jack: 0.33 }, size: { skipjack: 1.33, bonito: 1.09 }, bait: 0.24 },
+    51: { kinds: { cubera: 2.3, seriola: 2.4, skipjack: 1.6, corvina: 1.2, bonito: 1.6, jack: 0.1, amberjack: 0.23 }, size: { cubera: 1.37, seriola: 0.76, bonito: 1.26, jack: 0.81, amberjack: 0.81 }, bait: 0.26 },
+    52: { kinds: { bonito: 2.9, jack: 1.6, skipjack: 1.7, corvina: 1.8, cubera: 0.34, broomtail: 2.5 }, size: { bonito: 1.46, jack: 0.94, skipjack: 1.2, corvina: 1.22, cubera: 0.91, broomtail: 1.31 }, bait: 0.65 },
+    53: { kinds: { jack: 2.4, skipjack: 2.4, wahoo: 0.22 }, size: { amberjack: 0.81 }, bait: 0.04, his: true },
+    54: { kinds: { almaco: 3.3, cabrilla: 1.4, cubera: 0.37, antenita: 0.18 }, size: { cabrilla: 0.88, cubera: 0.83, antenita: 1.06 }, bait: 0.83 },
+    55: { kinds: { cubera: 2.5, skipjack: 1.3, mangrove: 1.3, bonito: 1.5, jack: 0.16 }, size: { cubera: 1.14, skipjack: 1.21, bonito: 1.12, jack: 0.8, mangrove: 1.19 }, bait: 0.08 },
+    56: { kinds: { cubera: 2.2, amberjack: 3.3, corvina: 1.8, bonito: 1.6, skipjack: 0.38, sierra: 0.09, seriola: 0.13 }, size: { cubera: 0.94, bonito: 1.09, skipjack: 0.88, seriola: 0.91 }, bait: 0 },
+    57: { kinds: { almaco: 3.1, amberjack: 2.5, seriola: 1.3, skipjack: 1.8, silk: 0.19, bonito: 0.22, sierra: 0.16 }, size: { almaco: 1.07, bonito: 1.08, sierra: 1.17 }, bait: 0.04 },
+    58: { kinds: { sierra: 3.3, cubera: 1.6, jack: 1.3, bonito: 0.32 }, size: { sierra: 1.36, bonito: 0.85 }, bait: 0.12 },
+    59: { kinds: { jack: 3.1, mangrove: 2.5, sierra: 1.5, corvina: 1.4, amberjack: 0.34, cubera: 0.3, bonito: 0.35 }, size: { jack: 1.13, mangrove: 1.08, sierra: 1.21, corvina: 1.11, amberjack: 1.1, cubera: 0.82 }, bait: 0.56 },
+    60: { kinds: { cubera: 0.21, seriola: 2.9 }, size: { seriola: 1.15 }, bait: 0.48, his: true },
+    61: { kinds: { antenita: 1.1, bonito: 0.6, cabrilla: 0.37, cabrillaRoja: 0.33, skipjack: 1.6, wahoo: 3.5 }, size: { wahoo: 1.25 }, bait: 0.44, his: true },
+    62: { kinds: { sierra: 3, amberjack: 1.8, corvina: 0.39 }, size: { amberjack: 0.84 }, bait: 0.17 },
+    63: { kinds: { skipjack: 2.7, silk: 3.1, antenita: 1.6, cubera: 1.6, cabrilla: 0.15 }, size: { skipjack: 1.39, silk: 1.2, cubera: 1.19, cabrilla: 0.78 }, bait: 0.46 },
+    64: { kinds: { silk: 2.4, amberjack: 1.5, almaco: 1.6, skipjack: 1.7, cubera: 0.14, cabrillaRoja: 0.16, sierra: 0.17 }, size: { amberjack: 1.06, almaco: 1.44, skipjack: 0.9, cubera: 1.05, cabrillaRoja: 1.16, sierra: 1.11 }, bait: 0.74 },
+    65: { kinds: { antenita: 2.7, bonito: 2.5, seriola: 1.7, cubera: 1.2, sierra: 1.2, amberjack: 0.26 }, size: { antenita: 1.24, bonito: 1.17, seriola: 1.22, amberjack: 0.83 }, bait: 0.66 },
+    66: { kinds: { cubera: 3.1, amberjack: 1.6, bonito: 1.8, almaco: 1.6, jack: 0.14, wahoo: 2.5 }, size: { cubera: 1.14, amberjack: 1.17, almaco: 0.86, wahoo: 1.12 }, bait: 0.45 },
+    67: { kinds: { skipjack: 2.7, cubera: 2.5, sierra: 1.8, almaco: 1.6, bonito: 0.29, amberjack: 0.29 }, size: { skipjack: 1.19, cubera: 1.14, sierra: 1.06, almaco: 0.88, bonito: 1.12 }, bait: 0.21 },
+    68: { kinds: { bonito: 2.4, cubera: 3.1, sierra: 1.9, almaco: 1.8, jack: 1.7, skipjack: 0.19, amberjack: 0.22 }, size: { bonito: 0.93, cubera: 0.94, sierra: 1.1, almaco: 1.05, jack: 1.16, skipjack: 1.17 }, bait: 0.71 },
+    69: { kinds: { silk: 2.3, almaco: 1.5, cubera: 1.6, skipjack: 0.21, bonito: 0.35 }, size: { silk: 1.17, almaco: 1.32, cubera: 0.82, skipjack: 1.12, bonito: 0.9 }, bait: 0.3 },
+    70: { kinds: { amberjack: 2.8, skipjack: 1.3, cubera: 1.6, almaco: 0.2 }, size: { skipjack: 0.75, almaco: 0.93 }, bait: 0.21 },
+    71: { kinds: { corvina: 3.5, amberjack: 1.9, skipjack: 1.7, cubera: 0.2 }, size: { corvina: 0.9, skipjack: 1.11, cubera: 1.05 }, bait: 0.14 },
+    72: { kinds: { jack: 3.1, skipjack: 3.5, cubera: 1.7, bonito: 1.7, corvina: 1.7, amberjack: 0.24, mangrove: 0.36 }, size: { jack: 1.06, skipjack: 1.12, cubera: 1.05, bonito: 1.07, corvina: 0.92, amberjack: 0.75, mangrove: 0.87 }, bait: 0.64 },
+    73: { kinds: { amberjack: 0.34, sierra: 0.16 }, bait: 0.85, his: true },
+    74: { kinds: { bonito: 0.27, cubera: 2.3, mangrove: 0.29, skipjack: 0.11 }, size: { cubera: 1.35 }, bait: 0.05, his: true },
+    75: { kinds: { jack: 3, skipjack: 1.3, corvina: 1.4, sierra: 0.18 }, size: { jack: 1.37, corvina: 1.12 }, bait: 0.23 },
+    76: { kinds: { skipjack: 3.2, cubera: 1.7, sierra: 1.7, seriola: 1.8, amberjack: 0.12, almaco: 0.32, cabrilla: 0.3 }, size: { cubera: 1.06, amberjack: 1.4, almaco: 0.87, cabrilla: 0.94 }, bait: 0.25 },
+    77: { kinds: { corvina: 3.4, jack: 1.5, amberjack: 0.2, sierra: 0.24, mangrove: 0.28 }, size: { corvina: 1.24, amberjack: 0.75, sierra: 0.82, mangrove: 0.84 }, bait: 0.43 },
+    78: { kinds: { jack: 2.2, corvina: 3.4, sierra: 1.3, mangrove: 0.08, bonito: 0.27, amberjack: 0.27 }, size: { jack: 1.21, corvina: 1.1, sierra: 1.11, mangrove: 1.21, bonito: 0.91 }, bait: 0.01 },
+    79: { kinds: { amberjack: 2.8, cubera: 1.4, sierra: 0.2, skipjack: 0.15, bonito: 0.33 }, size: { cubera: 1.23, sierra: 0.91, skipjack: 0.75, bonito: 1.14 }, bait: 0.32 },
+    80: { kinds: { amberjack: 3, corvina: 1.5, bonito: 0.12, jack: 0.31, sierra: 0.33 }, size: { amberjack: 1.11, corvina: 0.93, bonito: 0.86, jack: 0.75, sierra: 0.75 }, bait: 0.28 },
+    81: { kinds: { almaco: 2.2, skipjack: 1.8, jack: 1.4, cabrillaRoja: 0.3, bonito: 0.22 }, size: { skipjack: 1.23, jack: 0.81, bonito: 0.84 }, bait: 0.64 },
+    82: { kinds: { almaco: 2.9, cubera: 1.8, cabrillaRoja: 0.1, antenita: 0.19, cabrilla: 0.38 }, size: { almaco: 1.07, cubera: 1.21, cabrillaRoja: 0.9, cabrilla: 0.83 }, bait: 0.41 },
+    83: { kinds: { bonito: 2, silk: 2.8, skipjack: 1.7, cabrilla: 0.37, seriola: 0.27 }, size: { silk: 1.07, skipjack: 0.89, cabrilla: 0.8, seriola: 0.75 }, bait: 0.74 },
+    84: { kinds: { sierra: 3, bonito: 1.5, cubera: 0.13, amberjack: 0.14 }, size: { sierra: 1.13, amberjack: 0.91 }, bait: 0.79 },
+    85: { kinds: { silk: 2.4, seriola: 1.9, almaco: 1.7, antenita: 0.34, cabrilla: 0.09 }, size: { silk: 1.18, seriola: 1.13, almaco: 1.09, antenita: 1.11, broomtail: 0.86 }, bait: 0.06 },
+    86: { kinds: { cubera: 3.2, bonito: 2.9, sierra: 1.2, amberjack: 0.17, seriola: 0.18, cabrillaRoja: 0.13 }, size: { cubera: 0.86, bonito: 1.11, sierra: 1.07, seriola: 1.17, cabrillaRoja: 0.93 }, bait: 0.94 },
+    87: { kinds: { bonito: 2.8, amberjack: 2, skipjack: 1.8, sierra: 1.4, corvina: 1.2, seriola: 0.28, jack: 0.2 }, size: { amberjack: 1.18, skipjack: 0.81, corvina: 1.29, seriola: 1.13, jack: 1.07 }, bait: 0.65 },
+    88: { kinds: { amberjack: 1.4, corvina: 2.7, cubera: 0.08, sierra: 0.13 }, bait: 0.29, his: true },
+    89: { kinds: { bonito: 2, cubera: 2.5, skipjack: 1.4, almaco: 0.36, seriola: 0.23, jack: 0.16 }, size: { bonito: 0.85, cubera: 1.14, almaco: 1.08, wahoo: 1.33 }, bait: 0 },
+    90: { kinds: { jack: 3.2, sierra: 1.9, bonito: 1.8, almaco: 1.2, silk: 0.37 }, size: { bonito: 1.16, almaco: 1.06, silk: 0.83 }, bait: 0.93 },
+    91: { kinds: { jack: 2.8, skipjack: 1.3, amberjack: 1.6, silk: 1.7, almaco: 0.36, cubera: 0.36 }, size: { jack: 1.37, skipjack: 1.3, amberjack: 0.88, silk: 1.05, almaco: 0.91 }, bait: 0.39 },
+    92: { kinds: { seriola: 2.7, bonito: 1.2, cubera: 1.8, cabrilla: 0.15 }, size: { bonito: 1.1, cubera: 1.07, cabrilla: 1.09 }, bait: 0.1 },
+    93: { kinds: { skipjack: 3.2, cabrilla: 1.5, bonito: 1.7, cabrillaRoja: 0.33, amberjack: 0.16, jack: 0.34 }, size: { skipjack: 0.92, cabrilla: 0.9, bonito: 1.14, amberjack: 1.06, jack: 1.07 }, bait: 0.05 },
+    94: { kinds: { seriola: 2.4, amberjack: 2.7, jack: 1.2, bonito: 1.6, skipjack: 1.3, sierra: 0.39, cabrillaRoja: 0.13, almaco: 0.17 }, size: { seriola: 1.34, jack: 0.9, bonito: 1.09, sierra: 0.84, cabrillaRoja: 0.86, almaco: 0.89 }, bait: 0.24 },
+    95: { kinds: { sierra: 2.4, bonito: 1.8, silk: 0.38, skipjack: 0.12, cabrillaRoja: 0.14 }, size: { sierra: 1.08, bonito: 1.14, silk: 0.89, cabrillaRoja: 0.87 }, bait: 0.97 },
+    96: { kinds: { cabrillaRoja: 2.5, cubera: 1.5, silk: 1.7, skipjack: 0.23, seriola: 0.25 }, size: { cubera: 0.81, silk: 1.06, seriola: 0.92 }, bait: 0.07 },
+    97: { kinds: { cubera: 3.4, sierra: 2.6, jack: 1.7, skipjack: 0.14 }, size: { cubera: 1.12, sierra: 1.16, jack: 0.9, skipjack: 0.8, amberjack: 0.83 }, bait: 0 },
+    98: { kinds: { cabrilla: 2.7, almaco: 1.4, sierra: 1.5, cabrillaRoja: 0.29, cubera: 0.21, seriola: 0.08 }, size: { cabrilla: 0.84, almaco: 1.09, sierra: 1.13, cabrillaRoja: 1.05, cubera: 1.14, seriola: 1.09 }, bait: 0.2 },
+    99: { kinds: { bonito: 3.3, silk: 3.4, skipjack: 1.5, almaco: 0.35, sierra: 0.29 }, size: { bonito: 0.9, silk: 1.13, skipjack: 1.14, sierra: 1.12, wahoo: 1.17 }, bait: 0.99 },
+    100: { kinds: { cabrillaRoja: 2.3, jack: 2.8, cabrilla: 1.8, almaco: 1.5, amberjack: 1.8, seriola: 0.36, silk: 0.37, skipjack: 0.38 }, size: { cabrillaRoja: 1.15, jack: 1.07, cabrilla: 1.38, seriola: 0.91, silk: 1.07, skipjack: 0.89 }, bait: 0 },
+    101: { kinds: { bonito: 3.3, cubera: 2, jack: 1.4, skipjack: 1.3, seriola: 0.23, cabrillaRoja: 0.17, cabrilla: 0.34 }, size: { bonito: 1.16, cubera: 1.2, jack: 1.11, skipjack: 0.87, cabrillaRoja: 1.1, amberjack: 1.25 }, bait: 0 },
+    102: { kinds: { sierra: 2.3, bonito: 1.8, amberjack: 1.5, cubera: 0.16, jack: 0.19, skipjack: 0.34 }, size: { sierra: 1.06, bonito: 1.33, amberjack: 0.77, cubera: 1.17, jack: 1.21, skipjack: 1.14 }, bait: 0.03 },
+    103: { kinds: { cubera: 2.4, jack: 2.1, skipjack: 1.5, almaco: 1.9, bonito: 0.37, seriola: 0.11, silk: 0.17, wahoo: 3.4 }, size: { cubera: 1.27, jack: 1.11, skipjack: 0.9, almaco: 0.91, seriola: 0.84, silk: 0.81, amberjack: 1.28, wahoo: 1.23 }, bait: 0.09 },
+    104: { kinds: { antenita: 1.2, cabrilla: 2.8, cabrillaRoja: 1.5, silk: 2.4 }, size: { broomtail: 0.85, cabrilla: 1.15, cubera: 0.9, silk: 1.15, wahoo: 0.9 }, bait: 0.55, his: true },
+    105: { kinds: { sierra: 2.3, corvina: 1.9, amberjack: 1.4, seriola: 1.5, cubera: 0.24, jack: 0.21 }, size: { sierra: 1.23, amberjack: 0.82, seriola: 1.15, cubera: 1.21, jack: 1.22 }, bait: 0.03 },
+    106: { kinds: { antenita: 0.12, bigeye: 1.3, bonito: 2.1, cabrillaRoja: 0.36, skipjack: 2.5, wahoo: 1.5, yellowfin: 3.3 }, size: { bigeye: 1.4, bonito: 1.35, skipjack: 1.2, wahoo: 1.3, yellowfin: 1.5 }, bait: 0.55, his: true }
   };
-  var affinityOf = (id, kind) => ROCK_IDENTITY[id]?.kinds?.[kind] ?? 1;
+  var RARE = { wahoo: 0.15, broomtail: 0.15 };
+  var affinityOf = (id, kind) => ROCK_IDENTITY[id]?.kinds?.[kind] ?? RARE[kind] ?? 1;
   var sizeOnRock = (id, kind) => ROCK_IDENTITY[id]?.size?.[kind] ?? 1;
 
   // src/sim/jig-dive.js
@@ -22422,7 +22425,10 @@ A cup face: more marlin and dorado.`,
           // (the reel's lowest drag over the line's break: a light line on a big reel — his note 30 Nov)
           spin: !!O.spin,
           dragCap: O.reel ? Math.min(reelTop(O.reel.maxDragLb, O.lineLb, !!O.spin), O.rod?.maxLb ? reelTop(O.rod.maxLb, O.lineLb) : Infinity) : 9,
-          // (a rod's own limit: the jigging rods, and the 31 kg stand-up, 6 Dec night) rodMaxLb: O.jigRod ? O.rod?.maxLb ?? null : null, lineStretch: O.stretch ?? 0.15, oneSpeed: !!O.oneSpeed,   // (oneSpeed: a baitcaster, no low gear)
+          rodMaxLb: O.jigRod ? O.rod?.maxLb ?? null : null,
+          lineStretch: O.stretch ?? 0.15,
+          oneSpeed: !!O.oneSpeed,
+          // (oneSpeed: a baitcaster, no low gear)   // (dragCap: a rod's own limit — the jigging rods, and the 31 kg stand-up, 6 Dec night)
           // the leader on it (data/tackle.js): a wahoo's teeth, the wear of a long fight, the wire as she tears away
           ...(() => {
             const rec3 = recordOf(f.species), kg2 = kgAt(f.species, f.sizeM), Ch = T2.chafe ?? {};
@@ -40931,7 +40937,7 @@ A cup face: more marlin and dorado.`,
       this.radarSlotRect = radarSlot ?? { x: -999, y: -999, w: 0, h: 0 };
       const one = !this.panelHidden && pr.length === 1, more2 = one && this._maxOut(this._full?.boat) > 1;
       Object.assign(this.panelTabRect, this.panelHidden ? { x: CL, y: cy, w: 18, h: 38 } : one ? { x: CL + cw + 6, y: cy, w: 18, h: 38 } : { x: CL + 2 * cw + 12 + 6, y: cy, w: 18, h: 38 });
-      Object.assign(this.panelTab2Rect, more2 ? { x: CL + cw + 6 + 22, y: cy, w: 18, h: 38 } : { x: -200, y: -200, w: 0, h: 0 });
+      Object.assign(this.panelTab2Rect, more2 ? { x: CL + cw + 6, y: cy + 38 + 8, w: 18, h: 38 } : { x: -200, y: -200, w: 0, h: 0 });
       const tw = 40, ty = Math.max(isl.bot, H10 - 10 - 150);
       const oldT = { ...this.throttleRect };
       Object.assign(this.throttleRect, { x: CL + 2, y: ty, w: tw, h: CB - ty });
@@ -40941,6 +40947,10 @@ A cup face: more marlin and dorado.`,
         if (typeof r.base === "number") r.base += dx;
       }
       this.dragRect.y = CB - 14 - this.dragRect.h;
+      if (!this.spinSel()) {
+        this.dragRect.y = CB - 40 - this.dragRect.h;
+        this.freeRect = { x: this.dragRect.x, y: CB - 28, w: 96, h: 28 };
+      }
       {
         const r = this.reelRect;
         r.w = Math.max(90, Math.round(r.w * 1.6));
@@ -41987,6 +41997,12 @@ A cup face: more marlin and dorado.`,
               rb.act();
               continue;
             }
+          }
+          if (fighting2 && this._full?.jig && !this._full?.fight && this.jigSonarRect.h && near(p, { ...this.jigSonarRect, y: this.jigSonarRect.y - 22, h: this.jigSonarRect.h + 22 }, 4) && hasSonar(this._full?.boat)) {
+            CFG.world.fullSonar = true;
+            CFG.world.fullMap = false;
+            CFG.world.fullRadar = false;
+            continue;
           }
           if (!fighting2 && this.sonarRect.h && near(p, { ...this.sonarRect, y: this.sonarRect.y - 20, h: this.sonarRect.h + 20 }, 4)) {
             if (phonePairs()) openPair(this._full?.boat, "sonar");
@@ -43597,10 +43613,10 @@ A cup face: more marlin and dorado.`,
       g.stroke();
     }
     if (labels) {
-      g.font = type(10);
+      g.font = type(10 * LBL);
       g.fillStyle = "rgba(222, 236, 240, 0.85)";
       g.strokeStyle = "rgba(4, 14, 18, 0.7)";
-      g.lineWidth = 3;
+      g.lineWidth = 3 * LBL;
       g.letterSpacing = "0px";
       g.textAlign = "left";
       g.lineJoin = "round";
@@ -43688,11 +43704,11 @@ A cup face: more marlin and dorado.`,
       }
     }
     if (names) {
-      g.font = type(10);
+      g.font = type(10 * LBL);
       g.textAlign = "left";
       g.fillStyle = "rgba(214,240,242,0.95)";
       g.strokeStyle = "rgba(16,34,30,0.85)";
-      g.lineWidth = 3;
+      g.lineWidth = 3 * LBL;
       for (const r of RIVER_META) {
         const [px, py] = at3(r.mouth.x - r.sea.x * 140, r.mouth.y - r.sea.y * 140);
         g.strokeText(r.name, px + 4, py + 3);
@@ -43706,6 +43722,7 @@ A cup face: more marlin and dorado.`,
   } : k === Symbol.toPrimitive ? () => 0 : MUTE_G, set: () => true, apply: () => MUTE_G });
   function drawFullMap(g, state, W0, H0, pad, opt = {}) {
     const img = chartImage(), b = state.boat, V = opt.view ?? CHART, INTO = opt.into;
+    LBL = INTO && INTO.w < 200 ? 0.6 : 1;
     const PAPER5 = CFG.world?.plotter === false;
     const I = INTO ? {} : ROOM.inset ?? {}, il = I.l || 0, it = I.t || 0, W7 = W0 + il + (I.r || 0), H10 = H0 + it + (I.b || 0);
     g.save();
@@ -44053,15 +44070,16 @@ A cup face: more marlin and dorado.`,
     g.beginPath();
     g.rect(x, y, w, h);
     g.clip();
+    const sk = LBL, sh = Math.round(16 * sk), bh = Math.round(18 * sk);
     g.fillStyle = "rgba(4,14,18,0.8)";
-    g.fillRect(x, y, w, 16);
-    g.fillRect(x, y + h - 18, w, 18);
-    g.font = type(10);
+    g.fillRect(x, y, w, sh);
+    g.fillRect(x, y + h - bh, w, bh);
+    g.font = type(10 * sk);
     g.letterSpacing = "0px";
     g.textBaseline = "alphabetic";
     g.textAlign = "left";
     g.fillStyle = PALETTE.ink;
-    g.fillText(radar ? w < 400 ? `radar \xB7 ${RANGES_NM[RADAR.ri]} nm \xB7 head up` : `radar \xB7 ${RANGES_NM[RADAR.ri]} nm \xB7 head up \xB7 rings ${+(RANGES_NM[RADAR.ri] / 3).toFixed(2)} nm` : PAPER5 ? "paper chart \xB7 where you are is for you to work out" : `${fmtLat(latAt(b.y), POS_DEC)} ${fmtLon(lonAt(b.x), POS_DEC)}${V.z > 1.01 ? `  \xB7  \xD7${Math.round(V.z * 10) / 10}` : ""}`, x + 6, y + 11.5);
+    g.fillText(radar ? w < 400 ? `radar \xB7 ${RANGES_NM[RADAR.ri]} nm \xB7 head up` : `radar \xB7 ${RANGES_NM[RADAR.ri]} nm \xB7 head up \xB7 rings ${+(RANGES_NM[RADAR.ri] / 3).toFixed(2)} nm` : PAPER5 ? "paper chart \xB7 where you are is for you to work out" : `${fmtLat(latAt(b.y), POS_DEC)} ${fmtLon(lonAt(b.x), POS_DEC)}${V.z > 1.01 && sk === 1 ? `  \xB7  \xD7${Math.round(V.z * 10) / 10}` : ""}`, x + 4, y + 11.5 * sk);
     if (going && !radar) {
       const R22 = routeTo(state, going), E2 = etaOf(state, R22.m), n2 = R22.m / 1852, d = n2 < 10 ? n2.toFixed(2) : n2.toFixed(1);
       g.font = type(10);
@@ -44073,26 +44091,26 @@ A cup face: more marlin and dorado.`,
         g.fillText(t, x + w - 6, y + 11.5);
       }
     }
-    const by = y + h - 18;
+    const by = y + h - bh;
     if (radar) {
       g.textAlign = "center";
       g.fillStyle = PALETTE.dim;
       g.fillText(w < 400 ? "coast \xB7 boats \xB7 birds" : "the coast \xB7 boats within 2.5 nm \xB7 birds over the bait within a mile", x + w / 2, by + 12.5);
     } else if (w < 400) {
       const sn = SCALE_NM.slice().reverse().find((n) => 1852 * n * s <= 90) ?? SCALE_NM[0], nm = 1852 * sn * s;
-      g.font = type(9.5);
+      g.font = type(9.5 * sk);
       g.textAlign = "right";
       g.fillStyle = PALETTE.dim;
       const tw = g.measureText(`${sn} nm`).width;
-      g.fillText(`${sn} nm`, x + w - 6, by + 12.5);
+      g.fillText(`${sn} nm`, x + w - 6, by + 12.5 * sk);
       const ex = x + w - 12 - tw;
       g.strokeStyle = PALETTE.ink;
       g.lineWidth = 1.5;
       g.beginPath();
-      g.moveTo(ex - nm, by + 6);
-      g.lineTo(ex - nm, by + 10);
-      g.lineTo(ex, by + 10);
-      g.lineTo(ex, by + 6);
+      g.moveTo(ex - nm, by + 6 * sk);
+      g.lineTo(ex - nm, by + 10 * sk);
+      g.lineTo(ex, by + 10 * sk);
+      g.lineTo(ex, by + 6 * sk);
       g.stroke();
     } else {
       g.font = type(8.5);
@@ -44136,11 +44154,11 @@ A cup face: more marlin and dorado.`,
     g.imageSmoothingEnabled = false;
     if (c1 > c0 && r12 > r0) g.drawImage(img, c0, r0, c1 - c0, r12 - r0, ox + c0 * cs, oy + r0 * cs, (c1 - c0) * cs, (r12 - r0) * cs);
     g.imageSmoothingEnabled = true;
-    const done = drawFineChart(g, F2, type(8));
+    const done = drawFineChart(g, F2, type(8 * LBL));
     drawRivers(g, at3, s, s > 0.12, lvl < FINE.FINE_L);
     const pxMin = s / (Math.abs(latAt(1) - latAt(0)) * 60), stepMin = GRID_MIN.slice().reverse().find((m) => m * pxMin >= 70) ?? 15;
     drawGrid(g, ox, oy, CHART_W * s, CHART_H * s, 70, false, { frame: F2, step: stepMin / 60, dec: stepMin < 1 ? 1 : 0 });
-    g.font = type(11);
+    g.font = type(11 * LBL);
     g.textAlign = "left";
     for (const t of WORLD.towns) {
       const [px, py] = at3(t.x, t.y);
@@ -44156,16 +44174,16 @@ A cup face: more marlin and dorado.`,
       g.strokeStyle = PALETTE.ink;
       g.lineWidth = 1.2;
       g.strokeRect(px - 3.5, py - 3.5, 7, 7);
-      g.font = type(9);
+      g.font = type(9 * LBL);
       g.lineJoin = "round";
       g.strokeStyle = "rgba(4,14,18,0.7)";
-      g.lineWidth = 3;
+      g.lineWidth = 3 * LBL;
       g.strokeText("harbour", px + 6, py + 12);
       g.fillStyle = PALETTE.ink;
       g.fillText("harbour", px + 6, py + 12);
     }
     drawRange(g, state, at3, s, true);
-    g.font = type(13 * WPK - 2);
+    g.font = type((13 * WPK - 2) * LBL);
     g.lineJoin = "round";
     for (const wp of wl) {
       if (V.pending?.id === wp.id) continue;
@@ -44179,9 +44197,9 @@ A cup face: more marlin and dorado.`,
         g.arc(px, wp.icon === "pin" ? py - 9 * WPK : py, 12 * WPK, 0, 6.2832);
         g.stroke();
       }
-      drawWpIcon(g, wp.icon, px, py, 17 * WPK);
+      drawWpIcon(g, wp.icon, px, py, 17 * WPK * Math.max(0.7, LBL));
       g.strokeStyle = "rgba(4,14,18,0.85)";
-      g.lineWidth = 3 * WPK;
+      g.lineWidth = 3 * WPK * LBL;
       g.fillStyle = "#F4F7F9";
       g.textAlign = "left";
       const ly = wp.icon === "pin" ? py - 8 * WPK : py + 4 * WPK;
@@ -44235,6 +44253,7 @@ A cup face: more marlin and dorado.`,
   var NAV = { z: 6, cx: null, cy: null, cursor: null, get town() {
     return CHART.town;
   } };
+  var LBL = 1;
   var MINI = { z: 1, cx: null, cy: null, cursor: null, get town() {
     return CHART.town;
   } };
@@ -50695,7 +50714,7 @@ ${POINT_CSS}`;
     return p && { ...cell(o, p.i, p.j), s: p.s };
   }
   var FULL = { bonito: 0.218, skipjack: 0.254, wahoo: 0.214, yellowfin: 0.258, bigeye: 0.0398, sail: 0.213, mahi: 0.285, striped: 0.0106, black: 0.0401, blue: 0.0581 };
-  var RARE = /* @__PURE__ */ new Set(["bigeye", "striped"]);
+  var RARE2 = /* @__PURE__ */ new Set(["bigeye", "striped"]);
   var PRES = /* @__PURE__ */ new WeakMap();
   function gameRates(o, within = null) {
     const memo3 = within ? null : PRES.get(o);
@@ -50744,7 +50763,7 @@ ${POINT_CSS}`;
     const o = oceanOf(day), run = runOrder(o);
     if (kind === "fish") {
       const band3 = (lo, hi) => run.filter(([id, v]) => {
-        const u = RARE.has(id) ? v >= 0.5 ? 0.3 : 0.1 : v;
+        const u = RARE2.has(id) ? v >= 0.5 ? 0.3 : 0.1 : v;
         return u > lo && u <= hi;
       }).map(([id]) => fishName(id));
       return { kind, front: o.runs?.mood === "dead", thick: band3(0.75, 99), some: band3(0.45, 0.75), few: band3(0.2, 0.45) };
@@ -50833,7 +50852,7 @@ ${POINT_CSS}`;
   function sodaBoard(day, rand = () => 0) {
     const o = oceanOf(day), out = [];
     for (const id of ["yellowfin", "mahi", "wahoo", "skipjack", "bonito", "bigeye"]) {
-      const rel3 = presence(o)[id]?.rel ?? 0, rare = RARE.has(id);
+      const rel3 = presence(o)[id]?.rel ?? 0, rare = RARE2.has(id);
       const off3 = rare ? 0 : rel3 > 0.85 ? 40 : rel3 > 0.75 ? 30 : rel3 > 0.6 ? 20 : rel3 > 0.45 ? 10 : 0, none = rel3 < (rare ? 0.5 : 0.2);
       out.push({ id, name: fishName(id), off: off3, none });
     }
@@ -64043,6 +64062,12 @@ ${POINT_CSS}`;
   // assets/town/game/angler.png
   var angler_default = "data:image/png;base64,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";
 
+  // assets/town/game/arch-front.png
+  var arch_front_default = "data:image/png;base64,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";
+
+  // assets/town/game/arch-oldquay.png
+  var arch_oldquay_default = "data:image/png;base64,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";
+
   // assets/town/game/barlow.png
   var barlow_default2 = "data:image/png;base64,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";
 
@@ -64208,6 +64233,8 @@ ${POINT_CSS}`;
   // src/ui/town-art.js
   var ART_SRC = {
     "angler": angler_default,
+    "arch-front": arch_front_default,
+    "arch-oldquay": arch_oldquay_default,
     "barlow": barlow_default2,
     "book": book_default,
     "cantina": cantina_default,
@@ -64285,7 +64312,7 @@ ${POINT_CSS}`;
     start: 300 + LANE_W,
     lighthouse: { x: 1362 + LANE_W, lampX: 24, lampY: 18 },
     deckEnd: [1329 + LANE_W, 1372 + LANE_W],
-    lane: { x: 80, to: "quay", sign: "OLD QUAY", arrow: -1 },
+    lane: { x: 80, to: "quay", sign: "OLD QUAY", arrow: -1, art: "arch-oldquay" },
     // (in from the edge: on a phone its sign clear of the island)
     houses: [
       { id: "tourney", art: "house1", x: 6, w: 95, door: 48, lights: [0.5] },
@@ -64337,7 +64364,7 @@ ${POINT_CSS}`;
     start: QUAY_END + 30,
     lighthouse: null,
     deckEnd: [QUAY_END + 1, QUAY_END + LANE_W + 10],
-    lane: { x: QUAY_END + 36, to: "front", sign: "THE FRONT", arrow: 1 },
+    lane: { x: QUAY_END + 36, to: "front", sign: "THE FRONT", arrow: 1, art: "arch-front" },
     houses: QUAY_HOUSES,
     names: { hielo: "THE ICE HOUSE", casa: "THE PINK HOUSE", redes: "THE NET SHED", capitania: "THE HARBOUR OFFICE", plaza: "THE PLAZA", slip: "THE SLIP", carnada: "LA CARNADA" },
     props: (o, S5, qt, qb) => {
@@ -64688,6 +64715,11 @@ ${POINT_CSS}`;
       for (const fx of Hs.lights) lights.push({ x: Hs.x + fx * Hs.w, y: quayBot - 8, kind: "art" });
     }
     function laneSign(o, x, y, L2) {
+      if (L2.art && ready3(L2.art)) {
+        const im = IMG[L2.art];
+        o.drawImage(im, x - Math.round(im.naturalWidth / 2), y + 2 - im.naturalHeight);
+        return;
+      }
       const w = textWidth ? textWidth(L2.sign) : L2.sign.length * 6, bw = w + 18, hx = x - Math.round(bw / 2);
       for (const px of [x - 18, x + 16]) {
         R2(o, px, y - 46, 3, 46, C.plankX);
@@ -68387,7 +68419,7 @@ ${POINT_CSS}`;
   function anchorY(look, fight = false) {
     const v = CFG.view;
     if (fight) return v.boatYFight ?? 0.66;
-    return v.lookAft ? (PORTRAIT2() ? v.boatYAftTrollingUp ?? 0.66 : v.boatYAftTrolling) + (v.boatYAftRunning - v.boatYAftTrolling) * look : v.boatYTrolling + (v.boatYRunning - v.boatYTrolling) * look + (smallTouch() && !PORTRAIT2() ? v.phoneAsternDown ?? 0 : 0);
+    return v.lookAft ? (PORTRAIT2() ? v.boatYAftTrollingUp ?? 0.66 : v.boatYAftTrolling + (smallTouch() ? v.phoneAftDown ?? 0 : 0) * (1 - look)) + (v.boatYAftRunning - v.boatYAftTrolling) * look : v.boatYTrolling + (v.boatYRunning - v.boatYTrolling) * look + (smallTouch() && !PORTRAIT2() ? v.phoneAsternDown ?? 0 : 0);
   }
   function makeCamera(pose, W7, H10, opts = {}) {
     const pxPerM = opts.pxPerM ?? pose.zoom ?? CFG.view.pxPerM;
