@@ -84,7 +84,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("54a0ec7") : "dev";
+  var BUILD = true ? String("549b61d") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -20410,7 +20410,7 @@ A cup face: more marlin and dorado.`,
       after: ["jig-slow"],
       at: { place: "sea", when: (c) => !!c.S?.jig, why: "the jigging rod in hand, after Slow pitch" },
       point: ["ctl:pad", "ctl:reel"],
-      say: "Fast jigging: quick lifts, about one a second, and hold REEL each time the rod comes down, so the jig climbs in jumps. Amberjack, jacks, tunas, wahoo and mackerel like it best, on a fast jig. How fast the line comes in is what makes them bite: slow it down and the bites slow down. They come a long way for it, anywhere in 20 to 60 metres of water round where they hold. When it has climbed past that, tap FREE, let it fall back, and go again.",
+      say: "Fast jigging: quick lifts, faster than one a second, and hold REEL each time the rod comes down, so the jig climbs in jumps. Amberjack, jacks, tunas, wahoo and mackerel like it best, on a fast jig. How fast the line comes in is what makes them bite: slow it down and the bites slow down. They come a long way for it, anywhere in 20 to 60 metres of water round where they hold. When it has climbed past that, tap FREE, let it fall back, and go again.",
       quip: ["Fast jigging is rowing a boat that is not there.", "Your arms will tell you about it tomorrow.", "Amberjack want it running away. Everything wants what runs away."]
     },
     // (his note, 6 Dec evening: "the dry stop, a static or a moving slow jig, long or short pumps" — each its own lesson; sim/rock-fish.js WAYS)
@@ -20424,7 +20424,7 @@ A cup face: more marlin and dorado.`,
       after: ["jig-fast"],
       at: { place: "sea", when: (c) => !!c.S?.jig, why: "the jigging rod in hand, after Fast jigging" },
       point: ["ctl:pad", "ctl:reel"],
-      say: "Any fish can take the jig on a stop: amberjack, tuna, snapper, all of them. Work the jig for three strokes or more, then hold the rod still, let go of REEL and let it hang for a second or two. After slow pitch, hold it a little longer. But it is never sure. Some schools want the stop today and some do not. Even a school that wants it does not answer every stop. Each stop is a new chance, so try it a few times before you give it up. Then three strokes more, and stop again.",
+      say: "Any fish can take the jig on a stop: amberjack, tuna, snapper, all of them. Work the jig for three strokes or more, then hold the rod still and let go of REEL. The stop starts the moment the rod stops, and it works for up to three seconds. Hang it longer and it is just a dead jig. After slow pitch, hold it a little longer before it counts. But it is never sure. Some schools want the stop today and some do not. Even a school that wants it does not answer every stop. Each stop is a new chance, so try it a few times before you give it up. Then three strokes more, and stop again.",
       quip: ["The stop is the hard part. Doing nothing, on purpose.", "Three strokes and a rest. My kind of fishing.", "It stops, and she thinks it has died. Lunch."]
     },
     {
@@ -21490,8 +21490,8 @@ A cup face: more marlin and dorado.`,
     stopTry: [0.3, 0.8],
     stopK: [2.2, 3.4],
     stopPickyK: [3.2, 4.6],
-    stopS: 1.5,
-    stopAfterS: 0.6,
+    stopS: 3,
+    stopAfterS: 0.3,
     stopAfterSlowS: 1.5,
     stopStrokes: 3,
     stillRate: 0.15,
@@ -23901,14 +23901,14 @@ A cup face: more marlin and dorado.`,
       if (!mine2.length && L2.mahiN > 0 && d < see && !(L2.spookUntil > t) && !L2.mahiMade) {
         L2.mahiMade = true;
         for (let m = 0; m < L2.mahiN; m++) {
-          const u = hash6(L2.seed + m * 7), sp = u < 0.35 ? "mahiBull" : "mahiCow", far = L2.coming && m < 2 ? 70 + 60 * hash6(L2.seed + m * 13) : 3 + 4 * hash6(L2.seed + m);
-          const a = hash6(L2.seed + m * 3) * 6.283, x = L2.x + Math.cos(a) * far, y = L2.y + Math.sin(a) * far;
+          const u = hash6(L2.seed + m * 7), sp = u < 0.35 ? "mahiBull" : "mahiCow", dir = m % 2 ? 1 : -1, id = 9e5 + L2.id * 10 + m;
+          const a = hash6(L2.seed + m * 3) * 6.283, far = 3 + 2.5 * (0.5 + 0.5 * Math.sin(t * 0.17 + id)), x = L2.x + Math.cos(a) * far, y = L2.y + Math.sin(a) * far;
           const sizeM = oceanSizeM(sp, () => hash6(L2.seed + m * 29), 15, { x: L2.x, y: L2.y }) ?? 1;
-          const f = createFish({ id: 9e5 + L2.id * 10 + m, species: sp, sizeM, x, y, hdg: Math.atan2(L2.x - x, -(L2.y - y)), depth: 1.5, spd: 2 });
+          const f = createFish({ id, species: sp, sizeM, x, y, hdg: Math.atan2(-Math.sin(a) * dir, -Math.cos(a) * dir), depth: 1.2 + 0.8 * (0.5 + 0.5 * Math.sin(t * 0.21 + id)), spd: 1.2 });
           f.logId = L2.id;
           f.t = t;
           f.phi = a;
-          f.dir = m % 2 ? 1 : -1;
+          f.dir = dir;
           state.logFish.push(f);
         }
       }
@@ -27186,6 +27186,7 @@ A cup face: more marlin and dorado.`,
   }
 
   // src/sim/jig.js
+  var SPEED_AT = 1.15;
   var JIG = {
     jigG: 300,
     // the jig, grams
@@ -27942,7 +27943,7 @@ A cup face: more marlin and dorado.`,
           J.pump = !strokes ? null : J.pumpLen >= W6.longAt ? "long" : J.pumpLen <= W6.shortAt ? "short" : null;
         }
         const freeNow = H9[n - 1].free;
-        const cand = freeNow ? J.onBottom ? "bottom" : "drop" : strokes === 0 ? J.reelDuty > 0.45 ? "retrieve" : J.onBottom ? "bottom" : "still" : J.reelDown < 0.3 ? "slowPitch" : J.strokeRate >= 0.8 && J.reelDown >= 0.6 ? "speed" : J.strokeRate < 0.55 ? "slowPitch" : "jig";
+        const cand = freeNow ? J.onBottom ? "bottom" : "drop" : strokes === 0 ? J.reelDuty > 0.45 ? "retrieve" : J.onBottom ? "bottom" : "still" : J.reelDown < 0.3 ? "slowPitch" : J.strokeRate >= SPEED_AT && J.reelDown >= 0.6 ? "speed" : J.strokeRate < 0.55 ? "slowPitch" : "jig";
         if (cand === J.style || freeNow) {
           J.style = cand;
           J.candT = 0;
@@ -27959,15 +27960,17 @@ A cup face: more marlin and dorado.`,
     }
     {
       const W6 = WAYS(), still = !free && !J.reeling && Math.abs(J.rodRate) < W6.stillRate && !J.onBottom && !J.fishHold;
-      const after = J.workStyle === "slowPitch" ? W6.stopAfterSlowS : W6.stopAfterS;
-      if ((!still || J.fluttering) && (J.style === "speed" || J.style === "jig" || J.style === "slowPitch") && (J.sinceStop ?? 0) >= W6.stopStrokes) {
+      const working = J.style === "speed" || J.style === "jig" || J.style === "slowPitch";
+      if (!still && working && (J.sinceStop ?? 0) >= W6.stopStrokes) {
         J.workT = state.t;
         J.workStyle = J.style;
         J.workPace = J.upPace;
       }
-      J.hangT = !still ? 0 : J.fluttering ? J.hangT ?? 0 : (J.hangT ?? 0) + dt;
+      if (still && J.fluttering && J.workStyle === "slowPitch" && working && (J.sinceStop ?? 0) >= W6.stopStrokes) J.workT = state.t;
+      const slow = J.workStyle === "slowPitch", after = slow ? W6.stopAfterSlowS : W6.stopAfterS;
+      J.hangT = !still ? 0 : slow && J.fluttering ? J.hangT ?? 0 : (J.hangT ?? 0) + dt;
       if (still && J.hangT >= after && (J.sinceStop ?? 0) >= W6.stopStrokes && state.t - (J.workT ?? -99) < after + 0.6) {
-        J.stopAt = state.t;
+        J.stopAt = state.t - (slow ? 0 : J.hangT);
         J.stopStyle = J.workStyle;
         J.stopPace = J.workPace;
         J.sinceStop = 0;
@@ -27975,6 +27978,7 @@ A cup face: more marlin and dorado.`,
         const L2 = (_b = state.log ?? (state.log = {})).jig ?? (_b.jig = { bites: 0, hooked: 0, missed: 0 });
         L2.stops = (L2.stops ?? 0) + 1;
       }
+      if (!still) J.stopAt = null;
       J.stopOn = J.stopAt != null && state.t - J.stopAt < W6.stopS && !free;
     }
     J.down = 1;
@@ -38520,7 +38524,7 @@ A cup face: more marlin and dorado.`,
   }
 
   // src/render/pages.js
-  var drivable = (boat) => !!(ROOM.corners && !ROOM.corners.portrait && touchUI() && hasSonar(boat) && CFG.world?.plotter !== false);
+  var drivable = (boat) => !!((ROOM.corners && !ROOM.corners.portrait && touchUI() || ROOM.desk) && hasSonar(boat) && CFG.world?.plotter !== false);
   var phonePairs = () => !!(ROOM.corners && !ROOM.corners.portrait && touchUI() && CHART.ui);
   var screensOf = (boat) => ["chart", ...hasSonar(boat) ? ["sonar"] : [], ...boat?.radar ? ["radar"] : []];
   var oneOf = (boat) => {
@@ -41016,12 +41020,14 @@ A cup face: more marlin and dorado.`,
       ROOM.inset = I;
       const prev = this._shift ?? { l: 0, t: 0 };
       if (prev.l || prev.t) this._moveBoxes(-prev.l, -prev.t);
+      this._desk = !(touchUI() && H9 < 500 && W6 > H9 && Math.max(I.l, I.r) >= 30) && !(touchUI() && H9 > W6 * 1.2);
+      ROOM.desk = this._desk;
       this._layoutCore(W6 - I.l - I.r, H9 - I.t - I.b);
       ROOM.chart = { ...this.chartRect };
       this._moveBoxes(I.l, I.t);
       this._shift = { l: I.l, t: I.t };
       ROOM.corners = null;
-      this.radarSlotRect = null;
+      this.radarSlotRect = this._deskRadarSlot ?? null;
       ROOM.fightPhone = false;
       this.freeRect = null;
       if (!this._fightLayout && touchUI() && H9 > W6 * 1.2) this._portrait(W6, H9, I);
@@ -41269,6 +41275,76 @@ A cup face: more marlin and dorado.`,
       ROOM.chart = { x: this.chartRect.x - I.l, y: this.chartRect.y - I.t, w: this.chartRect.w, h: this.chartRect.h };
       Object.assign(ROOM, { tallyX: CR - I.l, tallyY: this.rudderRect.y - 10 - I.t });
     }
+    /** The computer's small screens (his note, 7 Dec: 'add arrows to have only one or two out, and the same options to scroll through the two
+     *  out'; 'add the driving option for the computer, it's just easier to use and see when jigging'): one or two out as on the phone, the
+     *  pair he last had (chart, sonar, radar in either place) one over the other, both the plotter's size; a strip under them rotates which
+     *  (one out: through all of them; two out: through the pairs; then the driving page); the driving page puts the plotter and the sounder
+     *  large side by side along the top. Returns the screens' foot. */
+    _deskScreens(W6, H9, pad) {
+      const boat = this._full?.boat, S5 = screensOf(boat), cw = this.chartRect.w, ch = this.chartRect.h, x0 = pad, y0 = this.chartRect.y, y1 = y0 + ch + 42;
+      const twoFit = H9 - pad - (y1 + ch + 40) >= 150;
+      const drive = !!CFG.world?.drivePage && hasSonar(boat) && !this.panelHidden && CFG.world?.plotter !== false;
+      this._deskDrive = drive;
+      const off3 = { x: -200, y: -200, w: 0, h: 0 };
+      if (this.panelHidden) {
+        Object.assign(this.panelTabRect, { x: x0, y: y0, w: 18, h: 38 });
+        Object.assign(this.panelTab2Rect, off3);
+        this.sonarRect.h = 0;
+        return y0;
+      }
+      if (drive) {
+        const xr = W6 - pad - 168 - 18, gw2 = Math.round((xr - x0 - 14) / 2), dh = Math.round(Math.min(gw2 * 0.8, H9 * 0.44, H9 - pad - 300 - y0));
+        Object.assign(this.chartRect, { x: x0, y: y0, w: gw2, h: dh });
+        Object.assign(this.sonarRect, { x: x0 + gw2 + 14, y: y0, w: gw2, h: dh });
+        Object.assign(this.panelTabRect, off3);
+        Object.assign(this.panelTab2Rect, off3);
+        ROOM.deskDrive = { x: x0, y: y0, w: xr - x0, h: dh };
+        return y0 + dh + 44;
+      }
+      const pr = this._prNow(boat), maxOut = twoFit ? this._maxOut(boat) : 1;
+      this._deskPair = pr.join() + (CHART.oneOut ? "#1" : "");
+      const slot2 = (j) => ({ x: x0, y: j === 0 ? y0 : y1, w: cw, h: ch }), at3 = (k) => {
+        const j = pr.indexOf(k);
+        return j < 0 ? null : slot2(j);
+      };
+      const C8 = at3("chart"), So = at3("sonar"), Ra = at3("radar");
+      if (C8) Object.assign(this.chartRect, C8);
+      ROOM.deskNoChart = !C8;
+      Object.assign(this.sonarRect, So && hasSonar(boat) ? So : { x: x0, y: y1, w: cw, h: 0 });
+      if (Ra && boat?.radar) {
+        this._deskRadarSlot = Ra;
+        ROOM.deskRadar = { ...Ra };
+      }
+      const foot = y0 + (pr.length > 1 ? y1 - y0 + ch : ch);
+      const one = pr.length === 1, more2 = one && S5.length > 1 && maxOut > 1;
+      Object.assign(this.panelTabRect, { x: x0 + cw + 6, y: y0, w: 18, h: 38 });
+      Object.assign(this.panelTab2Rect, more2 ? { x: x0 + cw + 6, y: y0 + 46, w: 18, h: 38 } : off3);
+      const opts = this._deskOpts(boat);
+      if (opts.length > 1) ROOM.deskScroll = { x: x0, y: foot + 8, w: cw, h: 24 };
+      return foot + (opts.length > 1 ? 32 : 0);
+    }
+    /** What the computer's scroll strip goes through: one out, each screen; two out, each pair; and the driving page. */
+    _deskOpts(boat) {
+      const S5 = screensOf(boat), list = CHART.oneOut ? S5.map((k) => ["one", k]) : pairsFor(boat).map((p, i) => ["pair", i]);
+      if (hasSonar(boat) && CFG.world?.plotter !== false) list.push(["drive"]);
+      return list;
+    }
+    /** The computer's scroll strip: the next (d 1) or the one before (d -1). */
+    deskScroll(d) {
+      const boat = this._full?.boat, L2 = this._deskOpts(boat);
+      const now3 = CFG.world.drivePage ? L2.findIndex((o) => o[0] === "drive") : CHART.oneOut ? L2.findIndex((o) => o[1] === oneOf(boat)) : L2.findIndex((o) => o[0] === "pair" && o[1] === Math.min(CHART.pair ?? 0, pairsFor(boat).length - 1));
+      const n = L2[((now3 < 0 ? 0 : now3) + d + L2.length) % L2.length];
+      CFG.world.drivePage = n[0] === "drive";
+      if (n[0] === "one") CHART.one = n[1];
+      else if (n[0] === "pair") CHART.pair = n[1];
+      this.layout(this._W, this._H);
+    }
+    /** What the strip says is out now. */
+    deskScrollName() {
+      const boat = this._full?.boat;
+      if (CFG.world.drivePage) return "driving";
+      return this._prNow(boat).join(" + ");
+    }
     /** How many small screens may be out at once on a phone on its side (his note, 6 Dec evening: two on the 20 ft console, the 35, the 42
      *  and the 50; the skiff one at a time). */
     _maxOut(boat) {
@@ -41311,7 +41387,7 @@ A cup face: more marlin and dorado.`,
       const tw = Math.round(Math.max(46, Math.min(60, W6 * 0.06)));
       const th = Math.min(H9 * 0.5, 240);
       Object.assign(this.throttleRect, { x: pad, y: (H9 - th) / 2, w: tw, h: th });
-      const RK = CFG.view.rodHudK ?? 0.78;
+      const RK = this._desk ? CFG.view.deskRodHudK ?? 1.12 : CFG.view.rodHudK ?? 0.78;
       const rh = Math.round(Math.max(58, Math.min(76, W6 * 0.075)) * RK);
       const wd = Math.round(Math.max(104, Math.min(180, H9 * 0.3, W6 * 0.2)));
       Object.assign(this.rudderRect, { x: W6 - pad - wd, y: H9 - pad - wd, w: wd, h: wd });
@@ -41342,7 +41418,7 @@ A cup face: more marlin and dorado.`,
       Object.assign(this.optRect, { x: W6 - pad - 132, y: pad + 78, w: 132, h: 26 });
       this._placeMenu();
       {
-        const cw = H9 < 600 ? Math.round(Math.max(112, Math.min(150, H9 * 0.32))) : 210;
+        const cw = H9 < 600 ? Math.round(Math.max(112, Math.min(150, H9 * 0.32))) : this._desk ? Math.round(Math.max(210, Math.min(320, H9 * 0.32))) : 210;
         Object.assign(this.chartRect, { x: pad, y: pad + 46, w: cw, h: Math.round(cw * 216 / 288) });
       }
       ROOM.chart = this.chartRect;
@@ -41355,17 +41431,26 @@ A cup face: more marlin and dorado.`,
       else Object.assign(this.sonarRect, { x: pad, y: sy, w: this.chartRect.w, h: room && !this.panelHidden ? sh : 0 });
       if (!hasSonar(this._full?.boat)) this.sonarRect.h = 0;
       if (split && !this.panelHidden) this.panelTabRect.x = this.sonarRect.x + this.sonarRect.w + 4;
-      const ty = room ? sy + sh + 10 + 30 : cb + 22 + 18;
+      let under = room && this.sonarRect.h > 0 ? sy + sh : cb;
+      ROOM.deskRadar = null;
+      this._deskRadarSlot = null;
+      ROOM.deskNoChart = false;
+      ROOM.deskDrive = null;
+      ROOM.deskScroll = null;
+      this._deskPair = null;
+      this._deskDrive = false;
+      if (this._desk && !this._fightLayout && !split && room) under = this._deskScreens(W6, H9, pad) ?? under;
+      const ty = under + 40;
       {
         const h = Math.max(100, Math.min(th, H9 - pad - ty));
         Object.assign(this.throttleRect, { y: H9 - pad - h, h });
       }
-      const dTop = (room ? sy + sh : cb) + 40, dh2 = Math.max(Math.round(120 * RK), Math.min(this.dragRect.h, H9 - pad - dTop));
+      const dTop = under + 40, dh2 = Math.max(Math.round(120 * RK), Math.min(this.dragRect.h, H9 - pad - dTop));
       Object.assign(this.dragRect, { y: H9 - pad - dh2, h: dh2 });
       Object.assign(this.rodSlider, { x: W6 - pad - tw, y: (H9 - th) / 2 + 20, w: tw, h: th - 40 });
       if (this._fightLayout) {
         const pad2 = pad0;
-        const lh = Math.max(52, Math.min(66, H9 * 0.12)), rw2 = 100;
+        const lh = this._desk ? Math.round(Math.max(70, Math.min(92, H9 * 0.11))) : Math.max(52, Math.min(66, H9 * 0.12)), rw2 = this._desk ? 140 : 100;
         const top = pad2 + Math.max(104, Math.min(150, H9 * 0.2));
         const ph = H9 - pad2 - top - (touchUI() ? 0 : CFG.view.padGap ?? 56), pw = Math.round(Math.min(W6 * 0.2, 220, ph * 0.62));
         Object.assign(this.rodSlider, { x: W6 - pad2 - pw, y: top, w: pw, h: ph });
@@ -41380,13 +41465,14 @@ A cup face: more marlin and dorado.`,
         ROOM.fightTextLeft = this.reelRect.x;
         ROOM.fightTextRight = this.rodSlider.x - 12;
         {
-          const top2 = pad2 + 236, bot = this.dragRect.y - 40, sh2 = Math.round(Math.max(90, Math.min(200, bot - top2))), sw = Math.round(Math.min(300, Math.max(200, W6 * 0.22)));
+          const top2 = pad2 + 236 + (this._desk ? Math.round(78 * ((CFG.view.deskSpoolK ?? 1.4) - 1)) + 20 : 0), bot = this.dragRect.y - 40, sh2 = Math.round(Math.max(90, Math.min(200, bot - top2))), sw = Math.round(Math.min(300, Math.max(200, W6 * 0.22)));
           Object.assign(this.jigSonarRect, { x: pad2, y: top2 + 20, w: sw, h: sh2 });
           if (H9 < 500) {
             const x1 = this.gearRect.x + this.gearRect.w + 14, w1 = Math.round(Math.min(240, this.rodSlider.x - 14 - x1)), h1 = Math.round(Math.min(96, H9 * 0.25));
             Object.assign(this.jigSonarRect, { x: x1, y: H9 - pad2 - h1, w: w1, h: h1 });
           }
           Object.assign(this.jigOffRect, { x: W6 - pad2 - 118 - 96, y: pad2, w: 118, h: 26 });
+          if (this._desk && this._full?.cast && !this._full?.jig) Object.assign(this.jigOffRect, { x: this.optRect.x + this.optRect.w - 118, y: this.optRect.y + this.optRect.h + 8, w: 118, h: 26 });
         }
       }
     }
@@ -41427,7 +41513,10 @@ A cup face: more marlin and dorado.`,
         this.menuOpen = false;
         if (this._W) this.layout(this._W, this._H);
       } else if (ROOM.corners && this._W && !!state.boat?.radar !== !!this._cornerRadar) this.layout(this._W, this._H);
-      else if (ROOM.corners && this._W && !ROOM.corners.portrait && this._prNow(state.boat).join() + (CHART.oneOut ? "#1" : "") !== this._cornerPair && this._cornerPair != null) this.layout(this._W, this._H);
+      else if (this._desk && this._W && !this._fightLayout && (this._deskPair != null && this._prNow(state.boat).join() + (CHART.oneOut ? "#1" : "") !== this._deskPair || !!(CFG.world.drivePage && hasSonar(state.boat) && !this.panelHidden && CFG.world?.plotter !== false) !== !!this._deskDrive || !!state.boat?.radar !== !!this._deskRadarOn)) {
+        this._deskRadarOn = !!state.boat?.radar;
+        this.layout(this._W, this._H);
+      } else if (ROOM.corners && this._W && !ROOM.corners.portrait && this._prNow(state.boat).join() + (CHART.oneOut ? "#1" : "") !== this._cornerPair && this._cornerPair != null) this.layout(this._W, this._H);
       else if (ROOM.corners && this._W && !ROOM.corners.portrait && !!(CFG.world.drivePage && hasSonar(state.boat) && !this.panelHidden) !== !!this._cornerDrive) this.layout(this._W, this._H);
       {
         const M4 = this._mag, ln = M4?.want != null ? state.spread?.lines?.[state.bite?.selected ?? 0] : null;
@@ -42305,7 +42394,7 @@ A cup face: more marlin and dorado.`,
             continue;
           }
           if ((!fighting2 || this._full?.cast) && near(p, this.panelTabRect, 4)) {
-            if (ROOM.corners && !ROOM.corners.portrait) {
+            if (ROOM.corners && !ROOM.corners.portrait || this._desk && !this._fightLayout) {
               const nS = screensOf(this._full?.boat).length;
               if (this.panelHidden) {
                 this.panelHidden = false;
@@ -42318,11 +42407,15 @@ A cup face: more marlin and dorado.`,
             continue;
           }
           if (!fighting2 && !this.panelHidden && this.radarSlotRect?.w && near(p, this.radarSlotRect)) {
-            openPair(this._full?.boat);
+            if (this._desk) {
+              CFG.world.fullRadar = true;
+              CFG.world.fullMap = false;
+              CFG.world.fullSonar = false;
+            } else openPair(this._full?.boat);
             continue;
           }
           if (!fighting2 && !this.panelHidden && CFG.world?.chart !== false && CFG.world?.plotter !== false && near(p, this.chartRect)) {
-            if (CFG.world.radar && this._full?.boat?.radar && !(CHART.ui && touchUI())) {
+            if (CFG.world.radar && this._full?.boat?.radar && !(CHART.ui && touchUI()) && !this._desk) {
               CFG.world.fullRadar = true;
               CFG.world.fullSonar = false;
             } else if (phonePairs()) openPair(this._full?.boat, "chart");
@@ -43293,7 +43386,7 @@ A cup face: more marlin and dorado.`,
     }
     if (!state.boat?.radar) CFG.world.fullRadar = false;
     if (state.day && CFG.world.chart !== false && CFG.world.plotter !== false && !CFG.world.fullMap && !ROOM.panelsHidden) {
-      const D2 = ROOM.corners?.drive;
+      const D2 = ROOM.corners?.drive ?? ROOM.deskDrive;
       if (D2) {
         drawFullMap(g, state, W6, H9, pad, { into: ROOM.chart, view: NAV });
         const C8 = ROOM.chart, kb3 = (x, t, d) => {
@@ -43317,14 +43410,15 @@ A cup face: more marlin and dorado.`,
         kb3(C8.x + C8.w - 32, "+", 1.6);
         drawPageArrows(g, state, D2.x + D2.w - 100, D2.y + D2.h + 34, true);
       } else {
-        const RS = ROOM.corners?.radarSlot;
+        const RS = ROOM.corners?.radarSlot ?? ROOM.deskRadar;
         if (RS && state.boat?.radar) {
           g.save();
           bezel(g, RS.x, RS.y, RS.w, RS.h);
           drawRadarPanel(g, state, RS.x, RS.y, RS.w, RS.h);
           g.restore();
         }
-        if (!ROOM.corners?.noChart) drawChart(g, state, ROOM.chart?.x ?? pad, ROOM.chart?.y ?? pad + 52, ROOM.chart?.w ?? 210);
+        if (!ROOM.corners?.noChart && !ROOM.deskNoChart) drawChart(g, state, ROOM.chart?.x ?? pad, ROOM.chart?.y ?? pad + 52, ROOM.chart?.w ?? 210);
+        if (ROOM.deskScroll && !ROOM.corners) drawDeskScroll(g, state, ROOM.deskScroll);
       }
     }
     const sel = state.bite?.selected ?? 0, spec = SPREAD[sel], ln = state.spread?.lines?.[sel];
@@ -43426,8 +43520,8 @@ A cup face: more marlin and dorado.`,
     const secs = state.t - F2.t0;
     const P6 = !!ROOM.fightPhone, I = ROOM.inset ?? {};
     const TB = CFG.view.tensionBar ?? {}, SW = W6 + (P6 ? (I.l || 0) + (I.r || 0) : 0);
-    const gw2 = Math.round(Math.min(TB.maxW ?? 640, SW * (P6 ? TB.phoneW ?? 0.56 : TB.deskW ?? 0.5))), gx = Math.round(SW / 2 - (P6 ? I.l || 0 : 0) - gw2 / 2);
-    const gy = P6 ? (CFG.view.fightPhoneBarY ?? 6) - (I.t || 0) : pad + 46, gh2 = TB.h ?? 18;
+    const gw2 = P6 ? Math.round(Math.min(TB.maxW ?? 640, SW * (TB.phoneW ?? 0.56))) : Math.round(W6 - 2 * pad), gx = P6 ? Math.round(SW / 2 - (I.l || 0) - gw2 / 2) : Math.round(pad);
+    const gy = P6 ? (CFG.view.fightPhoneBarY ?? 6) - (I.t || 0) : pad + 46, gh2 = P6 ? TB.h ?? 18 : TB.deskH ?? 26;
     const ty0 = P6 ? gy + gh2 - 3 : pad + 14, title = F2.title ?? (F2.jig ? "Jigging" : "Fish on"), secsW = (g.font = type(11), g.measureText("00:00").width);
     g.font = type(14);
     const tw0 = g.measureText(title).width, tx0 = P6 ? W6 - 12 - tw0 - 10 - secsW : pad;
@@ -43580,13 +43674,14 @@ A cup face: more marlin and dorado.`,
       g.fillText("Work the rod!", gx + gw2 / 2, P6 ? gy + gh2 + (CFG.view.fightPhoneRodY ?? 58) + 26 : gy + gh2 + 42);
       g.letterSpacing = "0px";
     }
-    const ly = P6 ? (CFG.view.fightPhoneSpoolY ?? 76) - (I.t || 0) : gy + gh2 + 48;
+    const ly = P6 ? (CFG.view.fightPhoneSpoolY ?? 76) - (I.t || 0) : gy + gh2 + 60;
     const lx = P6 ? (CFG.view.fightPhoneCornerX ?? 30) - (I.l || 0) : pad;
-    HUD.lineout = { x: lx, y: ly - 36, w: 190, h: 54 };
+    const SPK = P6 ? 1 : CFG.view.deskSpoolK ?? 1.4, SPY = P6 ? 0 : Math.round(78 * (SPK - 1));
+    HUD.lineout = { x: lx, y: ly - 36, w: 190, h: 54 + SPY };
     HUD.rod = P6 ? { x: SW / 2 - (I.l || 0) - 30, y: gy + gh2 + 30, w: 60, h: 46 } : { x: lx + 244, y: ly - 54, w: 200, h: 70 };
-    HUD.captain = { x: lx, y: ly + 34, w: 240, h: 14 };
+    HUD.captain = { x: lx, y: ly + 34 + SPY, w: 240, h: 14 };
     const cap2 = F2.capacityM ?? CURRENT_REEL.line.capacityM ?? 1, left = Math.max(0, Math.min(1, 1 - F2.L / cap2));
-    const spin = (state.castOn?.line === F2.line || !!F2.cast) && (state.tackle?.lines?.[F2.line]?.spinReel ?? true), sw = drawSpool(g, state, F2, lx, ly - 36, spin, left, cap2);
+    const spin = (state.castOn?.line === F2.line || !!F2.cast) && (state.tackle?.lines?.[F2.line]?.spinReel ?? true), sw = drawSpool(g, state, F2, lx, ly - 36, spin, left, cap2, SPK);
     g.textAlign = "left";
     g.fillStyle = F2.outRate > 0.5 ? "#E05A3A" : F2.outRate < -0.3 ? "#4FA8B4" : PALETTE.dim;
     g.font = type(10);
@@ -43607,7 +43702,7 @@ A cup face: more marlin and dorado.`,
         if (dt > 0 && dt < 0.5) depthTrack.rate += ((z - depthTrack.z) / dt - depthTrack.rate) * (1 - Math.exp(-dt / 0.6));
         depthTrack.t = state.t;
         depthTrack.z = z;
-        const dy = P6 ? ly + 50 : ly + 74, gxD = P6 ? lx + sw + 26 : lx + 18, gTop = dy - 26, gH = 54, maxM = 200;
+        const dy = P6 ? ly + 50 : ly + 74 + SPY, gxD = P6 ? lx + sw + 26 : lx + 18, gTop = dy - 26, gH = 54, maxM = 200;
         HUD.depth = { x: gxD - 20, y: gTop - 4, w: 70, h: gH + 8 };
         const yOf = (m) => gTop + gH * Math.sqrt(Math.min(m, maxM) / maxM);
         g.textAlign = "left";
@@ -43729,7 +43824,7 @@ A cup face: more marlin and dorado.`,
     g.font = type(9);
     g.textAlign = "left";
     g.letterSpacing = "0px";
-    if (!state.fight && !(P6 && F2.jig)) g.fillText(F2.captain ?? (F2.jig ? driftWords(state, state.jigOn?.rock) : null) ?? (F2.under?.near ? F2.under.clear ? "Swinging the stern round onto her" : "She is under the boat" : F2.phase === "charge" ? b.goingAhead ? `Going ahead \xB7 she is coming at us` : "She is coming at us" : b.backing ? `Backing down \xB7 ${Math.abs(b.spd).toFixed(1)} kn astern` : b.chasing ? `Chasing her round \xB7 ${Math.abs(b.spd).toFixed(1)} kn ahead` : Math.abs(b.spd) > 0.5 ? "Skip is stopping her" : "Stopped on her"), lx, ly + 44);
+    if (!state.fight && !(P6 && F2.jig)) g.fillText(F2.captain ?? (F2.jig ? driftWords(state, state.jigOn?.rock) : null) ?? (F2.under?.near ? F2.under.clear ? "Swinging the stern round onto her" : "She is under the boat" : F2.phase === "charge" ? b.goingAhead ? `Going ahead \xB7 she is coming at us` : "She is coming at us" : b.backing ? `Backing down \xB7 ${Math.abs(b.spd).toFixed(1)} kn astern` : b.chasing ? `Chasing her round \xB7 ${Math.abs(b.spd).toFixed(1)} kn ahead` : Math.abs(b.spd) > 0.5 ? "Skip is stopping her" : "Stopped on her"), lx, ly + 44 + SPY);
     g.letterSpacing = "0px";
     if (C8.showHer) {
       const f = state.fish?.find((x) => x.id === F2.fishId);
@@ -44003,6 +44098,7 @@ A cup face: more marlin and dorado.`,
   function drawFullMap(g, state, W0, H0, pad, opt = {}) {
     const img2 = chartImage(), b = state.boat, V = opt.view ?? CHART, INTO = opt.into;
     LBL = INTO && INTO.w < 200 ? 0.6 : 1;
+    if (INTO && ROOM.desk && !ROOM.corners && INTO.w >= 200) LBL = Math.max(0.45, Math.min(1, INTO.w / 520));
     const PAPER5 = CFG.world?.plotter === false;
     const I = INTO ? {} : ROOM.inset ?? {}, il = I.l || 0, it = I.t || 0, W6 = W0 + il + (I.r || 0), H9 = H0 + it + (I.b || 0);
     g.save();
@@ -44529,6 +44625,40 @@ A cup face: more marlin and dorado.`,
     }
     g.restore();
   }
+  function drawDeskScroll(g, state, r) {
+    const C8 = globalThis.__fishControls;
+    if (!C8?.deskScrollName) return;
+    const name = C8.deskScrollName(), bw = 30;
+    g.save();
+    g.fillStyle = "rgba(4,14,18,0.7)";
+    g.beginPath();
+    g.roundRect(r.x, r.y, r.w, r.h, 7);
+    g.fill();
+    for (const [x, d] of [[r.x + 3, -1], [r.x + r.w - bw - 3, 1]]) {
+      const q = { x, y: r.y + 3, w: bw, h: r.h - 6 };
+      g.fillStyle = "rgba(232,236,238,0.14)";
+      g.strokeStyle = "rgba(232,236,238,0.6)";
+      g.lineWidth = 1;
+      g.beginPath();
+      g.roundRect(q.x, q.y, q.w, q.h, 5);
+      g.fill();
+      g.stroke();
+      const mx = q.x + q.w / 2, my = q.y + q.h / 2;
+      g.fillStyle = "#E8ECEE";
+      g.beginPath();
+      g.moveTo(mx + d * 5, my);
+      g.lineTo(mx - d * 4, my - 5);
+      g.lineTo(mx - d * 4, my + 5);
+      g.closePath();
+      g.fill();
+      RADAR.btns.push({ r: q, act: () => C8.deskScroll(d) });
+    }
+    g.fillStyle = "#E0A63A";
+    g.font = type(12);
+    g.textAlign = "center";
+    g.fillText(name, r.x + r.w / 2, r.y + r.h / 2 + 4);
+    g.restore();
+  }
   var PANEL = { c: null, key: "", img: null };
   var NAV = { z: 6, cx: null, cy: null, cursor: null, get town() {
     return CHART.town;
@@ -44541,7 +44671,7 @@ A cup face: more marlin and dorado.`,
     const h = Math.round(w * gh / gw), b = state.boat;
     const img2 = chartImage();
     g.save();
-    const rkey = !!b.radar && !ROOM.corners;
+    const rkey = !!b.radar && !ROOM.corners && !ROOM.desk;
     bezel(g, x, y, w, h, rkey ? 16 : 0);
     if (rkey) {
       const tb = { x: x + w - 46, y: y - 19, w: 44, h: 14 }, R4 = !!CFG.world.radar;
@@ -44934,7 +45064,7 @@ A cup face: more marlin and dorado.`,
   }
   var SPIN_MAX = 32;
   var SPIN_BLUR = 15;
-  function drawSpool(g, state, F2, x, y, spin, left, cap2) {
+  function drawSpool(g, state, F2, x, y, spin, left, cap2, K7 = 1) {
     const dt = Math.max(0, Math.min(0.1, (state.t ?? 0) - SPOOL.t));
     SPOOL.t = state.t ?? 0;
     const out = F2.outRate ?? 0, winding = !!state.bite?.reel && out <= 0.3;
@@ -44953,7 +45083,7 @@ A cup face: more marlin and dorado.`,
       const Rf = REEL_FRONT[key];
       if (Rf?.full && Rf?.arbor) {
         const band3 = key === "tranx", sz = key === "oceaJigger" ? 0.88 : key === "talica" ? /talica(40|50)/.test(rid) ? 0.95 : 0.86 : 1;
-        const s2 = band3 ? 132 / Rf.w : 78 * sz / Rf.h, HH = Rf.h * s2, WW = Rf.w * s2, y0 = band3 ? y + (62 - HH) / 2 : y;
+        const s2 = (band3 ? 132 / Rf.w : 78 * sz / Rf.h) * K7, HH = Rf.h * s2, WW = Rf.w * s2, y0 = band3 ? y + (62 * K7 - HH) / 2 : y;
         const sp = (b) => b.map((v, i) => i % 2 ? y0 + v * s2 : x + v * s2), [fx0, fy0, fx1, fy1] = sp(Rf.full), [, ay0, , ay1] = sp(Rf.arbor);
         g.save();
         g.fillStyle = "#B8902E";
@@ -44966,7 +45096,7 @@ A cup face: more marlin and dorado.`,
         return WW;
       }
     }
-    const size = spin ? 1 : Math.max(0.72, Math.min(1, 0.72 + 0.28 * Math.log2(Math.max(150, cap2) / 250) / 2.3)), H9 = 64 * size;
+    const size = spin ? 1 : Math.max(0.72, Math.min(1, 0.72 + 0.28 * Math.log2(Math.max(150, cap2) / 250) / 2.3)), H9 = 64 * size * K7;
     g.save();
     if (A && A.full && A.arbor) {
       const s = H9 / A.h, W7 = A.w * s, sp = (b) => b.map((v, i) => i % 2 ? y + v * s : x + v * s);
@@ -64569,7 +64699,7 @@ ${POINT_CSS}`;
     const rand = rng2(Date.now() >>> 0);
     const style = { ...STYLES3.evening, name: "evening", ...opts.style ?? {} };
     const evening = () => style.time !== "morning";
-    let PIX2 = 3, CW3 = 0, CH4 = 0, W6 = 0, H9 = 0, SC = 2, VW = 0, VH = 0, quayTop = 0, quayBot = 0, horizon = 0, dpr = 1, lights = [], smokes = [];
+    let PIX = 3, CW3 = 0, CH4 = 0, W6 = 0, H9 = 0, SC = 2, VW = 0, VH = 0, quayTop = 0, quayBot = 0, horizon = 0, dpr = 1, lights = [], smokes = [];
     function resize() {
       dpr = dprK();
       W6 = host.clientWidth;
@@ -64582,9 +64712,9 @@ ${POINT_CSS}`;
       VH = Math.ceil(H9 / SC);
       ob.width = VW;
       ob.height = VH;
-      PIX2 = SC;
-      CW3 = Math.ceil(W6 / PIX2);
-      CH4 = Math.ceil(H9 / PIX2);
+      PIX = SC;
+      CW3 = Math.ceil(W6 / PIX);
+      CH4 = Math.ceil(H9 / PIX);
       sb.width = CW3;
       sb.height = CH4;
       const waterH = Math.max(78, Math.round(VH * 0.21));
@@ -65170,11 +65300,11 @@ ${POINT_CSS}`;
       sg.imageSmoothingEnabled = true;
       sg.imageSmoothingQuality = "high";
       sg.clearRect(0, 0, CW3, CH4);
-      sg.drawImage(ob, 0, 0, VW, VH, 0, 0, VW * SC / PIX2, VH * SC / PIX2);
+      sg.drawImage(ob, 0, 0, VW, VH, 0, 0, VW * SC / PIX, VH * SC / PIX);
       treat();
       g.imageSmoothingEnabled = false;
       g.clearRect(0, 0, W6, H9);
-      g.drawImage(sb, 0, 0, CW3, CH4, 0, 0, CW3 * PIX2, CH4 * PIX2);
+      g.drawImage(sb, 0, 0, CW3, CH4, 0, 0, CW3 * PIX, CH4 * PIX);
       labels();
     }
     function chip4(txt, cx, cy, accent = "#E0A63A") {
@@ -66750,7 +66880,11 @@ ${POINT_CSS}`;
 
   // src/render/logs.js
   var logRing = ring(8);
-  var PIX = 1;
+  var MAXLEN = 260;
+  var pixNow = () => {
+    const d = screenDpr() || 1, n = CFG.view.logPx ?? (d >= 2.5 ? 2 : 1);
+    return Math.max(n, 1) / d;
+  };
   var hash15 = (n) => {
     const h = Math.sin(n * 127.1 + 311.7) * 43758.5453;
     return h - Math.floor(h);
@@ -66758,13 +66892,16 @@ ${POINT_CSS}`;
   function drawLogs(g, cam, state) {
     const list = state.logs;
     if (!list?.length) return;
-    const k = cam.heroPxPerM, t = state.t;
+    const k = cam.heroPxPerM, t = state.t, PIX0 = pixNow();
     for (const L2 of list) {
+      if (!(L2.lenM > 0)) continue;
       const c = cam.toScreen(L2.x, L2.y), lenPx2 = L2.lenM * k;
+      const PIX = Math.max(PIX0, lenPx2 / MAXLEN), P6 = PIX;
       if (c.x < -lenPx2 - 80 || c.y < -lenPx2 - 80 || c.x > cam.W + lenPx2 + 80 || c.y > cam.H + lenPx2 + 80) continue;
       const kind = L2.kind ?? "trunk", len = Math.max(5, Math.round(lenPx2 / PIX));
       const dia = kind === "plank" ? Math.max(3, Math.round(len * 0.55)) : kind === "net" ? Math.max(4, Math.round(len * 0.8)) : Math.max(3, Math.round((kind === "palm" ? 0.3 + 0.02 * L2.lenM : 0.25 + 0.05 * Math.min(L2.lenM, 16)) * k / PIX));
       const size = len + dia * 4 + (kind === "trunk" || kind === "branchy" || kind === "palm" ? Math.round(len * 0.7) : 0) + 10;
+      if (!(size > 0) || size > 4096) continue;
       const { c: can2, g: b } = logRing(size, size);
       b.setTransform(1, 0, 0, 1, 0, 0);
       b.clearRect(0, 0, size, size);
@@ -66775,14 +66912,18 @@ ${POINT_CSS}`;
       b.globalAlpha = 0.35 + 0.2 * Math.sin(t * 1.3 + s);
       for (let i = 0; i < len; i += 2) if ((i * 7 + s) % 5) b.fillRect(x0 + i, y0 - 1 - ((i + s) % 3 === 0 ? 1 : 0), 2, 1);
       b.globalAlpha = 1;
+      let spineY = () => 0;
       if (kind === "plank") plank(b, x0, y0, len, dia, s);
       else if (kind === "net") net3(b, len, s, t);
-      else shaped(b, x0, len, dia, s, t, kind);
+      else spineY = shaped(b, x0, len, dia, s, t, kind);
+      if (L2.bird) {
+        const at3 = Math.round(len * 0.8);
+        sittingBooby(b, x0 + at3, spineY(at3), 1.2, Math.max(9, Math.round(3.3 * k / P6)), s, t);
+      }
       g.save();
       g.imageSmoothingEnabled = false;
       g.drawImage(can2, Math.round(c.x - size * PIX / 2), Math.round(c.y - size * PIX / 2), size * PIX, size * PIX);
       g.restore();
-      if (L2.bird) drawBird(g, c.x + Math.cos(L2.hdg - cam.hdg) * lenPx2 * 0.3, c.y + Math.sin(L2.hdg - cam.hdg) * lenPx2 * 0.3, L2.hdg - cam.hdg + 1.2, "booby", 0, k * 3, true);
     }
   }
   function shaped(b, x0, len, dia, s, t, kind) {
@@ -66821,9 +66962,13 @@ ${POINT_CSS}`;
     }
     for (let i = 0; i < len; i++) {
       const th = thick(i), y = Math.round(yOf(i) - th / 2);
-      for (let r = 0; r < th; r++) {
-        b.fillStyle = rows[Math.min(rows.length - 1, Math.floor(r / th * rows.length))];
-        b.fillRect(x0 + i, y + r, 1, 1);
+      for (let r = 0; r < th; ) {
+        const ci = Math.min(rows.length - 1, Math.floor(r / th * rows.length));
+        let r12 = r + 1;
+        while (r12 < th && Math.min(rows.length - 1, Math.floor(r12 / th * rows.length)) === ci) r12++;
+        b.fillStyle = rows[ci];
+        b.fillRect(x0 + i, y + r, 1, r12 - r);
+        r = r12;
       }
       if (palmy && i % 3 === 0) {
         b.fillStyle = "#44392F";
@@ -66882,6 +67027,7 @@ ${POINT_CSS}`;
       b.fillStyle = "#4E7A3A";
       for (let q = 0; q < Math.max(5, dia * 2); q++) b.fillRect(xt + q, Math.round(ty + Math.sin(t * 1.7 + q * 0.7 + s) * (1 + q * 0.15)), 1, 1);
     }
+    return yOf;
   }
   function limb(b, x, y, ang, L2, w0, s, fork, main = false) {
     const dx = Math.cos(ang), dy = Math.sin(ang);
@@ -66940,6 +67086,36 @@ ${POINT_CSS}`;
     }
     b.fillStyle = "#3E5A2C";
     for (let i = 0; i < 5; i++) b.fillRect(Math.round(R4 + i), Math.round(Math.sin(t * 1.5 + i + s) * 1.2), 1, 1);
+  }
+  function sittingBooby(b, cx, cy, ang, L2, s, t) {
+    const ca = Math.cos(ang), sa = Math.sin(ang), R4 = Math.ceil(L2 * 0.62), look = Math.sin(t * 0.4 + s) > 0.85 ? 0.35 * Math.sign(Math.sin(t * 0.9 + s)) : 0;
+    const hu = 0.34, hv = look * 0.06;
+    const px = (u, v) => {
+      const eb = (u / 0.31) ** 2 + (v / 0.16) ** 2;
+      const dh = Math.hypot(u - hu, v - hv);
+      const bu = u - (hu + 0.07), bv = v - (hv + look * 0.12) - bu * look * 0.6;
+      if (bu > 0 && bu < 0.16 && Math.abs(bv) < 0.035 * (1 - bu / 0.2)) return bu > 0.13 ? "#B9A15C" : "#E2CF8A";
+      if (dh < 0.095) return dh < 0.03 && u > hu ? "#2A1F16" : v - hv < -0.03 ? "#7E6650" : "#5E4834";
+      if (u < -0.24 && u > -0.52 && Math.abs(v) < 0.075 * (1 + (u + 0.24) * 1.5)) return Math.abs(v) < 0.02 ? "#3A2B1F" : "#4A3828";
+      if (eb > 1) return null;
+      if (u > 0.08 && u < 0.24 && Math.abs(v) > 0.115) return "#E9E2D2";
+      if (Math.abs(v) < 0.018 && u < 0.2) return "#3E2F22";
+      if (u < -0.12 && Math.abs(Math.abs(v) - 0.06) < 0.025) return "#33271C";
+      if (eb > 0.62) return v < 0 ? "#7A6248" : "#3E2F22";
+      return v < -0.05 ? "#66503A" : "#56422F";
+    };
+    b.fillStyle = "rgba(8,20,22,0.35)";
+    for (let y = -R4; y <= R4; y++) for (let x = -R4; x <= R4; x++) {
+      const u = (x * ca + y * sa) / L2, v = (-x * sa + y * ca) / L2;
+      if ((u / 0.31) ** 2 + (v / 0.16) ** 2 <= 1) b.fillRect(cx + x + 1, Math.round(cy) + y + 1, 1, 1);
+    }
+    for (let y = -R4; y <= R4; y++) for (let x = -R4; x <= R4; x++) {
+      const u = (x * ca + y * sa) / L2, v = (-x * sa + y * ca) / L2, col2 = px(u, v);
+      if (col2) {
+        b.fillStyle = col2;
+        b.fillRect(cx + x, Math.round(cy) + y, 1, 1);
+      }
+    }
   }
 
   // src/render/flyers.js
@@ -71609,6 +71785,7 @@ void main() {
     const state = createState();
     const runtime = createRuntime(state);
     const controls = new Controls(canvas2);
+    globalThis.__fishControls = controls;
     controls.onSound = () => openSoundSettings();
     if (LOOK_TRY) controls.onLook = () => openLookSettings(api);
     onLookChange(() => water?.relook?.());
