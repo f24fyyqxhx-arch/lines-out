@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("6599dbc") : "dev";
+  var BUILD = true ? String("6f2d8df") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -20400,6 +20400,46 @@ A cup face: more marlin and dorado.`,
       say: "Fast jigging: quick lifts, about one a second, and hold REEL each time the rod comes down, so the jig climbs in jumps. Amberjack, jacks, tunas, wahoo and mackerel like it best, on a fast jig. How fast the line comes in is what makes them bite: slow it down and the bites slow down. They come a long way for it, anywhere in 20 to 60 metres of water round where they hold. When it has climbed past that, tap FREE, let it fall back, and go again.",
       quip: ["Fast jigging is rowing a boat that is not there.", "Your arms will tell you about it tomorrow.", "Amberjack want it running away. Everything wants what runs away."]
     },
+    // (his note, 6 Dec evening: "the dry stop, a static or a moving slow jig, long or short pumps" — each its own lesson; sim/rock-fish.js WAYS)
+    {
+      id: "jig-stop",
+      who: "Skip",
+      title: "The stop",
+      optional: true,
+      info: true,
+      sea: true,
+      after: ["jig-fast"],
+      at: { place: "sea", when: (c) => !!c.S?.jig, why: "the jigging rod in hand, after Fast jigging" },
+      point: ["ctl:pad", "ctl:reel"],
+      say: "Some schools of the fast fish want a stop. Work the jig fast or steady for three strokes or more. Then hold the rod still and let go of REEL, and let the jig hang for a second or two. On a rock where they want it, most bites come right then, just after it stops. Amberjack and jacks do it most, tunas and bonito often, snapper hardly ever. Then three strokes more, and stop again. If nothing takes it on the stop, that school does not want it today.",
+      quip: ["The stop is the hard part. Doing nothing, on purpose.", "Three strokes and a rest. My kind of fishing.", "It stops, and she thinks it has died. Lunch."]
+    },
+    {
+      id: "jig-static",
+      who: "Skip",
+      title: "Static or moving",
+      optional: true,
+      info: true,
+      sea: true,
+      after: ["jig-slow"],
+      at: { place: "sea", when: (c) => !!c.S?.jig, why: "the jigging rod in hand, after Slow pitch" },
+      point: ["ctl:pad", "ctl:reel"],
+      say: "Slow pitch has two ways. Static: lift and drop and never touch REEL, so the jig works the same water again and again. Moving: a short touch of REEL with each lift, about half a turn, so the jig climbs a little each time. Some days the bottom fish on a rock want one of the two and take the other only half as well. Other days they take both. Try one way for a few drops, then the other.",
+      quip: ["Static is fishing in one place. I am very good at one place.", "Half a turn. Not a whole one. I counted.", "The snapper know which one they want. They never say."]
+    },
+    {
+      id: "jig-pumps",
+      who: "Skip",
+      title: "Long or short pumps",
+      optional: true,
+      info: true,
+      sea: true,
+      after: ["jig-style"],
+      at: { place: "sea", when: (c) => !!c.S?.jig, why: "the jigging rod in hand, after How you work it" },
+      point: "ctl:pad",
+      say: "How far you move the rod matters too. Long pumps: the rod from low to high, a big jump of the jig. Short pumps: small lifts round the middle. Some schools want it long, some want it short, many take both. When the sounder shows fish and nothing bites, change the length of your pumps before you change the jig.",
+      quip: ["Long pumps for show, short ones for my back.", "I pump short. I say it is a choice.", "Change one thing at a time. Then blame the moon."]
+    },
     {
       id: "jig-tackle",
       who: "Skip",
@@ -21323,6 +21363,7 @@ A cup face: more marlin and dorado.`,
     ROAM: () => ROAM,
     ROCK_KINDS: () => ROCK_KINDS,
     STYLE_K: () => STYLE_K,
+    WAYS: () => WAYS,
     bandAt: () => bandAt,
     biteNow: () => biteNow,
     biteRate: () => biteRate,
@@ -21428,6 +21469,32 @@ A cup face: more marlin and dorado.`,
     fast: { speed: 1, jig: 0.95, retrieve: 0.7, slowPitch: 0.85, drop: 0.5, still: 0.15, bottom: 0.08 },
     slow: { slowPitch: 1, jig: 0.9, bottom: 0.4, still: 0.3, drop: 0.5, retrieve: 0.4, speed: 0.8 }
   };
+  var WAYS = () => ({
+    stopP: { amberjack: 0.6, almaco: 0.55, seriola: 0.55, jack: 0.5, yellowfin: 0.45, bigeye: 0.45, bonito: 0.4, skipjack: 0.4, wahoo: 0.3, sierra: 0.3 },
+    stopFast: 0.4,
+    stopSlow: 0.08,
+    stopK: [2.2, 3.4],
+    stopPickyK: [3.2, 4.6],
+    stopS: 1.5,
+    stopAfterS: 0.6,
+    stopStrokes: 3,
+    stillRate: 0.15,
+    slowP: [0.35, 0.35],
+    slowOn: 1.5,
+    slowOff: 0.6,
+    slowPickyOn: 2,
+    slowPickyOff: 0.35,
+    staticM: 0.12,
+    movingM: 0.9,
+    pumpP: [0.3, 0.3],
+    pumpOn: 1.35,
+    pumpOff: 0.7,
+    pumpPickyOn: 1.7,
+    pumpPickyOff: 0.45,
+    longAt: 0.6,
+    shortAt: 0.45,
+    ...CFG.jig?.ways ?? {}
+  });
   var WANT = { fast: [["speed", 0.5], ["jig", 0.3], ["retrieve", 0.1], ["slowPitch", 0.1]], slow: [["slowPitch", 0.55], ["jig", 0.2], ["bottom", 0.15], ["still", 0.1]] };
   var BONUS = () => ({ match: 1.05, miss: 0.95, fit: [0.8, 1.2], offFeed: 0.45, pickyOther: 0.5, pickyChase: 0.7, rock: 0.65, chase: 2, techPow: 0.6, manyPow: 0.6, manyMax: 1.8, ...CFG.jig?.bonus ?? {} });
   var STRAY2 = ["cubera", "amberjack", "jack", "broomtail", "silk", "cabrilla"];
@@ -21578,6 +21645,12 @@ A cup face: more marlin and dorado.`,
         if (g.tight) g.sigma *= GR.sigmaK[0] + (GR.sigmaK[1] - GR.sigmaK[0]) * g.tightU;
       }
       {
+        const W7 = WAYS(), hu = (k) => hash4(g.seed, 9300 + k, 7) / 4294967296, mixU = (a, u2) => a[0] + (a[1] - a[0]) * u2;
+        g.stop = !K6.anyWay && hu(1) < (W7.stopP[kind] ?? (K6.jig === "fast" ? W7.stopFast : W7.stopSlow)) ? mixU(g.picky ? W7.stopPickyK : W7.stopK, hu(2)) : 1;
+        g.slowWay = K6.jig === "slow" && !K6.anyWay ? hu(3) < W7.slowP[0] ? "static" : hu(3) < W7.slowP[0] + W7.slowP[1] ? "moving" : null : null;
+        g.pump = K6.anyWay ? null : hu(4) < W7.pumpP[0] ? "long" : hu(4) < W7.pumpP[0] + W7.pumpP[1] ? "short" : null;
+      }
+      {
         let x = g.wantU;
         g.want = WANT[K6.jig].find(([, w]) => (x -= w) <= 0)?.[0] ?? WANT[K6.jig][0][0];
       }
@@ -21695,7 +21768,7 @@ A cup face: more marlin and dorado.`,
     return [Math.max(2, c - h), Math.max(3, Math.min(B2 - 2, c + h))];
   }
   function techK(J, G3) {
-    const K6 = G3.K, B2 = BONUS(), st = J.style ?? "still";
+    const K6 = G3.K, B2 = BONUS(), W7 = WAYS(), stop = !!J.stopOn && (G3.stop ?? 1) > 1, st = (stop ? J.stopStyle : J.style) ?? "still";
     if (K6.anyWay) return J.onBottom || (J.offBottomT ?? 99) < 3 ? K6.bottomBite ?? 2 : 1;
     const P6 = B2.techPow ?? 1;
     let k = Math.pow(STYLE_K[K6.jig][st] ?? 0.05, P6);
@@ -21703,12 +21776,15 @@ A cup face: more marlin and dorado.`,
     if (G3.picky) k = st === G3.want ? 1 : k * B2.pickyOther;
     const C7 = CFG.jig ?? {};
     if (K6.jig === "fast") {
-      if (st !== "drop") k *= Math.pow(clamp5(Math.pow(Math.max(0, J.upPace ?? 0) / (K6.pace ?? 1), C7.pacePow ?? 1.4), C7.paceMin ?? 0.15, C7.paceMax ?? 1.35), P6);
-      k *= (J.upNow ?? 0) > 0.3 ? 1.15 : 0.9;
+      if (st !== "drop") k *= Math.pow(clamp5(Math.pow(Math.max(0, (stop ? J.stopPace : J.upPace) ?? 0) / (K6.pace ?? 1), C7.pacePow ?? 1.4), C7.paceMin ?? 0.15, C7.paceMax ?? 1.35), P6);
+      k *= stop ? 1 : (J.upNow ?? 0) > 0.3 ? 1.15 : 0.9;
     } else {
       const P7 = C7.slowPhase ?? {};
-      k *= J.fluttering ? P7.flutter ?? 1.3 : J.lifting ? P7.lift ?? 6.5 : J.onBottom ? P7.bottom ?? 0.15 : P7.other ?? 0.15;
+      k *= stop || J.fluttering ? P7.flutter ?? 1.3 : J.lifting ? P7.lift ?? 6.5 : J.onBottom ? P7.bottom ?? 0.15 : P7.other ?? 0.15;
     }
+    if (stop) k *= G3.stop;
+    if (G3.slowWay && J.slowWay && st === "slowPitch") k *= J.slowWay === G3.slowWay ? G3.picky ? W7.slowPickyOn : W7.slowOn : G3.picky ? W7.slowPickyOff : W7.slowOff;
+    if (G3.pump && J.pump && (st === "speed" || st === "jig" || st === "slowPitch")) k *= J.pump === G3.pump ? G3.picky ? W7.pumpPickyOn : W7.pumpOn : G3.picky ? W7.pumpPickyOff : W7.pumpOff;
     return k;
   }
   function biteRate(state, J, G3, tau = seaClock(state), parts = null) {
@@ -27322,7 +27398,21 @@ A cup face: more marlin and dorado.`,
     J.anchor = null;
     J.fishHold = { t: 0, side: rand() < 0.5 ? -1 : 1, G: G3, chain, slack: free || J.slack > 0.3 || !!J.fluttering, holdS: G3 ? 0.9 + 1.3 * rand() : 1.6, runS: G3 ? 1.6 : 1.4 };
     J.fishHold.both = J.fishHold.slack && (J.rodSpec?.action === "slow" || J.style === "slowPitch") && J.style !== "speed";
-    const ph = J.fluttering ? "flutter" : J.lifting ? "lift" : J.onBottom ? "bottom" : free ? "drop" : "other";
+    const onStop = !!(G3 && J.stopOn && (G3.stop ?? 1) > 1);
+    const ph = onStop ? "stop" : J.fluttering ? "flutter" : J.lifting ? "lift" : J.onBottom ? "bottom" : free ? "drop" : "other";
+    if (G3 && !G3.stray) {
+      const W7 = (a) => J.fishHold.way = a;
+      if (onStop) {
+        W7("stop");
+        say6(state, "On the stop! She took it as it hung");
+      } else if (G3.pump && J.pump === G3.pump && rand() < 0.4) {
+        W7(G3.pump);
+        say6(state, G3.pump === "long" ? "That one came on a long pump" : "That one came on a short pump");
+      } else if (G3.slowWay && J.slowWay === G3.slowWay && J.style === "slowPitch" && rand() < 0.4) {
+        W7(G3.slowWay);
+        say6(state, G3.slowWay === "static" ? "That one came with the jig worked on the spot" : "That one came with the jig climbing a little each pump");
+      }
+    }
     if (G3) {
       const L2 = (_a3 = state.log ?? (state.log = {})).jig ?? (_a3.jig = { bites: 0, hooked: 0, missed: 0 });
       (L2.phase ?? (L2.phase = {}))[ph] = (L2.phase[ph] ?? 0) + 1;
@@ -27465,7 +27555,7 @@ A cup face: more marlin and dorado.`,
     return rodF * by(O.lineLb, C7.lineLb ?? 60, C7.linePow ?? 0.8) * by(O.leaderLb, C7.leaderLb ?? 60, C7.leaderPow ?? 0.35);
   }
   function stepJig(state, dt, rt = null) {
-    var _a3;
+    var _a3, _b;
     const J = state.jig;
     if (!J) {
       backToJig(state, dt);
@@ -27779,7 +27869,11 @@ A cup face: more marlin and dorado.`,
       J.histT = (J.histT ?? 0) + dt;
       if (J.histT >= 0.1) {
         J.histT = 0;
-        H10.push({ t: state.t, z: J.z, rod: J.rod, reel: J.reeling ? 1 : 0, down: J.rodRate < -0.2 ? 1 : 0, slack: J.slack > 0.5 ? 1 : 0, lift: J.lifting ? 1 : 0, free: free ? 1 : 0 });
+        H10.push({ t: state.t, z: J.z, rod: J.rod, reel: J.reeling ? 1 : 0, down: J.rodRate < -0.2 ? 1 : 0, slack: J.slack > 0.5 ? 1 : 0, lift: J.lifting ? 1 : 0, free: free ? 1 : 0, L: J.L });
+        {
+          const m = H10.length;
+          if (m >= 2 && H10[m - 2].rod < 0.55 && H10[m - 1].rod >= 0.55) J.sinceStop = (J.sinceStop ?? 0) + 1;
+        }
       }
       while (H10.length && state.t - H10[0].t > JIG.styleS) H10.shift();
       if (H10.length > 5) {
@@ -27793,8 +27887,21 @@ A cup face: more marlin and dorado.`,
         J.reelDuty = H10.reduce((s, h) => s + h.reel, 0) / n;
         J.slackFrac = H10.reduce((s, h) => s + h.slack, 0) / n;
         J.rise = (H10[0].z - H10[n - 1].z) / span2;
+        {
+          const W7 = WAYS();
+          let lo = 1, hi = 0;
+          for (const h of H10) {
+            if (h.rod < lo) lo = h.rod;
+            if (h.rod > hi) hi = h.rod;
+          }
+          J.strokesN = strokes;
+          J.perStroke = strokes ? Math.max(0, (H10[0].L ?? 0) - (H10[n - 1].L ?? 0)) / strokes : 0;
+          J.pumpLen = hi - lo;
+          J.slowWay = !strokes ? null : J.perStroke < W7.staticM ? "static" : J.perStroke <= W7.movingM ? "moving" : null;
+          J.pump = !strokes ? null : J.pumpLen >= W7.longAt ? "long" : J.pumpLen <= W7.shortAt ? "short" : null;
+        }
         const freeNow = H10[n - 1].free;
-        const cand = freeNow ? J.onBottom ? "bottom" : "drop" : strokes === 0 ? J.reelDuty > 0.45 ? "retrieve" : J.onBottom ? "bottom" : "still" : J.reelDown < 0.3 ? "slowPitch" : J.strokeRate >= 0.8 && J.reelDown >= 0.6 ? "speed" : J.strokeRate < 0.5 ? "slowPitch" : "jig";
+        const cand = freeNow ? J.onBottom ? "bottom" : "drop" : strokes === 0 ? J.reelDuty > 0.45 ? "retrieve" : J.onBottom ? "bottom" : "still" : J.reelDown < 0.3 ? "slowPitch" : J.strokeRate >= 0.8 && J.reelDown >= 0.6 ? "speed" : J.strokeRate < 0.55 ? "slowPitch" : "jig";
         if (cand === J.style || freeNow) {
           J.style = cand;
           J.candT = 0;
@@ -27808,6 +27915,24 @@ A cup face: more marlin and dorado.`,
           if (J.candT >= 0.8 || !J.style) J.style = cand;
         }
       }
+    }
+    {
+      const W7 = WAYS(), still = !free && !J.reeling && Math.abs(J.rodRate) < W7.stillRate && !J.onBottom && !J.fishHold;
+      if (!still && (J.style === "speed" || J.style === "jig") && (J.sinceStop ?? 0) >= W7.stopStrokes) {
+        J.workT = state.t;
+        J.workStyle = J.style;
+        J.workPace = J.upPace;
+      }
+      J.hangT = still ? (J.hangT ?? 0) + dt : 0;
+      if (still && J.hangT >= W7.stopAfterS && (J.sinceStop ?? 0) >= W7.stopStrokes && state.t - (J.workT ?? -99) < W7.stopAfterS + 0.6) {
+        J.stopAt = state.t;
+        J.stopStyle = J.workStyle;
+        J.stopPace = J.workPace;
+        J.sinceStop = 0;
+        const L2 = (_b = state.log ?? (state.log = {})).jig ?? (_b.jig = { bites: 0, hooked: 0, missed: 0 });
+        L2.stops = (L2.stops ?? 0) + 1;
+      }
+      J.stopOn = J.stopAt != null && state.t - J.stopAt < W7.stopS && !free;
     }
     J.down = 1;
     J.fishSide = 0;
@@ -43458,7 +43583,8 @@ A cup face: more marlin and dorado.`,
           g.fillStyle = working ? PALETTE.amber : PALETTE.dim;
           g.font = type(10);
           g.letterSpacing = "0px";
-          g.fillText(`${working || st === "retrieve" ? "working it" : "the jig"} \xB7 ${word}`, gxD + 64, dy + 26);
+          const way = working ? `${st === "slowPitch" && F2.slowWay ? ` \xB7 ${F2.slowWay}` : ""}${F2.pump ? ` \xB7 ${F2.pump} pumps` : ""}${F2.stopOn ? " \xB7 the stop" : ""}` : F2.stopOn ? " \xB7 the stop" : "";
+          g.fillText(`${working || st === "retrieve" ? "working it" : "the jig"} \xB7 ${word}${way}`, gxD + 64, dy + 26);
           HUD.jigstyle = { x: gxD + 60, y: dy + 15, w: 170, h: 15 };
           if (biteShow()) {
             if (F2 === state.jig) drawBiteChance(g, state, F2, lx + 300, dy - 14);
