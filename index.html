@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("a69e5e6") : "dev";
+  var BUILD = true ? String("6c8cede") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -10064,14 +10064,14 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     const clamp01 = (v) => Math.max(0, Math.min(1, v));
     const KM = CELL2 * Math.abs(MAP.lat[1]) * 111;
     const lonOf = (i) => lonAt2((i + 0.5) * CELL2), latOf = (j) => latAt2((j + 0.5) * CELL2), cellX = (lon2) => pxAt(lon2) / CELL2 - 0.5, cellY = (lat3) => pyAt(lat3) / CELL2 - 0.5;
-    const hash18 = (x, y, s) => {
+    const hash19 = (x, y, s) => {
       let h = x * 374761393 + y * 668265263 + s * 1274126177 | 0;
       h = Math.imul(h ^ h >>> 13, 1274126177);
       return ((h ^ h >>> 16) >>> 0) / 4294967296;
     };
     function vnoise3(x, y, s) {
       const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
-      const a = hash18(x0, y0, s), b = hash18(x0 + 1, y0, s), c = hash18(x0, y0 + 1, s), d = hash18(x0 + 1, y0 + 1, s);
+      const a = hash19(x0, y0, s), b = hash19(x0 + 1, y0, s), c = hash19(x0, y0 + 1, s), d = hash19(x0 + 1, y0 + 1, s);
       return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
     }
     function boxBlur2(src, r) {
@@ -10340,7 +10340,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     let MOUTH_W = null, MOUTH_F = null;
     function mouthsToday(day, W_) {
       if (MOUTH_W === W_ && MOUTH_F) return MOUTH_F;
-      const r = (m, q) => hash18(day.n, 37 * m + q, 1409), M4 = RIVER_MOUTHS.length, f = new Float32Array(M4);
+      const r = (m, q) => hash19(day.n, 37 * m + q, 1409), M4 = RIVER_MOUTHS.length, f = new Float32Array(M4);
       let rich = 0;
       for (let m = 0; m < M4; m++) {
         const C8 = MOUTH_CELLS[m], chl = C8.length ? C8.reduce((a, k) => a + W_.chl[k], 0) / C8.length : 0.5, green2 = clamp01((chl - 0.35) / 0.45), u = r(m, 1), v = r(m, 2);
@@ -10405,7 +10405,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     }));
     const BAIT_SHY = { p: 0.14, draw: 0.8, eat: 0.9 };
     function rollDay2(n) {
-      const r = (k) => hash18(n, k, 91);
+      const r = (k) => hash19(n, k, 91);
       const wind = r(1) < 0.62 ? "onshore" : "offshore";
       return { n, wind, sstBase: 27.2 + r(2) * 2, current: 0.35 + r(3) * 0.65, moon: r(4), bait: 0.4 + r(5) * 0.6, eddy: 1 + Math.floor(r(6) * 9e3), rough: Math.min(0.95, 0.06 + 0.68 * r(7) ** 1.3 + (wind === "offshore" ? 0.1 : 0)), baitShy: r(8) < BAIT_SHY.p };
     }
@@ -10473,7 +10473,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     const REGULARS = [{ fish: "yellowfin", at: "seamount", often: 0.8, seed: 71 }, { fish: "wahoo", at: "rocks", often: 0.3, seed: 72 }];
     function regularsOf(day) {
       return REGULARS.map((q) => {
-        const on2 = hash18(day.n, q.seed, 811) < q.often, dens = 0.3 + 0.7 * hash18(day.n, q.seed + 1, 811) ** 0.8;
+        const on2 = hash19(day.n, q.seed, 811) < q.often, dens = 0.3 + 0.7 * hash19(day.n, q.seed + 1, 811) ** 0.8;
         return { ...q, level: on2 ? dens : 0 };
       });
     }
@@ -10508,7 +10508,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     const STAPLE = { bonito: 0.72, skipjack: 0.72, yellowfin: 0.52, sail: 0.5, mahi: 0.5, blue: 0.18 };
     const GROUPS2 = { marlin: ["black", "blue", "striped"], tuna: ["skipjack", "yellowfin", "bigeye"], mahi: ["mahi"], wahoo: ["wahoo"], sail: ["sail"], bonito: ["bonito"] };
     function runsOf(day) {
-      const r = (k) => hash18(day.n, k, 613), u = r(1), mood = u < 0.13 ? "dead" : u < 0.29 ? "wide open" : "mixed", names = Object.keys(GROUPS2), runs = {}, group = {};
+      const r = (k) => hash19(day.n, k, 613), u = r(1), mood = u < 0.13 ? "dead" : u < 0.29 ? "wide open" : "mixed", names = Object.keys(GROUPS2), runs = {}, group = {};
       const warm = clamp01((day.sstBase - 27.2) / 2), cur = clamp01((day.current - 0.35) / 0.65), bait = clamp01((day.bait - 0.4) / 0.6), off3 = day.wind === "offshore" ? 1 : 0;
       const favour = { marlin: 0.55 * warm + 0.45 * cur, tuna: 0.6 * bait + 0.4 * cur, mahi: 0.6 * warm + 0.4 * (1 - off3), wahoo: 0.5 * cur + 0.5 * (1 - warm), sail: 0.55 * bait + 0.45 * (1 - off3), bonito: 0.6 * off3 + 0.4 * bait };
       const star = names[Math.floor(r(2) * names.length)], second = r(3) < 0.4 ? names[Math.floor(r(4) * names.length)] : null;
@@ -10556,7 +10556,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       if (SCHOOL_DAY !== day) {
         SCHOOL_DAY = day;
         SCHOOL_OF = new Map(SPECIES3.map((s, n) => {
-          const a = 2.39996 * (n + 1) + hash18(day.n, n, 811) * 6.283;
+          const a = 2.39996 * (n + 1) + hash19(day.n, n, 811) * 6.283;
           return [s.id, { seed: day.eddy + SCHOOL_SEED.get(s.id), c: Math.cos(a), sn: Math.sin(a), lean: SCHOOL_LEAN * s.clump, k: schoolStats(s.clump).k }];
         }));
       }
@@ -10575,7 +10575,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       FLAT = /* @__PURE__ */ new Map();
       const gs = Object.keys(TERRITORY.tau), n = GW * GH, raw = gs.map(() => new Float32Array(n)), out = {}, L2 = TERRITORY.km / KM;
       const turn = gs.map((g, q) => {
-        const a = 1.7 * (q + 1) + hash18(day.n, q, 917) * 6.283;
+        const a = 1.7 * (q + 1) + hash19(day.n, q, 917) * 6.283;
         return [Math.cos(a), Math.sin(a)];
       });
       for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
@@ -10706,7 +10706,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     const BIG_DAYS = { bonito: 0.15, skipjack: 0.15, mahi: 0.15, wahoo: 0.15, yellowfin: 0.15 };
     const gaussRoll = (a, b) => Math.sqrt(-2 * Math.log(Math.max(a, 1e-6))) * Math.cos(2 * Math.PI * b);
     function sizesOf2(day) {
-      const r = (k) => hash18(day.n, k, 977), shared = gaussRoll(r(1), r(2)) * 0.11, out = {};
+      const r = (k) => hash19(day.n, k, 977), shared = gaussRoll(r(1), r(2)) * 0.11, out = {};
       SPECIES3.forEach((s, n) => {
         const N2 = SIZES2[s.id];
         const big = r(100 + n) < (BIG_DAYS[s.id] ?? 0);
@@ -10799,11 +10799,11 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     function wantsOf(day) {
       const out = {}, cur = clamp01((day.current - 0.35) / 0.65), rich = clamp01((day.bait - 0.4) / 0.6), full = fullMoon(day.moon), off3 = day.wind === "offshore" ? 1 : 0, col2 = {};
       for (const [c, seed4] of [["tuna", 1], ["mahi", 2], ["wahoo", 3], ["inshore", 4]]) {
-        const names = Object.keys(COLOURS), wt = names.map((g, i) => (1 + (off3 ? g === "green" || g === "orange" ? 0.8 : 0 : g === "blue" || g === "pink" ? 0.8 : 0) + (g === "dark" ? 0.5 : 0)) * (0.25 + hash18(day.n, seed4 * 20 + i, 557))), order = names.map((g, i) => [g, wt[i]]).sort((a, b) => b[1] - a[1]);
+        const names = Object.keys(COLOURS), wt = names.map((g, i) => (1 + (off3 ? g === "green" || g === "orange" ? 0.8 : 0 : g === "blue" || g === "pink" ? 0.8 : 0) + (g === "dark" ? 0.5 : 0)) * (0.25 + hash19(day.n, seed4 * 20 + i, 557))), order = names.map((g, i) => [g, wt[i]]).sort((a, b) => b[1] - a[1]);
         col2[c] = { first: order[0][0], second: order[1][0] };
       }
       SPECIES3.forEach((s, idx) => {
-        const T2 = TASTE[s.id], gk = GROUP_OF[s.id] ? Object.keys(GROUPS2).indexOf(GROUP_OF[s.id]) + 1 : 20 + idx, gr = (k) => hash18(day.n, gk * 50 + k, 431), rr2 = (k) => hash18(day.n, (idx + 1) * 70 + k, 433);
+        const T2 = TASTE[s.id], gk = GROUP_OF[s.id] ? Object.keys(GROUPS2).indexOf(GROUP_OF[s.id]) + 1 : 20 + idx, gr = (k) => hash19(day.n, gk * 50 + k, 431), rr2 = (k) => hash19(day.n, (idx + 1) * 70 + k, 433);
         const lo = T2.speed[0] + 1.4 * (gr(3) - 0.5) + 0.8 * (rr2(3) - 0.5), hi = T2.speed[1] + 1.4 * (gr(7) - 0.5) + 0.8 * (rr2(4) - 0.5);
         out[s.id] = {
           surface: clamp01(T2.surface + 0.25 * (day.rough - 0.35) + 0.22 * (gr(1) - 0.5) + 0.1 * (rr2(1) - 0.5)),
@@ -10908,7 +10908,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     };
     const BAIT_SURFACE = 0.42;
     const baitSizeToday = (T2, id) => {
-      const B2 = T2.baitSize, u = hash18(DAY.n, id.length * 31 + 7, 733);
+      const B2 = T2.baitSize, u = hash19(DAY.n, id.length * 31 + 7, 733);
       let c = 0;
       for (let i = 0; i < B2.sizes.length; i++) {
         c += B2.share[i];
@@ -10964,8 +10964,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         DAY_BEST.clear();
       }
       if (!LEAN.has(id)) {
-        const n = SPECIES3.findIndex((q) => q.id === id), r = hash18(DAY.n, n * 7 + 3, 977), F2 = BIG_LEAN.fams[id] ?? BIG_LEAN.fams[WATERS_OF[id] ?? "bill"];
-        LEAN.set(id, r < 0.34 ? { kind: "size" } : r < 0.67 ? { kind: "loud" } : { kind: "family", family: F2[Math.floor(hash18(DAY.n, n * 7 + 4, 977) * F2.length)] });
+        const n = SPECIES3.findIndex((q) => q.id === id), r = hash19(DAY.n, n * 7 + 3, 977), F2 = BIG_LEAN.fams[id] ?? BIG_LEAN.fams[WATERS_OF[id] ?? "bill"];
+        LEAN.set(id, r < 0.34 ? { kind: "size" } : r < 0.67 ? { kind: "loud" } : { kind: "family", family: F2[Math.floor(hash19(DAY.n, n * 7 + 4, 977) * F2.length)] });
       }
       return LEAN.get(id);
     }
@@ -11034,7 +11034,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       return h >>> 0;
     };
     const NUDGED = /* @__PURE__ */ new Set(["Iland Ilander"]);
-    const nudgeOf = (L2, s) => HARD_BODIED.has(L2.family) || NUDGED.has(L2.model) ? 1 + SPREAD_V2.nudge * (2 * hash18(DAY.n, strHash(`${s.id}|${colourKey(L2)}`) % 1000003, 1201) - 1) : 1;
+    const nudgeOf = (L2, s) => HARD_BODIED.has(L2.family) || NUDGED.has(L2.model) ? 1 + SPREAD_V2.nudge * (2 * hash19(DAY.n, strHash(`${s.id}|${colourKey(L2)}`) % 1000003, 1201) - 1) : 1;
     let V2_KEY = null;
     const V2 = /* @__PURE__ */ new Map();
     const v2Cache = () => {
@@ -11135,7 +11135,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         WANTS = wantsOf(DAY);
       }
       try {
-        const n = SPECIES3.findIndex((q) => q.id === s.id) + 1, r = (k) => hash18(DAY.n, n * 31 + k, 1213), V = SPREAD_V2, B2 = bigLean(s.id), center = SIZE_TODAY[s.id].center, kgB = BIG_SET.kg * center;
+        const n = SPECIES3.findIndex((q) => q.id === s.id) + 1, r = (k) => hash19(DAY.n, n * 31 + k, 1213), V = SPREAD_V2, B2 = bigLean(s.id), center = SIZE_TODAY[s.id].center, kgB = BIG_SET.kg * center;
         const T2 = TASTE[s.id], KN4 = T2.idealKn ?? V.kn, OK = FISHING.filter((L2) => !forTeaser(L2) && (!T2.pick || pickOf(L2, s) >= (T2.pick.ideal ?? 0.3))), onRod = (pos) => pos === "stinger" ? OK.filter((L2) => L2.stinger) : OK, bestW = (pos) => (L2) => (L2.best.includes(pos) || pos === "stinger" && L2.stinger ? V.bestPos : 1) * hardW(L2);
         const bill = BILLFISH2.has(s.id), hardK = (L2) => bill && HARD_BODIED.has(L2.family) ? BILL_HARD.score : 1, hardW = (L2) => bill && HARD_BODIED.has(L2.family) ? BILL_HARD.weight : 1;
         const drawAt = (pos, kg2) => (L2) => {
@@ -21194,10 +21194,10 @@ A cup face: more marlin and dorado.`,
     return clamp3(((f.sizeM ?? 0) / rec2 - (B2.from ?? 0.6)) / Math.max(0.05, (B2.to ?? 0.95) - (B2.from ?? 0.6)), 0, 1);
   }
   function bloatDepth(kind, depth, rand = Math.random) {
-    const BL = CFG.jig?.bloat ?? {};
-    if (!(BL.kinds ?? []).includes(kind)) return null;
-    const R4 = BL.rise?.[kind] ?? [40, 50], rise = R4[0] + (R4[1] - R4[0]) * rand();
-    return depth - Math.min(rise, (BL.riseK ?? 0.6) * depth);
+    const BL2 = CFG.jig?.bloat ?? {};
+    if (!(BL2.kinds ?? []).includes(kind)) return null;
+    const R4 = BL2.rise?.[kind] ?? [40, 50], rise = R4[0] + (R4[1] - R4[0]) * rand();
+    return depth - Math.min(rise, (BL2.riseK ?? 0.6) * depth);
   }
   var jigProfile = (species) => CFG.jig?.fish?.[species] ?? null;
   function jigPhase(state, f, F2, r, first, force) {
@@ -21279,18 +21279,18 @@ A cup face: more marlin and dorado.`,
   }
   function jigEnergy(state, f, F2, dt) {
     if (F2.bloatAt == null) return;
-    const BL = CFG.jig?.bloat ?? {};
+    const BL2 = CFG.jig?.bloat ?? {};
     if (!F2.bloated && f.depth < F2.bloatAt && !(F2.dive && !F2.dive.done)) {
       F2.bloated = true;
-      F2.power *= BL.power ?? 0.35;
+      F2.power *= BL2.power ?? 0.35;
       F2.bursts = 0;
       F2.phaseDur = Math.min(F2.phaseDur ?? 0, 0.5);
       say2(state, "She's coming up easy now \u2014 the depth has got to her. Keep winding!");
     }
-    if (F2.bloated) F2.energy = Math.max(0, F2.energy - dt / (BL.fadeS ?? 6));
+    if (F2.bloated) F2.energy = Math.max(0, F2.energy - dt / (BL2.fadeS ?? 6));
     else {
-      F2.floorLeft = (F2.floorLeft ?? 1) * Math.exp(-dt * clamp3((F2.T ?? 0) / Math.max(0.2, F2.power ?? 1), 0, 2) / (BL.floorWorkS ?? 70));
-      F2.energy = Math.max(F2.energy, ((BL.floor ?? 0.4) + (CFG.jig?.big?.floor ?? 0.3) * (F2.jigBig ?? (F2.jigBig = jigBig(f)))) * clamp3((F2.hookDepth ?? 99) / (BL.floorFromM ?? 60), 0, 1) * F2.floorLeft);
+      F2.floorLeft = (F2.floorLeft ?? 1) * Math.exp(-dt * clamp3((F2.T ?? 0) / Math.max(0.2, F2.power ?? 1), 0, 2) / (BL2.floorWorkS ?? 70));
+      F2.energy = Math.max(F2.energy, ((BL2.floor ?? 0.4) + (CFG.jig?.big?.floor ?? 0.3) * (F2.jigBig ?? (F2.jigBig = jigBig(f)))) * clamp3((F2.hookDepth ?? 99) / (BL2.floorFromM ?? 60), 0, 1) * F2.floorLeft);
     }
   }
   function jigWant(state, f, F2, w, floorNow, dragK) {
@@ -22752,9 +22752,9 @@ A cup face: more marlin and dorado.`,
   }
   var circleR = (f, e) => clamp(0.3 * Math.max(0, f.depth) + 3 + 3 * e, 4 + 4 * e, 40);
   var tunaCircleR = (f, e) => {
-    const TC2 = CFG.fight.tunaCircle ?? {}, BL = CFG.view.boatLenPx / CFG.view.pxPerM, [r0, r12] = TC2.r ?? [1.5, 2];
+    const TC2 = CFG.fight.tunaCircle ?? {}, BL2 = CFG.view.boatLenPx / CFG.view.pxPerM, [r0, r12] = TC2.r ?? [1.5, 2];
     const up2 = clamp((Math.max(0, f.depth) - (TC2.topM ?? 4)) / (TC2.fullM ?? 16), 0, 1);
-    return Math.max(circleR(f, e), BL * (r0 + (r12 - r0) * e) * up2);
+    return Math.max(circleR(f, e), BL2 * (r0 + (r12 - r0) * e) * up2);
   };
   var tunaCircleV = (R4, e) => {
     const TC2 = CFG.fight.tunaCircle ?? {}, [l0, l1] = TC2.lapS ?? [45, 70];
@@ -34606,15 +34606,15 @@ A cup face: more marlin and dorado.`,
       for (let i = 0, x = 0.32; x < 0.78; x += 0.034, i++) for (let f = 0.58; f < 0.8; f += 0.07) if (hash9(i, Math.round(f * 100)) > 0.45) g.fillRect(Math.round(X(x)), Math.round(Y(fAt(x, f))), 1, Math.max(1, Math.round(0.012 * S5)));
     }
     if (K8.backLines) {
-      const BL = K8.backLines;
+      const BL2 = K8.backLines;
       g.strokeStyle = C8.stripe;
       g.lineWidth = Math.max(1, 8e-3 * S5);
-      for (let k = 0; k < BL.n; k++) {
-        const f = BL.f0 + (BL.f1 - BL.f0) * k / (BL.n - 1);
+      for (let k = 0; k < BL2.n; k++) {
+        const f = BL2.f0 + (BL2.f1 - BL2.f0) * k / (BL2.n - 1);
         g.beginPath();
-        for (let x = BL.x0 + k * 0.02; x <= 0.86; x += 0.01) {
+        for (let x = BL2.x0 + k * 0.02; x <= 0.86; x += 0.01) {
           const y = Y(fAt(x, f * (1 - 0.35 * Math.max(0, x - 0.5))));
-          if (x === BL.x0 + k * 0.02) g.moveTo(X(x), y);
+          if (x === BL2.x0 + k * 0.02) g.moveTo(X(x), y);
           else g.lineTo(X(x), y);
         }
         g.stroke();
@@ -40933,8 +40933,8 @@ A cup face: more marlin and dorado.`,
   var phoneFoot = (I) => Math.max(10, (I?.b || 0) + (CFG.view.phoneFootPx ?? 1));
   var ROOM = { fightTextLeft: 0, fightTextRight: 0, tallyX: 0, tallyY: 0 };
   var Controls = class _Controls {
-    constructor(canvas2) {
-      this.canvas = canvas2;
+    constructor(canvas3) {
+      this.canvas = canvas3;
       this.throttleRect = { x: 0, y: 0, w: 0, h: 0 };
       this.rudderRect = { x: 0, y: 0, w: 0, h: 0 };
       this.dragRect = { x: 0, y: 0, w: 0, h: 0 };
@@ -64485,8 +64485,13 @@ ${POINT_CSS}`;
   var KINDS7 = ["yellowfin", "skipjack", "bonito", "mahiCow", "mahiBull", "wahoo", "cubera", "jack", "sierra", "mangrove", "corvina"];
   var W6 = 640;
   var H9 = 300;
-  var PPM = 300;
+  var AW3 = 320;
+  var AH3 = 150;
+  var PPM = 250;
   var BOTTLE_M = 0.3;
+  var TOP3 = 14;
+  var FOOT = 126;
+  var COL4 = 252;
   var el16 = (tag, cls, html) => {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -64494,88 +64499,147 @@ ${POINT_CSS}`;
     return e;
   };
   var kgTxt2 = (k) => k < 10 ? k.toFixed(1) : String(Math.round(k));
+  var clamp10 = (v, a, b) => Math.max(a, Math.min(b, v));
+  var hash16 = (a, b) => {
+    let h = a * 374761393 + b * 668265263 | 0;
+    h = (h ^ h >>> 13) * 1274126177;
+    return ((h ^ h >>> 16) >>> 0) / 4294967296;
+  };
   var rumsLeft = (town, day) => PER_DAY - (town.plaza?.day === day?.n ? town.plaza.n : 0);
   function plazaFish(rand) {
     const sp = KINDS7[Math.floor(rand() * KINDS7.length)], r = recordOf(sp);
-    const m = Math.min(1.75, r.m * (0.38 + 0.47 * rand()));
+    const m = Math.min(1.65, r.m * (0.38 + 0.47 * rand()));
     return { sp, m, kg: kgAt(sp, m) };
   }
+  var canvas2 = (w, h) => {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    const g = c.getContext("2d");
+    g.imageSmoothingEnabled = false;
+    return [c, g, (x, y, col2, pw = 1, ph = 1) => {
+      g.fillStyle = col2;
+      g.fillRect(Math.round(x), Math.round(y), pw, ph);
+    }];
+  };
   var tableArt2 = null;
   function table2() {
     if (tableArt2) return tableArt2;
-    const c = document.createElement("canvas");
-    c.width = W6;
-    c.height = H9;
-    const g = c.getContext("2d");
-    g.fillStyle = "#7A5634";
-    g.fillRect(0, 0, W6, H9);
-    for (let x = 0; x < W6; x += 40) {
-      g.fillStyle = x / 40 % 2 ? "#80593A" : "#73502F";
-      g.fillRect(x, 0, 39, H9);
-      g.fillStyle = "#4E3420";
-      g.fillRect(x + 39, 0, 1, H9);
+    const [c, g, P6] = canvas2(AW3, AH3);
+    for (let y = 0; y < AH3; y += 25) {
+      P6(0, y, y / 25 % 2 ? "#8A6238" : "#7E5932", AW3, 24);
+      P6(0, y + 24, "#4A3220", AW3, 1);
+      P6(0, y, "#9A7044", AW3, 1);
+      for (let k = 0; k < 34; k++) {
+        const x = Math.floor(hash16(k, y + 3) * AW3), w = 8 + Math.floor(hash16(y, k) * 40);
+        P6(x, y + 2 + Math.floor(hash16(k + 5, y) * 20), hash16(k, y + 9) > 0.5 ? "#96693C" : "#6E4C2A", w, 1);
+      }
+      for (let k = 0; k < 2; k++) {
+        const x = 20 + Math.floor(hash16(k + 1, y + 7) * (AW3 - 40)), yy = y + 8 + Math.floor(hash16(k + 2, y) * 8);
+        P6(x, yy, "#5A3C22", 4, 3);
+        P6(x + 1, yy + 1, "#3E2816", 2, 1);
+        P6(x - 2, yy + 1, "#6E4C2A", 2, 1);
+        P6(x + 4, yy + 1, "#6E4C2A", 2, 1);
+      }
+      for (let x = 40 + Math.floor(hash16(y, 1) * 60); x < AW3; x += 90 + Math.floor(hash16(y, x) * 50)) {
+        P6(x, y, "#4A3220", 1, 24);
+        P6(x - 2, y + 3, "#3A2618");
+        P6(x + 2, y + 3, "#3A2618");
+        P6(x - 2, y + 20, "#3A2618");
+        P6(x + 2, y + 20, "#3A2618");
+      }
     }
-    for (let i = 0; i < 300; i++) {
-      const x = i * 89 % W6, y = i * 61 % H9;
-      g.fillStyle = i % 3 ? "rgba(40,26,14,0.22)" : "rgba(160,120,80,0.16)";
-      g.fillRect(x, y, 1, 5 + i % 6 * 3);
+    const im = g.getImageData(0, 0, AW3, AH3), d = im.data, B4 = [0, 2, 3, 1];
+    for (let y = 0; y < AH3; y++) for (let x = 0; x < AW3; x++) {
+      const dx = (x - 130) / 190, dy = (y - 70) / 100, r = Math.sqrt(dx * dx + dy * dy), lv = clamp10(r * 3.2 - 0.9 + (B4[(x & 1) + 2 * (y & 1)] - 1.5) / 4, 0, 3) | 0, k = [1.08, 1, 0.86, 0.72][lv], i = 4 * (y * AW3 + x);
+      d[i] = Math.min(255, d[i] * k);
+      d[i + 1] = Math.min(255, d[i + 1] * k);
+      d[i + 2] = Math.min(255, d[i + 2] * (k < 1 ? k + 0.04 : k));
     }
-    g.strokeStyle = "#2A1E14";
-    g.lineWidth = 6;
-    g.strokeRect(3, 3, W6 - 6, H9 - 6);
+    g.putImageData(im, 0, 0);
+    P6(0, 0, "#1E150E", AW3, TOP3 - 1);
+    P6(0, TOP3 - 1, "#3A2A1A", AW3, 1);
+    P6(0, FOOT, "#1E150E", AW3, AH3 - FOOT);
+    P6(0, FOOT, "#3A2A1A", AW3, 1);
     return tableArt2 = c;
   }
-  function bottle(g, x, y) {
-    const h = Math.round(BOTTLE_M * PPM), w = Math.round(h * 0.3), neck = Math.round(h * 0.32);
-    g.fillStyle = "rgba(0,0,0,0.25)";
-    g.fillRect(x + 4, y + 4, w, h);
-    g.fillStyle = "#3B2210";
-    g.fillRect(x, y + neck, w, h - neck);
-    g.fillRect(x + Math.round(w * 0.32), y + 6, Math.round(w * 0.36), neck);
-    g.fillStyle = "#C9A46A";
-    g.fillRect(x + Math.round(w * 0.32), y, Math.round(w * 0.36), 7);
-    g.fillStyle = "#E8D7A8";
-    g.fillRect(x + 2, y + Math.round(h * 0.52), w - 4, Math.round(h * 0.22));
-    g.fillStyle = "#8A2A1A";
-    g.fillRect(x + 4, y + Math.round(h * 0.58), w - 8, 3);
-    g.fillStyle = "rgba(255,230,190,0.25)";
-    g.fillRect(x + 3, y + neck + 4, 3, h - neck - 10);
+  var BL = Math.round(BOTTLE_M * PPM / 2);
+  function bottle(P6, x, y) {
+    const L2 = BL, b = Math.round(L2 * 0.62), sh = 3, h = 12;
+    P6(x + 1, y + h, "rgba(20,12,6,0.35)", L2 - 2, 2);
+    P6(x, y + 1, "#3A2010", b, h - 2);
+    P6(x + 1, y, "#3A2010", b - 2, h);
+    P6(x + 1, y + 1, "#5A3418", b - 2, h - 2);
+    P6(x + 2, y + 5, "#8A4A1C", b - 4, h - 7);
+    P6(x + 2, y + 5, "#A8622A", b - 4, 1);
+    P6(x + 2, y + 1, "#8A6A4A", b - 5, 1);
+    P6(x + 3, y + 2, "#6E4A2A", 6, 1);
+    for (let k = 0; k < sh; k++) P6(x + b + k, y + 1 + k, "#4A2A14", 1, h - 2 - 2 * k);
+    P6(x + b + sh, y + 4, "#4A2A14", L2 - b - sh - 3, 4);
+    P6(x + b + sh, y + 4, "#7A5A3A", L2 - b - sh - 3, 1);
+    P6(x + L2 - 4, y + 3, "#2A1A0E", 1, 6);
+    P6(x + L2 - 3, y + 4, "#C9A46A", 3, 4);
+    P6(x + L2 - 3, y + 4, "#E0C08A", 3, 1);
+    P6(x + 6, y + 2, "#E8D7A8", 13, h - 4);
+    P6(x + 6, y + 2, "#F4EACA", 13, 1);
+    P6(x + 7, y + 5, "#8A2A1A", 11, 2);
+    P6(x + 9, y + 8, "#6A5A3A", 7, 1);
   }
-  function sardine(g, x, y, ang) {
-    g.save();
-    g.translate(Math.round(x), Math.round(y));
-    g.rotate(ang);
-    g.scale(1.6, 1.6);
-    g.fillStyle = "#C9D6DE";
-    g.fillRect(-11, -3, 20, 6);
-    g.fillStyle = "#2F6A78";
-    g.fillRect(-11, -1, 20, 2);
-    g.fillStyle = "#C9D6DE";
-    g.fillRect(9, -2, 3, 4);
-    g.fillRect(-15, -4, 4, 2);
-    g.fillRect(-15, 2, 4, 2);
-    g.fillRect(-13, -1, 2, 2);
-    g.fillStyle = "#10181C";
-    g.fillRect(6, -2, 2, 2);
-    g.restore();
+  var sardArt = null;
+  function sardineArt() {
+    if (sardArt) return sardArt;
+    const [c, , P6] = canvas2(24, 9), HH = [1, 2, 3, 3, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 2, 2, 2, 1, 1], cy = 4;
+    HH.forEach((h, k) => {
+      const x = 1 + k, top = cy - Math.ceil(h / 2), n = h + (h > 2 ? 1 : 0);
+      for (let j = 0; j < n; j++) P6(x, top + j, j === 0 ? "#1F4A5A" : j === 1 && h > 2 ? "#3A7A8A" : j >= n - 1 && h > 2 ? "#F2F6F8" : "#C4D4DC");
+    });
+    for (const x of [8, 11, 14]) P6(x, cy - 1, "#2A4A5A");
+    P6(5, cy - 2, "#8AA4B0", 1, 4);
+    P6(3, cy - 1, "#10181C");
+    P6(1, cy, "#5A6A72");
+    for (let k = 0; k < 4; k++) {
+      P6(20 + k, cy - 1 - k, "#3A6A7A", 1, 2);
+      P6(20 + k, cy + k, "#3A6A7A", 1, 2);
+    }
+    P6(12, cy - 3, "#2A5A6A", 3, 1);
+    P6(10, cy + 3, "#AEBEC6", 2, 1);
+    return sardArt = c;
   }
+  function leafArt(a, b) {
+    const [c, , P6] = canvas2(2 * a + 4, 2 * b + 6);
+    for (let x = -a; x <= a; x++) {
+      const u = (x + a) / (2 * a), h = Math.round(b * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.8)), 0.6) * (1 + 0.05 * Math.sin(x * 0.45)));
+      for (let y = -h; y <= h; y++) {
+        const q = ((x - Math.abs(y) * 2) % 11 + 11) % 11, edge = Math.abs(y) >= h - 1, split = q === 5 && Math.abs(y) > h - 2 - Math.floor(hash16(Math.floor((x - Math.abs(y) * 2) / 11), y > 0 ? 1 : 2) * 7);
+        if (split) continue;
+        P6(a + 2 + x, b + 2 + y, Math.abs(y) < 1 ? "#B4D484" : Math.abs(y) < 2 ? "#7EAE5A" : edge ? "#1E4A2A" : q === 0 ? "#5CA45E" : q === 1 ? "#235A30" : y < 0 ? "#34793F" : "#2C6C38");
+      }
+      if (h > 1) P6(a + 4 + x, b + 3 + h, "rgba(20,12,6,0.3)", 1, 2);
+    }
+    return c;
+  }
+  var NICE3 = [2, 5, 10, 20, 50, 100, 200, 500];
+  var fullOf = (kg2) => NICE3.find((n) => n >= kg2 * 1.15) ?? 500;
   function plazaGame({ town, save: save2, say: say10, rand = Math.random, day }) {
-    const root = el16("div", "pz"), stats = el16("div", "pz-stats"), cv = el16("canvas", "pz-board"), ask = el16("div", "pz-ask"), row = el16("div", "pz-row");
+    const root = el16("div", "pz"), stats = el16("div", "pz-stats"), cv = el16("canvas", "pz-board"), ask = el16("div", "pz-ask"), row = el16("div", "pz-row"), bar = el16("div", "pz-bar");
     cv.width = W6;
     cv.height = H9;
     const g = cv.getContext("2d");
     g.imageSmoothingEnabled = false;
-    const css9 = el16("style", null, `.pz{display:flex;flex-direction:column;gap:6px}.pz-stats{display:flex;flex-wrap:wrap;gap:4px 14px;font:italic 600 14px Fondamento,Georgia,serif;color:#2A1E14}.pz-stats b{color:#7A2E14}
-.pz-main{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-start}.pz-side{flex:1 1 150px;min-width:0;display:flex;flex-direction:column;gap:8px}
-.pz-board{flex:3 1 270px;min-width:0;max-width:${W6}px;height:min(${H9}px,40vh);object-fit:contain;object-position:left top;image-rendering:pixelated;touch-action:none}
-.pz-ask{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font:italic 600 15px Fondamento,Georgia,serif;color:#2A1E14}.pz-ask input{flex:1 1 140px;min-width:120px;accent-color:#7A2E14}.pz-ask output{min-width:64px;color:#5E2414;font-size:18px}
-.pz-row{display:flex;flex-direction:column;gap:6px}.pz-row button,.pz-ask button{font:italic 600 15px Fondamento,Georgia,serif;color:#241A10;background:#CDBF9F;border:2px solid #2A1E14;min-height:36px;padding:4px 12px;cursor:pointer;text-align:left}.pz-row button[disabled],.pz-ask button[disabled]{opacity:.45;cursor:default}`);
-    const mainRow = el16("div", "pz-main"), side2 = el16("div", "pz-side");
-    side2.append(ask, row);
-    mainRow.append(cv, side2);
-    root.append(css9, stats, mainRow);
-    let R4 = null, alive = true, won = 0;
+    const [art4, ag, P6] = canvas2(AW3, AH3);
+    const css9 = el16("style", null, `.pz{position:relative;max-width:960px}.pz-stats{display:none}
+.pz-board{display:block;width:100%;height:auto;aspect-ratio:${W6}/${H9};image-rendering:pixelated;touch-action:none}
+.pz-bar{position:absolute;left:1.5%;right:1.5%;bottom:0;height:${((AH3 - FOOT) / AH3 * 100).toFixed(1)}%;display:flex;align-items:center;justify-content:center}
+.pz-ask{flex:1;display:flex;align-items:center;gap:6px;font:italic 600 14px Fondamento,Georgia,serif;color:#F2EBDA;white-space:nowrap}.pz-ask[hidden],.pz-row[hidden]{display:none}
+.pz-ask input{flex:1 1 60px;min-width:60px;accent-color:#E0A63A}.pz-ask output{min-width:52px;text-align:right;color:#FFE9A0;font-size:16px}
+.pz-row{flex:1;display:flex;gap:8px;justify-content:center}
+.pz-bar button{font:italic 600 14px Fondamento,Georgia,serif;color:#241A10;background:#CDBF9F;border:2px solid #0E0A06;min-height:26px;padding:1px 10px;cursor:pointer;white-space:nowrap}.pz-bar button.pz-step{padding:1px 8px;min-width:28px}.pz-bar button[disabled]{opacity:.45;cursor:default}`);
+    bar.append(ask, row);
+    root.append(css9, stats, cv, bar);
+    let R4 = null, alive = true, won = 0, pops = [], idleLeaf = null;
     const purse = () => town.purse ?? 0;
+    const pick3 = (a) => a[Math.floor(rand() * a.length)];
+    const live2 = () => !!(R4 && !R4.done?.said);
     const paintStats = () => {
       const n = rumsLeft(town, day);
       stats.innerHTML = `<span>rums left today <b>${Math.max(0, n)}</b></span><span>won here today <b>$${won}</b></span><span>purse <b>$${purse()}</b></span>`;
@@ -64583,18 +64647,20 @@ ${POINT_CSS}`;
     const buttons2 = () => {
       row.innerHTML = "";
       const n = rumsLeft(town, day);
-      row.hidden = !!(R4 && !R4.done);
+      row.hidden = live2();
+      ask.hidden = !R4 || !!R4.done || R4.kind === "many" && !R4.shut;
       const add2 = (t, f, off3 = false) => {
         const b = el16("button", null, t);
         b.disabled = off3;
         b.onclick = f;
         row.append(b);
       };
-      const can2 = n > 0 && purse() >= RUM && !(R4 && !R4.done);
+      const can2 = n > 0 && purse() >= RUM && !live2();
       add2(`How heavy? \xB7 rum $${RUM}`, () => start("heavy"), !can2);
       add2(`How many? \xB7 rum $${RUM}`, () => start("many"), !can2);
     };
     function start(kind) {
+      if (live2()) return;
       if (rumsLeft(town, day) <= 0) {
         say10("Three rums is enough, mi amor. Go home, sleep, and catch me something tomorrow.");
         return;
@@ -64608,32 +64674,32 @@ ${POINT_CSS}`;
       save2();
       getSfx()?.play.coins?.();
       if (kind === "heavy") {
-        const f = plazaFish(rand), pic2 = renderSide({ species: f.sp, pxPerL: 236, lit: 0.1, sizeM: f.m });
-        const fw = f.m * PPM, fh = pic2.height * fw / pic2.width;
-        R4 = { kind, ...f, pic: pic2, fw, fh, t0: performance.now() / 1e3 };
-        say10(pick3(["Sit, sit. Here is your rum. That one came in this morning. How heavy is she? The bottle is thirty centimetres, if that helps.", "Look at her. Kilos, mijo. Guess, then I put her on my scale.", "The man at the next table says she is light. He always says that. What do you say?"]));
+        const f = plazaFish(rand), fw = f.m * PPM, pic2 = renderSide({ species: f.sp, pxPerL: Math.max(24, Math.round(fw / 2)), lit: 0.1, sizeM: f.m });
+        const pw = pic2.width, ph = pic2.height;
+        R4 = { kind, ...f, pic: pic2, pw, ph, leaf: leafArt(Math.min(124, Math.round(pw / 2) + 10), clamp10(Math.round(ph / 2) + 6, 16, 40)), t0: performance.now() / 1e3 };
+        say10(pick3(["Sit, sit. Here is your rum. That one came in this morning. How heavy is she? The bottle is thirty centimetres, if that helps.", "Look at her. Kilos, mijo. Guess, then I hang her on my scale.", "The man at the next table says she is light. He always says that. What do you say?"]));
         slider(0.5, 150, 5, true, "kg");
       } else {
-        const n = 6 + Math.floor(rand() * 25), fish = [];
+        const n = 6 + Math.floor(rand() * 25), fish = [], spot = () => ({ x: 22 + rand() * (COL4 - 50), y: TOP3 + 16 + rand() * (FOOT - TOP3 - 34), a: (rand() - 0.5) * 2.4 + (rand() < 0.5 ? Math.PI : 0) });
         for (let k = 0; k < n; k++) {
           let p = null;
           for (let t = 0; t < 40 && !p; t++) {
-            const q = { x: 90 + rand() * (W6 - 180), y: 60 + rand() * (H9 - 120), a: rand() * Math.PI * 2 };
-            if (fish.every((o) => Math.hypot(o.x - q.x, o.y - q.y) > 34)) p = q;
+            const q = spot();
+            if (fish.every((o) => Math.hypot(o.x - q.x, o.y - q.y) > 15)) p = q;
           }
-          fish.push(p ?? { x: 90 + rand() * (W6 - 180), y: 60 + rand() * (H9 - 120), a: rand() * Math.PI * 2 });
+          fish.push(p ?? spot());
         }
-        R4 = { kind, n, fish, t0: performance.now() / 1e3, look: 2.6 + rand() * 0.8 };
+        fish.sort((a, b) => a.x - b.x);
+        R4 = { kind, n, fish, t0: performance.now() / 1e3, look: 2.6 + rand() * 0.8, shut: false };
         say10(pick3(["Sardines for the soup. Count them, quick, before I put the cloth on.", "One look, mijo. Then the cloth. How many on the tray?", "Pike counts them one by one. Pike always loses. Look fast."]));
         slider(1, 40, 15, false, "");
-        ask.querySelector("button").disabled = true;
       }
       buttons2();
       paintStats();
     }
     function slider(lo, hi, start0, curve, unit) {
       ask.innerHTML = "";
-      const inp = el16("input"), out = el16("output"), go = el16("button", null, "Guess");
+      const inp = el16("input"), out = el16("output"), go = el16("button", null, "Guess"), less = el16("button", "pz-step", "\u2212"), more2 = el16("button", "pz-step", "+");
       inp.type = "range";
       inp.min = "0";
       inp.max = "1000";
@@ -64643,25 +64709,45 @@ ${POINT_CSS}`;
         return curve ? v < 10 ? Math.round(v * 2) / 2 : Math.round(v) : Math.round(v);
       };
       const pos = (v) => Math.round(curve ? 1e3 * Math.log(v / lo) / Math.log(hi / lo) : 1e3 * (v - lo) / (hi - lo));
-      inp.value = String(pos(start0));
       const show = () => {
-        out.textContent = `${curve ? kgTxt2(val(+inp.value)) : val(+inp.value)}${unit ? " " + unit : ""}`;
+        const v = val(+inp.value);
+        R4.guess = v;
+        out.textContent = `${curve ? kgTxt2(v) : v}${unit ? " " + unit : ""}`;
       };
+      const step2 = (d) => {
+        const v = val(+inp.value), s = curve ? v + (d < 0 ? -0.01 : 0) < 10 ? 0.5 : 1 : 1;
+        inp.value = String(pos(clamp10(v + d * s, lo, hi)));
+        show();
+        getSfx()?.play.dragClick?.();
+      };
+      inp.value = String(pos(start0));
       show();
       inp.oninput = show;
+      less.onclick = () => step2(-1);
+      more2.onclick = () => step2(1);
       go.onclick = () => finish3(val(+inp.value));
-      ask.append(el16("span", null, R4.kind === "heavy" ? "She weighs" : "On the tray"), inp, out, go);
+      ask.append(el16("span", null, R4.kind === "heavy" ? "She weighs" : "On the tray"), less, inp, more2, out, go);
     }
     function finish3(guess) {
       if (!R4 || R4.done) return;
       const truth = R4.kind === "heavy" ? R4.kg : R4.n, pay = payFor(guess, truth);
-      R4.done = { truth, guess, pay, t: performance.now() / 1e3 };
-      ask.innerHTML = "";
+      R4.guess = guess;
+      R4.done = { truth, guess, pay, t: performance.now() / 1e3, wait: R4.kind === "heavy" ? 1.9 : 0.5 + Math.min(1.6, R4.n * 0.09) + 0.4, said: false };
+      if (R4.kind === "heavy") R4.full = fullOf(Math.max(truth, guess));
       if (pay) {
         town.purse = purse() + pay;
         won += pay;
         save2();
+      }
+      getSfx()?.play.dragClick?.();
+      buttons2();
+    }
+    function settle() {
+      const { truth, guess, pay } = R4.done;
+      R4.done.said = true;
+      if (pay) {
         getSfx()?.play.coins?.({ n: pay >= 5 ? 3 : 1 });
+        pops.push({ x: COL4 - 26, y: FOOT - 10, t: performance.now() / 1e3, text: `+$${pay}` });
       }
       const said = R4.kind === "heavy" ? `${kgTxt2(truth)} kilos on my scale. You said ${kgTxt2(guess)}.` : `${truth} sardines. You said ${guess}.`;
       const how = pay >= 9 ? pick3(["Dead on! The table pays you, and they are not happy about it.", "Exacto. Have you been weighing fish in your sleep?"]) : pay >= 5 ? pick3(["Close. Good eye.", "Not bad, mijo. The table pays."]) : pay ? pick3(["Near enough for a little.", "Hm. Close enough to get your rum back."]) : pick3(["Not even close. That one is on you.", "Ay. Drink your rum and look again next time.", "Pike guessed better, and Pike is blind in one eye."]);
@@ -64669,71 +64755,200 @@ ${POINT_CSS}`;
       buttons2();
       paintStats();
     }
-    const pick3 = (a) => a[Math.floor(rand() * a.length)];
     const stop = () => {
       alive = false;
+    };
+    const disc = (cx, cy, r, col2) => {
+      for (let y = -r; y <= r; y++) {
+        const w = Math.floor(Math.sqrt(r * r - y * y + r * 0.8));
+        P6(cx - w, cy + y, col2, 2 * w + 1, 1);
+      }
+    };
+    const lineTo = (x0, y0, x1, y1, col2, w = 1) => {
+      const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0)));
+      for (let k = 0; k <= n; k++) P6(x0 + (x1 - x0) * k / n - (w - 1) / 2, y0 + (y1 - y0) * k / n - (w - 1) / 2, col2, w, w);
+    };
+    const DX = COL4 + 34, DY = 56, DR = 26;
+    const angOf = (kg2, full) => -Math.PI / 2 + 2 * Math.PI * clamp10(kg2 / full, 0, 0.999);
+    function scale(now3) {
+      const full = R4?.full ?? (R4?.kind === "heavy" ? fullOf(Math.max(R4.kg, R4.guess ?? 0)) : 20), d = R4?.done, t = d ? now3 - d.t : 0;
+      P6(DX - 1, DY - DR - 9, "#8A7A5A", 2, 9);
+      disc(DX, DY - DR - 10, 3, "#B8923A");
+      disc(DX, DY - DR - 10, 1, "#1E150E");
+      P6(DX - 1, DY + DR, "#8A7A5A", 2, 5);
+      P6(DX, DY + DR + 5, "#D4DADE", 1, 7);
+      P6(DX - 3, DY + DR + 12, "#D4DADE", 4, 1);
+      P6(DX - 4, DY + DR + 9, "#D4DADE", 1, 3);
+      P6(DX - 4, DY + DR + 8, "#F2F6F8");
+      disc(DX + 1, DY + 2, DR + 1, "rgba(20,12,6,0.4)");
+      disc(DX, DY, DR, "#7A5A1E");
+      disc(DX, DY, DR - 1, "#C9A040");
+      disc(DX, DY, DR - 3, "#8A6A22");
+      disc(DX, DY, DR - 4, "#F0E6CC");
+      for (let k = 0; k < 40; k++) {
+        const a2 = -Math.PI / 2 + k * Math.PI / 20, big = k % 5 === 0, r0 = DR - (big ? 9 : 7);
+        lineTo(DX + Math.cos(a2) * r0, DY + Math.sin(a2) * r0, DX + Math.cos(a2) * (DR - 5), DY + Math.sin(a2) * (DR - 5), big ? "#2A1E14" : "#8A7A5A");
+      }
+      if (d && R4.kind === "heavy" && t > 1.5) {
+        [[0.25, "#C9843A"], [0.13, "#7CC060"], [0.06, "#2E9A44"]].forEach(([m, col2]) => {
+          const a0 = angOf(d.truth * (1 - m), full), a1 = angOf(Math.min(full * 0.999, d.truth * (1 + m)), full);
+          for (let a2 = a0; a2 <= a1; a2 += 0.03) P6(DX + Math.cos(a2) * (DR - 2) - 0.5, DY + Math.sin(a2) * (DR - 2) - 0.5, col2, 2, 2);
+        });
+      }
+      if (R4?.kind === "heavy" && R4.guess != null) {
+        const a2 = angOf(R4.guess, full), x = DX + Math.cos(a2) * (DR + 3), y = DY + Math.sin(a2) * (DR + 3);
+        disc(Math.round(x), Math.round(y), 2, "#1E150E");
+        P6(x - 1, y - 1, "#FFE9A0", 2, 2);
+        lineTo(x, y, DX + Math.cos(a2) * (DR - 4), DY + Math.sin(a2) * (DR - 4), "#FFE9A0");
+      }
+      const kg2 = d && R4.kind === "heavy" ? d.truth * (1 - Math.exp(-3.2 * t) * Math.cos(9 * t)) : 0, a = angOf(Math.max(0, kg2), full);
+      lineTo(DX - Math.cos(a) * 4, DY - Math.sin(a) * 4, DX + Math.cos(a) * (DR - 8), DY + Math.sin(a) * (DR - 8), "#B02A1A", 2);
+      disc(DX, DY, 2, "#2A1E14");
+      P6(DX, DY, "#C9A040");
+      return full;
+    }
+    function slate(x, y, w, h) {
+      P6(x, y, "#5A3C22", w, h);
+      P6(x, y, "#7A5634", w, 1);
+      P6(x + 2, y + 2, "#22302C", w - 4, h - 4);
+      P6(x + 2, y + 2, "#2E403A", w - 4, 1);
+      for (let k = 0; k < 14; k++) P6(x + 4 + hash16(k, 3) * (w - 10), y + 4 + hash16(3, k) * (h - 9), "#2A3A34", 3, 1);
+    }
+    function cloth(x0, x1) {
+      for (let y = TOP3 + 3; y < FOOT - 3; y++) for (let x = Math.max(0, Math.round(x0)); x < Math.min(COL4 - 2, Math.round(x1)); x++) {
+        const cx = x >> 2 & 1, cy = y >> 2 & 1, f = ((x * 2 - y) % 83 + 83) % 83, c = cx && cy ? ["#A8281C", "#8A1E16", "#BE3A2C"] : cx || cy ? ["#D4847A", "#B86A60", "#E29A90"] : ["#EEE6D2", "#D2C8B0", "#FAF4E4"];
+        P6(x, y, c[f === 0 ? 1 : f === 1 ? 2 : 0]);
+      }
+      if (x1 < COL4 - 2 && x1 > 0) P6(Math.round(x1), TOP3 + 3, "rgba(20,12,6,0.4)", 2, FOOT - TOP3 - 6);
+    }
+    const words = (t, x, y, col2 = "#F2EBDA", font2 = "italic 600 14px Fondamento, Georgia, serif", align = "left") => {
+      g.font = font2;
+      g.textAlign = align;
+      g.fillStyle = "rgba(14,10,6,0.8)";
+      g.fillText(t, x + 1, y + 1);
+      g.fillStyle = col2;
+      g.fillText(t, x, y);
+      g.textAlign = "left";
     };
     function frame3() {
       if (!root.isConnected && root.dataset.started) return;
       if (root.isConnected) root.dataset.started = "1";
-      const now3 = performance.now() / 1e3;
-      g.drawImage(table2(), 0, 0);
-      if (!R4) {
-        bottle(g, W6 / 2 - 14, H9 / 2 - BOTTLE_M * PPM / 2);
-        g.fillStyle = "rgba(20,14,10,0.6)";
-        g.fillRect(8, H9 - 26, 360, 20);
-        g.fillStyle = "#F2EBDA";
-        g.font = "italic 14px Georgia, serif";
-        g.fillText(rumsLeft(town, day) > 0 ? "Pick a game: how heavy, or how many." : "No more rum today.", 14, H9 - 11);
-      } else if (R4.kind === "heavy") {
-        const fx = Math.max(16, (W6 - 70 - R4.fw) / 2), fy = (H9 - R4.fh) / 2;
-        g.drawImage(R4.pic, Math.round(fx), Math.round(fy), Math.round(R4.fw), Math.round(R4.fh));
-        bottle(g, W6 - 56, H9 - BOTTLE_M * PPM - 18);
-        if (R4.done) {
-          g.fillStyle = "rgba(20,14,10,0.7)";
-          g.fillRect(W6 / 2 - 110, 12, 220, 34);
-          g.fillStyle = "#F4E6C4";
-          g.font = "italic 20px Georgia, serif";
-          g.textAlign = "center";
-          g.fillText(`${kgTxt2(R4.kg)} kg`, W6 / 2, 36);
-          g.textAlign = "left";
+      const now3 = performance.now() / 1e3, d = R4?.done, left = Math.max(0, rumsLeft(town, day));
+      ag.drawImage(table2(), 0, 0);
+      for (let k = 0; k < PER_DAY; k++) {
+        const x = 5 + k * 9, full = k < left;
+        P6(x, 3, "#C8D4D8", 6, 8);
+        P6(x + 1, 3, "#1E150E", 4, 7);
+        if (full) {
+          P6(x + 1, 5, "#C8782A", 4, 5);
+          P6(x + 1, 5, "#E8A040", 4, 1);
         }
+        P6(x, 3, "#E8F0F2", 1, 8);
+      }
+      let counted = 0, big = "", small2 = "";
+      if (!R4 || R4.kind === "heavy") {
+        const pw = R4?.pw ?? 0, ph = R4?.ph ?? 0, cx = Math.round(COL4 / 2), cy = TOP3 + 44;
+        const leaf = R4?.leaf ?? (idleLeaf ?? (idleLeaf = leafArt(84, 22)));
+        ag.drawImage(leaf, cx - (leaf.width >> 1), cy - (leaf.height >> 1));
+        if (R4) ag.drawImage(R4.pic, 0, 0, R4.pic.width, R4.pic.height, cx - (pw >> 1), cy - (ph >> 1), pw, ph);
+        const bx = R4 ? Math.max(4, cx - (pw >> 1)) : cx - (BL >> 1);
+        bottle(P6, bx, FOOT - 19);
+        P6(bx, FOOT - 5, "#F2EBDA", 1, 3);
+        P6(bx + BL - 1, FOOT - 5, "#F2EBDA", 1, 3);
+        P6(bx, FOOT - 4, "#F2EBDA", BL, 1);
+        const full = scale(now3);
+        R4 && (R4.dial = full);
+        if (d) {
+          const t = now3 - d.t;
+          big = t > 1.5 ? `${kgTxt2(d.truth)} kg` : "\u2026";
+          small2 = `you said ${kgTxt2(d.guess)}`;
+        } else if (R4) {
+          big = "?";
+          small2 = "her scale";
+        } else small2 = "her scale";
       } else {
-        const up2 = now3 - R4.t0, shut = !R4.done && up2 > R4.look;
-        g.fillStyle = "#B8B2A4";
-        g.fillRect(70, 40, W6 - 140, H9 - 80);
-        g.fillStyle = "#8E887A";
-        g.fillRect(70, H9 - 44, W6 - 140, 4);
-        g.fillRect(W6 - 74, 40, 4, H9 - 80);
-        if (!shut) for (const f of R4.fish) sardine(g, f.x, f.y, f.a);
-        else {
-          g.fillStyle = "#E8E0CC";
-          g.fillRect(60, 32, W6 - 120, H9 - 64);
-          g.fillStyle = "#B83A2A";
-          for (let x = 60; x < W6 - 60; x += 32) g.fillRect(x, 32, 16, H9 - 64);
-          for (let y = 32; y < H9 - 32; y += 32) {
-            g.fillStyle = "rgba(184,58,42,0.55)";
-            g.fillRect(60, y, W6 - 120, 16);
+        const up2 = now3 - R4.t0, shutAt = R4.look, off3 = d ? clamp10((now3 - d.t) / 0.3, 0, 1) : 0, on2 = clamp10((up2 - shutAt) / 0.3, 0, 1);
+        P6(6, TOP3 + 5, "rgba(20,12,6,0.4)", COL4 - 12, FOOT - TOP3 - 8);
+        P6(4, TOP3 + 3, "#6A767C", COL4 - 10, FOOT - TOP3 - 8);
+        P6(5, TOP3 + 4, "#D8E2E4", COL4 - 12, 1);
+        P6(5, TOP3 + 4, "#D8E2E4", 1, FOOT - TOP3 - 10);
+        P6(7, TOP3 + 6, "#AEBABE", COL4 - 16, FOOT - TOP3 - 14);
+        P6(7, TOP3 + 6, "#8E9AA0", COL4 - 16, 1);
+        P6(7, TOP3 + 6, "#8E9AA0", 1, FOOT - TOP3 - 14);
+        for (let k = 0; k < 40; k++) P6(10 + hash16(k, 11) * (COL4 - 26), TOP3 + 9 + hash16(11, k) * (FOOT - TOP3 - 22), hash16(k, 12) > 0.5 ? "#C4D0D4" : "#9EAAB0", 2 + Math.floor(hash16(k, 13) * 5), 1);
+        const sa = sardineArt();
+        counted = d ? clamp10(Math.floor((now3 - d.t - 0.4) / Math.min(0.09, 1.6 / R4.n)), 0, R4.n) : 0;
+        ag.globalAlpha = 0.3;
+        R4.fish.forEach((f) => {
+          ag.save();
+          ag.translate(Math.round(f.x) + 1, Math.round(f.y) + 2);
+          ag.rotate(f.a);
+          ag.fillStyle = "#1E2A30";
+          ag.fillRect(-10, -3, 19, 6);
+          ag.restore();
+        });
+        ag.globalAlpha = 1;
+        R4.fish.forEach((f, i) => {
+          ag.save();
+          ag.translate(Math.round(f.x), Math.round(f.y));
+          ag.rotate(f.a);
+          ag.drawImage(sa, -12, -4);
+          ag.restore();
+          if (d && i < counted) {
+            P6(f.x - 1, f.y - 1, "#1E150E", 3, 3);
+            P6(f.x, f.y, "#FFE070");
           }
-          const b = ask.querySelector("button");
-          if (b && b.disabled) b.disabled = false;
+        });
+        if (!d && on2 > 0) cloth(4 - 6, 4 + (COL4 - 4) * on2);
+        if (d && off3 < 1) cloth(4 + (COL4 - 4) * off3, COL4);
+        if (!d && on2 >= 1 && !R4.shut) {
+          R4.shut = true;
+          buttons2();
+          getSfx()?.play.dragClick?.();
         }
-        if (!R4.done && !shut) {
-          const k = 1 - up2 / R4.look;
-          g.fillStyle = "rgba(20,14,10,0.6)";
-          g.fillRect(W6 / 2 - 80, 10, 160, 10);
-          g.fillStyle = "#E0A63A";
-          g.fillRect(W6 / 2 - 78, 12, Math.max(0, 156 * k), 6);
+        if (!d && up2 < shutAt) {
+          const k = 1 - up2 / shutAt;
+          P6(COL4 / 2 - 41, TOP3 + 1, "#1E150E", 82, 4);
+          P6(COL4 / 2 - 40, TOP3 + 2, k < 0.3 ? "#E0603A" : "#E0A63A", Math.round(80 * k), 2);
         }
-        if (R4.done) {
-          g.fillStyle = "rgba(20,14,10,0.7)";
-          g.fillRect(W6 / 2 - 110, 6, 220, 30);
-          g.fillStyle = "#F4E6C4";
-          g.font = "italic 20px Georgia, serif";
-          g.textAlign = "center";
-          g.fillText(`${R4.n} sardines`, W6 / 2, 28);
-          g.textAlign = "left";
-        }
+        slate(COL4 + 4, TOP3 + 8, AW3 - COL4 - 8, 74);
+        big = d ? String(counted) : "?";
+        small2 = d ? `you said ${d.guess}` : R4.shut ? "how many?" : "count them";
+      }
+      if (d && !d.said && now3 - d.t > d.wait && alive) settle();
+      g.drawImage(art4, 0, 0, W6, H9);
+      g.textBaseline = "alphabetic";
+      words(left ? `${left} rum${left > 1 ? "s" : ""} left` : "no more rum today", 68, 19, "#C8B898");
+      words(`won $${won} \xB7 purse $${purse()}`, W6 - 10, 19, "#F2EBDA", void 0, "right");
+      if (R4) words(R4.kind === "heavy" ? "How heavy is she?" : "How many on the tray?", W6 / 2 - 40, 19, "#FFE070", void 0, "center");
+      if (!R4 || R4.kind === "heavy") {
+        const full = R4?.dial ?? 20;
+        g.font = "600 11px Georgia, serif";
+        g.textAlign = "center";
+        g.fillStyle = "#2A1E14";
+        [0, 1, 2, 3].forEach((q) => {
+          const a = -Math.PI / 2 + q * Math.PI / 2, v = full * q / 4;
+          g.fillText(v % 1 ? v.toFixed(1) : String(v), 2 * (DX + Math.cos(a) * (DR - 14)) + 1, 2 * (DY + Math.sin(a) * (DR - 14)) + 5);
+        });
+        g.textAlign = "left";
+        words("30 cm", 2 * ((R4 ? Math.max(4, Math.round(COL4 / 2) - (R4.pw >> 1)) : Math.round(COL4 / 2) - (BL >> 1)) + BL + 4), 2 * FOOT - 4, "#F2EBDA", "italic 600 12px Fondamento, Georgia, serif");
+        if (big) words(big, 2 * DX, 2 * (DY + DR) + 62, "#FFE9A0", "italic 700 26px Fondamento, Georgia, serif", "center");
+        words(small2, 2 * DX, 2 * (DY + DR) + (big ? 80 : 46), "#C8B898", "italic 600 13px Fondamento, Georgia, serif", "center");
+        if (!R4) words(left > 0 ? "Pick a game: how heavy, or how many." : "No more rum today. Come back tomorrow.", COL4, 2 * TOP3 + 22, "#F2EBDA", "italic 600 15px Fondamento, Georgia, serif", "center");
+      } else {
+        const sx = 2 * (COL4 + 4) + (AW3 - COL4 - 8), sy = 2 * (TOP3 + 8);
+        words("on the tray", sx, sy + 30, "#C8D8D0", "italic 600 14px Fondamento, Georgia, serif", "center");
+        words(big, sx, sy + 88, d && counted >= R4.n ? "#FFE9A0" : "#F2F6F2", "italic 700 48px Fondamento, Georgia, serif", "center");
+        words(small2, sx, sy + 124, "#C8D8D0", "italic 600 14px Fondamento, Georgia, serif", "center");
+      }
+      const foot = !R4 ? "" : d && !d.said ? R4.kind === "heavy" ? "On her scale\u2026" : "Rosa counts them out\u2026" : R4.kind === "many" && !R4.shut && !d ? "Look quick: the cloth is coming." : "";
+      if (foot) words(foot, W6 / 2, 2 * FOOT + 30, "#C8B898", "italic 600 15px Fondamento, Georgia, serif", "center");
+      pops = pops.filter((p) => now3 - p.t < 1.4);
+      for (const p of pops) {
+        const u = (now3 - p.t) / 1.4;
+        g.globalAlpha = 1 - u * u;
+        words(p.text, 2 * p.x, 2 * p.y - u * 50, "#8ED06A", "italic 700 24px Fondamento, Georgia, serif", "center");
+        g.globalAlpha = 1;
       }
       if (!alive) return;
       requestAnimationFrame(frame3);
@@ -65620,12 +65835,12 @@ ${POINT_CSS}`;
   var loadTown = () => townStore();
   function createTown(host, opts = {}) {
     var _a3;
-    const canvas2 = document.createElement("canvas");
-    canvas2.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;image-rendering:pixelated";
-    canvas2.tabIndex = 0;
+    const canvas3 = document.createElement("canvas");
+    canvas3.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;image-rendering:pixelated";
+    canvas3.tabIndex = 0;
     (_a3 = host.style).position || (_a3.position = "relative");
-    host.append(canvas2);
-    const g = canvas2.getContext("2d");
+    host.append(canvas3);
+    const g = canvas3.getContext("2d");
     const ob = document.createElement("canvas"), og3 = ob.getContext("2d");
     const sb = document.createElement("canvas"), sg = sb.getContext("2d");
     const layers = { far: document.createElement("canvas"), back: document.createElement("canvas"), main: document.createElement("canvas") };
@@ -65646,8 +65861,8 @@ ${POINT_CSS}`;
       dpr = dprK();
       W7 = host.clientWidth;
       H10 = host.clientHeight;
-      canvas2.width = Math.round(W7 * dpr);
-      canvas2.height = Math.round(H10 * dpr);
+      canvas3.width = Math.round(W7 * dpr);
+      canvas3.height = Math.round(H10 * dpr);
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       SC = H10 < 520 ? 1 : 2;
       VW = Math.ceil(W7 / SC);
@@ -65675,13 +65890,13 @@ ${POINT_CSS}`;
     let tLast = performance.now() / 1e3, T2 = 0;
     let down2 = null, dragging = false;
     const keys = /* @__PURE__ */ new Set();
-    canvas2.addEventListener("pointerdown", (e) => {
-      canvas2.focus();
-      canvas2.setPointerCapture(e.pointerId);
+    canvas3.addEventListener("pointerdown", (e) => {
+      canvas3.focus();
+      canvas3.setPointerCapture(e.pointerId);
       down2 = { x: e.clientX, y: e.clientY, cam: cam.x };
       dragging = false;
     });
-    canvas2.addEventListener("pointermove", (e) => {
+    canvas3.addEventListener("pointermove", (e) => {
       if (!down2) return;
       const dx = e.clientX - down2.x;
       if (!dragging && Math.abs(dx) > 8) dragging = true;
@@ -65696,8 +65911,8 @@ ${POINT_CSS}`;
       down2 = null;
       dragging = false;
     };
-    canvas2.addEventListener("pointerup", up2);
-    canvas2.addEventListener("pointercancel", () => {
+    canvas3.addEventListener("pointerup", up2);
+    canvas3.addEventListener("pointercancel", () => {
       down2 = null;
       dragging = false;
     });
@@ -65730,7 +65945,7 @@ ${POINT_CSS}`;
     });
     addEventListener("blur", () => keys.clear());
     function tap(cx, cy) {
-      const r = canvas2.getBoundingClientRect(), k = canvas2.clientWidth ? r.width / canvas2.clientWidth : 1;
+      const r = canvas3.getBoundingClientRect(), k = canvas3.clientWidth ? r.width / canvas3.clientWidth : 1;
       const wx2 = cam.x + (cx - r.left) / k / SC, wy = (cy - r.top) / k / SC;
       const pl = PLACES.find((p) => wx2 >= p.x0 && wx2 <= p.x1 && wy >= p.top - 10 && wy <= quayTop + 16);
       if (pl) {
@@ -65816,7 +66031,7 @@ ${POINT_CSS}`;
       if (panel) {
         panel.remove();
         panel = null;
-        canvas2.focus();
+        canvas3.focus();
       }
     }
     function step2(dt) {
@@ -66404,14 +66619,14 @@ ${POINT_CSS}`;
     addEventListener("orientationchange", () => setTimeout(resize, 120));
     resize();
     raf = requestAnimationFrame(frame3);
-    canvas2.focus();
+    canvas3.focus();
     const api = {
       hero,
       cam,
       town,
       day: game.day,
       PLACES,
-      canvas: canvas2,
+      canvas: canvas3,
       goTo,
       open: (id) => {
         if (!PLACES.some((p) => p.id === id)) {
@@ -66455,7 +66670,7 @@ ${POINT_CSS}`;
         keys.clear();
         closePanel();
         cancelAnimationFrame(raf);
-        canvas2.style.display = "none";
+        canvas3.style.display = "none";
       },
       get error() {
         return lastErr;
@@ -67845,7 +68060,7 @@ ${POINT_CSS}`;
   // src/render/logs.js
   var logRing = ring(8);
   var PIX = 1;
-  var hash16 = (n) => {
+  var hash17 = (n) => {
     const h = Math.sin(n * 127.1 + 311.7) * 43758.5453;
     return h - Math.floor(h);
   };
@@ -67880,10 +68095,10 @@ ${POINT_CSS}`;
     }
   }
   function shaped(b, x0, len, dia, s, t, kind) {
-    const palmy = kind === "palm", u = hash16(s + 11), v = hash16(s + 23), sg = hash16(s + 37) < 0.5 ? -1 : 1;
+    const palmy = kind === "palm", u = hash17(s + 11), v = hash17(s + 23), sg = hash17(s + 37) < 0.5 ? -1 : 1;
     const type2 = palmy ? u < 0.6 ? "arc" : "straight" : u < 0.18 ? "straight" : u < 0.45 ? "arc" : u < 0.68 ? "sbend" : "crooked";
     const A2 = sg * len * (type2 === "straight" ? 0.015 : palmy ? 0.05 + 0.05 * v : 0.06 + 0.1 * v);
-    const kn = [0, 0.3 + 0.2 * hash16(s + 41), 0.6 + 0.25 * hash16(s + 43), 1], ko = [0, (hash16(s + 47) - 0.5) * 2.2, (hash16(s + 53) - 0.5) * 2.2, (hash16(s + 59) - 0.5) * 0.8];
+    const kn = [0, 0.3 + 0.2 * hash17(s + 41), 0.6 + 0.25 * hash17(s + 43), 1], ko = [0, (hash17(s + 47) - 0.5) * 2.2, (hash17(s + 53) - 0.5) * 2.2, (hash17(s + 59) - 0.5) * 0.8];
     const yOf = (i) => {
       const q = i / Math.max(1, len - 1);
       if (type2 === "arc") return A2 * Math.sin(Math.PI * q);
@@ -67898,15 +68113,15 @@ ${POINT_CSS}`;
     };
     const thick = (i) => Math.max(2, Math.round(dia * (palmy ? 1 - 0.15 * i / len : 1.15 - 0.45 * i / len)));
     const rows = palmy ? ["#8E806E", "#7C6E5E", "#6A5D4F", "#5E5246", "#4C4239"] : ["#8A6A47", "#6E5236", "#5A4230", "#4A3626", "#3A2A1E", "#2E2118", "#241A13"];
-    const nL = palmy ? 0 : kind === "branchy" ? 3 + Math.floor(hash16(s + 61) * 4) : Math.floor(hash16(s + 67) * 3);
+    const nL = palmy ? 0 : kind === "branchy" ? 3 + Math.floor(hash17(s + 61) * 4) : Math.floor(hash17(s + 67) * 3);
     for (let m = 0; m < nL; m++) {
-      const at3 = Math.round(len * (0.25 + 0.65 * hash16(s + 71 + m * 7))), side2 = hash16(s + 73 + m * 5) < 0.5 ? -1 : 1, Lb = Math.round(len * (kind === "branchy" ? 0.2 + 0.25 * hash16(s + 79 + m) : 0.1 + 0.15 * hash16(s + 79 + m)));
-      const ang = side2 * (0.5 + 0.7 * hash16(s + 83 + m)), w0 = Math.max(1, Math.round(thick(at3) * 0.45)), by = yOf(at3) + side2 * thick(at3) / 2;
+      const at3 = Math.round(len * (0.25 + 0.65 * hash17(s + 71 + m * 7))), side2 = hash17(s + 73 + m * 5) < 0.5 ? -1 : 1, Lb = Math.round(len * (kind === "branchy" ? 0.2 + 0.25 * hash17(s + 79 + m) : 0.1 + 0.15 * hash17(s + 79 + m)));
+      const ang = side2 * (0.5 + 0.7 * hash17(s + 83 + m)), w0 = Math.max(1, Math.round(thick(at3) * 0.45)), by = yOf(at3) + side2 * thick(at3) / 2;
       limb(b, x0 + at3, by, ang, Lb, w0, s + m * 13, kind === "branchy" ? 2 : 1);
     }
-    if (!palmy && hash16(s + 89) < (kind === "branchy" ? 0.35 : 0.18)) {
-      const at3 = Math.round(len * (0.55 + 0.1 * hash16(s + 97)));
-      limb(b, x0 + at3, yOf(at3), -sg * (0.25 + 0.2 * hash16(s + 101)), Math.round(len * 0.4), Math.max(2, Math.round(thick(at3) * 0.7)), s + 3, 1, true);
+    if (!palmy && hash17(s + 89) < (kind === "branchy" ? 0.35 : 0.18)) {
+      const at3 = Math.round(len * (0.55 + 0.1 * hash17(s + 97)));
+      limb(b, x0 + at3, yOf(at3), -sg * (0.25 + 0.2 * hash17(s + 101)), Math.round(len * 0.4), Math.max(2, Math.round(thick(at3) * 0.7)), s + 3, 1, true);
     }
     b.fillStyle = "rgba(20,40,38,0.45)";
     for (let i = 0; i < len; i++) {
@@ -67944,15 +68159,15 @@ ${POINT_CSS}`;
       }
     }
     if (!palmy) for (let q = 0; q < Math.max(1, Math.floor(len / 14)); q++) {
-      const i = Math.round(len * (0.15 + 0.7 * hash16(s + 107 + q))), th = thick(i), y = Math.round(yOf(i) - th / 2);
+      const i = Math.round(len * (0.15 + 0.7 * hash17(s + 107 + q))), th = thick(i), y = Math.round(yOf(i) - th / 2);
       b.fillStyle = "#2A1C12";
       b.fillRect(x0 + i, y + Math.round(th * 0.35), 2, Math.max(1, Math.round(th * 0.3)));
     }
     const fy = yOf(0), th0 = thick(0);
-    if (!palmy && (kind === "branchy" || hash16(s + 113) < 0.3)) {
+    if (!palmy && (kind === "branchy" || hash17(s + 113) < 0.3)) {
       b.fillStyle = "#2A1E15";
       for (let r = 0; r < 11; r++) {
-        const a = Math.PI / 2 + (r / 10 - 0.5) * Math.PI * 1.3, rl = Math.round(th0 * (0.9 + hash16(s + 127 + r) * 1.6));
+        const a = Math.PI / 2 + (r / 10 - 0.5) * Math.PI * 1.3, rl = Math.round(th0 * (0.9 + hash17(s + 127 + r) * 1.6));
         for (let q = 0; q < rl; q++) b.fillRect(x0 - Math.round(Math.sin(a) * q * 0.9), Math.round(fy - Math.cos(a) * q * 1.2), q < rl * 0.4 ? 2 : 1, 1);
       }
       b.fillStyle = "#4A3626";
@@ -67967,7 +68182,7 @@ ${POINT_CSS}`;
     if (palmy) {
       b.fillStyle = "#7A6A3E";
       for (let f = 0; f < 7; f++) {
-        const a = -0.9 + f * 0.3, fl = Math.round(dia * 3 + hash16(s + f) * dia * 2);
+        const a = -0.9 + f * 0.3, fl = Math.round(dia * 3 + hash17(s + f) * dia * 2);
         for (let q = 0; q < fl; q++) b.fillRect(xt + Math.round(Math.cos(a) * q), Math.round(ty + Math.sin(a + 0.04 * Math.sin(t + f)) * q), 1, 1);
       }
       b.fillStyle = "#5A6B32";
@@ -67989,7 +68204,7 @@ ${POINT_CSS}`;
       }
     }
     if (fork > 0 && L2 > 5) {
-      const at3 = Math.round(L2 * (0.45 + 0.2 * hash16(s + 5))), fx = x + dx * at3, fy = y + dy * at3, turn = (hash16(s + 7) < 0.5 ? -1 : 1) * (0.45 + 0.35 * hash16(s + 9));
+      const at3 = Math.round(L2 * (0.45 + 0.2 * hash17(s + 5))), fx = x + dx * at3, fy = y + dy * at3, turn = (hash17(s + 7) < 0.5 ? -1 : 1) * (0.45 + 0.35 * hash17(s + 9));
       limb(b, fx, fy, ang + turn, Math.round(L2 * 0.5), Math.max(1, Math.round(w0 * 0.6)), s + 17, fork - 1);
     }
     if (!main) {
@@ -68001,7 +68216,7 @@ ${POINT_CSS}`;
     b.fillStyle = "#6B5A44";
     b.fillRect(x0, y0 + 1, len, 2);
     b.fillRect(x0, y0 + dia - 3, len, 2);
-    const nb = Math.max(3, Math.round(len / 4)), w = Math.max(2, Math.floor(len / nb) - 1), gone = Math.floor(hash16(s) * nb);
+    const nb = Math.max(3, Math.round(len / 4)), w = Math.max(2, Math.floor(len / nb) - 1), gone = Math.floor(hash17(s) * nb);
     for (let i = 0; i < nb; i++) {
       if (i === gone && nb > 3) continue;
       const x = x0 + i * (w + 1);
@@ -68022,14 +68237,14 @@ ${POINT_CSS}`;
     b.fill();
     const cols = ["#2E6B55", "#3D7A8C", "#24524A", "#5A8C6A"];
     for (let m = 0; m < 26; m++) {
-      const a = hash16(s + m) * 6.283, r0 = R4 * (0.2 + 0.8 * hash16(s + m * 3)), a2 = a + 1.2 + hash16(s + m * 5) * 2.5, r12 = R4 * (0.3 + 0.7 * hash16(s + m * 7));
+      const a = hash17(s + m) * 6.283, r0 = R4 * (0.2 + 0.8 * hash17(s + m * 3)), a2 = a + 1.2 + hash17(s + m * 5) * 2.5, r12 = R4 * (0.3 + 0.7 * hash17(s + m * 7));
       b.fillStyle = cols[m % cols.length];
       const x1 = Math.cos(a) * r0, y1 = Math.sin(a) * r0, x2 = Math.cos(a2) * r12, y2 = Math.sin(a2) * r12, n = Math.ceil(Math.hypot(x2 - x1, y2 - y1));
       for (let i = 0; i <= n; i++) b.fillRect(Math.round(x1 + (x2 - x1) * i / n), Math.round(y1 + (y2 - y1) * i / n), 1, 1);
     }
     b.fillStyle = "#E2762C";
     for (let f = 0; f < 3; f++) {
-      const a = hash16(s + f * 13) * 6.283, r = R4 * 0.6 * hash16(s + f * 17);
+      const a = hash17(s + f * 13) * 6.283, r = R4 * 0.6 * hash17(s + f * 17);
       b.fillRect(Math.round(Math.cos(a) * r), Math.round(Math.sin(a) * r), 2, 2);
     }
     b.fillStyle = "#3E5A2C";
@@ -68123,7 +68338,7 @@ ${POINT_CSS}`;
   }
 
   // src/render/currents.js
-  var hash17 = (n) => {
+  var hash18 = (n) => {
     const h = Math.sin(n * 12.9898 + 78.233) * 43758.5453;
     return h - Math.floor(h);
   };
@@ -68173,10 +68388,10 @@ ${POINT_CSS}`;
           const i = R4[r];
           if (offSeg(S5[i - 1], S5[i])) continue;
           const a = L2.pts[i - 1], b = L2.pts[i], vx = b.x - a.x, vy = b.y - a.y, len = Math.hypot(vx, vy) || 1, nx = -vy / len, ny = vx / len;
-          let s = hash17(L2.seed + i * 17) * 6;
+          let s = hash18(L2.seed + i * 17) * 6;
           while (s < len) {
-            const id = L2.seed + i * 53 + Math.floor(s), run = 2 + 7 * hash17(id), gap = 3 + 12 * hash17(id + 1), side2 = L2.w * (0.18 + 0.3 * hash17(id + 2)) * (hash17(id + 4) < 0.5 ? -1 : 1);
-            if (hash17(id + 3) < 0.75) {
+            const id = L2.seed + i * 53 + Math.floor(s), run = 2 + 7 * hash18(id), gap = 3 + 12 * hash18(id + 1), side2 = L2.w * (0.18 + 0.3 * hash18(id + 2)) * (hash18(id + 4) < 0.5 ? -1 : 1);
+            if (hash18(id + 3) < 0.75) {
               const e = Math.min(len, s + run), p0 = cam.toScreen(a.x + vx * s / len + nx * side2, a.y + vy * s / len + ny * side2), p1 = cam.toScreen(a.x + vx * e / len + nx * side2, a.y + vy * e / len + ny * side2);
               g.beginPath();
               g.moveTo(p0.x, p0.y);
@@ -68192,18 +68407,18 @@ ${POINT_CSS}`;
           if (offSeg(S5[i - 1], S5[i])) continue;
           const a = L2.pts[i - 1], b = L2.pts[i], vx = b.x - a.x, vy = b.y - a.y, len = Math.hypot(vx, vy) || 1;
           for (let s = creep; s < len; s += every) {
-            const id = L2.seed + i * 131 + Math.floor(s / every) * 7, h = hash17(id);
+            const id = L2.seed + i * 131 + Math.floor(s / every) * 7, h = hash18(id);
             if (h > (K8.weedP ?? 0.55) + (K8.bitP ?? 0.08)) continue;
-            const side2 = (hash17(id + 3) - 0.5) * 0.8 * L2.w, x = a.x + vx * s / len - vy / len * side2, y = a.y + vy * s / len + vx / len * side2, p = cam.toScreen(x, y);
+            const side2 = (hash18(id + 3) - 0.5) * 0.8 * L2.w, x = a.x + vx * s / len - vy / len * side2, y = a.y + vy * s / len + vx / len * side2, p = cam.toScreen(x, y);
             if (p.x < -10 || p.y < -10 || p.x > cam.W + 10 || p.y > cam.H + 10) continue;
             if (h < (K8.weedP ?? 0.55)) {
-              const n = 3 + Math.floor(hash17(id + 5) * 4);
+              const n = 3 + Math.floor(hash18(id + 5) * 4);
               for (let m3 = 0; m3 < n; m3++) {
                 g.fillStyle = m3 === 0 ? "#6E5A22" : m3 % 2 ? "#9A7E34" : "#B39448";
-                g.fillRect(Math.round(p.x + (hash17(id + m3 * 11) - 0.5) * 3 * px), Math.round(p.y + (hash17(id + m3 * 13) - 0.5) * 2 * px), px, px);
+                g.fillRect(Math.round(p.x + (hash18(id + m3 * 11) - 0.5) * 3 * px), Math.round(p.y + (hash18(id + m3 * 13) - 0.5) * 2 * px), px, px);
               }
             } else {
-              g.fillStyle = hash17(id + 9) < 0.5 ? "#D8D2C0" : "#8A6A48";
+              g.fillStyle = hash18(id + 9) < 0.5 ? "#D8D2C0" : "#8A6A48";
               g.fillRect(Math.round(p.x), Math.round(p.y), px + 1, px);
             }
           }
@@ -71488,8 +71703,8 @@ void main() {
       throw new Error(`${label} shader: ${gl.getShaderInfoLog(sh)}`);
     return sh;
   }
-  function createWaterGL(canvas2) {
-    const gl = canvas2.getContext("webgl", {
+  function createWaterGL(canvas3) {
+    const gl = canvas3.getContext("webgl", {
       alpha: false,
       antialias: false,
       depth: false,
@@ -71657,18 +71872,18 @@ void main() {
         const k = dpr / Math.max(1, pixel);
         if (CFG.water.landCrisp === false || pixel <= 1) {
           twoPass = false;
-          canvas2.width = Math.max(2, Math.round(w * k));
-          canvas2.height = Math.max(2, Math.round(h * k));
-          canvas2.style.imageRendering = pixel > 1 ? "pixelated" : "auto";
-          gl.viewport(0, 0, canvas2.width, canvas2.height);
+          canvas3.width = Math.max(2, Math.round(w * k));
+          canvas3.height = Math.max(2, Math.round(h * k));
+          canvas3.style.imageRendering = pixel > 1 ? "pixelated" : "auto";
+          gl.viewport(0, 0, canvas3.width, canvas3.height);
           return;
         }
         const m = Math.max(1, Math.round(Math.min(dpr, CFG.water.landMax ?? 2) / k)), K8 = k * m;
-        canvas2.width = Math.max(2, Math.round(w * k) * m);
-        canvas2.height = Math.max(2, Math.round(h * k) * m);
-        canvas2.style.imageRendering = "auto";
+        canvas3.width = Math.max(2, Math.round(w * k) * m);
+        canvas3.height = Math.max(2, Math.round(h * k) * m);
+        canvas3.style.imageRendering = "auto";
         sizeFbo(Math.max(2, Math.round(w * k)), Math.max(2, Math.round(h * k)));
-        gl.viewport(0, 0, canvas2.width, canvas2.height);
+        gl.viewport(0, 0, canvas3.width, canvas3.height);
       },
       /** cam carries the camera pose; wake is the painted wake map. */
       draw(cam, sea, t, wake, world = null, calm3 = 0) {
@@ -71688,7 +71903,7 @@ void main() {
           };
         }
         const poster = (CFG.water.poster || 0) && (k >= 0.5 ? C8.poster ?? 40 : CFG.water.poster);
-        const dpr = canvas2.width / cam.W;
+        const dpr = canvas3.width / cam.W;
         gl.useProgram(prog);
         if (world && world.day !== daySeen) {
           gl.activeTexture(gl.TEXTURE1);
@@ -71753,7 +71968,7 @@ void main() {
         } else {
           gl.uniform1f(loc.uWakeExtent, 1e9);
         }
-        const sea1 = twoPass ? { w: lowW, h: lowH, d: lowW / cam.W } : { w: canvas2.width, h: canvas2.height, d: dpr };
+        const sea1 = twoPass ? { w: lowW, h: lowH, d: lowW / cam.W } : { w: canvas3.width, h: canvas3.height, d: dpr };
         const frame3 = (F2) => {
           gl.uniform2f(loc.uRes, F2.w, F2.h);
           gl.uniform2f(loc.uAnchor, cam.ox * F2.d, cam.oy * F2.d);
@@ -71794,15 +72009,15 @@ void main() {
         gl.viewport(0, 0, lowW, lowH);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-        gl.viewport(0, 0, canvas2.width, canvas2.height);
+        gl.viewport(0, 0, canvas3.width, canvas3.height);
         gl.useProgram(blit);
         gl.activeTexture(gl.TEXTURE6);
         gl.bindTexture(gl.TEXTURE_2D, fbTex);
         gl.uniform1i(bTex, 6);
-        gl.uniform2f(bSize, canvas2.width, canvas2.height);
+        gl.uniform2f(bSize, canvas3.width, canvas3.height);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.useProgram(prog);
-        frame3({ w: canvas2.width, h: canvas2.height, d: canvas2.width / cam.W });
+        frame3({ w: canvas3.width, h: canvas3.height, d: canvas3.width / cam.W });
         gl.uniform1f(loc.uLand, 1);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       }
@@ -71866,10 +72081,10 @@ void main() {
   }
   function createWakeMap(extentM) {
     const px = CFG.wake.mapPx, extent = extentM ?? CFG.wake.extentM;
-    const canvas2 = document.createElement("canvas");
-    canvas2.width = canvas2.height = px;
+    const canvas3 = document.createElement("canvas");
+    canvas3.width = canvas3.height = px;
     const cpu = wakeInMemory();
-    const g = canvas2.getContext("2d", cpu ? { willReadFrequently: true } : void 0);
+    const g = canvas3.getContext("2d", cpu ? { willReadFrequently: true } : void 0);
     const FOAM = sprite(255, 0, 0, cpu), CHURN = sprite(0, 255, 0, cpu), SHADOW2 = sprite(0, 0, 255, cpu);
     const DIM = /* @__PURE__ */ new Map(), dimFoam = (v) => {
       const q = Math.max(1, Math.min(20, Math.round(v * 20)));
@@ -72267,7 +72482,7 @@ void main() {
       g.globalCompositeOperation = "source-over";
       g.globalAlpha = 1;
     };
-    return { canvas: canvas2, centre: centre2, extent, paint, clear: clear2, silhouette, silhouetteFlat, silhouetteMasked, cover, foam: mark2(FOAM), foamSoft, churn: mark2(CHURN), shadow: mark2(SHADOW2) };
+    return { canvas: canvas3, centre: centre2, extent, paint, clear: clear2, silhouette, silhouetteFlat, silhouetteMasked, cover, foam: mark2(FOAM), foamSoft, churn: mark2(CHURN), shadow: mark2(SHADOW2) };
   }
 
   // src/render/spray.js
@@ -72690,9 +72905,9 @@ void main() {
   // src/main.js
   var boatMetres = (kind) => hullM(kind);
   var snapshot = (b) => ({ x: b.x, y: b.y, hdg: b.hdg });
-  function boot(canvas2, glCanvas) {
+  function boot(canvas3, glCanvas) {
     const api = {};
-    const g0 = canvas2.getContext("2d");
+    const g0 = canvas3.getContext("2d");
     let water = null;
     initLook();
     try {
@@ -72702,7 +72917,7 @@ void main() {
     }
     const state = createState();
     const runtime = createRuntime(state);
-    const controls = new Controls(canvas2);
+    const controls = new Controls(canvas3);
     controls.onSound = () => openSoundSettings();
     if (LOOK_TRY) controls.onLook = () => openLookSettings(api);
     onLookChange(() => water?.relook?.());
@@ -72725,10 +72940,10 @@ void main() {
     let W7 = 0, H10 = 0;
     function resize() {
       const dpr = screenDpr(), d2 = Math.max(1, dprK() * (CFG.view.canvasRes ?? 1));
-      W7 = canvas2.clientWidth;
-      H10 = canvas2.clientHeight;
-      canvas2.width = Math.round(W7 * d2);
-      canvas2.height = Math.round(H10 * d2);
+      W7 = canvas3.clientWidth;
+      H10 = canvas3.clientHeight;
+      canvas3.width = Math.round(W7 * d2);
+      canvas3.height = Math.round(H10 * d2);
       g0.setTransform(d2, 0, 0, d2, 0, 0);
       water?.resize(W7, H10, dpr);
       controls.layout(W7, H10);
