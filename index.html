@@ -84,7 +84,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("bc6eed1") : "dev";
+  var BUILD = true ? String("54a0ec7") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -64855,28 +64855,6 @@ ${POINT_CSS}`;
           k.fillRect(0, 0, iw, ih);
         }
         o.drawImage(c, ix, iy);
-        if (back) {
-          const sm6 = o.imageSmoothingEnabled;
-          o.imageSmoothingEnabled = false;
-          const y0 = iy + ih - 1, y1 = y + back + 5, n = y1 - y0, ROWS2 = [73, 74, 75, 76];
-          for (let r = 0; r <= n; r++) {
-            const half = 17 + Math.round(3 * r / n), yy = y0 + r, x0 = r === 0 ? ix + 14 : x - half, w2 = r === 0 ? 32 : half * 2;
-            o.drawImage(c, 17, ROWS2[r % 4], 25, 1, x0, yy, w2, 1);
-            if (r > 0) {
-              o.fillStyle = "#2B1825";
-              o.fillRect(x0 - 1, yy, 1, 1);
-              o.fillRect(x0 + w2, yy, 1, 1);
-              o.fillStyle = "rgba(43,24,37,0.45)";
-              o.fillRect(x0, yy, 1, 1);
-              o.fillRect(x0 + w2 - 1, yy, 1, 1);
-            }
-          }
-          o.fillStyle = "#2B1825";
-          o.fillRect(x - 21, y1 + 1, 42, 1);
-          o.fillStyle = "rgba(14,18,44,0.3)";
-          o.fillRect(x - 21, y1 + 2, 42, 1);
-          o.imageSmoothingEnabled = sm6;
-        }
         return;
       }
       const w = textWidth ? textWidth(L2.sign) : L2.sign.length * 6, bw = w + 18, hx = x - Math.round(bw / 2);
