@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("f4a359c") : "dev";
+  var BUILD = true ? String("a119140") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -64559,6 +64559,7 @@ ${POINT_CSS}`;
   var FAR2 = ["far-pink", "far-shed", "far-church", "far-soda", "far-hut", "far-store"];
   var WALK_FRAMES = [1, 2, 3, 2];
   var LANE_W = 130;
+  var LANE_BACK = 23;
   var QUAY_H = 40;
   var DECK_DEEP = 36;
   var FRONT = {
@@ -64566,7 +64567,7 @@ ${POINT_CSS}`;
     start: 300 + LANE_W,
     lighthouse: { x: 1362 + LANE_W, lampX: 24, lampY: 18 },
     deckEnd: [1329 + LANE_W, 1372 + LANE_W],
-    lane: { x: 80, to: "quay", sign: "OLD QUAY", arrow: -1, art: "arch-oldquay" },
+    lane: { x: 80, to: "quay", sign: "OLD QUAY", arrow: -1, art: "arch-oldquay", back: LANE_BACK },
     // (in from the edge: on a phone its sign clear of the island)
     houses: [
       { id: "tourney", art: "house1", x: 6, w: 95, door: 48, lights: [0.5] },
@@ -64618,7 +64619,7 @@ ${POINT_CSS}`;
     start: QUAY_END + 30,
     lighthouse: null,
     deckEnd: [QUAY_END + 1, QUAY_END + LANE_W + 10],
-    lane: { x: QUAY_END + 36, to: "front", sign: "THE FRONT", arrow: 1, art: "arch-front" },
+    lane: { x: QUAY_END + 36, to: "front", sign: "THE FRONT", arrow: 1, art: "arch-front", back: LANE_BACK },
     houses: QUAY_HOUSES,
     names: { hielo: "THE ICE HOUSE", casa: "THE PINK HOUSE", redes: "THE NET SHED", capitania: "THE HARBOUR OFFICE", plaza: "THE PLAZA", slip: "THE SLIP", carnada: "LA CARNADA" },
     props: (o, S5, qt, qb) => {
@@ -64642,6 +64643,7 @@ ${POINT_CSS}`;
     const raw = new Array(st.W + 1).fill(0);
     for (const h of st.houses) for (let x = h.x; x < h.x + h.w && x <= st.W; x++) raw[x] = h.back ?? 0;
     for (let x = st.deckEnd[0]; x < Math.min(st.W, st.deckEnd[1]); x++) raw[x] = 26;
+    if (st.lane?.back) for (let x = Math.max(0, st.lane.x - 34); x <= Math.min(st.W, st.lane.x + 34); x++) raw[x] = Math.max(raw[x], st.lane.back);
     const CORNER = 14, EASE = 14;
     const inner = raw.map((_, x) => {
       let m = Infinity;
@@ -64665,7 +64667,7 @@ ${POINT_CSS}`;
     HOUSES = STREET.houses;
     BACK_AT = STREET.back ?? (STREET.back = backOf(STREET));
     PLACES.length = 0;
-    PLACES.push({ id: "lane", name: STREET.lane.sign, x0: STREET.lane.x - 14, x1: STREET.lane.x + 14, door: STREET.lane.x, top: 0, lane: STREET.lane.to });
+    PLACES.push({ id: "lane", name: STREET.lane.sign, x0: STREET.lane.x - 26, x1: STREET.lane.x + 26, door: STREET.lane.x, top: 0, lane: STREET.lane.to });
     for (const h of HOUSES) PLACES.push({ id: h.id, name: STREET.names[h.id] ?? h.id.toUpperCase(), x0: h.x, x1: h.x + h.w - 1, door: h.x + h.door, top: 0 });
   }
   setStreet("front");
@@ -64969,9 +64971,43 @@ ${POINT_CSS}`;
       for (const fx of Hs.lights) lights.push({ x: Hs.x + fx * Hs.w, y: quayBot - 8, kind: "art" });
     }
     function laneSign(o, x, y, L2) {
+      const back = L2.back ?? 0;
+      y -= back;
       if (L2.art && ready3(L2.art)) {
-        const im = IMG[L2.art];
-        o.drawImage(im, x - Math.round(im.naturalWidth / 2), y + 2 - im.naturalHeight);
+        const im = IMG[L2.art], iw = im.naturalWidth, ih = im.naturalHeight, ix = x - Math.round(iw / 2), iy = y + 2 - ih;
+        const c = document.createElement("canvas");
+        c.width = iw;
+        c.height = ih;
+        const k = c.getContext("2d");
+        k.drawImage(im, 0, 0);
+        if (back) {
+          k.globalCompositeOperation = "source-atop";
+          k.fillStyle = `rgba(14,18,44,${Math.min(0.2, back * 7e-3)})`;
+          k.fillRect(0, 0, iw, ih);
+        }
+        o.drawImage(c, ix, iy);
+        if (back) {
+          const sm6 = o.imageSmoothingEnabled;
+          o.imageSmoothingEnabled = false;
+          const y0 = iy + ih - 1, y1 = y + back + 5, n = y1 - y0, ROWS2 = [73, 74, 75, 76];
+          for (let r = 0; r <= n; r++) {
+            const half = 17 + Math.round(3 * r / n), yy = y0 + r, x0 = r === 0 ? ix + 14 : x - half, w2 = r === 0 ? 32 : half * 2;
+            o.drawImage(c, 17, ROWS2[r % 4], 25, 1, x0, yy, w2, 1);
+            if (r > 0) {
+              o.fillStyle = "#2B1825";
+              o.fillRect(x0 - 1, yy, 1, 1);
+              o.fillRect(x0 + w2, yy, 1, 1);
+              o.fillStyle = "rgba(43,24,37,0.45)";
+              o.fillRect(x0, yy, 1, 1);
+              o.fillRect(x0 + w2 - 1, yy, 1, 1);
+            }
+          }
+          o.fillStyle = "#2B1825";
+          o.fillRect(x - 21, y1 + 1, 42, 1);
+          o.fillStyle = "rgba(14,18,44,0.3)";
+          o.fillRect(x - 21, y1 + 2, 42, 1);
+          o.imageSmoothingEnabled = sm6;
+        }
         return;
       }
       const w = textWidth ? textWidth(L2.sign) : L2.sign.length * 6, bw = w + 18, hx = x - Math.round(bw / 2);
@@ -65056,7 +65092,7 @@ ${POINT_CSS}`;
       quay(o);
       HOUSES.forEach((Hs) => forecourt(o, Hs));
       [...HOUSES].sort((a, b2) => (b2.back ?? 0) - (a.back ?? 0)).forEach((Hs) => house2(o, Hs, quayTop + 6));
-      for (const p of PLACES) p.top = HOUSES.find((h) => h.id === p.id)?.top ?? quayTop - 44;
+      for (const p of PLACES) p.top = HOUSES.find((h) => h.id === p.id)?.top ?? quayTop - 44 - (p.lane ? (STREET.lane.back ?? 0) + 26 : 0);
       laneSign(o, STREET.lane.x, quayTop + 4, STREET.lane);
       lighthouse(o, quayTop + 6);
       for (const l of lights) if (l.kind === "post") {
