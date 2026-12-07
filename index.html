@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("b484619") : "dev";
+  var BUILD = true ? String("fffce76") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -489,7 +489,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       tensionBar: { phoneW: 0.56, deskW: 0.5, maxW: 640, h: 18 },
       /* (the fight's tension bar: this share of the screen's width, centred, this tall — was the full width, 26 px; his note, 5 Dec) */
       fightPhoneCornerX: 30,
-      fightPhoneSpoolY: 50,
+      fightPhoneSpoolY: 76,
       fightPhoneRodY: 58,
       fightPhoneBarY: 6,
       /* (a phone in a fight, his note 6 Dec: 'with more room, move the reel, the line % and the depth up to the corner above the island'; 'all the banners for the tension under the bar and push the bar up'): the spool's left edge from the screen's edge, the bar's top */
@@ -3365,7 +3365,9 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       braidMax: 1e3,
       leaderMin: 0,
       leaderMax: 1e3,
-      rod: { name: "80 lb stand-up", lift: 0.93, absorb: 1.08, spanM: 6.2, liftKg: 150 },
+      // (his note, 6 Dec night: 'don't just rename the stand-up rod, make it weaker than the chair rod'): the 31 kg stand-up lifts less, gives more,
+      // is at ease with less fish, and bends to the butt past about 32 lb of drag whatever the reel can do (sim/fight.js dragCap)
+      rod: { name: "31 kg stand-up", lift: 0.86, absorb: 1.14, spanM: 6.2, liftKg: 115, maxLb: 32 },
       reel: { name: "Tiagra 80W", maxDragLb: 60, speed: 0.9, power: 0.95 }
     },
     "130": {
@@ -22419,11 +22421,8 @@ A cup face: more marlin and dorado.`,
           dragFloor: O.reelMinLb && O.lineLb ? O.reelMinLb / O.lineLb : 0,
           // (the reel's lowest drag over the line's break: a light line on a big reel — his note 30 Nov)
           spin: !!O.spin,
-          dragCap: O.reel ? Math.min(reelTop(O.reel.maxDragLb, O.lineLb, !!O.spin), O.jigRod && O.rod?.maxLb ? reelTop(O.rod.maxLb, O.lineLb) : Infinity) : 9,
-          rodMaxLb: O.jigRod ? O.rod?.maxLb ?? null : null,
-          lineStretch: O.stretch ?? 0.15,
-          oneSpeed: !!O.oneSpeed,
-          // (oneSpeed: a baitcaster, no low gear)
+          dragCap: O.reel ? Math.min(reelTop(O.reel.maxDragLb, O.lineLb, !!O.spin), O.rod?.maxLb ? reelTop(O.rod.maxLb, O.lineLb) : Infinity) : 9,
+          // (a rod's own limit: the jigging rods, and the 31 kg stand-up, 6 Dec night) rodMaxLb: O.jigRod ? O.rod?.maxLb ?? null : null, lineStretch: O.stretch ?? 0.15, oneSpeed: !!O.oneSpeed,   // (oneSpeed: a baitcaster, no low gear)
           // the leader on it (data/tackle.js): a wahoo's teeth, the wear of a long fight, the wire as she tears away
           ...(() => {
             const rec3 = recordOf(f.species), kg2 = kgAt(f.species, f.sizeM), Ch = T2.chafe ?? {};
@@ -40780,7 +40779,6 @@ A cup face: more marlin and dorado.`,
       }
       ROOM.fightTextLeft = r.x - I.l;
       ROOM.fightTextRight = rs.x - 12 - I.l;
-      ROOM.fightTimer = { x: rs.x + rs.w, y: rs.y - 24 };
       Object.assign(this.jigOffRect, castLay ? { x: CR - 118, y: this.optRect.y + this.optRect.h + 8, w: 118, h: 26 } : { x: rs.x + rs.w - 118, y: 66, w: 118, h: 26 });
       {
         const cr = Math.max(70, Math.min(100, (H10 - 150) / 2));
@@ -43135,23 +43133,21 @@ A cup face: more marlin and dorado.`,
     const TB = CFG.view.tensionBar ?? {}, SW = W7 + (P6 ? (I.l || 0) + (I.r || 0) : 0);
     const gw2 = Math.round(Math.min(TB.maxW ?? 640, SW * (P6 ? TB.phoneW ?? 0.56 : TB.deskW ?? 0.5))), gx = Math.round(SW / 2 - (P6 ? I.l || 0 : 0) - gw2 / 2);
     const gy = P6 ? (CFG.view.fightPhoneBarY ?? 6) - (I.t || 0) : pad + 46, gh2 = TB.h ?? 18;
-    const ty0 = P6 ? gy + gh2 + 40 : pad + 14, title = F2.title ?? (F2.jig ? "Jigging" : "Fish on"), secsW = (g.font = type(11), g.measureText("00:00").width);
+    const ty0 = P6 ? gy + gh2 - 3 : pad + 14, title = F2.title ?? (F2.jig ? "Jigging" : "Fish on"), secsW = (g.font = type(11), g.measureText("00:00").width);
     g.font = type(14);
-    const tw0 = g.measureText(title).width, tx0 = P6 ? gx + gw2 - tw0 - 10 - secsW : pad;
+    const tw0 = g.measureText(title).width, tx0 = P6 ? W7 - 12 - tw0 - 10 - secsW : pad;
     g.textAlign = "left";
     g.fillStyle = PALETTE.amber;
     g.letterSpacing = "0px";
     g.fillText(title, tx0, ty0);
     g.fillStyle = PALETTE.dim;
     g.font = type(11);
-    const clock2 = `${Math.floor(secs / 60)}:${String(Math.floor(secs % 60)).padStart(2, "0")}`, TR = P6 && state.fight && ROOM.fightTimer;
-    if (TR) {
-      g.font = type(15);
+    const clock2 = `${Math.floor(secs / 60)}:${String(Math.floor(secs % 60)).padStart(2, "0")}`;
+    if (P6) {
+      g.font = type(13);
       g.fillStyle = PALETTE.ink;
-      g.textAlign = "right";
-      g.fillText(clock2, TR.x - (I.l || 0), TR.y - (I.t || 0));
-      g.textAlign = "left";
-    } else g.fillText(clock2, tx0 + tw0 + 10, ty0);
+    }
+    g.fillText(clock2, tx0 + tw0 + 10, ty0);
     g.letterSpacing = "0px";
     HUD.fighthead = { x: tx0, y: ty0 - 14, w: P6 ? tw0 + 10 + secsW : gw2, h: 20 };
     HUD.tension = { x: gx, y: gy - 4, w: gw2, h: gh2 + 26 };
@@ -43289,7 +43285,7 @@ A cup face: more marlin and dorado.`,
       g.fillText("Work the rod!", gx + gw2 / 2, P6 ? gy + gh2 + (CFG.view.fightPhoneRodY ?? 58) + 26 : gy + gh2 + 42);
       g.letterSpacing = "0px";
     }
-    const ly = P6 ? (CFG.view.fightPhoneSpoolY ?? 50) - (I.t || 0) : gy + gh2 + 48;
+    const ly = P6 ? (CFG.view.fightPhoneSpoolY ?? 76) - (I.t || 0) : gy + gh2 + 48;
     const lx = P6 ? (CFG.view.fightPhoneCornerX ?? 30) - (I.l || 0) : pad;
     HUD.lineout = { x: lx, y: ly - 36, w: 190, h: 54 };
     HUD.rod = P6 ? { x: SW / 2 - (I.l || 0) - 30, y: gy + gh2 + 30, w: 60, h: 46 } : { x: lx + 244, y: ly - 54, w: 200, h: 70 };
