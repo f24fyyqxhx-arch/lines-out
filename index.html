@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("2e959d7") : "dev";
+  var BUILD = true ? String("6599dbc") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -2822,8 +2822,10 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       baitN: [2, 3],
       baitHi: 0.08,
       noiseTop: 0.016,
-      stray: 0.08,
-      baitFish: 0.01,
+      stray: 0.3,
+      baitFish: 0.012,
+      loose: 0.1,
+      layer: { z: 34, amp: 3, thick: 1.6, p: 0.45 },
       fit: 1.07,
       splitM: 150,
       zoomM: 100,
@@ -10058,14 +10060,14 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     const clamp01 = (v) => Math.max(0, Math.min(1, v));
     const KM = CELL2 * Math.abs(MAP.lat[1]) * 111;
     const lonOf = (i) => lonAt2((i + 0.5) * CELL2), latOf = (j) => latAt2((j + 0.5) * CELL2), cellX = (lon2) => pxAt(lon2) / CELL2 - 0.5, cellY = (lat3) => pyAt(lat3) / CELL2 - 0.5;
-    const hash14 = (x, y, s) => {
+    const hash15 = (x, y, s) => {
       let h = x * 374761393 + y * 668265263 + s * 1274126177 | 0;
       h = Math.imul(h ^ h >>> 13, 1274126177);
       return ((h ^ h >>> 16) >>> 0) / 4294967296;
     };
     function vnoise3(x, y, s) {
       const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
-      const a = hash14(x0, y0, s), b = hash14(x0 + 1, y0, s), c = hash14(x0, y0 + 1, s), d = hash14(x0 + 1, y0 + 1, s);
+      const a = hash15(x0, y0, s), b = hash15(x0 + 1, y0, s), c = hash15(x0, y0 + 1, s), d = hash15(x0 + 1, y0 + 1, s);
       return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
     }
     function boxBlur2(src, r) {
@@ -10334,7 +10336,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     let MOUTH_W = null, MOUTH_F = null;
     function mouthsToday(day, W_) {
       if (MOUTH_W === W_ && MOUTH_F) return MOUTH_F;
-      const r = (m, q) => hash14(day.n, 37 * m + q, 1409), M4 = RIVER_MOUTHS.length, f = new Float32Array(M4);
+      const r = (m, q) => hash15(day.n, 37 * m + q, 1409), M4 = RIVER_MOUTHS.length, f = new Float32Array(M4);
       let rich = 0;
       for (let m = 0; m < M4; m++) {
         const C7 = MOUTH_CELLS[m], chl = C7.length ? C7.reduce((a, k) => a + W_.chl[k], 0) / C7.length : 0.5, green2 = clamp01((chl - 0.35) / 0.45), u = r(m, 1), v = r(m, 2);
@@ -10399,7 +10401,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     }));
     const BAIT_SHY = { p: 0.14, draw: 0.8, eat: 0.9 };
     function rollDay2(n) {
-      const r = (k) => hash14(n, k, 91);
+      const r = (k) => hash15(n, k, 91);
       const wind = r(1) < 0.62 ? "onshore" : "offshore";
       return { n, wind, sstBase: 27.2 + r(2) * 2, current: 0.35 + r(3) * 0.65, moon: r(4), bait: 0.4 + r(5) * 0.6, eddy: 1 + Math.floor(r(6) * 9e3), rough: Math.min(0.95, 0.06 + 0.68 * r(7) ** 1.3 + (wind === "offshore" ? 0.1 : 0)), baitShy: r(8) < BAIT_SHY.p };
     }
@@ -10467,7 +10469,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     const REGULARS = [{ fish: "yellowfin", at: "seamount", often: 0.8, seed: 71 }, { fish: "wahoo", at: "rocks", often: 0.3, seed: 72 }];
     function regularsOf(day) {
       return REGULARS.map((q) => {
-        const on2 = hash14(day.n, q.seed, 811) < q.often, dens = 0.3 + 0.7 * hash14(day.n, q.seed + 1, 811) ** 0.8;
+        const on2 = hash15(day.n, q.seed, 811) < q.often, dens = 0.3 + 0.7 * hash15(day.n, q.seed + 1, 811) ** 0.8;
         return { ...q, level: on2 ? dens : 0 };
       });
     }
@@ -10502,13 +10504,13 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     const STAPLE = { bonito: 0.72, skipjack: 0.72, yellowfin: 0.52, sail: 0.5, mahi: 0.5, blue: 0.18 };
     const GROUPS2 = { marlin: ["black", "blue", "striped"], tuna: ["skipjack", "yellowfin", "bigeye"], mahi: ["mahi"], wahoo: ["wahoo"], sail: ["sail"], bonito: ["bonito"] };
     function runsOf(day) {
-      const r = (k) => hash14(day.n, k, 613), u = r(1), mood = u < 0.13 ? "dead" : u < 0.29 ? "wide open" : "mixed", names = Object.keys(GROUPS2), runs = {}, group = {};
+      const r = (k) => hash15(day.n, k, 613), u = r(1), mood = u < 0.13 ? "dead" : u < 0.29 ? "wide open" : "mixed", names = Object.keys(GROUPS2), runs = {}, group = {};
       const warm = clamp01((day.sstBase - 27.2) / 2), cur = clamp01((day.current - 0.35) / 0.65), bait = clamp01((day.bait - 0.4) / 0.6), off3 = day.wind === "offshore" ? 1 : 0;
       const favour = { marlin: 0.55 * warm + 0.45 * cur, tuna: 0.6 * bait + 0.4 * cur, mahi: 0.6 * warm + 0.4 * (1 - off3), wahoo: 0.5 * cur + 0.5 * (1 - warm), sail: 0.55 * bait + 0.45 * (1 - off3), bonito: 0.6 * off3 + 0.4 * bait };
       const star = names[Math.floor(r(2) * names.length)], second = r(3) < 0.4 ? names[Math.floor(r(4) * names.length)] : null;
       names.forEach((g, n) => {
-        const luck = r(10 + n) ** 2.2, mix4 = 0.72 * luck + 0.28 * favour[g] ** 2;
-        let v = mood === "dead" ? 0.06 + 0.16 * r(30 + n) : mood === "wide open" ? 0.68 + 0.32 * r(30 + n) : g === star ? 0.82 + 0.18 * r(30 + n) : g === second ? 0.62 + 0.3 * r(30 + n) : mix4 * 0.75;
+        const luck = r(10 + n) ** 2.2, mix5 = 0.72 * luck + 0.28 * favour[g] ** 2;
+        let v = mood === "dead" ? 0.06 + 0.16 * r(30 + n) : mood === "wide open" ? 0.68 + 0.32 * r(30 + n) : g === star ? 0.82 + 0.18 * r(30 + n) : g === second ? 0.62 + 0.3 * r(30 + n) : mix5 * 0.75;
         group[g] = v;
         for (const id of GROUPS2[g]) {
           const jitter = 0.78 + 0.44 * r(50 + id.charCodeAt(0) + id.length * 3), floor = (STAPLE[id] ?? 0) * (mood === "dead" ? 0.22 : 1) * (0.85 + 0.3 * r(70 + id.charCodeAt(0) + id.length));
@@ -10550,7 +10552,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       if (SCHOOL_DAY !== day) {
         SCHOOL_DAY = day;
         SCHOOL_OF = new Map(SPECIES3.map((s, n) => {
-          const a = 2.39996 * (n + 1) + hash14(day.n, n, 811) * 6.283;
+          const a = 2.39996 * (n + 1) + hash15(day.n, n, 811) * 6.283;
           return [s.id, { seed: day.eddy + SCHOOL_SEED.get(s.id), c: Math.cos(a), sn: Math.sin(a), lean: SCHOOL_LEAN * s.clump, k: schoolStats(s.clump).k }];
         }));
       }
@@ -10569,7 +10571,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       FLAT = /* @__PURE__ */ new Map();
       const gs = Object.keys(TERRITORY.tau), n = GW * GH, raw = gs.map(() => new Float32Array(n)), out = {}, L2 = TERRITORY.km / KM;
       const turn = gs.map((g, q) => {
-        const a = 1.7 * (q + 1) + hash14(day.n, q, 917) * 6.283;
+        const a = 1.7 * (q + 1) + hash15(day.n, q, 917) * 6.283;
         return [Math.cos(a), Math.sin(a)];
       });
       for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
@@ -10700,7 +10702,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     const BIG_DAYS = { bonito: 0.15, skipjack: 0.15, mahi: 0.15, wahoo: 0.15, yellowfin: 0.15 };
     const gaussRoll = (a, b) => Math.sqrt(-2 * Math.log(Math.max(a, 1e-6))) * Math.cos(2 * Math.PI * b);
     function sizesOf2(day) {
-      const r = (k) => hash14(day.n, k, 977), shared = gaussRoll(r(1), r(2)) * 0.11, out = {};
+      const r = (k) => hash15(day.n, k, 977), shared = gaussRoll(r(1), r(2)) * 0.11, out = {};
       SPECIES3.forEach((s, n) => {
         const N2 = SIZES2[s.id];
         const big = r(100 + n) < (BIG_DAYS[s.id] ?? 0);
@@ -10793,11 +10795,11 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     function wantsOf(day) {
       const out = {}, cur = clamp01((day.current - 0.35) / 0.65), rich = clamp01((day.bait - 0.4) / 0.6), full = fullMoon(day.moon), off3 = day.wind === "offshore" ? 1 : 0, col2 = {};
       for (const [c, seed4] of [["tuna", 1], ["mahi", 2], ["wahoo", 3], ["inshore", 4]]) {
-        const names = Object.keys(COLOURS), wt = names.map((g, i) => (1 + (off3 ? g === "green" || g === "orange" ? 0.8 : 0 : g === "blue" || g === "pink" ? 0.8 : 0) + (g === "dark" ? 0.5 : 0)) * (0.25 + hash14(day.n, seed4 * 20 + i, 557))), order = names.map((g, i) => [g, wt[i]]).sort((a, b) => b[1] - a[1]);
+        const names = Object.keys(COLOURS), wt = names.map((g, i) => (1 + (off3 ? g === "green" || g === "orange" ? 0.8 : 0 : g === "blue" || g === "pink" ? 0.8 : 0) + (g === "dark" ? 0.5 : 0)) * (0.25 + hash15(day.n, seed4 * 20 + i, 557))), order = names.map((g, i) => [g, wt[i]]).sort((a, b) => b[1] - a[1]);
         col2[c] = { first: order[0][0], second: order[1][0] };
       }
       SPECIES3.forEach((s, idx) => {
-        const T2 = TASTE[s.id], gk = GROUP_OF[s.id] ? Object.keys(GROUPS2).indexOf(GROUP_OF[s.id]) + 1 : 20 + idx, gr = (k) => hash14(day.n, gk * 50 + k, 431), rr2 = (k) => hash14(day.n, (idx + 1) * 70 + k, 433);
+        const T2 = TASTE[s.id], gk = GROUP_OF[s.id] ? Object.keys(GROUPS2).indexOf(GROUP_OF[s.id]) + 1 : 20 + idx, gr = (k) => hash15(day.n, gk * 50 + k, 431), rr2 = (k) => hash15(day.n, (idx + 1) * 70 + k, 433);
         const lo = T2.speed[0] + 1.4 * (gr(3) - 0.5) + 0.8 * (rr2(3) - 0.5), hi = T2.speed[1] + 1.4 * (gr(7) - 0.5) + 0.8 * (rr2(4) - 0.5);
         out[s.id] = {
           surface: clamp01(T2.surface + 0.25 * (day.rough - 0.35) + 0.22 * (gr(1) - 0.5) + 0.1 * (rr2(1) - 0.5)),
@@ -10902,7 +10904,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     };
     const BAIT_SURFACE = 0.42;
     const baitSizeToday = (T2, id) => {
-      const B2 = T2.baitSize, u = hash14(DAY.n, id.length * 31 + 7, 733);
+      const B2 = T2.baitSize, u = hash15(DAY.n, id.length * 31 + 7, 733);
       let c = 0;
       for (let i = 0; i < B2.sizes.length; i++) {
         c += B2.share[i];
@@ -10958,8 +10960,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         DAY_BEST.clear();
       }
       if (!LEAN.has(id)) {
-        const n = SPECIES3.findIndex((q) => q.id === id), r = hash14(DAY.n, n * 7 + 3, 977), F2 = BIG_LEAN.fams[id] ?? BIG_LEAN.fams[WATERS_OF[id] ?? "bill"];
-        LEAN.set(id, r < 0.34 ? { kind: "size" } : r < 0.67 ? { kind: "loud" } : { kind: "family", family: F2[Math.floor(hash14(DAY.n, n * 7 + 4, 977) * F2.length)] });
+        const n = SPECIES3.findIndex((q) => q.id === id), r = hash15(DAY.n, n * 7 + 3, 977), F2 = BIG_LEAN.fams[id] ?? BIG_LEAN.fams[WATERS_OF[id] ?? "bill"];
+        LEAN.set(id, r < 0.34 ? { kind: "size" } : r < 0.67 ? { kind: "loud" } : { kind: "family", family: F2[Math.floor(hash15(DAY.n, n * 7 + 4, 977) * F2.length)] });
       }
       return LEAN.get(id);
     }
@@ -11028,7 +11030,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       return h >>> 0;
     };
     const NUDGED = /* @__PURE__ */ new Set(["Iland Ilander"]);
-    const nudgeOf = (L2, s) => HARD_BODIED.has(L2.family) || NUDGED.has(L2.model) ? 1 + SPREAD_V2.nudge * (2 * hash14(DAY.n, strHash(`${s.id}|${colourKey(L2)}`) % 1000003, 1201) - 1) : 1;
+    const nudgeOf = (L2, s) => HARD_BODIED.has(L2.family) || NUDGED.has(L2.model) ? 1 + SPREAD_V2.nudge * (2 * hash15(DAY.n, strHash(`${s.id}|${colourKey(L2)}`) % 1000003, 1201) - 1) : 1;
     let V2_KEY = null;
     const V2 = /* @__PURE__ */ new Map();
     const v2Cache = () => {
@@ -11129,7 +11131,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         WANTS = wantsOf(DAY);
       }
       try {
-        const n = SPECIES3.findIndex((q) => q.id === s.id) + 1, r = (k) => hash14(DAY.n, n * 31 + k, 1213), V = SPREAD_V2, B2 = bigLean(s.id), center = SIZE_TODAY[s.id].center, kgB = BIG_SET.kg * center;
+        const n = SPECIES3.findIndex((q) => q.id === s.id) + 1, r = (k) => hash15(DAY.n, n * 31 + k, 1213), V = SPREAD_V2, B2 = bigLean(s.id), center = SIZE_TODAY[s.id].center, kgB = BIG_SET.kg * center;
         const T2 = TASTE[s.id], KN4 = T2.idealKn ?? V.kn, OK = FISHING.filter((L2) => !forTeaser(L2) && (!T2.pick || pickOf(L2, s) >= (T2.pick.ideal ?? 0.3))), onRod = (pos) => pos === "stinger" ? OK.filter((L2) => L2.stinger) : OK, bestW = (pos) => (L2) => (L2.best.includes(pos) || pos === "stinger" && L2.stinger ? V.bestPos : 1) * hardW(L2);
         const bill = BILLFISH2.has(s.id), hardK = (L2) => bill && HARD_BODIED.has(L2.family) ? BILL_HARD.score : 1, hardW = (L2) => bill && HARD_BODIED.has(L2.family) ? BILL_HARD.weight : 1;
         const drawAt = (pos, kg2) => (L2) => {
@@ -11256,9 +11258,9 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       const I = dayIdeals(s), set = size === "big" ? I.big : I.small, kg2 = (size === "big" ? BIG_SET.kg : 1) * SIZE_TODAY[s.id].center;
       const R4 = IDEAL_POS.map((p) => set.raise[p]?.id), E = set.eat?.id;
       if (!E) return null;
-      const mixes = IDEAL_POS.map((p, j) => ({ at: p, ...spreadScore(s, R4.map((id, i) => i === j ? E : id), kn, IDEAL_POS, kg2) })), mix4 = mixes.reduce((a, c) => c.bites > a.bites ? c : a);
-      const rel3 = (q) => ({ raised: q.raised / mix4.raised, eaten: q.eaten, bites: q.bites / mix4.bites });
-      return { ideals: I, size, set, kg: kg2, raise5: rel3(spreadScore(s, R4, kn, IDEAL_POS, kg2)), eat5: rel3(spreadScore(s, IDEAL_POS.map(() => E), kn, IDEAL_POS, kg2)), eats5: rel3(spreadScore(s, IDEAL_POS.map((_, i) => (set.eats?.[i] ?? set.eats?.[0])?.L.id ?? E), kn, IDEAL_POS, kg2)), mix: { at: mix4.at, ...rel3(mix4), ids: R4.map((id, i) => IDEAL_POS[i] === mix4.at ? E : id) } };
+      const mixes = IDEAL_POS.map((p, j) => ({ at: p, ...spreadScore(s, R4.map((id, i) => i === j ? E : id), kn, IDEAL_POS, kg2) })), mix5 = mixes.reduce((a, c) => c.bites > a.bites ? c : a);
+      const rel3 = (q) => ({ raised: q.raised / mix5.raised, eaten: q.eaten, bites: q.bites / mix5.bites });
+      return { ideals: I, size, set, kg: kg2, raise5: rel3(spreadScore(s, R4, kn, IDEAL_POS, kg2)), eat5: rel3(spreadScore(s, IDEAL_POS.map(() => E), kn, IDEAL_POS, kg2)), eats5: rel3(spreadScore(s, IDEAL_POS.map((_, i) => (set.eats?.[i] ?? set.eats?.[0])?.L.id ?? E), kn, IDEAL_POS, kg2)), mix: { at: mix5.at, ...rel3(mix5), ids: R4.map((id, i) => IDEAL_POS[i] === mix5.at ? E : id) } };
     }
     let WANTS = {};
     let REG2 = [], DAY, WATER_, BAIT_, RUNS3, TODAY = {}, COMBINED = new Float32Array(0);
@@ -15927,10 +15929,10 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   var tourneyLean = (state, key) => state.tourney?.phase === "fishing" && state.tourney.def?.kinds?.includes(key) ? 1 + (CFG.tourney?.boost?.common ?? 0) : 1;
   function oceanPick(state, x, y, rand) {
     if (!on() || !state.day) return null;
-    const o = ready(state), k = Math.min(WORLD.gh - 1, Math.floor(y / WORLD.cellM)) * WORLD.gw + Math.min(WORLD.gw - 1, Math.floor(x / WORLD.cellM)), mix4 = oceanSpreadMix(state, o);
+    const o = ready(state), k = Math.min(WORLD.gh - 1, Math.floor(y / WORLD.cellM)) * WORLD.gw + Math.min(WORLD.gw - 1, Math.floor(x / WORLD.cellM)), mix5 = oceanSpreadMix(state, o);
     const w = MODEL_FISH.map((id2) => {
       const key = MODEL_KEY[id2] ?? id2;
-      return (fishiness(x, y, state.day, key) + strayWeight(o, key, k)) * (mix4?.[key] ?? 1) * tourneyLean(state, key) * kindNow(state, key, x, y);
+      return (fishiness(x, y, state.day, key) + strayWeight(o, key, k)) * (mix5?.[key] ?? 1) * tourneyLean(state, key) * kindNow(state, key, x, y);
     });
     {
       const N2 = oceanNear(state, x, y, o, k), tot = w.reduce((a, c) => a + c, 0);
@@ -17397,9 +17399,9 @@ ${P6} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     <line x1="${X(z.record)}" x2="${X(z.record)}" y1="2" y2="${H10 - 12}" class="rec"/><text x="${Math.min(W7 - 2, X(z.record))}" y="9" class="lb rl">record</text></svg>`;
   }
   function sizeWords(o, s) {
-    const z = o.sizes[s.id], d = z.caliber - 1, mix4 = z.variety > 1.15 ? "a wide mix" : z.variety < 0.85 ? "all much alike" : "the usual mix";
+    const z = o.sizes[s.id], d = z.caliber - 1, mix5 = z.variety > 1.15 ? "a wide mix" : z.variety < 0.85 ? "all much alike" : "the usual mix";
     const move = Math.abs(d) < 0.06 ? "about as usual" : `${d > 0 ? "+" : "\u2212"}${Math.round(Math.abs(d) * 100)}% ${d > 0 ? "bigger" : "smaller"} than usual`;
-    return `${z.big ? "<b>a big day</b>, " : ""}${move}, ${mix4}`;
+    return `${z.big ? "<b>a big day</b>, " : ""}${move}, ${mix5}`;
   }
   function sizePage(o) {
     const n = el2("div", "wr-board"), Z = o.sizes;
@@ -18470,7 +18472,7 @@ A cup face: more marlin and dorado.`,
       optional: true,
       at: { place: "sea", when: (c) => calm(c) && c.sonarOn && (c.S.sonarBaitAt?.(c.S.boat.x, c.S.boat.y) ?? 0) > 0.05, why: "the sounder (iPad and desktop only: a phone has no room for it) shows bait under the boat" },
       point: "ctl:sonar",
-      say: "That cloud on the sounder, under the chart, is bait. Bait gathers where the fish are thickest, so stay on it. Turn round and troll back through it.",
+      say: "The green balls that come up on the sounder, under the chart, are bait. Bait gathers where the fish are thickest, so stay on it. Turn round and troll back through them.",
       quip: [
         "It looks like a smudge. The smudge is lunch.",
         "I thought the screen was broken for a year. It was bait.",
@@ -20972,6 +20974,8 @@ A cup face: more marlin and dorado.`,
     106: { kinds: { antenita: 0.12, bigeye: 1.3, bonito: 2.1, cabrillaRoja: 0.36, skipjack: 2.5, wahoo: 1.5, yellowfin: 3.3 }, size: { bigeye: 1.4, bonito: 1.35, skipjack: 1.2, wahoo: 1.3, yellowfin: 1.5 }, bait: 0.55, his: true }
   };
   var RARE = { wahoo: 0.15, broomtail: 0.15 };
+  var NONE = { kinds: {}, size: {}, bait: 0.3 };
+  var identityOf = (id) => ROCK_IDENTITY[id] ?? NONE;
   var affinityOf = (id, kind) => ROCK_IDENTITY[id]?.kinds?.[kind] ?? RARE[kind] ?? 1;
   var sizeOnRock = (id, kind) => ROCK_IDENTITY[id]?.size?.[kind] ?? 1;
 
@@ -21413,6 +21417,7 @@ A cup face: more marlin and dorado.`,
     return { groups: out, sum, total: sum > 0 ? cap2 ? cap2 * (1 - Math.exp(-sum / cap2)) : sum : 0, cap: cap2 };
   }
   var ARCH = { s: [0.75, 1.2], thin: 0.78, len: 0.6, maxL: 9 };
+  var HAZE = 0.6;
   var MOVE = { hold: [900, 1800], p: 0.62, swimS: 240, spread: 1.7, jitter: 5 };
   var GROUP = () => ({ tightP: 0.7, sigmaK: [0.35, 0.5], dens: 2, marks: 2, rock: 0.35, hold: [120, 300], p: 0.85, swimS: [30, 60], wander: 12, ...CFG.jig?.group ?? {} });
   var STYLE_K = {
@@ -21740,9 +21745,12 @@ A cup face: more marlin and dorado.`,
       const near = Math.exp(-((Math.hypot(N2.x - x, N2.y - y) / G3.sigma) ** 2)) * N2.here * N2.show;
       if (near < 0.03) continue;
       const rate = M4.rate * (1 - Math.exp(-G3.n / M4.nHalf)) * near * (G3.tight ? GROUP().marks : 1);
+      const [lo, hi] = bandAt(N2, d), span = hi - lo;
+      const bell2 = () => (rnd6() + rnd6() + rnd6() - 1.5) * 1.15, mid = K6.home === "over" ? lo + span * (0.5 + 0.2 * Math.sin(tau / 190 + G3.a0 * 5)) : (lo + hi) / 2;
+      const zOf = () => G3.tight ? K6.home === "bottom" ? hi - Math.abs(bell2()) * Math.max(0.5, span * 0.3) : mid + bell2() * Math.max(0.8, span * 0.2) : K6.home === "bottom" ? hi - span * Math.pow(rnd6(), 2) : K6.home === "over" ? lo + span * rnd6() : mid + span * 0.5 * (rnd6() + rnd6() - 1);
+      if (rnd6() < HAZE * near * (1 - Math.exp(-G3.n / M4.nHalf)) * (G3.tight ? 1 : 0.45)) out.push({ z: clamp5(zOf() + (rnd6() - 0.5) * 1.5, 1, d - 0.4), k: 8, v: rnd6() });
       if (rnd6() >= rate * beat) continue;
-      const [lo, hi] = bandAt(N2, d);
-      let z = K6.home === "bottom" ? hi - (hi - lo) * Math.pow(rnd6(), 2) : K6.home === "over" ? lo + (hi - lo) * rnd6() : (lo + hi) / 2 + (hi - lo) * 0.5 * (rnd6() + rnd6() - 1);
+      let z = zOf();
       {
         const along2 = ((x - rock.x) * 0.8 + (y - rock.y) * 0.6) / 34, wob = 0.6 * Math.sin(along2 + G3.a0 * 3) + 0.4 * Math.sin(tau / 150 + G3.a0 * 7);
         const amp = K6.home === "bottom" ? Math.min(1.6, 0.4 * (hi - lo) + 0.4) : Math.min(10, 0.45 * (hi - lo) + 2);
@@ -21750,7 +21758,19 @@ A cup face: more marlin and dorado.`,
         z = Math.max(1, z);
       }
       const s0 = M4.s[0] + (M4.s[1] - M4.s[0]) * rnd6(), s = ARCH.s[0] + (ARCH.s[1] - ARCH.s[0]) * clamp5((s0 - 0.35) / 2.05, 0, 1);
-      out.push({ z: Math.min(z, d - 0.2), k: 6, s, thin: ARCH.thin, kind: G3.kind, L: clamp5(Math.round(ARCH.len * M4.m * (0.8 + 0.4 * rnd6()) / (Math.max(M4.swim, spdMs) * beat)), 2, ARCH.maxL) });
+      const lv = 0.55 * rnd6() + 0.45 * clamp5((s0 - 0.35) / 1.6, 0, 1), part = rnd6();
+      out.push({
+        z: Math.min(z, d - 0.2),
+        k: 6,
+        s: s * (0.65 + 0.4 * rnd6()),
+        thin: ARCH.thin * (0.6 + 0.75 * rnd6()),
+        kind: G3.kind,
+        lvl: lv < 0.2 ? 0 : lv < 0.48 ? 1 : 2,
+        u0: part < 0.11 ? -0.1 - 0.45 * rnd6() : -1,
+        u1: part > 0.89 ? 0.1 + 0.45 * rnd6() : 1,
+        tilt: (rnd6() - 0.5) * 1.4,
+        L: clamp5(Math.round(ARCH.len * M4.m * (0.45 + 1.3 * rnd6()) / (Math.max(M4.swim, spdMs) * beat)), 1, ARCH.maxL + 2)
+      });
     }
     return out;
   }
@@ -39559,6 +39579,55 @@ A cup face: more marlin and dorado.`,
     return null;
   }
 
+  // src/sim/bait-balls.js
+  var BALLS = () => ({
+    cellM: 46,
+    p: [0.12, 0.8],
+    r: [7, 19],
+    hz: [2.5, 8],
+    top: [8, 52],
+    near: 1.7,
+    rock: { n: 3.2, r: [4, 10], hz: [1.2, 3.4], up: [2.5, 9], lapS: [1500, 4200] },
+    ...CFG.sonar?.balls ?? {}
+  });
+  var hash10 = (a, b, c) => {
+    let h = (Math.imul(a | 0, 73856093) ^ Math.imul(b | 0, 19349663) ^ Math.imul(c | 0, 83492791)) >>> 0;
+    h = Math.imul(h ^ h >>> 16, 73244475);
+    h = Math.imul(h ^ h >>> 16, 73244475);
+    return ((h ^ h >>> 16) >>> 0) / 4294967296;
+  };
+  var mix3 = (a, u) => a[0] + (a[1] - a[0]) * u;
+  function baitBalls(state, x, y, d) {
+    const B2 = BALLS(), out = [], day = state.day?.n ?? 0;
+    if (typeof state.sonarBaitAt === "function") {
+      const C7 = B2.cellM, ci = Math.floor(x / C7), cj = Math.floor(y / C7);
+      for (let j = cj - 1; j <= cj + 1; j++) for (let i = ci - 1; i <= ci + 1; i++) {
+        const s = i * 7919 + j * 104729 | 0, u = (k) => hash10(day + 11, s, k);
+        const bx = (i + u(1)) * C7, by = (j + u(2)) * C7, rel3 = Math.max(0, Math.min(1, state.sonarBaitAt(bx, by) ?? 0));
+        if (rel3 <= 0.05 || u(3) >= mix3(B2.p, rel3)) continue;
+        const r = mix3(B2.r, u(4)) * (0.75 + 0.35 * rel3), dh = Math.hypot(bx - x, by - y);
+        if (dh > r * B2.near) continue;
+        const hz = Math.min(mix3(B2.hz, u(5)), d * 0.16), zc = Math.max(hz + 2, Math.min(d * 0.62, mix3(B2.top, u(6) * u(6))));
+        out.push({ dh, r, zc, hz, dens: 0.55 + 0.45 * u(7) * (0.5 + 0.5 * rel3), ph: u(8) * 6.283 });
+      }
+    }
+    const tau = state.day ? seaClock(state) : 0;
+    for (const rock of ROCKS) {
+      if (Math.hypot(rock.x - x, rock.y - y) > rock.R * 1.4 + 30) continue;
+      const bait = identityOf(rock.id).bait ?? 0;
+      if (!(bait > 0.05)) continue;
+      const u = (n2, k) => hash10(day + 37, (rock.id | 0) * 31 + n2, k), n = Math.floor(bait * B2.rock.n * (0.5 + u(0, 1)) + u(0, 2));
+      for (let q = 1; q <= n; q++) {
+        const a = u(q, 1) * 6.283 + (u(q, 2) < 0.5 ? 1 : -1) * 6.283 * tau / mix3(B2.rock.lapS, u(q, 3)), rr2 = rock.R * (0.1 + 0.95 * u(q, 4));
+        const r = mix3(B2.rock.r, u(q, 5)) * (0.7 + 0.5 * bait), dh = Math.hypot(rock.x + Math.cos(a) * rr2 - x, rock.y + Math.sin(a) * rr2 - y);
+        if (dh > r * B2.near) continue;
+        const hz = Math.min(mix3(B2.rock.hz, u(q, 6)), d * 0.2), zc = Math.max(hz + 1.5, d - hz - mix3(B2.rock.up, u(q, 7)));
+        out.push({ dh, r, zc, hz, dens: 0.5 + 0.5 * u(q, 8), ph: u(q, 9) * 6.283, rock: true });
+      }
+    }
+    return out;
+  }
+
   // src/render/sonar.js
   var COLS = 240;
   var ROWS = 64;
@@ -39625,13 +39694,34 @@ A cup face: more marlin and dorado.`,
     const b = state.boat, d = Math.max(1, sonarDepth(b.x, b.y)), bait = baitAt2(state, b.x, b.y), bx = b.x, by = b.y;
     const rock = rockAt(b.x, b.y) > 0.3;
     const marks2 = [];
+    const SB = CFG.sonar ?? {};
     if (bait > 0.05) {
-      const top = Math.min(d * 0.6, 10 + 25 * rnd3()), band3 = Math.min(d * 0.55, 12 + 40 * bait), SB = CFG.sonar ?? {};
-      const n = Math.floor(bait * (SB.baitN ?? [2, 3])[0] + bait * (SB.baitN ?? [2, 3])[1] * rnd3() + rnd3());
+      const top = Math.min(d * 0.6, 10 + 25 * rnd3()), band3 = Math.min(d * 0.55, 12 + 40 * bait);
+      const n = Math.floor((bait * (SB.baitN ?? [2, 3])[0] + bait * (SB.baitN ?? [2, 3])[1] * rnd3()) * (SB.loose ?? 0.1) + rnd3());
       for (let i = 0; i < n; i++) marks2.push({ z: top + band3 * rnd3(), k: rnd3() < (SB.baitHi ?? 0.08) * bait ? 2 : 1 });
-      if (rnd3() < (CFG.sonar?.baitFish ?? 0.01) * bait) {
-        const s = 0.5 + 0.6 * rnd3(), half = CFG.marks?.archM ?? [1.5, 1.1], sp = Math.max(1, (b.spd ?? 0) * 0.5144);
-        marks2.push({ z: top + band3 * (0.5 + 0.5 * rnd3()), k: 3, s, L: Math.max(3, Math.min(14, Math.round((half[0] + half[1] * s) / (sp * BEAT)))) });
+    }
+    for (const q of baitBalls(state, b.x, b.y, d)) {
+      const e = q.dh / q.r, along2 = (b.x * 0.8 + b.y * 0.6) / (q.r * 0.3);
+      if (e < 1) {
+        const h = q.hz * Math.sqrt(1 - e * e) * (1 + 0.22 * Math.sin(along2 + q.ph) + 0.12 * Math.sin(along2 * 2.7 + q.ph * 3));
+        const z0 = Math.max(1.5, q.zc - h * (0.9 + 0.2 * rnd3())), z1 = Math.min(d - 0.6, q.zc + h * (0.9 + 0.2 * rnd3()));
+        if (z1 - z0 > 0.3 && rnd3() > 0.04) marks2.push({ z: z0, z1, k: 7, core: q.dens * (1 - e * e) * (0.7 + 0.6 * rnd3()) });
+        for (let i = 0, n = Math.floor(3 * rnd3()); i < n; i++) {
+          const z = rnd3() < 0.5 ? z0 - 0.3 - 2.4 * rnd3() * rnd3() : z1 + 0.3 + 2.4 * rnd3() * rnd3();
+          if (z > 1.5) marks2.push({ z, k: rnd3() < 0.12 ? 2 : 1 });
+        }
+      } else if (rnd3() < 0.45 * (1.7 - e)) marks2.push({ z: Math.max(1.5, q.zc + q.hz * (rnd3() - 0.5) * 1.6), k: 1 });
+      if (!q.rock && e < 1.5 && rnd3() < (SB.baitFish ?? 0.01)) {
+        const s = 0.45 + 0.75 * rnd3(), half = CFG.marks?.archM ?? [1.5, 1.1], sp = Math.max(1, (b.spd ?? 0) * 0.5144);
+        marks2.push({
+          z: Math.min(d - 1, q.zc + q.hz * (0.5 + 1.3 * rnd3()) * (rnd3() < 0.78 ? 1 : -1)),
+          k: 3,
+          s,
+          thin: 0.7 + 0.5 * rnd3(),
+          u0: rnd3() < 0.2 ? -0.5 * rnd3() : -1,
+          u1: rnd3() < 0.2 ? 0.5 * rnd3() : 1,
+          L: Math.max(2, Math.min(14, Math.round((half[0] + half[1] * s) * (0.6 + 0.8 * rnd3()) / (sp * BEAT))))
+        });
       }
     }
     {
@@ -39643,8 +39733,12 @@ A cup face: more marlin and dorado.`,
       const SD = CFG.sonar?.deep ?? {}, from = SD.fromM ?? 80, span = SD.spanM ?? 70, pow = SD.pow ?? 2.2;
       for (let i = marks2.length - 1; i >= 0; i--) {
         const m = marks2[i];
-        if (m.k !== 3 && m.k !== 4 && m.k !== 6 || m.z <= from) continue;
+        if (m.k !== 3 && m.k !== 4 && m.k !== 6 && m.k !== 8 || m.z <= from) continue;
         const q = 1 / (1 + Math.pow((m.z - from) / span, pow));
+        if (m.k === 8) {
+          if (rnd3() >= q) marks2.splice(i, 1);
+          continue;
+        }
         if (rnd3() < q) {
           m.fade = q;
           if (m.s != null) m.s *= 0.55 + 0.45 * q;
@@ -39656,7 +39750,11 @@ A cup face: more marlin and dorado.`,
       const f = 4e-3 + (SN.noiseTop ?? 0.016) * Math.pow(rnd3(), 2) * (1 + 0.5 * rough3), z = R4 * f;
       if (z < d) marks2.push({ z, f, k: 5, v: rnd3() });
     }
-    if (rnd3() < (SN.stray ?? 0.08)) marks2.push({ z: d * rnd3(), k: 5, v: 0.4 * rnd3() });
+    for (let i = 0, n = Math.floor((SN.stray ?? 0.08) + rnd3()); i < n; i++) marks2.push({ z: d * rnd3(), k: 5, v: 0.4 * rnd3() });
+    {
+      const LY = SN.layer ?? {}, zl = (LY.z ?? 34) + (LY.amp ?? 3) * Math.sin(state.t / 37 + (b.x + b.y) / 260) + 1.2 * Math.sin(state.t / 7.3);
+      if (LY.p !== 0 && d > zl + 8 && rnd3() < (LY.p ?? 0.45)) marks2.push({ z: zl + (rnd3() + rnd3() - 1) * (LY.thick ?? 1.6), k: 5, v: 0.3 * rnd3() });
+    }
     const clut = 1 + (rnd3() < 0.25 + 0.4 * rough3 ? 1 : 0);
     return { d, bx, by, marks: marks2, clut, hard: rock ? 1.6 + 0.6 * rnd3() : 0.6 + 0.4 * rnd3(), jig: (() => {
       const F2 = state.fight, z = state.jig?.z ?? (F2?.jig ? state.fish?.find((q) => q.id === F2.fishId)?.depth : state.jigOn?.lastF?.depthNow);
@@ -39853,10 +39951,11 @@ A cup face: more marlin and dorado.`,
       g.fillStyle = col2;
       g.fillRect(x, Math.round(y - t / 2), w, t);
     };
-    if (big) {
+    const lv = big === true ? 2 : big === false ? 0 : big;
+    if (lv >= 1) {
       band3(1, COL2.archBig);
-      if (Math.abs(u) < 0.8) band3(0.55, COL2.archMid);
-      if (sM >= 1.8 && Math.abs(u) < 0.5) band3(0.24, COL2.archHot);
+      if (lv >= 2 && Math.abs(u) < 0.8) band3(0.55, COL2.archMid);
+      if (lv >= 2 && sM >= 1.8 && Math.abs(u) < 0.5) band3(0.24, COL2.archHot);
       return;
     }
     band3(1, COL2.arch);
@@ -39905,7 +40004,7 @@ A cup face: more marlin and dorado.`,
     g.rect(px, py, pw, ph);
     g.clip();
     const bigs = [], rockF = [];
-    const L1 = layerOf2(), L2 = layerOf2(), L3 = layerOf2(), L4 = layerOf2();
+    const L1 = layerOf2(), L2 = layerOf2(), L3 = layerOf2(), L4 = layerOf2(), L5 = layerOf2();
     cols.forEach((c, i) => {
       const x = Math.floor(x0 + i * cw), w = Math.ceil(cw);
       L1.rect(COL2.clutter, x, py, w, Math.ceil(rh * (c.clut ?? 1 + (i % 3 === 0 ? 1 : 0))));
@@ -39927,7 +40026,16 @@ A cup face: more marlin and dorado.`,
         } else if (m.k === 6) {
           rockF.push([i, y, m]);
           continue;
-        } else if (m.k === 3) for (let j = -m.L; j <= m.L; j++) archSlice(L4.g, Math.floor(x0 + (i + j) * cw), w, y, j / m.L, m.s, rh, false);
+        } else if (m.k === 3) {
+          for (let j = -m.L; j <= m.L; j++) {
+            const u = j / m.L;
+            if (u >= (m.u0 ?? -1) && u <= (m.u1 ?? 1)) archSlice(L5.g, Math.floor(x0 + (i + j) * cw), w, y, u, m.s, rh, false, m.thin ?? 1);
+          }
+        } else if (m.k === 7) {
+          const hh3 = Math.max(sh, Math.round((m.z1 - m.z) / R4 * ph)), c2 = Math.round(hh3 * 0.6 * Math.min(1, m.core));
+          L4.rect(COL2.bait, x, Math.floor(y), w, hh3);
+          if (c2 >= 1) L5.rect(COL2.baitHi, x, Math.floor(y + (hh3 - c2) / 2), w, c2);
+        } else if (m.k === 8) L4.rect(m.v > 0.6 ? "#6A5CE8" : "#463EA8", x, Math.floor(y), sw, sh);
         else if (m.k === 5) L4.rect(m.v > 0.66 ? "#5A9AD0" : m.v > 0.33 ? "#3A7AB0" : "#245A86", x, Math.floor(y), sw, sh);
         else L4.rect(m.k === 2 ? COL2.baitHi : COL2.bait, x, Math.floor(y), sw, sh);
       }
@@ -39936,11 +40044,14 @@ A cup face: more marlin and dorado.`,
     L2.fill(g);
     L3.fill(g);
     L4.fill(g);
+    L5.fill(g);
     for (const [i, y, m] of rockF) for (let j = -m.L; j <= m.L; j++) {
-      const c = cols[i + j] ?? cols[cols.length - 1], yb = py + c.d / R4 * ph, u = j / m.L, yy = y + rh * (0.5 + 0.35 * m.s) * (m.thin ?? 1) * u * u;
+      const c = cols[i + j] ?? cols[cols.length - 1], yb = py + c.d / R4 * ph, u = j / m.L;
+      if (u < (m.u0 ?? -1) || u > (m.u1 ?? 1)) continue;
+      const yt = y + rh * (m.tilt ?? 0) * u, yy = yt + rh * (0.5 + 0.35 * m.s) * (m.thin ?? 1) * u * u;
       if (yy > yb - rh * 0.6) continue;
       if (m.fade != null) g.globalAlpha = 0.35 + 0.65 * m.fade;
-      archSlice(g, Math.floor(x0 + (i + j) * cw), Math.ceil(cw), y, u, m.s, rh, m.fade == null || m.fade > 0.55, m.thin ?? 1);
+      archSlice(g, Math.floor(x0 + (i + j) * cw), Math.ceil(cw), yt, u, m.s, rh, m.fade == null || m.fade > 0.55 ? m.lvl ?? 2 : 0, m.thin ?? 1);
       g.globalAlpha = 1;
     }
     for (const [x, w, y, m] of bigs) {
@@ -61609,7 +61720,7 @@ ${POINT_CSS}`;
       document.head.append(s);
     }
   };
-  var hash10 = (...v) => {
+  var hash11 = (...v) => {
     let h = 2166136261;
     for (const x of v.join("|")) h = Math.imul(h ^ x.charCodeAt(0), 16777619);
     return h >>> 0;
@@ -61767,7 +61878,7 @@ ${POINT_CSS}`;
         b.onclick = () => {
           if ((town.purse ?? 0) < def.fee) return;
           town.purse -= def.fee;
-          town.tourney = { id: def.id, name: def.name, dayNo, seed: hash10(dayNo, def.id, day?.n ?? 0), status: "signed", fee: def.fee, fishS: +hrs.value };
+          town.tourney = { id: def.id, name: def.name, dayNo, seed: hash11(dayNo, def.id, day?.n ?? 0), status: "signed", fee: def.fee, fishS: +hrs.value };
           save2();
           getSfx()?.play.coins?.();
           toast?.(`${def.name}: signed up`);
@@ -61781,7 +61892,7 @@ ${POINT_CSS}`;
           pb.onclick = () => {
             const g = G3();
             if (!g || (town.purse ?? 0) < def.fee) return;
-            const seed4 = hash10(dayNo, def.id, day?.n ?? 0, g.code);
+            const seed4 = hash11(dayNo, def.id, day?.n ?? 0, g.code);
             town.purse -= def.fee;
             town.tourney = { id: def.id, name: def.name, dayNo, seed: seed4, status: "pairWait", fee: def.fee, fishS: +hrs.value, pair: { with: f.id, name: f.name } };
             save2();
@@ -61863,7 +61974,7 @@ ${POINT_CSS}`;
           return;
         }
         const D2 = customDef({ type: type2.value, kinds, fee: +fee.value, split: split.value, hours: +hours.value, lineMaxLb: +line3.value, noBait: noBait.checked, host: g2.name });
-        const seed4 = hash10(dayNo, "custom", day?.n ?? 0, g2.code, g2.id, Date.now());
+        const seed4 = hash11(dayNo, "custom", day?.n ?? 0, g2.code, g2.id, Date.now());
         town.purse -= D2.fee;
         town.tourney = { id: "custom", custom: D2, name: D2.name, dayNo, seed: seed4, status: "signed", fee: D2.fee, host: true };
         save2();
@@ -66611,7 +66722,7 @@ ${POINT_CSS}`;
   // src/render/logs.js
   var logRing = ring(8);
   var PIX = 1;
-  var hash11 = (n) => {
+  var hash13 = (n) => {
     const h = Math.sin(n * 127.1 + 311.7) * 43758.5453;
     return h - Math.floor(h);
   };
@@ -66646,10 +66757,10 @@ ${POINT_CSS}`;
     }
   }
   function shaped(b, x0, len, dia, s, t, kind) {
-    const palmy = kind === "palm", u = hash11(s + 11), v = hash11(s + 23), sg = hash11(s + 37) < 0.5 ? -1 : 1;
+    const palmy = kind === "palm", u = hash13(s + 11), v = hash13(s + 23), sg = hash13(s + 37) < 0.5 ? -1 : 1;
     const type2 = palmy ? u < 0.6 ? "arc" : "straight" : u < 0.18 ? "straight" : u < 0.45 ? "arc" : u < 0.68 ? "sbend" : "crooked";
     const A2 = sg * len * (type2 === "straight" ? 0.015 : palmy ? 0.05 + 0.05 * v : 0.06 + 0.1 * v);
-    const kn = [0, 0.3 + 0.2 * hash11(s + 41), 0.6 + 0.25 * hash11(s + 43), 1], ko = [0, (hash11(s + 47) - 0.5) * 2.2, (hash11(s + 53) - 0.5) * 2.2, (hash11(s + 59) - 0.5) * 0.8];
+    const kn = [0, 0.3 + 0.2 * hash13(s + 41), 0.6 + 0.25 * hash13(s + 43), 1], ko = [0, (hash13(s + 47) - 0.5) * 2.2, (hash13(s + 53) - 0.5) * 2.2, (hash13(s + 59) - 0.5) * 0.8];
     const yOf = (i) => {
       const q = i / Math.max(1, len - 1);
       if (type2 === "arc") return A2 * Math.sin(Math.PI * q);
@@ -66664,15 +66775,15 @@ ${POINT_CSS}`;
     };
     const thick = (i) => Math.max(2, Math.round(dia * (palmy ? 1 - 0.15 * i / len : 1.15 - 0.45 * i / len)));
     const rows = palmy ? ["#8E806E", "#7C6E5E", "#6A5D4F", "#5E5246", "#4C4239"] : ["#8A6A47", "#6E5236", "#5A4230", "#4A3626", "#3A2A1E", "#2E2118", "#241A13"];
-    const nL = palmy ? 0 : kind === "branchy" ? 3 + Math.floor(hash11(s + 61) * 4) : Math.floor(hash11(s + 67) * 3);
+    const nL = palmy ? 0 : kind === "branchy" ? 3 + Math.floor(hash13(s + 61) * 4) : Math.floor(hash13(s + 67) * 3);
     for (let m = 0; m < nL; m++) {
-      const at3 = Math.round(len * (0.25 + 0.65 * hash11(s + 71 + m * 7))), side2 = hash11(s + 73 + m * 5) < 0.5 ? -1 : 1, Lb = Math.round(len * (kind === "branchy" ? 0.2 + 0.25 * hash11(s + 79 + m) : 0.1 + 0.15 * hash11(s + 79 + m)));
-      const ang = side2 * (0.5 + 0.7 * hash11(s + 83 + m)), w0 = Math.max(1, Math.round(thick(at3) * 0.45)), by = yOf(at3) + side2 * thick(at3) / 2;
+      const at3 = Math.round(len * (0.25 + 0.65 * hash13(s + 71 + m * 7))), side2 = hash13(s + 73 + m * 5) < 0.5 ? -1 : 1, Lb = Math.round(len * (kind === "branchy" ? 0.2 + 0.25 * hash13(s + 79 + m) : 0.1 + 0.15 * hash13(s + 79 + m)));
+      const ang = side2 * (0.5 + 0.7 * hash13(s + 83 + m)), w0 = Math.max(1, Math.round(thick(at3) * 0.45)), by = yOf(at3) + side2 * thick(at3) / 2;
       limb(b, x0 + at3, by, ang, Lb, w0, s + m * 13, kind === "branchy" ? 2 : 1);
     }
-    if (!palmy && hash11(s + 89) < (kind === "branchy" ? 0.35 : 0.18)) {
-      const at3 = Math.round(len * (0.55 + 0.1 * hash11(s + 97)));
-      limb(b, x0 + at3, yOf(at3), -sg * (0.25 + 0.2 * hash11(s + 101)), Math.round(len * 0.4), Math.max(2, Math.round(thick(at3) * 0.7)), s + 3, 1, true);
+    if (!palmy && hash13(s + 89) < (kind === "branchy" ? 0.35 : 0.18)) {
+      const at3 = Math.round(len * (0.55 + 0.1 * hash13(s + 97)));
+      limb(b, x0 + at3, yOf(at3), -sg * (0.25 + 0.2 * hash13(s + 101)), Math.round(len * 0.4), Math.max(2, Math.round(thick(at3) * 0.7)), s + 3, 1, true);
     }
     b.fillStyle = "rgba(20,40,38,0.45)";
     for (let i = 0; i < len; i++) {
@@ -66710,15 +66821,15 @@ ${POINT_CSS}`;
       }
     }
     if (!palmy) for (let q = 0; q < Math.max(1, Math.floor(len / 14)); q++) {
-      const i = Math.round(len * (0.15 + 0.7 * hash11(s + 107 + q))), th = thick(i), y = Math.round(yOf(i) - th / 2);
+      const i = Math.round(len * (0.15 + 0.7 * hash13(s + 107 + q))), th = thick(i), y = Math.round(yOf(i) - th / 2);
       b.fillStyle = "#2A1C12";
       b.fillRect(x0 + i, y + Math.round(th * 0.35), 2, Math.max(1, Math.round(th * 0.3)));
     }
     const fy = yOf(0), th0 = thick(0);
-    if (!palmy && (kind === "branchy" || hash11(s + 113) < 0.3)) {
+    if (!palmy && (kind === "branchy" || hash13(s + 113) < 0.3)) {
       b.fillStyle = "#2A1E15";
       for (let r = 0; r < 11; r++) {
-        const a = Math.PI / 2 + (r / 10 - 0.5) * Math.PI * 1.3, rl = Math.round(th0 * (0.9 + hash11(s + 127 + r) * 1.6));
+        const a = Math.PI / 2 + (r / 10 - 0.5) * Math.PI * 1.3, rl = Math.round(th0 * (0.9 + hash13(s + 127 + r) * 1.6));
         for (let q = 0; q < rl; q++) b.fillRect(x0 - Math.round(Math.sin(a) * q * 0.9), Math.round(fy - Math.cos(a) * q * 1.2), q < rl * 0.4 ? 2 : 1, 1);
       }
       b.fillStyle = "#4A3626";
@@ -66733,7 +66844,7 @@ ${POINT_CSS}`;
     if (palmy) {
       b.fillStyle = "#7A6A3E";
       for (let f = 0; f < 7; f++) {
-        const a = -0.9 + f * 0.3, fl = Math.round(dia * 3 + hash11(s + f) * dia * 2);
+        const a = -0.9 + f * 0.3, fl = Math.round(dia * 3 + hash13(s + f) * dia * 2);
         for (let q = 0; q < fl; q++) b.fillRect(xt + Math.round(Math.cos(a) * q), Math.round(ty + Math.sin(a + 0.04 * Math.sin(t + f)) * q), 1, 1);
       }
       b.fillStyle = "#5A6B32";
@@ -66755,7 +66866,7 @@ ${POINT_CSS}`;
       }
     }
     if (fork > 0 && L2 > 5) {
-      const at3 = Math.round(L2 * (0.45 + 0.2 * hash11(s + 5))), fx = x + dx * at3, fy = y + dy * at3, turn = (hash11(s + 7) < 0.5 ? -1 : 1) * (0.45 + 0.35 * hash11(s + 9));
+      const at3 = Math.round(L2 * (0.45 + 0.2 * hash13(s + 5))), fx = x + dx * at3, fy = y + dy * at3, turn = (hash13(s + 7) < 0.5 ? -1 : 1) * (0.45 + 0.35 * hash13(s + 9));
       limb(b, fx, fy, ang + turn, Math.round(L2 * 0.5), Math.max(1, Math.round(w0 * 0.6)), s + 17, fork - 1);
     }
     if (!main) {
@@ -66767,7 +66878,7 @@ ${POINT_CSS}`;
     b.fillStyle = "#6B5A44";
     b.fillRect(x0, y0 + 1, len, 2);
     b.fillRect(x0, y0 + dia - 3, len, 2);
-    const nb = Math.max(3, Math.round(len / 4)), w = Math.max(2, Math.floor(len / nb) - 1), gone = Math.floor(hash11(s) * nb);
+    const nb = Math.max(3, Math.round(len / 4)), w = Math.max(2, Math.floor(len / nb) - 1), gone = Math.floor(hash13(s) * nb);
     for (let i = 0; i < nb; i++) {
       if (i === gone && nb > 3) continue;
       const x = x0 + i * (w + 1);
@@ -66788,14 +66899,14 @@ ${POINT_CSS}`;
     b.fill();
     const cols = ["#2E6B55", "#3D7A8C", "#24524A", "#5A8C6A"];
     for (let m = 0; m < 26; m++) {
-      const a = hash11(s + m) * 6.283, r0 = R4 * (0.2 + 0.8 * hash11(s + m * 3)), a2 = a + 1.2 + hash11(s + m * 5) * 2.5, r12 = R4 * (0.3 + 0.7 * hash11(s + m * 7));
+      const a = hash13(s + m) * 6.283, r0 = R4 * (0.2 + 0.8 * hash13(s + m * 3)), a2 = a + 1.2 + hash13(s + m * 5) * 2.5, r12 = R4 * (0.3 + 0.7 * hash13(s + m * 7));
       b.fillStyle = cols[m % cols.length];
       const x1 = Math.cos(a) * r0, y1 = Math.sin(a) * r0, x2 = Math.cos(a2) * r12, y2 = Math.sin(a2) * r12, n = Math.ceil(Math.hypot(x2 - x1, y2 - y1));
       for (let i = 0; i <= n; i++) b.fillRect(Math.round(x1 + (x2 - x1) * i / n), Math.round(y1 + (y2 - y1) * i / n), 1, 1);
     }
     b.fillStyle = "#E2762C";
     for (let f = 0; f < 3; f++) {
-      const a = hash11(s + f * 13) * 6.283, r = R4 * 0.6 * hash11(s + f * 17);
+      const a = hash13(s + f * 13) * 6.283, r = R4 * 0.6 * hash13(s + f * 17);
       b.fillRect(Math.round(Math.cos(a) * r), Math.round(Math.sin(a) * r), 2, 2);
     }
     b.fillStyle = "#3E5A2C";
@@ -66889,7 +67000,7 @@ ${POINT_CSS}`;
   }
 
   // src/render/currents.js
-  var hash13 = (n) => {
+  var hash14 = (n) => {
     const h = Math.sin(n * 12.9898 + 78.233) * 43758.5453;
     return h - Math.floor(h);
   };
@@ -66939,10 +67050,10 @@ ${POINT_CSS}`;
           const i = R4[r];
           if (offSeg(S5[i - 1], S5[i])) continue;
           const a = L2.pts[i - 1], b = L2.pts[i], vx = b.x - a.x, vy = b.y - a.y, len = Math.hypot(vx, vy) || 1, nx = -vy / len, ny = vx / len;
-          let s = hash13(L2.seed + i * 17) * 6;
+          let s = hash14(L2.seed + i * 17) * 6;
           while (s < len) {
-            const id = L2.seed + i * 53 + Math.floor(s), run = 2 + 7 * hash13(id), gap = 3 + 12 * hash13(id + 1), side2 = L2.w * (0.18 + 0.3 * hash13(id + 2)) * (hash13(id + 4) < 0.5 ? -1 : 1);
-            if (hash13(id + 3) < 0.75) {
+            const id = L2.seed + i * 53 + Math.floor(s), run = 2 + 7 * hash14(id), gap = 3 + 12 * hash14(id + 1), side2 = L2.w * (0.18 + 0.3 * hash14(id + 2)) * (hash14(id + 4) < 0.5 ? -1 : 1);
+            if (hash14(id + 3) < 0.75) {
               const e = Math.min(len, s + run), p0 = cam.toScreen(a.x + vx * s / len + nx * side2, a.y + vy * s / len + ny * side2), p1 = cam.toScreen(a.x + vx * e / len + nx * side2, a.y + vy * e / len + ny * side2);
               g.beginPath();
               g.moveTo(p0.x, p0.y);
@@ -66958,18 +67069,18 @@ ${POINT_CSS}`;
           if (offSeg(S5[i - 1], S5[i])) continue;
           const a = L2.pts[i - 1], b = L2.pts[i], vx = b.x - a.x, vy = b.y - a.y, len = Math.hypot(vx, vy) || 1;
           for (let s = creep; s < len; s += every) {
-            const id = L2.seed + i * 131 + Math.floor(s / every) * 7, h = hash13(id);
+            const id = L2.seed + i * 131 + Math.floor(s / every) * 7, h = hash14(id);
             if (h > (K6.weedP ?? 0.55) + (K6.bitP ?? 0.08)) continue;
-            const side2 = (hash13(id + 3) - 0.5) * 0.8 * L2.w, x = a.x + vx * s / len - vy / len * side2, y = a.y + vy * s / len + vx / len * side2, p = cam.toScreen(x, y);
+            const side2 = (hash14(id + 3) - 0.5) * 0.8 * L2.w, x = a.x + vx * s / len - vy / len * side2, y = a.y + vy * s / len + vx / len * side2, p = cam.toScreen(x, y);
             if (p.x < -10 || p.y < -10 || p.x > cam.W + 10 || p.y > cam.H + 10) continue;
             if (h < (K6.weedP ?? 0.55)) {
-              const n = 3 + Math.floor(hash13(id + 5) * 4);
+              const n = 3 + Math.floor(hash14(id + 5) * 4);
               for (let m3 = 0; m3 < n; m3++) {
                 g.fillStyle = m3 === 0 ? "#6E5A22" : m3 % 2 ? "#9A7E34" : "#B39448";
-                g.fillRect(Math.round(p.x + (hash13(id + m3 * 11) - 0.5) * 3 * px), Math.round(p.y + (hash13(id + m3 * 13) - 0.5) * 2 * px), px, px);
+                g.fillRect(Math.round(p.x + (hash14(id + m3 * 11) - 0.5) * 3 * px), Math.round(p.y + (hash14(id + m3 * 13) - 0.5) * 2 * px), px, px);
               }
             } else {
-              g.fillStyle = hash13(id + 9) < 0.5 ? "#D8D2C0" : "#8A6A48";
+              g.fillStyle = hash14(id + 9) < 0.5 ? "#D8D2C0" : "#8A6A48";
               g.fillRect(Math.round(p.x), Math.round(p.y), px + 1, px);
             }
           }
@@ -69677,7 +69788,7 @@ void main() {
   var hex4 = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
   var col = (c) => typeof c === "string" ? hex4(c) : c;
   var mul2 = (c, k) => c.map((x) => Math.max(0, Math.min(255, Math.round(x * k))));
-  var mix3 = (a, b, t) => a.map((x, k) => Math.round(x + (b[k] - x) * t));
+  var mix4 = (a, b, t) => a.map((x, k) => Math.round(x + (b[k] - x) * t));
   var ihash = (i, j) => {
     let h = Math.imul(i, 374761393) + Math.imul(j, 668265263);
     h = Math.imul(h ^ h >>> 13, 1274126177);
@@ -69867,8 +69978,8 @@ void main() {
       } else if (mat === "tin") {
         if (Math.floor(across / 0.5) & 1) cc = mul2(cc, 0.9);
         const rs = vnoise3(i, j, 7);
-        if (rs > 0.74) cc = mix3(cc, P5.rust, 0.45);
-        else if (rs > 0.68) cc = mix3(cc, P5.rust, 0.2);
+        if (rs > 0.74) cc = mix4(cc, P5.rust, 0.45);
+        else if (rs > 0.68) cc = mix4(cc, P5.rust, 0.2);
       } else if (mat === "shingle") {
         const row = Math.floor(down2 / 0.5);
         if (row & 1) cc = mul2(cc, 0.88);
@@ -70440,7 +70551,7 @@ void main() {
       draw(cam, sea, t, wake, world = null, calm3 = 0) {
         const C7 = CFG.water.jigCalm ?? {}, k = Math.max(0, Math.min(1, calm3));
         if (k > 0) {
-          const mix4 = (h1, h2, f) => "#" + [0, 1, 2].map((i) => Math.round(255 * (rgb2(h1)[i] + (rgb2(h2)[i] - rgb2(h1)[i]) * f)).toString(16).padStart(2, "0")).join("");
+          const mix5 = (h1, h2, f) => "#" + [0, 1, 2].map((i) => Math.round(255 * (rgb2(h1)[i] + (rgb2(h2)[i] - rgb2(h1)[i]) * f)).toString(16).padStart(2, "0")).join("");
           sea = {
             ...sea,
             swellAmp: sea.swellAmp * (1 - (C7.swell ?? 0.5) * k),
@@ -70450,7 +70561,7 @@ void main() {
             mid: (sea.mid ?? 0.3) * (1 - (C7.mid ?? 0.55) * k),
             glint: sea.glint * (1 - (C7.glint ?? 0.4) * k),
             sssAmt: (sea.sssAmt ?? 0.3) * (1 - (C7.sss ?? 0.6) * k),
-            lit: mix4(sea.lit, sea.deep, (C7.lit ?? 0.4) * k)
+            lit: mix5(sea.lit, sea.deep, (C7.lit ?? 0.4) * k)
           };
         }
         const poster = (CFG.water.poster || 0) && (k >= 0.5 ? C7.poster ?? 40 : CFG.water.poster);
