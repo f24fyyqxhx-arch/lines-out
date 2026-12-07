@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("6c8cede") : "dev";
+  var BUILD = true ? String("da06ae2") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -19967,7 +19967,7 @@ A cup face: more marlin and dorado.`,
       after: ["parts"],
       at: { place: "room:capitania:log", why: "The catch log at the harbour office on the old quay" },
       point: "dom:.cl",
-      say: "Every captain logs his catch at the harbour office: the fish and what it weighed. Wahoo, dorado, tuna and billfish only. Read today's page before you go out. A long list of one kind means there are plenty of them today, and the weights show how big they run. It is close, not exact: billfish are let go and weighed by eye, and captains round up. It never says where. First you check five slips and find the one weight that is a lie, three times.",
+      say: "Every captain logs his catch at the harbour office: the fish and what it weighed. Wahoo, dorado, tuna and billfish only. Read today's page before you go out. A long list of one kind means there are plenty of them today, and the weights show how big they run. It is close, not exact: billfish are let go and weighed by eye, and captains round up. It never says where. Reading the day's page costs five dollars, once a day.",
       quip: ["Captains lie about three things. The weight is one.", "A page with no marlin on it is still worth reading.", "I write what they tell me. I believe half."]
     },
     {
@@ -65017,41 +65017,13 @@ ${POINT_CSS}`;
     if (MEMO.size > 4) MEMO.delete(MEMO.keys().next().value);
     return out;
   }
-  var SLIP_FISH = [
-    ["wahoo", "Wahoo"],
-    ["mahiBull", "Dorado"],
-    ["yellowfin", "Yellowfin tuna"],
-    ["bigeye", "Bigeye tuna"],
-    ["skipjack", "Skipjack"],
-    ["bonito", "Bonito"],
-    ["sailfish", "Sailfish"],
-    ["stripedMarlin", "Striped marlin"],
-    ["blueMarlin", "Blue marlin"],
-    ["blackMarlin", "Black marlin"],
-    ["roosterfish", "Roosterfish"],
-    ["snook", "Snook"],
-    ["cubera", "Cubera snapper"],
-    ["amberjack", "Amberjack"],
-    ["sierra", "Spanish mackerel"]
-  ];
-  var SLIPS = { n: 5, over: [1.18, 1.7], usual: [0.06, 0.45], big: [0.6, 0.92] };
-  function falseSlips(rand = Math.random) {
-    const pool = SLIP_FISH.map((f) => [f, rand()]).sort((a, b) => a[1] - b[1]).slice(0, SLIPS.n).map((f) => f[0]);
-    const liar = Math.floor(rand() * SLIPS.n), bigs = /* @__PURE__ */ new Set([Math.floor(rand() * SLIPS.n), Math.floor(rand() * SLIPS.n)]);
-    const boats = BOATS3.map((b) => [b, rand()]).sort((a, b) => a[1] - b[1]).map((b) => b[0]);
-    const mix5 = (a) => a[0] + (a[1] - a[0]) * rand();
-    return pool.map(([species, name], i) => {
-      const rec2 = recordOf(species).kg, k = i === liar ? mix5(SLIPS.over) : bigs.has(i) ? mix5(SLIPS.big) : mix5(SLIPS.usual), kg2 = written(Math.max(0.4, rec2 * k), false);
-      return { boat: boats[i], species, name, kg: kg2, record: Math.round(rec2), lie: i === liar };
-    });
-  }
   function smallTunas(day) {
     const rates = gameRates(oceanOf({ n: day?.n ?? 0 })), word = (v) => v > 0.75 ? "plenty" : v > 0.45 ? "some" : v > 0.2 ? "a few" : "hardly any";
     return [["skipjack", "Skipjack"], ["bonito", "Bonito"]].map(([k, name]) => ({ kind: k, name, word: word(rates[k]?.rel ?? 0) }));
   }
 
   // src/ui/capitania-log.js
-  var NEED = 3;
+  var FEE = 5;
   var low = (n) => n.startsWith("Spanish") ? n : n[0].toLowerCase() + n.slice(1);
   var el17 = (tag, cls, html) => {
     const e = document.createElement(tag);
@@ -65062,16 +65034,8 @@ ${POINT_CSS}`;
   var CSS13 = `
 .cl{display:flex;flex-direction:column;gap:8px;color:#241A10;font:italic 600 15px Fondamento,Georgia,serif;min-height:0}
 .cl-top{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}.cl-top b{color:#7A2E14}
-.cl-pips{display:inline-flex;gap:5px;vertical-align:middle}.cl-pips i{width:13px;height:13px;border:2px solid #241A10;background:#CDBF9F}.cl-pips i.on{background:#2F5A1E}
-.cl-slips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-.cl-slip{position:relative;display:grid;gap:2px;justify-items:center;text-align:center;padding:8px 4px 8px;background:#F2EBDA;border:2px solid #241A10;box-shadow:3px 3px 0 rgba(10,8,14,.35);cursor:pointer;font:inherit;color:inherit;min-width:0;background-image:repeating-linear-gradient(#F2EBDA 0 17px,#D9CDB0 17px 18px)}
-.cl-slip:nth-child(odd){transform:rotate(-1.2deg)}.cl-slip:nth-child(even){transform:rotate(1deg)}
-.cl-slip img{height:30px;max-width:100%;object-fit:contain;image-rendering:pixelated}
-.cl-slip small{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A4A32;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.cl-slip span{font-size:14px;line-height:1.1}.cl-slip b{font-size:21px;color:#1E3A5A;line-height:1.1}
-.cl-slip[disabled]{cursor:default}.cl-slip.lie{background:#F0D4C8;background-image:none}.cl-slip.true{opacity:.7}
-.cl-stamp{position:absolute;right:1px;top:22px;transform:rotate(-14deg);font:700 13px Georgia,serif;letter-spacing:.08em;padding:1px 5px;border:2px solid currentColor;color:#A02818;background:rgba(242,235,218,.8)}
-.cl-slip.true .cl-stamp{color:#2F5A1E}
+.cl-pay{display:grid;gap:10px;justify-items:start;padding:10px 12px;background:#F2EBDA;border:2px solid #241A10;box-shadow:3px 3px 0 rgba(10,8,14,.35)}
+.cl-buy{font:italic 600 17px Fondamento,Georgia,serif;color:#241A10;background:#CDBF9F;border:2px solid #241A10;min-height:40px;padding:4px 16px;cursor:pointer}.cl-buy[disabled]{opacity:.45;cursor:default}
 .cl-tally{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .cl-t{display:grid;justify-items:center;text-align:center;gap:0;padding:3px 4px;background:#F2EBDA;border:2px solid #241A10;min-width:0}
 .cl-t img{height:22px;max-width:100%;object-fit:contain;image-rendering:pixelated}
@@ -65082,7 +65046,7 @@ ${POINT_CSS}`;
 .cl-row i{font-style:normal;color:#8A7A5E;font-size:12px}.cl-row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cl-row em{color:#5A4A32}
 .cl-row b{color:#1E3A5A;white-space:nowrap}.cl-row.bill b{color:#7A2E14}
 .cl-note{font-size:13px;color:#3A2E1E}
-@media (max-width:720px),(max-height:520px){.cl-slip b{font-size:17px}.cl-slip span{font-size:12px}.cl-slip small{font-size:9px}.cl-slip img{height:22px}.cl-t img{height:18px}.cl-t span{font-size:12px}.cl-t b{font-size:12px}.cl-t b u{font-size:15px}.cl-row{font-size:13px}}
+@media (max-width:720px),(max-height:520px){.cl-t img{height:18px}.cl-t span{font-size:12px}.cl-t b{font-size:12px}.cl-t b u{font-size:15px}.cl-row{font-size:13px}}
 @media (max-width:520px){.cl-book{columns:1}}
 `;
   var css7 = () => {
@@ -65115,7 +65079,7 @@ ${POINT_CSS}`;
   function catchLogPage({ town, save: save2, say: say10, rand = Math.random, day }) {
     css7();
     const root = el17("div", "cl");
-    let alive = true, right = 0, timer = 0;
+    let alive = true;
     const open5 = () => town.capLog === (day?.n ?? -1);
     function book() {
       root.innerHTML = "";
@@ -65134,54 +65098,36 @@ ${POINT_CSS}`;
       root.append(bk, el17("div", "cl-note", `Billfish are let go: their weights are by eye. Not logged one by one: ${small2.map((s) => `${low(s.name)}, ${s.word}`).join("; ")}. Never logged: where.`));
       say10(L2.rows.length ? `Today's page so far. A long list of one kind means plenty of them today. The weights show how big they run. A billfish weight is a captain's guess, and captains round up. Nobody logs where.` : "An empty page. Nobody has called in a fish worth the ink today. That tells you something too.");
     }
-    function round() {
+    function desk() {
       root.innerHTML = "";
-      const S5 = falseSlips(rand), top = el17("div", "cl-top"), pips = el17("span", "cl-pips"), slips = el17("div", "cl-slips");
-      for (let i = 0; i < NEED; i++) pips.append(el17("i", i < right ? "on" : ""));
-      top.append(el17("span", null, "One of these five slips is a lie. Tap it."), pips);
-      root.append(top, slips);
-      S5.forEach((q) => {
-        const b = el17("button", "cl-slip");
-        b.type = "button";
-        b.append(el17("small", null, q.boat), img(q.species), el17("span", null, q.name), el17("b", null, `${kgText(q.kg)} kg`));
-        b.onclick = () => {
-          if (!alive) return;
-          const lie = S5.find((x) => x.lie);
-          [...slips.children].forEach((c, i) => {
-            c.disabled = true;
-            c.classList.add(S5[i].lie ? "lie" : "true");
-            c.append(el17("div", "cl-stamp", S5[i].lie ? "LIE" : "OK"));
-          });
-          if (q.lie) {
-            right++;
-            getSfx()?.play.coins?.();
-            say10(right >= NEED ? `That is the one. A ${low(lie.name)} of ${kgText(lie.kg)} kilos, when the heaviest ever weighed was ${lie.record}. You have an eye. The book is yours for today.` : `That is the one. A ${low(lie.name)} of ${kgText(lie.kg)} kilos? The heaviest ever weighed was ${lie.record}. ${NEED - right === 1 ? "One more." : `${NEED - right} more.`}`);
-            if (right >= NEED) {
-              town.capLog = day?.n ?? -1;
-              save2();
-              timer = setTimeout(() => alive && book(), 1900);
-            } else timer = setTimeout(() => alive && round(), 1900);
-          } else {
-            getSfx()?.play.clipPop?.();
-            say10(`No. That ${low(q.name)} is a true fish: they go up to ${q.record} kilos. The lie was the ${low(lie.name)}: ${kgText(lie.kg)} kilos, and the heaviest ever weighed was ${lie.record}. Here are five more.`);
-            timer = setTimeout(() => alive && round(), 3400);
-          }
-        };
-        slips.append(b);
-      });
-      if (right === 0) say10(`Captains log every catch with me. You may read today's page, but help me first. In each five slips one weight is a lie: no fish of that kind was ever so heavy. Find it ${NEED} times.`);
+      const box2 = el17("div", "cl-pay"), b = el17("button", "cl-buy", `Pay $${FEE} and read today's page`), purse = town.purse ?? 0;
+      b.type = "button";
+      b.disabled = purse < FEE;
+      b.onclick = () => {
+        if (!alive || (town.purse ?? 0) < FEE) return;
+        town.purse = (town.purse ?? 0) - FEE;
+        town.capLog = day?.n ?? -1;
+        save2();
+        getSfx()?.play.coins?.();
+        book();
+      };
+      box2.append(
+        el17("div", "cl-top", `<span>The catch log: every wahoo, dorado, tuna and billfish the boats logged today, with its weight. Never where.</span>`),
+        b,
+        el17("div", "cl-note", purse < FEE ? `You have $${purse}. The fee is $${FEE}.` : `Paid once, the page is open all day. You have $${purse}.`)
+      );
+      root.append(box2);
+      say10(purse < FEE ? `The book is $${FEE} to read, harbour fee. You have $${purse}. Come back with the rest.` : `Captains log every catch with me. Today's page is $${FEE} to read, harbour fee. Paid once, it is yours all day.`);
     }
     root.work = { solve: () => {
-      clearTimeout(timer);
       town.capLog = day?.n ?? -1;
       save2();
       book();
     } };
     if (open5()) book();
-    else round();
+    else desk();
     return { root, stop: () => {
       alive = false;
-      clearTimeout(timer);
     } };
   }
 
@@ -65318,7 +65264,7 @@ ${POINT_CSS}`;
           ["The mission board", storyOf(town) ? "what is pinned up for you" : "nothing pinned up: a free game", () => missions()],
           [
             "The catch log",
-            open5 ? "today's page is open: wahoo, dorado, tuna, billfish" : "what the boats logged today: wahoo, dorado, tuna, billfish \xB7 check his slips first",
+            open5 ? "today's page is open: wahoo, dorado, tuna, billfish" : `what the boats logged today: wahoo, dorado, tuna, billfish \xB7 $${FEE} to read`,
             () => {
               const p = el18("div", "wr-board");
               page2("The catch log", p, "log");
