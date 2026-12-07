@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("26bdc84") : "dev";
+  var BUILD = true ? String("cd3c4fe") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -21366,6 +21366,7 @@ A cup face: more marlin and dorado.`,
     GROUP: () => GROUP,
     ROAM: () => ROAM,
     ROCK_KINDS: () => ROCK_KINDS,
+    STACK: () => STACK,
     STYLE_K: () => STYLE_K,
     WAYS: () => WAYS,
     bandAt: () => bandAt,
@@ -21463,6 +21464,7 @@ A cup face: more marlin and dorado.`,
     return { groups: out, sum, total: sum > 0 ? cap2 ? cap2 * (1 - Math.exp(-sum / cap2)) : sum : 0, cap: cap2 };
   }
   var ARCH = { s: [0.75, 1.2], thin: 0.78, len: 0.6, maxL: 9 };
+  var STACK = { p: 0.55, from: 0.4, rate: 1.5, more: 3, gap: [0.6, 2.6] };
   var HAZE = 0.6;
   var MOVE = { hold: [900, 1800], p: 0.62, swimS: 240, spread: 1.7, jitter: 5 };
   var GROUP = () => ({ tightP: 0.7, sigmaK: [0.35, 0.5], dens: 2, marks: 2, rock: 0.35, hold: [120, 300], p: 0.85, swimS: [30, 60], wander: 12, ...CFG.jig?.group ?? {} });
@@ -21836,7 +21838,9 @@ A cup face: more marlin and dorado.`,
       const bell2 = () => (rnd6() + rnd6() + rnd6() - 1.5) * 1.15, mid = K6.home === "over" ? lo + span * (0.5 + 0.2 * Math.sin(tau / 190 + G3.a0 * 5)) : (lo + hi) / 2;
       const zOf = () => G3.tight ? K6.home === "bottom" ? hi - Math.abs(bell2()) * Math.max(0.5, span * 0.3) : mid + bell2() * Math.max(0.8, span * 0.2) : K6.home === "bottom" ? hi - span * Math.pow(rnd6(), 2) : K6.home === "over" ? lo + span * rnd6() : mid + span * 0.5 * (rnd6() + rnd6() - 1);
       if (rnd6() < HAZE * near * (1 - Math.exp(-G3.n / M4.nHalf)) * (G3.tight ? 1 : 0.45)) out.push({ z: clamp5(zOf() + (rnd6() - 0.5) * 1.5, 1, d - 0.4), k: 8, v: rnd6() });
-      if (rnd6() >= rate * beat) continue;
+      const SK2 = { ...STACK, ...CFG.jig?.stack ?? {} }, wave = 0.5 + 0.5 * Math.sin(tau / 140 + G3.a0 * 11);
+      const stack = (G3.seed ?? 0) % 7919 / 7919 < SK2.p ? clamp5((wave - SK2.from) / (1 - SK2.from), 0, 1) : 0;
+      if (rnd6() >= rate * (1 + (SK2.rate - 1) * stack) * beat) continue;
       let z = zOf();
       {
         const along2 = ((x - rock.x) * 0.8 + (y - rock.y) * 0.6) / 34, wob = 0.6 * Math.sin(along2 + G3.a0 * 3) + 0.4 * Math.sin(tau / 150 + G3.a0 * 7);
@@ -21844,20 +21848,33 @@ A cup face: more marlin and dorado.`,
         z -= wob * amp + (rnd6() < 0.12 ? amp * (0.8 + rnd6()) : 0);
         z = Math.max(1, z);
       }
-      const s0 = M4.s[0] + (M4.s[1] - M4.s[0]) * rnd6(), s = ARCH.s[0] + (ARCH.s[1] - ARCH.s[0]) * clamp5((s0 - 0.35) / 2.05, 0, 1);
-      const lv = 0.55 * rnd6() + 0.45 * clamp5((s0 - 0.35) / 1.6, 0, 1), part = rnd6();
-      out.push({
-        z: Math.min(z, d - 0.2),
-        k: 6,
-        s: s * (0.65 + 0.4 * rnd6()),
-        thin: ARCH.thin * (0.6 + 0.75 * rnd6()),
-        kind: G3.kind,
-        lvl: lv < 0.2 ? 0 : lv < 0.48 ? 1 : 2,
-        u0: part < 0.11 ? -0.1 - 0.45 * rnd6() : -1,
-        u1: part > 0.89 ? 0.1 + 0.45 * rnd6() : 1,
-        tilt: (rnd6() - 0.5) * 1.4,
-        L: clamp5(Math.round(ARCH.len * M4.m * (0.45 + 1.3 * rnd6()) / (Math.max(M4.swim, spdMs) * beat)), 1, ARCH.maxL + 2)
-      });
+      const mk = (z2) => {
+        const s0 = M4.s[0] + (M4.s[1] - M4.s[0]) * rnd6(), s = ARCH.s[0] + (ARCH.s[1] - ARCH.s[0]) * clamp5((s0 - 0.35) / 2.05, 0, 1);
+        const lv = 0.55 * rnd6() + 0.45 * clamp5((s0 - 0.35) / 1.6, 0, 1), part = rnd6();
+        out.push({
+          z: Math.min(z2, d - 0.2),
+          k: 6,
+          s: s * (0.65 + 0.4 * rnd6()),
+          thin: ARCH.thin * (0.6 + 0.75 * rnd6()),
+          kind: G3.kind,
+          lvl: lv < 0.2 ? 0 : lv < 0.48 ? 1 : 2,
+          u0: part < 0.11 ? -0.1 - 0.45 * rnd6() : -1,
+          u1: part > 0.89 ? 0.1 + 0.45 * rnd6() : 1,
+          tilt: (rnd6() - 0.5) * 1.4,
+          L: clamp5(Math.round(ARCH.len * M4.m * (0.45 + 1.3 * rnd6()) / (Math.max(M4.swim, spdMs) * beat)), 1, ARCH.maxL + 2)
+        });
+      };
+      mk(z);
+      if (stack > 0) for (let i = 0, n = Math.floor(rnd6() * (1 + SK2.more * stack)), up2 = z, dn = z; i < n; i++) {
+        const gap = SK2.gap[0] + (SK2.gap[1] - SK2.gap[0]) * rnd6();
+        if (i % 2 === 0 || K6.home === "bottom") {
+          up2 -= gap;
+          if (up2 > 1) mk(up2);
+        } else {
+          dn += gap;
+          if (dn < d - 0.2) mk(dn);
+        }
+      }
     }
     return out;
   }
@@ -39847,7 +39864,7 @@ A cup face: more marlin and dorado.`,
       if (e < 1) {
         const h = q.hz * Math.sqrt(1 - e * e) * (1 + 0.22 * Math.sin(along2 + q.ph) + 0.12 * Math.sin(along2 * 2.7 + q.ph * 3));
         const z0 = Math.max(1.5, q.zc - h * (0.9 + 0.2 * rnd3())), z1 = Math.min(d - 0.6, q.zc + h * (0.9 + 0.2 * rnd3()));
-        if (z1 - z0 > 0.3 && rnd3() > 0.04) marks2.push({ z: z0, z1, k: 7, core: q.dens * (1 - e * e) * (0.7 + 0.6 * rnd3()) });
+        if (z1 - z0 > 0.3 && rnd3() > 0.04) marks2.push({ z: z0, z1, k: 7, core: q.dens * Math.pow(1 - e * e, 1.4) * (0.5 + 0.6 * rnd3()) });
         for (let i = 0, n = Math.floor(3 * rnd3()); i < n; i++) {
           const z = rnd3() < 0.5 ? z0 - 0.3 - 2.4 * rnd3() * rnd3() : z1 + 0.3 + 2.4 * rnd3() * rnd3();
           if (z > 1.5) marks2.push({ z, k: rnd3() < 0.12 ? 2 : 1 });
@@ -40174,7 +40191,7 @@ A cup face: more marlin and dorado.`,
             if (u >= (m.u0 ?? -1) && u <= (m.u1 ?? 1)) archSlice(L5.g, Math.floor(x0 + (i + j) * cw), w, y, u, m.s, rh, false, m.thin ?? 1);
           }
         } else if (m.k === 7) {
-          const hh3 = Math.max(sh, Math.round((m.z1 - m.z) / R4 * ph)), c2 = Math.round(hh3 * 0.6 * Math.min(1, m.core));
+          const hh3 = Math.max(sh, Math.round((m.z1 - m.z) / R4 * ph)), c2 = Math.round(hh3 * (CFG.sonar?.ballCore ?? 0.44) * Math.min(1, m.core));
           L4.rect(COL2.bait, x, Math.floor(y), w, hh3);
           if (c2 >= 1) L5.rect(COL2.baitHi, x, Math.floor(y + (hh3 - c2) / 2), w, c2);
         } else if (m.k === 8) L4.rect(m.v > 0.6 ? "#6A5CE8" : "#463EA8", x, Math.floor(y), sw, sh);
