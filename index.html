@@ -84,7 +84,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("91c3d49") : "dev";
+  var BUILD = true ? String("91f0b09") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -41420,7 +41420,7 @@ A cup face: more marlin and dorado.`,
       Object.assign(this.optRect, { x: W6 - pad - 132, y: pad + 78, w: 132, h: 26 });
       this._placeMenu();
       {
-        const cw = H9 < 600 ? Math.round(Math.max(112, Math.min(150, H9 * 0.32))) : this._desk ? Math.round(Math.max(210, Math.min(320, H9 * 0.32))) : 210;
+        const cw = H9 < 600 ? Math.round(Math.max(112, Math.min(150, H9 * 0.32))) : this._desk ? Math.round(Math.max(200, Math.min(280, H9 * 0.27))) : 210;
         Object.assign(this.chartRect, { x: pad, y: pad + 46, w: cw, h: Math.round(cw * 216 / 288) });
       }
       ROOM.chart = this.chartRect;
