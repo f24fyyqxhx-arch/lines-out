@@ -84,7 +84,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("91f0b09") : "dev";
+  var BUILD = true ? String("02a7bdb") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -39990,7 +39990,31 @@ A cup face: more marlin and dorado.`,
     S3.range = rangeFor(cols, S3.range);
     if (!at3?.h) return;
     S3.phone = ROOM.corners ? ROOM.corners.capTop ?? 0 : null;
+    S3.mapOn = !!ROOM.deskDrive;
+    if (S3.mapOn) S3.echoMap = [];
     drawPanel(g, at3, cols, COLS, ROWS, S3.range, false, slide(state), "splitSmall");
+    S3.mapOn = false;
+    if (ROOM.deskDrive && CURSOR != null && CURSOR >= at3.x && CURSOR <= at3.x + at3.w) {
+      const x = Math.round(CURSOR) + 0.5, sp = sonarPosAt(CURSOR, at3.y + at3.h / 2);
+      g.save();
+      g.strokeStyle = "rgba(255,255,255,0.95)";
+      g.lineWidth = 2;
+      g.beginPath();
+      g.moveTo(x, at3.y);
+      g.lineTo(x, at3.y + at3.h);
+      g.stroke();
+      if (sp) {
+        const t = `${sp.d < 100 ? sp.d.toFixed(1) : Math.round(sp.d)} m`;
+        g.font = type(11);
+        const w = g.measureText(t).width + 10, bx2 = Math.min(at3.x + at3.w - w - 2, x + 6);
+        g.fillStyle = "rgba(4,14,18,0.85)";
+        g.fillRect(bx2, at3.y + 4, w, 17);
+        g.fillStyle = "#FFFFFF";
+        g.textAlign = "left";
+        g.fillText(t, bx2 + 5, at3.y + 16.5);
+      }
+      g.restore();
+    }
     const { x: px, y: py, w: pw } = at3;
     if (at3.w < 150 || S3.phone != null) {
       S3.openRect = null;
@@ -40170,7 +40194,7 @@ A cup face: more marlin and dorado.`,
     g.fillStyle = COL2.water;
     g.fillRect(px, py, pw, ph);
     const x0 = px + pw - (cols.length + frac2) * cw;
-    if (S3.inCase) (S3.echoMap ?? (S3.echoMap = [])).push({ px, py, pw, ph, x0, cw, cols });
+    if (S3.inCase || S3.mapOn) (S3.echoMap ?? (S3.echoMap = [])).push({ px, py, pw, ph, x0, cw, cols });
     g.save();
     g.beginPath();
     g.rect(px, py, pw, ph);
@@ -42205,6 +42229,11 @@ A cup face: more marlin and dorado.`,
       };
       const locked = () => typeof document !== "undefined" && document.pointerLockElement === c;
       const at3 = (t) => locked() && t.identifier == null && this._vp ? { x: this._vp.x, y: this._vp.y } : at0(t);
+      c.addEventListener("mousemove", (e) => {
+        if (!CHART.drivePick || !ROOM.deskDrive) return;
+        const p = at0(e);
+        setSonarCursor(sonarPosAt(p.x, p.y) ? p.x : null);
+      });
       addEventListener("mousemove", (e) => {
         if (!locked() || !this._vp) return;
         const W6 = c.clientWidth || this._W || 1, H9 = c.clientHeight || this._H || 1;
@@ -42368,6 +42397,16 @@ A cup face: more marlin and dorado.`,
               continue;
             }
           }
+          if (!fighting2 && CHART.drivePick && ROOM.deskDrive && !RADAR.btns.some((q) => near(p, q.r, 3))) {
+            const sp = sonarPosAt(p.x, p.y) ?? driveWorldAt(p.x, p.y);
+            CHART.drivePick = false;
+            setSonarCursor(null);
+            if (sp) {
+              CHART.addAt = { x: sp.x, y: sp.y };
+              CFG.world.fullMap = true;
+            }
+            continue;
+          }
           if (fighting2 && this._full?.jig && !this._full?.fight && this.jigSonarRect.h && near(p, { ...this.jigSonarRect, y: this.jigSonarRect.y - 22, h: this.jigSonarRect.h + 22 }, 4) && hasSonar(this._full?.boat)) {
             CFG.world.fullSonar = true;
             CFG.world.fullMap = false;
@@ -42527,6 +42566,11 @@ A cup face: more marlin and dorado.`,
       addEventListener("mouseup", end2);
       addEventListener("keydown", (e) => {
         if (e.target?.closest?.("input, textarea, select")) return;
+        if (e.key === "Escape" && CHART.drivePick) {
+          CHART.drivePick = false;
+          setSonarCursor(null);
+          return;
+        }
         const k = keyOf(e);
         if (k == null) return;
         this.keys.add(k);
@@ -43410,6 +43454,35 @@ A cup face: more marlin and dorado.`,
         };
         kb3(C8.x + C8.w - 62, "\u2212", 1 / 1.6);
         kb3(C8.x + C8.w - 32, "+", 1.6);
+        if (ROOM.desk && !ROOM.corners) {
+          const on2 = !!CHART.drivePick, r = { x: C8.x + 8, y: C8.y + 20, w: 104, h: 22 };
+          g.fillStyle = on2 ? "rgba(224,166,58,0.9)" : "rgba(4,14,18,0.72)";
+          g.strokeStyle = "rgba(232,236,238,0.6)";
+          g.lineWidth = 1;
+          g.beginPath();
+          g.roundRect(r.x, r.y, r.w, r.h, 5);
+          g.fill();
+          g.stroke();
+          g.fillStyle = on2 ? "#14100A" : "#E8ECEE";
+          g.font = type(12);
+          g.textAlign = "center";
+          g.fillText("+ Waypoint", r.x + r.w / 2, r.y + 15.5);
+          g.textAlign = "left";
+          RADAR.btns.push({ r, act: () => {
+            CHART.drivePick = !CHART.drivePick;
+          } });
+          if (on2) {
+            const t = "Click the sounder where you passed over it, or the chart \xB7 Esc to stop", D22 = ROOM.deskDrive;
+            g.font = type(12);
+            const tw = g.measureText(t).width + 16;
+            g.fillStyle = "rgba(4,14,18,0.85)";
+            g.fillRect(D22.x + D22.w / 2 - tw / 2, D22.y + D22.h + 6, tw, 22);
+            g.fillStyle = "#E0A63A";
+            g.textAlign = "center";
+            g.fillText(t, D22.x + D22.w / 2, D22.y + D22.h + 21);
+            g.textAlign = "left";
+          }
+        }
         drawPageArrows(g, state, D2.x + D2.w - 100, D2.y + D2.h + 34, true);
       } else {
         const RS = ROOM.corners?.radarSlot ?? ROOM.deskRadar;
@@ -44665,6 +44738,11 @@ A cup face: more marlin and dorado.`,
   var NAV = { z: 6, cx: null, cy: null, cursor: null, get town() {
     return CHART.town;
   } };
+  function driveWorldAt(px, py) {
+    const F2 = NAV.frame;
+    if (!F2 || px < F2.x || px > F2.x + F2.w || py < F2.y || py > F2.y + F2.h) return null;
+    return { x: (px - F2.ox) / F2.s, y: (py - F2.oy) / F2.s };
+  }
   var LBL = 1;
   var MINI = { z: 1, cx: null, cy: null, cursor: null, get town() {
     return CHART.town;
@@ -48988,6 +49066,15 @@ ${POINT_CSS}`;
           } catch {
           }
         }
+      }
+      if (open5 && V.addAt) {
+        const at3 = V.addAt;
+        V.addAt = null;
+        V.radar = false;
+        V.cx = at3.x;
+        V.cy = at3.y;
+        V.z = Math.max(V.z || 1, 8);
+        startEdit(null, at3);
       }
       if (open5) {
         bAdd.classList.toggle("on", !!menu || V.mode === "place");
