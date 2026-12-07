@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("cd3c4fe") : "dev";
+  var BUILD = true ? String("8843760") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -14543,12 +14543,12 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
           Bd.aim = { x: ball.x + (rand() - 0.5) * ball.r, y: ball.y + (rand() - 0.5) * ball.r };
         }
       } else if (Bd.mode === "dive" || Bd.mode === "swoop") {
-        const dx = Bd.aim.x - Bd.x, dy = Bd.aim.y - Bd.y, d = Math.hypot(dx, dy), low = Bd.mode === "dive" ? 0 : 1.5;
+        const dx = Bd.aim.x - Bd.x, dy = Bd.aim.y - Bd.y, d = Math.hypot(dx, dy), low2 = Bd.mode === "dive" ? 0 : 1.5;
         Bd.hdg = Math.atan2(dx, -dy) || Bd.hdg;
         Bd.x += dx * Math.min(1, dt * 2.2);
         Bd.y += dy * Math.min(1, dt * 2.2);
-        Bd.h = Math.max(low, Bd.h - (Bd.mode === "dive" ? 22 : 14) * dt);
-        if (Bd.h <= low + 0.01 && d < 0.6) {
+        Bd.h = Math.max(low2, Bd.h - (Bd.mode === "dive" ? 22 : 14) * dt);
+        if (Bd.h <= low2 + 0.01 && d < 0.6) {
           if (Bd.mode === "dive") {
             Bd.mode = "sit";
             Bd.t = 0;
@@ -15304,7 +15304,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     const [[a0, k0], [a1, k1]] = R.across, lo = a0 + k0 * h0, hi = a1 + k1 * h0;
     const u0 = e();
     let across = q.acrossM ?? lo + (hi - lo) * Math.pow(u0, 1.4);
-    const el22 = form === "crest" ? 2.3 + 1.6 * e() : form === "field" ? 1 + 0.6 * e() : 1 + 0.9 * Math.pow(e(), 1.3), sq = Math.sqrt(el22);
+    const el23 = form === "crest" ? 2.3 + 1.6 * e() : form === "field" ? 1 + 0.6 * e() : 1 + 0.9 * Math.pow(e(), 1.3), sq = Math.sqrt(el23);
     if (q.acrossM == null) across = Math.min(across, 2 * nearM * R.nearK / sq);
     if (steep) across *= LK2.steepAcross ?? 1;
     const Rm = Math.max(across / 2, (steep ? LK2.steepFloor ?? 2.2 : 2.2) * h0);
@@ -16835,11 +16835,11 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     open?.close(false);
     const box2 = el("div", "sc-box"), body2 = el("div", "sc-body"), btns = el("div", "sc-btns");
     if (FACE[who]) {
-      const img = el("img", "sc-head");
-      img.src = FACE[who];
-      img.alt = "";
-      img.draggable = false;
-      box2.append(img);
+      const img2 = el("img", "sc-head");
+      img2.src = FACE[who];
+      img2.alt = "";
+      img2.draggable = false;
+      box2.append(img2);
     }
     body2.append(el("div", "sc-who", who), el("h3", "sc-title", title), el("p", "sc-words", words), btns);
     box2.append(body2);
@@ -16900,10 +16900,10 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     const [who, words] = SHUT[id] ?? ["", "Closed for now. Do\xF1a Rosa at the soda needs hands."];
     const box2 = el("div", "sc-shut");
     if (FACE[who]) {
-      const img = el("img");
-      img.src = FACE[who];
-      img.alt = who;
-      box2.append(img);
+      const img2 = el("img");
+      img2.src = FACE[who];
+      img2.alt = who;
+      box2.append(img2);
     }
     const body2 = el("div");
     body2.append(el("div", "sc-who", who || "Closed"), el("p", null, words));
@@ -17057,7 +17057,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     const st = document.createElement("style");
     st.id = "tp-paper";
     document.fonts?.load?.(`16px ${FONT}`);
-    const edge = (img, s, wd) => `border-style:solid;border-width:${wd}px;border-image:${img} ${s} / ${wd}px round;image-rendering:pixelated`;
+    const edge = (img2, s, wd) => `border-style:solid;border-width:${wd}px;border-image:${img2} ${s} / ${wd}px round;image-rendering:pixelated`;
     const P6 = ".tp-back";
     st.textContent = `
 @font-face{font-family:'Fondamento';font-style:normal;font-weight:400;font-display:swap;src:url(${fondamento_italic_default}) format('woff2')}
@@ -19906,7 +19906,7 @@ A cup face: more marlin and dorado.`,
       after: ["parts"],
       at: { place: "soda:board", why: "the morning board (it opens by itself on the day's first visit)" },
       point: "dom:.wr-board",
-      say: `My board shows what the boats brought in this morning. Cheap means there are plenty out there, so go and get them. 'None in today' means don't bother. These are my prices to the town, mijo, not what I pay you.`,
+      say: `My board shows what the boats brought in off the rocks and the bottom this morning: the snappers, the groupers, the jacks. Cheap means there are plenty down there, so go and get them. 'None in today' means don't bother. For wahoo, dorado, tuna and billfish, read the catch log at the harbour office on the old quay. These are my prices to the town, mijo, not what I pay you.`,
       quip: [
         "The first boat in gets my best price. The second gets my opinion.",
         "I hear everything first. The board is the polite part.",
@@ -19958,6 +19958,17 @@ A cup face: more marlin and dorado.`,
         "Gordo buys them from the same boats I do. Some mornings the boats sleep in.",
         "Fresh, mijo. Five days in the box and they go soft."
       ]
+    },
+    {
+      id: "catch-log",
+      who: "Skip",
+      title: "The catch log",
+      info: true,
+      after: ["parts"],
+      at: { place: "room:capitania:log", why: "The catch log at the harbour office on the old quay" },
+      point: "dom:.cl",
+      say: "Every captain logs his catch at the harbour office: the fish and what it weighed. Wahoo, dorado, tuna and billfish only. Read today's page before you go out. A long list of one kind means there are plenty of them today, and the weights show how big they run. It is close, not exact: billfish are let go and weighed by eye, and captains round up. It never says where. First you check five slips and find the one weight that is a lie, three times.",
+      quip: ["Captains lie about three things. The weight is one.", "A page with no marlin on it is still worth reading.", "I write what they tell me. I believe half."]
     },
     {
       id: "orders",
@@ -21835,8 +21846,8 @@ A cup face: more marlin and dorado.`,
       if (near < 0.03) continue;
       const rate = M4.rate * (1 - Math.exp(-G3.n / M4.nHalf)) * near * (G3.tight ? GROUP().marks : 1);
       const [lo, hi] = bandAt(N2, d), span = hi - lo;
-      const bell2 = () => (rnd6() + rnd6() + rnd6() - 1.5) * 1.15, mid = K6.home === "over" ? lo + span * (0.5 + 0.2 * Math.sin(tau / 190 + G3.a0 * 5)) : (lo + hi) / 2;
-      const zOf = () => G3.tight ? K6.home === "bottom" ? hi - Math.abs(bell2()) * Math.max(0.5, span * 0.3) : mid + bell2() * Math.max(0.8, span * 0.2) : K6.home === "bottom" ? hi - span * Math.pow(rnd6(), 2) : K6.home === "over" ? lo + span * rnd6() : mid + span * 0.5 * (rnd6() + rnd6() - 1);
+      const bell3 = () => (rnd6() + rnd6() + rnd6() - 1.5) * 1.15, mid = K6.home === "over" ? lo + span * (0.5 + 0.2 * Math.sin(tau / 190 + G3.a0 * 5)) : (lo + hi) / 2;
+      const zOf = () => G3.tight ? K6.home === "bottom" ? hi - Math.abs(bell3()) * Math.max(0.5, span * 0.3) : mid + bell3() * Math.max(0.8, span * 0.2) : K6.home === "bottom" ? hi - span * Math.pow(rnd6(), 2) : K6.home === "over" ? lo + span * rnd6() : mid + span * 0.5 * (rnd6() + rnd6() - 1);
       if (rnd6() < HAZE * near * (1 - Math.exp(-G3.n / M4.nHalf)) * (G3.tight ? 1 : 0.45)) out.push({ z: clamp5(zOf() + (rnd6() - 0.5) * 1.5, 1, d - 0.4), k: 8, v: rnd6() });
       const SK2 = { ...STACK, ...CFG.jig?.stack ?? {} }, wave = 0.5 + 0.5 * Math.sin(tau / 140 + G3.a0 * 11);
       const stack = (G3.seed ?? 0) % 7919 / 7919 < SK2.p ? clamp5((wave - SK2.from) / (1 - SK2.from), 0, 1) : 0;
@@ -23385,9 +23396,9 @@ A cup face: more marlin and dorado.`,
     const idleH = (C7.idleHazard ?? 0.1) * idle;
     hazard += idleH;
     {
-      const low = !F2.jig && F2.rod < (C7.rodDownAt ?? 0.3) && F2.slack < C7.slackOk, excused = f.jump || state.t - (F2.landT ?? -1e9) < (C7.rodDownBowS ?? 1.5) || F2.under || state.t - (F2.underOutT ?? -1e9) < (C7.underRodGraceS ?? 4);
-      if (low && !excused) F2.downT = (F2.downT ?? 0) + dt;
-      else if (!low) F2.downT = Math.max(0, (F2.downT ?? 0) - (C7.rodDownClear ?? 3) * dt);
+      const low2 = !F2.jig && F2.rod < (C7.rodDownAt ?? 0.3) && F2.slack < C7.slackOk, excused = f.jump || state.t - (F2.landT ?? -1e9) < (C7.rodDownBowS ?? 1.5) || F2.under || state.t - (F2.underOutT ?? -1e9) < (C7.underRodGraceS ?? 4);
+      if (low2 && !excused) F2.downT = (F2.downT ?? 0) + dt;
+      else if (!low2) F2.downT = Math.max(0, (F2.downT ?? 0) - (C7.rodDownClear ?? 3) * dt);
     }
     const downH = Math.min(C7.rodDownMax ?? 0.5, (C7.rodDownRamp ?? 0.05) * Math.max(0, (F2.downT ?? 0) - (C7.rodDownGrace ?? 3.5)) * (0.3 + 0.7 * clamp(F2.T / 0.5, 0, 1.5)) * mk);
     hazard += downH;
@@ -28534,18 +28545,18 @@ A cup face: more marlin and dorado.`,
     const A2 = CHAIR_ART, c = document.createElement("canvas");
     c.width = A2.w;
     c.height = A2.h;
-    const g = c.getContext("2d"), img = g.createImageData(A2.w, A2.h), bin = atob(A2.data);
+    const g = c.getContext("2d"), img2 = g.createImageData(A2.w, A2.h), bin = atob(A2.data);
     const pal = A2.pal.map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
     for (let i = 0; i < A2.w * A2.h; i++) {
       const v = bin.charCodeAt(i);
       if (!v) continue;
       const p = pal[v - 1];
-      img.data[i * 4] = p[0];
-      img.data[i * 4 + 1] = p[1];
-      img.data[i * 4 + 2] = p[2];
-      img.data[i * 4 + 3] = 255;
+      img2.data[i * 4] = p[0];
+      img2.data[i * 4 + 1] = p[1];
+      img2.data[i * 4 + 2] = p[2];
+      img2.data[i * 4 + 3] = 255;
     }
-    g.putImageData(img, 0, 0);
+    g.putImageData(img2, 0, 0);
     return CHAIR_C = c;
   }
   var CLOSE_ROD = 3.5;
@@ -29115,7 +29126,7 @@ A cup face: more marlin and dorado.`,
   }
   var WHITE = [226, 224, 214];
   function quantise(g, x0, y0, w, h, levels, matte = false) {
-    const img = g.getImageData(x0, y0, w, h), d = img.data, q = 255 / (levels - 1), wk = CFG.view.jigWhiteK ?? 0.55;
+    const img2 = g.getImageData(x0, y0, w, h), d = img2.data, q = 255 / (levels - 1), wk = CFG.view.jigWhiteK ?? 0.55;
     for (let i = 0; i < d.length; i += 4) {
       const a = d[i + 3];
       if (a < 40) {
@@ -29134,7 +29145,7 @@ A cup face: more marlin and dorado.`,
       d[i + 2] = Math.round(d[i + 2] / q) * q;
       if (!matte) d[i + 3] = a < 120 ? 90 : a < 200 ? 170 : 255;
     }
-    g.putImageData(img, x0, y0);
+    g.putImageData(img2, x0, y0);
   }
   function smallBoat(g, K6, L2, hb, roll, pitch, b, loads, t, state, A2) {
     const B2 = { ft: boatOf(K6).ft, seed: 0.3 };
@@ -31875,7 +31886,7 @@ A cup face: more marlin and dorado.`,
   }
   function posterise(g, W7, H10, paletteHex, outlineHex, minA = 110) {
     const pal = paletteHex.map(hex2), out = outlineHex ? hex2(outlineHex) : null;
-    const img = g.getImageData(0, 0, W7, H10), d = img.data;
+    const img2 = g.getImageData(0, 0, W7, H10), d = img2.data;
     const solid = new Uint8Array(W7 * H10);
     for (let i = 0; i < W7 * H10; i++) {
       const a = d[i * 4 + 3];
@@ -31899,7 +31910,7 @@ A cup face: more marlin and dorado.`,
       solid[i] = 1;
     }
     if (!out) {
-      g.putImageData(img, 0, 0);
+      g.putImageData(img2, 0, 0);
       return;
     }
     for (let y = 0; y < H10; y++) for (let x = 0; x < W7; x++) {
@@ -31912,7 +31923,7 @@ A cup face: more marlin and dorado.`,
         d[i * 4 + 2] = out[2];
       }
     }
-    g.putImageData(img, 0, 0);
+    g.putImageData(img2, 0, 0);
   }
 
   // src/render/lure-art.js
@@ -31946,7 +31957,7 @@ A cup face: more marlin and dorado.`,
     const c = document.createElement("canvas");
     c.width = W7;
     c.height = H10;
-    const g = c.getContext("2d"), img = g.createImageData(W7, H10), d = img.data;
+    const g = c.getContext("2d"), img2 = g.createImageData(W7, H10), d = img2.data;
     const rgb3 = A2.pal.map((h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
     const ph = frame3 / FRAMES * Math.PI * 2, top = Math.round(H10 / 2 - (A2.mid + 0.5)), from = A2.w * 0.55, amp = 2.6;
     for (let i = 0; i < A2.w; i++) {
@@ -31964,7 +31975,7 @@ A cup face: more marlin and dorado.`,
         d[o + 3] = 255;
       }
     }
-    g.putImageData(img, 0, 0);
+    g.putImageData(img2, 0, 0);
     cache.set(key, c);
     return c;
   }
@@ -32528,17 +32539,17 @@ A cup face: more marlin and dorado.`,
     g.restore();
   }
   var tintCache = /* @__PURE__ */ new Map();
-  function inWater(img, key, tint) {
+  function inWater(img2, key, tint) {
     const lvl = Math.round(Math.min(1, tint) * 8);
-    if (!lvl) return img;
-    const k = `${key}:${img.width}:${lvl}`;
+    if (!lvl) return img2;
+    const k = `${key}:${img2.width}:${lvl}`;
     if (tintCache.has(k)) return tintCache.get(k);
     if (tintCache.size > 500) tintCache.clear();
     const c = document.createElement("canvas");
-    c.width = img.width;
-    c.height = img.height;
+    c.width = img2.width;
+    c.height = img2.height;
     const g = c.getContext("2d");
-    g.drawImage(img, 0, 0);
+    g.drawImage(img2, 0, 0);
     g.globalCompositeOperation = "source-atop";
     g.fillStyle = `rgba(10,52,64,${(lvl / 8).toFixed(3)})`;
     g.fillRect(0, 0, c.width, c.height);
@@ -32585,20 +32596,20 @@ A cup face: more marlin and dorado.`,
       g.imageSmoothingEnabled = !!fine;
       if (fine) g.imageSmoothingQuality = "high";
       const gkey = `${spec.kind}:${spec.L.id}:${frame3}:${open5}:${spec.roll ?? 0}`;
-      let img = fine ? sprite2 : atGrain(sprite2, gkey, dims.W * s, dims.H * s, UL ? UL.pix : null, grainK);
+      let img2 = fine ? sprite2 : atGrain(sprite2, gkey, dims.W * s, dims.H * s, UL ? UL.pix : null, grainK);
       if (!SKL("lureOwnFx")) L2.fx?.(g, { s, load: load7, t, i, layer: "under", teaser: spec.kind === "teaser" });
       if (UL && UL.tint > 0 && SKL("lureStrips")) {
-        img = inWater(img, `${gkey}:${UL.pix}`, UL.tint);
-        g.drawImage(img, -dims.NOSE * s, -dims.H / 2 * s, dims.W * s, dims.H * s);
+        img2 = inWater(img2, `${gkey}:${UL.pix}`, UL.tint);
+        g.drawImage(img2, -dims.NOSE * s, -dims.H / 2 * s, dims.W * s, dims.H * s);
       } else if (UL && UL.tint > 0) {
-        img = inWater(img, `${gkey}:${UL.pix}`, UL.tint);
-        const W7 = dims.W * s, H10 = dims.H * s, n = Math.max(4, Math.round(W7 / 3)), sw = img.width / n, dw = W7 / n;
+        img2 = inWater(img2, `${gkey}:${UL.pix}`, UL.tint);
+        const W7 = dims.W * s, H10 = dims.H * s, n = Math.max(4, Math.round(W7 / 3)), sw = img2.width / n, dw = W7 / n;
         const headU = spec.kind === "bait" ? 0.32 : Math.min(0.6, (3 + Math.min(0.5, spec.L.headFrac ?? 0.26) * 80) / 84 + 0.02);
         for (let k = 0; k < n; k++) {
           const soft = Math.pow(Math.max(0, Math.min(1, ((k + 0.5) / n - headU) / (1 - headU))), 1.2);
-          g.drawImage(img, k * sw, 0, sw + 0.5, img.height, -dims.NOSE * s + k * dw, -H10 / 2 + Math.sin(t * 7.5 + k * 0.9 + i * 1.7) * UL.wob * soft, dw + 0.5, H10);
+          g.drawImage(img2, k * sw, 0, sw + 0.5, img2.height, -dims.NOSE * s + k * dw, -H10 / 2 + Math.sin(t * 7.5 + k * 0.9 + i * 1.7) * UL.wob * soft, dw + 0.5, H10);
         }
-      } else g.drawImage(img, -dims.NOSE * s, -dims.H / 2 * s, dims.W * s, dims.H * s);
+      } else g.drawImage(img2, -dims.NOSE * s, -dims.H / 2 * s, dims.W * s, dims.H * s);
       if (!SKL("lureOwnFx")) L2.fx?.(g, { s, load: load7, t, i, layer: "over", teaser: spec.kind === "teaser" });
       g.restore();
       return;
@@ -34862,7 +34873,7 @@ A cup face: more marlin and dorado.`,
       const u = (x - F2.apexX) / Math.max(1e-6, F2.x1 - F2.apexX);
       return F2.endH + (F2.h - F2.endH) * Math.pow(1 - u, 2.2);
     };
-    const low = (F2) => (x) => {
+    const low2 = (F2) => (x) => {
       const u = (x - F2.x0) / (F2.x1 - F2.x0);
       return u < 0.06 ? F2.h * u / 0.06 : F2.endH + (F2.h - F2.endH) * Math.pow(1 - (u - 0.06) / 0.94, 1.3);
     };
@@ -34905,8 +34916,8 @@ A cup face: more marlin and dorado.`,
         g.lineCap = "butt";
       }
     }
-    if (D2) finUp(D2, C7.fin, C7.finDark, D2.low ? low(D2) : pointed(D2));
-    if (A2) finDown(A2, C7.anal ?? C7.fin, C7.yellowRay ?? C7.finDark, A2.low ? low(A2) : pointed(A2));
+    if (D2) finUp(D2, C7.fin, C7.finDark, D2.low ? low2(D2) : pointed(D2));
+    if (A2) finDown(A2, C7.anal ?? C7.fin, C7.yellowRay ?? C7.finDark, A2.low ? low2(A2) : pointed(A2));
     if (A2?.spine) {
       g.strokeStyle = C7.finDark;
       g.lineWidth = Math.max(1, S5 * 5e-3);
@@ -35051,7 +35062,7 @@ A cup face: more marlin and dorado.`,
     const Mo = M4.mouth, cx = Mo.x, cy = Mo.y, ja = (Mo.gapeDeg ?? 45) * Math.PI / 180 * Math.max(0, Math.min(1, gape));
     const cs = Math.cos(-ja), sn = Math.sin(-ja), rot = (q) => [cx + (q[0] - cx) * cs - (q[1] - cy) * sn, cy + (q[0] - cx) * sn + (q[1] - cy) * cs];
     const open5 = ja > 0.02, parts = M4.head ?? [];
-    const img = g.getImageData(0, 0, W7, H10), d = img.data;
+    const img2 = g.getImageData(0, 0, W7, H10), d = img2.data;
     const mask = (() => {
       const mc = document.createElement("canvas");
       mc.width = W7;
@@ -35206,7 +35217,7 @@ A cup face: more marlin and dorado.`,
       discCrisp(Ey.x, Ey.y, Math.max(0.8, er * (ES.pupilK ?? 0.6)), rgbOf("eye"));
       if (detail || er > 3) put2(Math.floor(X(Ey.x - Ey.r * 0.3)), Math.floor(Y(Ey.y + Ey.r * 0.3)), rgbOf("glint"), false);
     }
-    g.putImageData(img, 0, 0);
+    g.putImageData(img2, 0, 0);
     const Pc = M4.pectoralFin, a = Pc.angleDeg * Math.PI / 180, ux = Math.cos(a), uy = Math.sin(a), nx = -uy, ny = ux;
     const P0 = [Pc.x, Pc.y], pt = (u, v) => [P0[0] + ux * Pc.len * u + nx * v * Pc.base, P0[1] + uy * Pc.len * u + ny * v * Pc.base];
     const shape = Pc.sickle ? [[0, 0.5], [0.3, 0.56], [0.62, 0.36], [1, 0], [0.74, -0.06], [0.45, -0.2], [0.2, -0.42], [0, -0.5]] : [[0, 0.5], [0.5, 0.46], [0.86, 0.16], [1, 0], [0.84, -0.22], [0.42, -0.44], [0, -0.5]];
@@ -35297,17 +35308,17 @@ A cup face: more marlin and dorado.`,
     const c = document.createElement("canvas");
     c.width = S5.w;
     c.height = S5.h;
-    const g = c.getContext("2d"), img = g.createImageData(S5.w, S5.h);
+    const g = c.getContext("2d"), img2 = g.createImageData(S5.w, S5.h);
     for (let i = 0; i < S5.w * S5.h; i++) {
       const v = bin.charCodeAt(i);
       if (!v) continue;
       const [r, gg, b] = rgb3[v - 1];
-      img.data[i * 4] = r;
-      img.data[i * 4 + 1] = gg;
-      img.data[i * 4 + 2] = b;
-      img.data[i * 4 + 3] = 255;
+      img2.data[i * 4] = r;
+      img2.data[i * 4 + 1] = gg;
+      img2.data[i * 4 + 2] = b;
+      img2.data[i * 4 + 3] = 255;
     }
-    g.putImageData(img, 0, 0);
+    g.putImageData(img2, 0, 0);
     A2 = { ...S5, canvas: c };
     DEC.set(species, A2);
     return A2;
@@ -35620,7 +35631,7 @@ A cup face: more marlin and dorado.`,
     return lat2 >= w ? -0.03 : top * Math.sqrt(1 - lat2 / w * (lat2 / w));
   }
   function wash(ctx, size, pix, rot, W7) {
-    const img = ctx.getImageData(0, 0, size, size), d = img.data, c = Math.cos(rot), sn = Math.sin(rot), out = new Float32Array(size * size);
+    const img2 = ctx.getImageData(0, 0, size, size), d = img2.data, c = Math.cos(rot), sn = Math.sin(rot), out = new Float32Array(size * size);
     for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
       const k = (y * size + x) * 4;
       if (d[k + 3] < 30) continue;
@@ -35635,11 +35646,11 @@ A cup face: more marlin and dorado.`,
         d[k + 2] += (W7.water[2] - d[k + 2]) * wt;
       }
     }
-    ctx.putImageData(img, 0, 0);
+    ctx.putImageData(img2, 0, 0);
     return out;
   }
   function outlineWet(ctx, size, oc, water, wet) {
-    const img = ctx.getImageData(0, 0, size, size), d = img.data, solid = (i) => d[i * 4 + 3] > 0;
+    const img2 = ctx.getImageData(0, 0, size, size), d = img2.data, solid = (i) => d[i * 4 + 3] > 0;
     for (let y = 1; y < size - 1; y++) for (let x = 1; x < size - 1; x++) {
       const i = y * size + x;
       if (!solid(i) || solid(i - 1) && solid(i + 1) && solid(i - size) && solid(i + size)) continue;
@@ -35648,7 +35659,7 @@ A cup face: more marlin and dorado.`,
       d[i * 4 + 1] = c[1];
       d[i * 4 + 2] = c[2];
     }
-    ctx.putImageData(img, 0, 0);
+    ctx.putImageData(img2, 0, 0);
   }
   var upIn = (rot, sy = 1) => ({ x: -Math.sin(rot), y: -Math.cos(rot) / sy });
   var MARK_LIFE = 2.8;
@@ -36025,7 +36036,7 @@ A cup face: more marlin and dorado.`,
       COVER.height = Math.max(COVER.height, h);
     }
     if (!coverImg || coverImg.width !== w || coverImg.height !== h) coverImg = coverG.createImageData(w, h);
-    const img = coverImg, d = img.data;
+    const img2 = coverImg, d = img2.data;
     let any = false;
     for (let i = 0; i < w * h; i++) {
       const t = Math.min(1, Math.max(0, (src[i * 4] / 255 - 0.08) / 0.5)), k = Math.round(t * t * (3 - 2 * t) * 4) / 4;
@@ -36035,7 +36046,7 @@ A cup face: more marlin and dorado.`,
     }
     if (!any) return;
     coverG.clearRect(0, 0, COVER.width, COVER.height);
-    coverG.putImageData(img, 0, 0);
+    coverG.putImageData(img2, 0, 0);
     for (const [f, box2] of near) f.cover = { u: box2.u, v: box2.v, w: box2.u1 - box2.u, h: box2.v1 - box2.v, sx: box2.u - u0, sy: box2.v - v0, c, px, scale, canvas: COVER };
   }
   function coverByWake(g, cam, f) {
@@ -36350,7 +36361,7 @@ A cup face: more marlin and dorado.`,
   // src/render/sea-lure.js
   function artOf2(L2) {
     const k = Math.min(2.2, Math.max(0.25, lengthCm2(L2) / 40));
-    const sized = (img, d, alpha = 1) => ({ img, W: d.W * k, H: d.H * k, NOSE: d.NOSE * k, alpha });
+    const sized = (img2, d, alpha = 1) => ({ img: img2, W: d.W * k, H: d.H * k, NOSE: d.NOSE * k, alpha });
     if (L2.id === LIVE_ID || L2.id === TUBE_USED_ID) return (frame3) => sized(tunaBaitSprite(L2, frame3), TUNA_BAIT, L2.id === LIVE_ID ? 0.92 : 0.8);
     if (L2.id === SARDINE_ID || L2.id === SARDINE_USED_ID) return (frame3) => sized(sardineSprite(L2, frame3), SARDINE, L2.id === SARDINE_ID ? 0.95 : 0.8);
     if (L2.family === "bait") return (frame3) => sized(L2.look?.kind === "strip" ? stripSprite(frame3) : ballyhooSprite(frame3), BALLYHOO);
@@ -36368,16 +36379,16 @@ A cup face: more marlin and dorado.`,
     };
     if (L2.family === "cedarPlug") return (frame3) => sized(plugSprite(L2, frame3), PLUG, 0.85);
     if ((L2.cast?.art === "orca" || L2.id === "tpOrca145") && ORCA_ART) return (frame3, held = false, open5 = 1, roll = 0) => {
-      const img = orcaSprite(roll, L2.look?.tint), k2 = Math.max(16, Math.round((L2.sizeCm ?? 14.5) * 2)) / ORCA_ART.w;
-      return { img, W: img.width * k2, H: img.height * k2, NOSE: 0, alpha: 1 };
+      const img2 = orcaSprite(roll, L2.look?.tint), k2 = Math.max(16, Math.round((L2.sizeCm ?? 14.5) * 2)) / ORCA_ART.w;
+      return { img: img2, W: img2.width * k2, H: img2.height * k2, NOSE: 0, alpha: 1 };
     };
     if ((L2.cast?.art === "popper" || L2.id === "popper150") && POPPER_ART) return (frame3, held = false, open5 = 1, roll = 0) => {
-      const img = artSprite(tinted2(roll ? POPPER_CHUG_ART : POPPER_ART, L2.look?.tint)), k2 = Math.max(16, Math.round((L2.sizeCm ?? 15) * 2)) / POPPER_ART.w;
-      return { img, W: img.width * k2, H: img.height * k2, NOSE: 0, alpha: 1 };
+      const img2 = artSprite(tinted2(roll ? POPPER_CHUG_ART : POPPER_ART, L2.look?.tint)), k2 = Math.max(16, Math.round((L2.sizeCm ?? 15) * 2)) / POPPER_ART.w;
+      return { img: img2, W: img2.width * k2, H: img2.height * k2, NOSE: 0, alpha: 1 };
     };
     if (L2.hard) return (frame3, held = false) => {
-      const img = hardBodySprite(L2, frame3);
-      return { img, W: img.width, H: img.height, NOSE: img.nose?.x ?? 0, alpha: held ? 1 : Math.max(0.6, hardBodyAlpha(L2)) };
+      const img2 = hardBodySprite(L2, frame3);
+      return { img: img2, W: img2.width, H: img2.height, NOSE: img2.nose?.x ?? 0, alpha: held ? 1 : Math.max(0.6, hardBodyAlpha(L2)) };
     };
     return (frame3, held, open5 = 1) => sized(skirtedSprite(L2, frame3, open5), L2.look?.bait ? SKIRTED_BAIT : SKIRTED);
   }
@@ -36473,14 +36484,14 @@ A cup face: more marlin and dorado.`,
     if (cache3.has(key)) return cache3.get(key);
     const look = L2.look ?? {}, a = look.skirt?.[0] ?? "#E8508A", b = look.skirt?.[1] ?? "#F4F7F9";
     const dark = lumOf(a) < 70, T2 = dark ? DAISY_SQUID_ART : SQUID_ART, n = 4, gap = 8, step2 = T2.w + gap;
-    const W7 = n * T2.w + (n - 1) * gap + 4, H10 = T2.h + 10, { c, g, img } = canvasOf(W7, H10), d = img.data, cy = Math.floor(H10 / 2);
+    const W7 = n * T2.w + (n - 1) * gap + 4, H10 = T2.h + 10, { c, g, img: img2 } = canvasOf(W7, H10), d = img2.data, cy = Math.floor(H10 / 2);
     const ph = frame3 / FRAMES * Math.PI * 2;
     for (let k = n - 1; k >= 0; k--) {
       const pal = recolour(T2, k % 2 ? b : a), s = Math.sin(ph - k * 0.9);
       stamp(d, W7, H10, T2, pal, 2 + k * step2, cy - Math.round(T2.mid + 0.5) + bounce(ph, k), curl(ph, k), s < -0.9 ? 0.32 : 0);
     }
     line2(d, W7, 0, W7 - T2.w, cy, LEADER);
-    g.putImageData(img, 0, 0);
+    g.putImageData(img2, 0, 0);
     c.frame = frameOf(c, W7 - 4, 1);
     cache3.set(key, c);
     return c;
@@ -36489,13 +36500,13 @@ A cup face: more marlin and dorado.`,
     const key = `bird:${L2.id}:${frame3}`;
     if (cache3.has(key)) return cache3.get(key);
     const look = L2.look ?? {}, a = look.skirt?.[0] ?? "#2E6FD0", b = look.skirt?.[1] ?? "#F4F7F9", bird = look.bird ?? "#F4F7F9";
-    const T2 = SQUID_ART, step2 = 42, W7 = BIRD_ART.w + 9 + 3 * step2 - (step2 - T2.w) + 4, H10 = BIRD_ART.h + 6, { c, g, img } = canvasOf(W7, H10), d = img.data, cy = Math.floor(H10 / 2);
+    const T2 = SQUID_ART, step2 = 42, W7 = BIRD_ART.w + 9 + 3 * step2 - (step2 - T2.w) + 4, H10 = BIRD_ART.h + 6, { c, g, img: img2 } = canvasOf(W7, H10), d = img2.data, cy = Math.floor(H10 / 2);
     const ph = frame3 / FRAMES * Math.PI * 2;
     for (let k = 2; k >= 0; k--) stamp(d, W7, H10, T2, recolour(T2, k % 2 ? b : a), 2 + 40 + k * step2, cy - Math.round(T2.mid + 0.5) + bounce(ph, k, 1.2), curl(ph, k));
     stamp(d, W7, H10, BIRD_ART, recolour(BIRD_ART, look.head ?? a, bird), 2, cy - Math.round(BIRD_ART.mid + 0.5));
     line2(d, W7, 2 + BIRD_ART.w - 2, W7 - T2.w, cy, LEADER);
     if (frame3 % 4 === 0) for (const sgn of [-1, 1]) for (let q = 0; q < 4; q++) dot2(d, W7, H10, 2 + 20 + q * 2 + q % 2, cy + sgn * (BIRD_ART.h / 2 - 1 - q * 1.5 + q % 2) | 0, q % 2 ? "#DDEBF0" : "#F6FAFB");
-    g.putImageData(img, 0, 0);
+    g.putImageData(img2, 0, 0);
     c.frame = frameOf(c, W7 - 4, 1);
     cache3.set(key, c);
     return c;
@@ -36504,7 +36515,7 @@ A cup face: more marlin and dorado.`,
     const key = `bar:${L2.id}:${frame3}`;
     if (cache3.has(key)) return cache3.get(key);
     const look = L2.look ?? {}, cols = look.skirt?.length ? look.skirt : ["#2E9A3A", "#C8F04A"], rainbow = cols.length > 2, bar = look.bar ?? "#C9CED6";
-    const T2 = SQUID_ART, BIG5 = BAR_BIG_ART, W7 = 124, H10 = 84, { c, g, img } = canvasOf(W7, H10), d = img.data;
+    const T2 = SQUID_ART, BIG5 = BAR_BIG_ART, W7 = 124, H10 = 84, { c, g, img: img2 } = canvasOf(W7, H10), d = img2.data;
     const ph = frame3 / FRAMES * Math.PI * 2, rows = [14, 42, 70], colOf2 = (r, k) => rainbow ? cols[(r + k) % cols.length] : cols[0];
     rows.forEach((y, r) => {
       const xs = r === 1 ? [10, 44] : [10, 38, 66];
@@ -36520,7 +36531,7 @@ A cup face: more marlin and dorado.`,
       dot2(d, W7, H10, 4, y, OUTLINE);
     }
     for (const y of [3, H10 - 4]) for (let x = 1; x <= 4; x++) dot2(d, W7, H10, x, y, OUTLINE);
-    g.putImageData(img, 0, 0);
+    g.putImageData(img2, 0, 0);
     c.frame = frameOf(c, 120, 1);
     cache3.set(key, c);
     return c;
@@ -37030,9 +37041,9 @@ A cup face: more marlin and dorado.`,
       const c = document.createElement("canvas");
       c.width = D2.A.w;
       c.height = D2.A.h;
-      const g = c.getContext("2d"), img = g.createImageData(D2.A.w, D2.A.h);
-      new Uint32Array(img.data.buffer).set(D2.px);
-      g.putImageData(img, 0, 0);
+      const g = c.getContext("2d"), img2 = g.createImageData(D2.A.w, D2.A.h);
+      new Uint32Array(img2.data.buffer).set(D2.px);
+      g.putImageData(img2, 0, 0);
       D2.canvas = c;
     }
     return D2.canvas;
@@ -37043,7 +37054,7 @@ A cup face: more marlin and dorado.`,
     const c = document.createElement("canvas");
     c.width = W7;
     c.height = H10;
-    const g = c.getContext("2d"), img = g.createImageData(W7, H10), buf = new Uint32Array(img.data.buffer);
+    const g = c.getContext("2d"), img2 = g.createImageData(W7, H10), buf = new Uint32Array(img2.data.buffer);
     const disc = (cx, cy, r, col2, only = -1) => {
       const r22 = r * r, y0 = Math.max(0, Math.floor(cy - r)), y1 = Math.min(H10 - 1, Math.ceil(cy + r)), x0 = Math.max(0, Math.floor(cx - r)), x1 = Math.min(W7 - 1, Math.ceil(cx + r));
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
@@ -37080,7 +37091,7 @@ A cup face: more marlin and dorado.`,
       }
     };
     L2 = { W: W7, H: H10, canvas: c, buf, disc, bone, body: body2, clear: () => buf.fill(0), done: () => {
-      g.putImageData(img, 0, 0);
+      g.putImageData(img2, 0, 0);
       return c;
     } };
     LAYERS.set(name, L2);
@@ -37390,17 +37401,17 @@ A cup face: more marlin and dorado.`,
     const hF = handOf(sF, fwdH), hA = handOf(sA, aftH);
     const arms = [[sA, hA], [sF, hF]].map(([sh, hd]) => {
       const d = Math.hypot(hd.x - sh.x, hd.y - sh.y), q = Math.min(1, d / 22), out = Math.sign(sh.x - cx) || 1, md = lerp2(sh, hd, 0.48);
-      const el22 = { x: md.x + out * 3.2 * q, y: md.y + 2.6 * q }, wr = lerp2(el22, hd, 0.72);
-      return { sh, el: el22, wr, hd };
+      const el23 = { x: md.x + out * 3.2 * q, y: md.y + 2.6 * q }, wr = lerp2(el23, hd, 0.72);
+      return { sh, el: el23, wr, hd };
     });
-    for (const { el: el22, wr, hd } of arms) {
-      Ly.bone(el22, wr, M4.R.el, M4.R.wr, D2.fore, D2.line);
+    for (const { el: el23, wr, hd } of arms) {
+      Ly.bone(el23, wr, M4.R.el, M4.R.wr, D2.fore, D2.line);
       Ly.bone(wr, hd, M4.R.hand, M4.R.hand, D2.hand, D2.line);
     }
     Ly.body(D2, M4.MX, M4.MT);
-    for (const { sh, el: el22 } of arms) Ly.bone(sh, el22, M4.R.sh, M4.R.el, D2.sleeve, D2.line);
-    for (const { el: el22, wr, hd } of arms) if (hd.y > M4.MT + 12) {
-      Ly.bone(el22, wr, M4.R.el, M4.R.wr, D2.fore, D2.line);
+    for (const { sh, el: el23 } of arms) Ly.bone(sh, el23, M4.R.sh, M4.R.el, D2.sleeve, D2.line);
+    for (const { el: el23, wr, hd } of arms) if (hd.y > M4.MT + 12) {
+      Ly.bone(el23, wr, M4.R.el, M4.R.wr, D2.fore, D2.line);
       Ly.bone(wr, hd, M4.R.hand, M4.R.hand, D2.hand, D2.line);
     }
     if (A2.head) Ly.body(D2, M4.MX, M4.MT, A2.head);
@@ -41894,19 +41905,19 @@ A cup face: more marlin and dorado.`,
       g.letterSpacing = "0px";
       g.textAlign = "left";
       g.restore();
-      const gr = this.gearRect, locked = this.gearLocked(), low = !locked && bite?.gear === "low";
+      const gr = this.gearRect, locked = this.gearLocked(), low2 = !locked && bite?.gear === "low";
       if (!locked) {
         roundRect(g, gr.x, gr.y, gr.w, gr.h, Math.min(8, gr.h * 0.25));
         g.fillStyle = paperFill(g);
         g.fill();
-        g.strokeStyle = low ? ON_PAPER.hi : ON_PAPER.edge;
+        g.strokeStyle = low2 ? ON_PAPER.hi : ON_PAPER.edge;
         g.lineWidth = 1;
         g.stroke();
         g.textAlign = "center";
         g.letterSpacing = "0px";
-        g.fillStyle = low ? ON_PAPER.hi : ON_PAPER.ink;
+        g.fillStyle = low2 ? ON_PAPER.hi : ON_PAPER.ink;
         g.font = type(Math.round(Math.min(gr.w, gr.h) * 0.52));
-        g.fillText(low ? "L" : "H", gr.x + gr.w / 2, gr.y + gr.h / 2 + Math.min(gr.w, gr.h) * 0.18);
+        g.fillText(low2 ? "L" : "H", gr.x + gr.w / 2, gr.y + gr.h / 2 + Math.min(gr.w, gr.h) * 0.18);
       }
       g.globalAlpha = 1;
       g.letterSpacing = "0px";
@@ -43826,7 +43837,7 @@ A cup face: more marlin and dorado.`,
     const K6 = CHART_RES, IW = gw * K6, IH = gh * K6, c = document.createElement("canvas");
     c.width = IW;
     c.height = IH;
-    const g = c.getContext("2d"), img = g.createImageData(IW, IH), d = img.data, D2 = new Float32Array(IW * IH);
+    const g = c.getContext("2d"), img2 = g.createImageData(IW, IH), d = img2.data, D2 = new Float32Array(IW * IH);
     for (let j = 0; j < IH; j++) for (let i = 0; i < IW; i++) {
       const x = (i + 0.5) * cellM / K6, y = (j + 0.5) * cellM / K6, d2 = depthAt(x, y);
       D2[j * IW + i] = TIER2 === 1 && d2 > 0 ? roughDepth(x, y) : d2;
@@ -43842,7 +43853,7 @@ A cup face: more marlin and dorado.`,
       d[i * 4 + 2] = edge ? 225 : c0[2];
       d[i * 4 + 3] = 255;
     }
-    g.putImageData(img, 0, 0);
+    g.putImageData(img2, 0, 0);
     chartImg = c;
     chartImgTier = TIER2;
     return c;
@@ -43992,7 +44003,7 @@ A cup face: more marlin and dorado.`,
   }, { get: (t, k) => k === Symbol.iterator ? function* () {
   } : k === Symbol.toPrimitive ? () => 0 : MUTE_G, set: () => true, apply: () => MUTE_G });
   function drawFullMap(g, state, W0, H0, pad, opt = {}) {
-    const img = chartImage(), b = state.boat, V = opt.view ?? CHART, INTO = opt.into;
+    const img2 = chartImage(), b = state.boat, V = opt.view ?? CHART, INTO = opt.into;
     LBL = INTO && INTO.w < 200 ? 0.6 : 1;
     const PAPER5 = CFG.world?.plotter === false;
     const I = INTO ? {} : ROOM.inset ?? {}, il = I.l || 0, it = I.t || 0, W7 = W0 + il + (I.r || 0), H10 = H0 + it + (I.b || 0);
@@ -44107,7 +44118,7 @@ A cup face: more marlin and dorado.`,
       q.setTransform(1, 0, 0, 1, 0, 0);
       q.clearRect(0, 0, cw, chh);
       q.setTransform(dpr, 0, 0, dpr, -FX2.x * dpr, -FX2.y * dpr);
-      C7.done = chartStill(q, state, V, FX2, img, at3, lvl, going, show, WPK, PAPER5, wl);
+      C7.done = chartStill(q, state, V, FX2, img2, at3, lvl, going, show, WPK, PAPER5, wl);
       C7.key = key;
       C7.ox = ox;
       C7.oy = oy;
@@ -44415,15 +44426,15 @@ A cup face: more marlin and dorado.`,
     }
     g.restore();
   }
-  function chartStill(g, state, V, F2, img, at3, lvl, going, show, WPK, PAPER5, wl) {
+  function chartStill(g, state, V, F2, img2, at3, lvl, going, show, WPK, PAPER5, wl) {
     const { x, y, w, h, s, ox, oy } = F2;
     g.save();
     g.beginPath();
     g.rect(x, y, w, h);
     g.clip();
-    const IK = img.width / gw, cs = cellM * s / IK, c0 = Math.max(0, Math.floor((x - ox) / cs)), c1 = Math.min(img.width, Math.ceil((x + w - ox) / cs)), r0 = Math.max(0, Math.floor((y - oy) / cs)), r12 = Math.min(img.height, Math.ceil((y + h - oy) / cs));
+    const IK = img2.width / gw, cs = cellM * s / IK, c0 = Math.max(0, Math.floor((x - ox) / cs)), c1 = Math.min(img2.width, Math.ceil((x + w - ox) / cs)), r0 = Math.max(0, Math.floor((y - oy) / cs)), r12 = Math.min(img2.height, Math.ceil((y + h - oy) / cs));
     g.imageSmoothingEnabled = false;
-    if (c1 > c0 && r12 > r0) g.drawImage(img, c0, r0, c1 - c0, r12 - r0, ox + c0 * cs, oy + r0 * cs, (c1 - c0) * cs, (r12 - r0) * cs);
+    if (c1 > c0 && r12 > r0) g.drawImage(img2, c0, r0, c1 - c0, r12 - r0, ox + c0 * cs, oy + r0 * cs, (c1 - c0) * cs, (r12 - r0) * cs);
     g.imageSmoothingEnabled = true;
     const done = drawFineChart(g, F2, type(8 * LBL));
     drawRivers(g, at3, s, s > 0.12, lvl < FINE.FINE_L);
@@ -44530,7 +44541,7 @@ A cup face: more marlin and dorado.`,
   } };
   function drawChart(g, state, x, y, w) {
     const h = Math.round(w * gh / gw), b = state.boat;
-    const img = chartImage();
+    const img2 = chartImage();
     g.save();
     const rkey = !!b.radar && !ROOM.corners;
     bezel(g, x, y, w, h, rkey ? 16 : 0);
@@ -44566,14 +44577,14 @@ A cup face: more marlin and dorado.`,
     const sx = w / CHART_W, sy = h / CHART_H;
     {
       const T2 = g.getTransform(), dpr = Math.hypot(T2.a, T2.b) || 1, key = `${w}x${h}@${dpr.toFixed(3)}`;
-      if (PANEL.key !== key || PANEL.img !== img) {
+      if (PANEL.key !== key || PANEL.img !== img2) {
         const c = PANEL.c ?? (PANEL.c = document.createElement("canvas"));
         c.width = Math.ceil(w * dpr);
         c.height = Math.ceil(h * dpr);
         const q = c.getContext("2d");
         q.setTransform(dpr, 0, 0, dpr, -x * dpr, -y * dpr);
         q.imageSmoothingEnabled = false;
-        q.drawImage(img, x, y, w, h);
+        q.drawImage(img2, x, y, w, h);
         q.imageSmoothingEnabled = true;
         q.save();
         q.beginPath();
@@ -44592,7 +44603,7 @@ A cup face: more marlin and dorado.`,
           q.fillText(t.name, px + 3, py + 3);
         }
         PANEL.key = key;
-        PANEL.img = img;
+        PANEL.img = img2;
       }
       g.drawImage(PANEL.c, x, y, w, h);
     }
@@ -44761,7 +44772,7 @@ A cup face: more marlin and dorado.`,
       const c = document.createElement("canvas");
       c.width = A2.w;
       c.height = A2.h;
-      const q = c.getContext("2d"), img = q.createImageData(A2.w, A2.h);
+      const q = c.getContext("2d"), img2 = q.createImageData(A2.w, A2.h);
       const spans2 = [];
       if (!vertical) for (let j = 0; j < A2.h; j++) {
         let l = -1, r = -1;
@@ -44779,7 +44790,7 @@ A cup face: more marlin and dorado.`,
         }
         spans2.push([t, b]);
       }
-      D2 = { src: src2, c, q, img, out: new Uint32Array(img.data.buffer), spans: spans2 };
+      D2 = { src: src2, c, q, img: img2, out: new Uint32Array(img2.data.buffer), spans: spans2 };
       SPIN.set(A2, D2);
     }
     const { src, out, spans } = D2, W7 = A2.w, wrap4 = (a) => ((a + Math.PI / 2) % Math.PI + Math.PI) % Math.PI - Math.PI / 2;
@@ -45085,9 +45096,9 @@ A cup face: more marlin and dorado.`,
   }
   var rel = (r, o) => r ? { x: r.x + o.x, y: r.y + o.y, w: r.w, h: r.h } : null;
   var kIn = (stage2, b = stage2.getBoundingClientRect()) => stage2.offsetWidth ? b.width / stage2.offsetWidth : 1;
-  var offsetOf = (el22, stage2) => {
-    if (!el22) return { x: 0, y: 0 };
-    const a = el22.getBoundingClientRect(), b = stage2.getBoundingClientRect(), k = kIn(stage2, b);
+  var offsetOf = (el23, stage2) => {
+    if (!el23) return { x: 0, y: 0 };
+    const a = el23.getBoundingClientRect(), b = stage2.getBoundingClientRect(), k = kIn(stage2, b);
     return { x: (a.left - b.left) / k, y: (a.top - b.top) / k };
   };
   var ok = (r) => r && r.w > 0 && r.h > 0 && Number.isFinite(r.x) && Number.isFinite(r.y) ? r : null;
@@ -45106,15 +45117,15 @@ A cup face: more marlin and dorado.`,
     }
     if (kind === "opt") {
       const want = arg.toLowerCase(), all = [...stage2.querySelectorAll(".wr-opt, button")].filter((b2) => b2.offsetParent && (b2.textContent ?? "").trim().toLowerCase().startsWith(want));
-      const el22 = all.find((b2) => b2.classList.contains("wr-opt")) ?? all[0];
-      if (!el22) return null;
-      const a = el22.getBoundingClientRect(), b = stage2.getBoundingClientRect(), k = kIn(stage2, b);
+      const el23 = all.find((b2) => b2.classList.contains("wr-opt")) ?? all[0];
+      if (!el23) return null;
+      const a = el23.getBoundingClientRect(), b = stage2.getBoundingClientRect(), k = kIn(stage2, b);
       return ok({ x: (a.left - b.left) / k, y: (a.top - b.top) / k, w: a.width / k, h: a.height / k });
     }
     if (kind === "dom") {
-      const el22 = stage2.querySelector(arg);
-      if (!el22) return null;
-      const a = el22.getBoundingClientRect(), b = stage2.getBoundingClientRect(), k = kIn(stage2, b);
+      const el23 = stage2.querySelector(arg);
+      if (!el23) return null;
+      const a = el23.getBoundingClientRect(), b = stage2.getBoundingClientRect(), k = kIn(stage2, b);
       return ok({ x: (a.left - b.left) / k, y: (a.top - b.top) / k, w: a.width / k, h: a.height / k });
     }
     if (kind === "box") {
@@ -46438,15 +46449,15 @@ A cup face: more marlin and dorado.`,
   };
   var grow = (r, g) => ({ x: r.x - g, y: r.y - g, w: r.w + 2 * g, h: r.h + 2 * g });
   var rel2 = (r, o) => r && r.w > 0 && r.h > 0 ? { x: r.x + o.x, y: r.y + o.y, w: r.w, h: r.h } : null;
-  var offsetOf2 = (el22, stage2) => {
-    const a = el22.getBoundingClientRect(), b = stage2.getBoundingClientRect(), k = kIn2(stage2, b);
+  var offsetOf2 = (el23, stage2) => {
+    const a = el23.getBoundingClientRect(), b = stage2.getBoundingClientRect(), k = kIn2(stage2, b);
     return { x: (a.left - b.left) / k, y: (a.top - b.top) / k };
   };
   var kIn2 = (stage2, b = stage2.getBoundingClientRect()) => stage2.offsetWidth ? b.width / stage2.offsetWidth : 1;
   var domRect = (stage2, sel) => {
     const out = [];
-    for (const el22 of stage2.querySelectorAll(sel)) {
-      const a = el22.getBoundingClientRect(), b = stage2.getBoundingClientRect(), k = kIn2(stage2, b);
+    for (const el23 of stage2.querySelectorAll(sel)) {
+      const a = el23.getBoundingClientRect(), b = stage2.getBoundingClientRect(), k = kIn2(stage2, b);
       if (a.width > 0 && a.height > 0) out.push({ x: (a.left - b.left) / k, y: (a.top - b.top) / k, w: a.width / k, h: a.height / k });
     }
     return out;
@@ -46491,7 +46502,7 @@ A cup face: more marlin and dorado.`,
           const sb = rel2(R4.shopblock, o);
           if (sb) hard.push(sb);
         }
-        const at3 = (P6, low) => ({ x: P6.x + (P6.w - w) / 2, y: low ? P6.y + P6.h - h - 6 : P6.y + 6 });
+        const at3 = (P6, low2) => ({ x: P6.x + (P6.w - w) / 2, y: low2 ? P6.y + P6.h - h - 6 : P6.y + 6 });
         return { spots: [at3(A2, false), at3(A2, true), at3(B2, true), at3(B2, false)], hard, soft, maxH: A2.h - 12, maxH2: A2.y + A2.h - 6 - (o.y + 4) };
       }
       const t02 = targets2[0], up2 = t02 ? centre(t02).y < o.y + ch / 2 : false, topY = (head ? head.y + head.h : o.y) + 4;
@@ -46986,11 +46997,11 @@ ${POINT_CSS}`;
       }
       if (spec.must) tail.append(Object.assign(document.createElement("span"), { className: "ls-must", textContent: spec.must }));
       box2.append(note);
-      let pic = null;
+      let pic2 = null;
       if (!innerHeight || innerHeight > 520) {
         if (!who.home.test(place)) {
-          pic = Object.assign(document.createElement("img"), { className: "ls-pic talk" + (who.head ? " head" : ""), src: who.src, alt: "", draggable: false });
-          box2.append(pic);
+          pic2 = Object.assign(document.createElement("img"), { className: "ls-pic talk" + (who.head ? " head" : ""), src: who.src, alt: "", draggable: false });
+          box2.append(pic2);
         }
       }
       stage2.append(box2);
@@ -47007,21 +47018,21 @@ ${POINT_CSS}`;
       };
       setWords(spec.words, 0);
       setQuip(quip);
-      up2 = { L: L2, spec, kind, el: box2, note, sayEl, caret, pic, words: spec.words, t0: performance.now(), lastPlace: 0, names: [], fresh: true, setWords, quips, setQuip, refreshT: 0 };
+      up2 = { L: L2, spec, kind, el: box2, note, sayEl, caret, pic: pic2, words: spec.words, t0: performance.now(), lastPlace: 0, names: [], fresh: true, setWords, quips, setQuip, refreshT: 0 };
       let flick = 0;
       typing = { k: 0, timer: 0, finish: () => {
         setWords(up2?.words ?? spec.words, (up2?.words ?? spec.words).length);
         for (const b of tail.querySelectorAll(".ls-btn")) b.classList.remove("hold");
-        if (pic) {
-          pic.classList.remove("talk");
-          pic.src = who.src;
+        if (pic2) {
+          pic2.classList.remove("talk");
+          pic2.src = who.src;
         }
       } };
       typing.timer = setInterval(() => {
         if (!typing) return;
         typing.k += Math.max(1, Math.round(CPS / 25));
         setWords(up2?.words ?? spec.words, typing.k);
-        if (pic && who.talk && ++flick % 3 === 0) pic.src = pic.src === who.src ? who.talk : who.src;
+        if (pic2 && who.talk && ++flick % 3 === 0) pic2.src = pic2.src === who.src ? who.talk : who.src;
         if (typing.k >= (up2?.words ?? spec.words).length) stopTyping();
       }, 40);
       stopTyping();
@@ -47255,31 +47266,31 @@ ${POINT_CSS}`;
       hideNote();
     }
     function startShout(text3, L2, phase, c, chip4 = false) {
-      const el22 = document.createElement("div");
-      el22.className = "ls-shout" + (chip4 ? " chip" : "");
-      el22.textContent = text3;
+      const el23 = document.createElement("div");
+      el23.className = "ls-shout" + (chip4 ? " chip" : "");
+      el23.textContent = text3;
       const caret = document.createElement("i");
       caret.className = "ls-caret";
       caret.style.display = "none";
-      el22.append(caret);
-      stage2.append(el22);
-      shout = { el: el22, caret, L: L2, phase, t0: performance.now(), chip: chip4, names: L2 && !chip4 ? pointNames(L2, ctxFor(L2, c)) : [], fresh: true };
+      el23.append(caret);
+      stage2.append(el23);
+      shout = { el: el23, caret, L: L2, phase, t0: performance.now(), chip: chip4, names: L2 && !chip4 ? pointNames(L2, ctxFor(L2, c)) : [], fresh: true };
       placeShout();
-      requestAnimationFrame(() => el22.classList.add("on"));
+      requestAnimationFrame(() => el23.classList.add("on"));
     }
     function placeShout() {
       if (!shout || !game) return;
-      const env = { stage: stage2, game, menu: null }, rects = resolveAll(shout.names, env), el22 = shout.el;
-      const measure = () => ({ w: el22.offsetWidth, h: el22.offsetHeight });
+      const env = { stage: stage2, game, menu: null }, rects = resolveAll(shout.names, env), el23 = shout.el;
+      const measure = () => ({ w: el23.offsetWidth, h: el23.offsetHeight });
       let size = measure(), at3 = shoutSpot(env, size, rects, shout.phase);
       if (size.w > at3.maxW + 0.5) {
-        el22.style.whiteSpace = "normal";
-        el22.style.width = `${Math.floor(at3.maxW)}px`;
+        el23.style.whiteSpace = "normal";
+        el23.style.width = `${Math.floor(at3.maxW)}px`;
         size = measure();
         at3 = shoutSpot(env, size, rects, shout.phase);
       }
       if (size.h > 64) {
-        el22.style.fontSize = "12px";
+        el23.style.fontSize = "12px";
         size = measure();
         at3 = shoutSpot(env, size, rects, shout.phase);
       }
@@ -48133,9 +48144,9 @@ ${POINT_CSS}`;
       /** For drives: what the note or the shout points at now, and where the note and the shout are (stage px). */
       get pointing() {
         const pn = placeNowCache ?? { screen: "town" }, names = shout && !shout.chip ? shout.names : up2?.names ?? [];
-        const box2 = (el22) => {
-          if (!el22) return null;
-          const a = el22.getBoundingClientRect(), b = stage2.getBoundingClientRect(), k = stage2.offsetWidth ? b.width / stage2.offsetWidth : 1;
+        const box2 = (el23) => {
+          if (!el23) return null;
+          const a = el23.getBoundingClientRect(), b = stage2.getBoundingClientRect(), k = stage2.offsetWidth ? b.width / stage2.offsetWidth : 1;
           return { x: (a.left - b.left) / k, y: (a.top - b.top) / k, w: a.width / k, h: a.height / k };
         };
         return { names, rects: resolveAll(names, { stage: stage2, game, menu: pn.menu ?? boxMenu() }), note: box2(up2?.note), shout: box2(shout?.el) };
@@ -51122,12 +51133,7 @@ ${POINT_CSS}`;
   }
   function sodaBoard(day, rand = () => 0) {
     const o = oceanOf(day), out = [];
-    for (const id of ["yellowfin", "mahi", "wahoo", "skipjack", "bonito", "bigeye"]) {
-      const rel3 = presence(o)[id]?.rel ?? 0, rare = RARE2.has(id);
-      const off3 = rare ? 0 : rel3 > 0.85 ? 40 : rel3 > 0.75 ? 30 : rel3 > 0.6 ? 20 : rel3 > 0.45 ? 10 : 0, none = rel3 < (rare ? 0.5 : 0.2);
-      out.push({ id, name: fishName(id), off: off3, none });
-    }
-    for (const id of ["snook", "cubera", "jack", "amberjack", "sierra", "broomtail", "silk", "cabrilla", "almaco", "seriola", "antenita", "mangrove", "corvina", "cabrillaRoja"]) {
+    for (const id of ["cubera", "jack", "amberjack", "broomtail", "silk", "cabrilla", "almaco", "seriola", "antenita", "mangrove", "corvina", "cabrillaRoja"]) {
       const run = o.runs?.runs?.[id] ?? 0, rare = id === "broomtail" || id === "cabrilla" || id === "cabrillaRoja";
       const off3 = rare ? 0 : run > 0.85 ? 40 : run > 0.75 ? 30 : run > 0.62 ? 20 : run > 0.5 ? 10 : 0, none = run < (rare ? 0.45 : 0.25);
       out.push({ id, name: fishName(id), off: off3, none });
@@ -51992,23 +51998,23 @@ ${POINT_CSS}`;
     };
     function start(i = pick3()) {
       if (stopped) return;
-      const el22 = new Audio();
-      el22.preload = "auto";
-      const T2 = { el: el22, i, gain: null, t0: null, made: performance.now() / 1e3, out: null, next: false };
-      el22.volume = 0;
+      const el23 = new Audio();
+      el23.preload = "auto";
+      const T2 = { el: el23, i, gain: null, t0: null, made: performance.now() / 1e3, out: null, next: false };
+      el23.volume = 0;
       if (graph) {
         try {
-          el22.crossOrigin = "anonymous";
+          el23.crossOrigin = "anonymous";
           T2.gain = S5.ctx.createGain();
           T2.gain.gain.value = 0;
-          S5.ctx.createMediaElementSource(el22).connect(T2.gain);
+          S5.ctx.createMediaElementSource(el23).connect(T2.gain);
           T2.gain.connect(S5.musicBus());
         } catch (e) {
           T2.gain = null;
           console.warn("music:", e?.message ?? e);
         }
       }
-      el22.addEventListener("error", () => {
+      el23.addEventListener("error", () => {
         drop2(T2);
         if (!found && base2 < BASES.length - 1) {
           base2++;
@@ -52021,16 +52027,16 @@ ${POINT_CSS}`;
         }
         start();
       });
-      el22.addEventListener("playing", () => {
+      el23.addEventListener("playing", () => {
         found = true;
         misses = 0;
         if (T2.t0 == null) T2.t0 = performance.now() / 1e3;
       });
-      el22.addEventListener("ended", () => {
+      el23.addEventListener("ended", () => {
         drop2(T2);
         if (!playing.some((p) => !p.out)) start();
       });
-      el22.src = BASES[base2] + MUSIC[i].file;
+      el23.src = BASES[base2] + MUSIC[i].file;
       playing.push(T2);
       play(T2);
     }
@@ -52085,8 +52091,8 @@ ${POINT_CSS}`;
         return;
       }
       for (const T2 of live2) {
-        const el22 = T2.el;
-        if (el22.paused && !el22.ended) {
+        const el23 = T2.el;
+        if (el23.paused && !el23.ended) {
           if (now3 - (T2.kick ?? T2.made) > 3) {
             T2.kick = now3;
             T2.kicks = (T2.kicks ?? 0) + 1;
@@ -52097,9 +52103,9 @@ ${POINT_CSS}`;
             }
             play(T2);
           }
-        } else if (!el22.paused && !T2.next) {
-          if (el22.currentTime !== T2.lastAt) {
-            T2.lastAt = el22.currentTime;
+        } else if (!el23.paused && !T2.next) {
+          if (el23.currentTime !== T2.lastAt) {
+            T2.lastAt = el23.currentTime;
             T2.stuckT = now3;
             T2.kicks = 0;
           } else if (now3 - (T2.stuckT ?? now3) > 10) {
@@ -52110,7 +52116,7 @@ ${POINT_CSS}`;
         }
       }
       for (const T2 of [...playing]) {
-        const el22 = T2.el, dur = Number.isFinite(el22.duration) ? el22.duration : MUSIC[T2.i].sec, at3 = el22.currentTime || 0;
+        const el23 = T2.el, dur = Number.isFinite(el23.duration) ? el23.duration : MUSIC[T2.i].sec, at3 = el23.currentTime || 0;
         if (!T2.out && !T2.next && dur > 2 * FADE_S && at3 > dur - FADE_S) {
           T2.next = true;
           T2.out = now3;
@@ -52124,7 +52130,7 @@ ${POINT_CSS}`;
           continue;
         }
         if (T2.gain) T2.gain.gain.setTargetAtTime(f * TRIM, S5.ctx.currentTime, 0.05);
-        else el22.volume = Math.max(0, Math.min(1, f * TRIM * L2));
+        else el23.volume = Math.max(0, Math.min(1, f * TRIM * L2));
       }
     }, 120);
     const onVis = () => {
@@ -52925,10 +52931,10 @@ ${POINT_CSS}`;
     pageTown = town;
     pageSave = save2;
     const root = el4("div", "wr"), bg = el4("img", "wr-bg"), main = el4("div", "wr-main"), side2 = el4("div", "wr-side");
-    const guy = el4("div", "wr-guy"), img = el4("img"), arcs = el4("canvas", "wr-arcs"), bubble = el4("div", "wr-bubble");
-    img.src = chispa_default;
-    img.alt = "Chispa";
-    guy.append(img, arcs);
+    const guy = el4("div", "wr-guy"), img2 = el4("img"), arcs = el4("canvas", "wr-arcs"), bubble = el4("div", "wr-bubble");
+    img2.src = chispa_default;
+    img2.alt = "Chispa";
+    guy.append(img2, arcs);
     side2.append(guy);
     root.append(bg, main, side2);
     bg.src = weather_room_default;
@@ -53295,7 +53301,7 @@ ${POINT_CSS}`;
       const zap = T2 < zapUntil;
       guy.style.transform = zap ? `translate(${Math.round((rand() - 0.5) * 6)}px,${Math.round((rand() - 0.5) * 4)}px)` : "";
       if (zap !== wasZap) {
-        img.src = zap ? chispa_zap_default : chispa_default;
+        img2.src = zap ? chispa_zap_default : chispa_default;
         wasZap = zap;
       }
       if (T2 > nextArc) {
@@ -53333,8 +53339,8 @@ ${POINT_CSS}`;
   var art3 = /* @__PURE__ */ new Map();
   function lurePortrait(L2, f = 0) {
     if (L2.art) {
-      const img = loadArt(L2.art);
-      if (img.complete && img.naturalWidth) return img;
+      const img2 = loadArt(L2.art);
+      if (img2.complete && img2.naturalWidth) return img2;
     }
     const key = `${L2.id}:${f}`;
     if (cache4.has(key)) return cache4.get(key);
@@ -55938,13 +55944,13 @@ ${POINT_CSS}`;
   var money = (n) => "$" + n.toLocaleString("en-US");
   var PLATE_CM = 46;
   var extents = /* @__PURE__ */ new Map();
-  function extentOf(L2, img) {
-    if (extents.has(L2.id) && img.width === PORTRAIT.W) return extents.get(L2.id);
+  function extentOf(L2, img2) {
+    if (extents.has(L2.id) && img2.width === PORTRAIT.W) return extents.get(L2.id);
     const c = document.createElement("canvas");
-    c.width = img.width;
-    c.height = img.height;
+    c.width = img2.width;
+    c.height = img2.height;
     const g = c.getContext("2d");
-    g.drawImage(img, 0, 0);
+    g.drawImage(img2, 0, 0);
     const d = g.getImageData(0, 0, c.width, c.height).data;
     let x0 = -1, x1 = 0, y0 = c.height, y1 = 0;
     for (let x = 0; x < c.width; x++) {
@@ -55958,7 +55964,7 @@ ${POINT_CSS}`;
       if (n) x1 = x;
     }
     const e = { x0: Math.max(0, x0), x1, y0, y1 };
-    if (img.width === PORTRAIT.W) extents.set(L2.id, e);
+    if (img2.width === PORTRAIT.W) extents.set(L2.id, e);
     return e;
   }
   var band2 = (v, cuts, words) => {
@@ -56372,18 +56378,18 @@ ${POINT_CSS}`;
       o._size = min;
       return o;
     }
-    function sprite2(img, x, y, s) {
+    function sprite2(img2, x, y, s) {
       g.imageSmoothingEnabled = s < 1;
-      g.drawImage(img, Math.round(x), Math.round(y), Math.round(img.width * s), Math.round(img.height * s));
+      g.drawImage(img2, Math.round(x), Math.round(y), Math.round(img2.width * s), Math.round(img2.height * s));
       g.imageSmoothingEnabled = false;
     }
-    function toScale(L2, img, bx, by, bw, bh, noseX = null) {
+    function toScale(L2, img2, bx, by, bw, bh, noseX = null) {
       const e = extentOf(L2, lurePortrait(L2, 0)), span = e.x1 - e.x0 + 1, mid = (e.y0 + e.y1 + 1) / 2;
       let k = lengthCm(L2) * bw / PLATE_CM / span;
-      k = Math.min(k, bw / (img.width - e.x0), bh / (e.y1 - e.y0 + 1));
+      k = Math.min(k, bw / (img2.width - e.x0), bh / (e.y1 - e.y0 + 1));
       const nx = noseX ?? bx + (bw - span * k) / 2;
       g.imageSmoothingEnabled = false;
-      g.drawImage(img, Math.round(nx - e.x0 * k), Math.round(by + bh / 2 - mid * k), Math.round(img.width * k), Math.round(img.height * k));
+      g.drawImage(img2, Math.round(nx - e.x0 * k), Math.round(by + bh / 2 - mid * k), Math.round(img2.width * k), Math.round(img2.height * k));
       return nx;
     }
     function draw() {
@@ -56607,8 +56613,8 @@ ${POINT_CSS}`;
         const on2 = L2.id === st.sel;
         panel(cx, cy, cw, ch, on2 ? C5.cardHi : C5.card, on2 ? C5.amber : C5.edge, 3);
         if (L2.gear) {
-          const img = gearPortrait(L2), k = Math.min(Math.max(1, Math.floor((cw - 16) / PORTRAIT.W)), (cw - 16) / PORTRAIT.W);
-          sprite2(img, cx + (cw - PORTRAIT.W * k) / 2, cy + 6, k * PORTRAIT.W / img.width);
+          const img2 = gearPortrait(L2), k = Math.min(Math.max(1, Math.floor((cw - 16) / PORTRAIT.W)), (cw - 16) / PORTRAIT.W);
+          sprite2(img2, cx + (cw - PORTRAIT.W * k) / 2, cy + 6, k * PORTRAIT.W / img2.width);
         } else {
           g.save();
           g.beginPath();
@@ -56831,8 +56837,8 @@ ${POINT_CSS}`;
         panel(sx, ty, sw, th, on2 ? C5.cardHi : it ? C5.card : C5.board, on2 ? C5.amber : it ? C5.edgeHi : C5.edge, 3);
         text3(fit2(label, sw - 20, 10, 800), sx + sw / 2, ty + 5, 10, on2 ? C5.amber : C5.faint, 800, "center");
         if (it) {
-          const img = it.gear ? gearPortrait(it) : lurePortrait(it, 0), bh = th - 40, k2 = Math.min((sw - 14) / img.width, bh / img.height);
-          sprite2(img, sx + (sw - img.width * k2) / 2, ty + 18 + (bh - img.height * k2) / 2, k2);
+          const img2 = it.gear ? gearPortrait(it) : lurePortrait(it, 0), bh = th - 40, k2 = Math.min((sw - 14) / img2.width, bh / img2.height);
+          sprite2(img2, sx + (sw - img2.width * k2) / 2, ty + 18 + (bh - img2.height * k2) / 2, k2);
           text3(fit2(it.name, sw - 16, 10, 700), sx + sw / 2, ty + th - 16, 10, on2 ? C5.ink : C5.note, 700, "center");
         } else text3("+", sx + sw / 2, ty + th / 2 - 12, 22, on2 ? C5.amber : C5.faint, 800, "center");
         hit({ x: sx, y: ty, w: sw, h: th, act: () => {
@@ -56945,8 +56951,8 @@ ${POINT_CSS}`;
         if (qx > x + pw || qx + cardW < x) return;
         const isOn = n2 === 1 ? r[p] === q.id : groups.get(gk)?.some((v) => v.id === r[p]), bad = !goes(q);
         panel(qx, rowY, cardW, cardH, isOn ? C5.cardHi : C5.card, isOn ? C5.amber : bad ? "#8A4A2A" : C5.edge, 3);
-        const img = q.gear ? gearPortrait(q) : lurePortrait(q, isOn ? st.frame % PFRAMES : 0), bh = cardH - 42, k2 = Math.min((cardW - 14) / img.width, bh / img.height);
-        sprite2(img, qx + (cardW - img.width * k2) / 2, rowY + 8 + (bh - img.height * k2) / 2, k2);
+        const img2 = q.gear ? gearPortrait(q) : lurePortrait(q, isOn ? st.frame % PFRAMES : 0), bh = cardH - 42, k2 = Math.min((cardW - 14) / img2.width, bh / img2.height);
+        sprite2(img2, qx + (cardW - img2.width * k2) / 2, rowY + 8 + (bh - img2.height * k2) / 2, k2);
         const mk = modelKey(q), sk = sizeKey2(q), label = st.pmodel && sk && q.name.startsWith(sk) ? q.name.slice(sk.length).replace(/^[\s,]+/, "") || q.name : n2 > 1 ? mk ?? q.name : q.name;
         text3(fit2(label, cardW - 14, 10, 700), qx + cardW / 2, rowY + cardH - 30, 10, isOn ? C5.ink : C5.note, 700, "center");
         text3(fit2(n2 > 1 ? `${n2} colours and sizes` : isOn ? "on this rod" : bad ? "won't go with the rest" : `\xD7${wallet.count(q.id)} in the box`, cardW - 14, 9, 700), qx + cardW / 2, rowY + cardH - 16, 9, n2 > 1 ? C5.amber : isOn ? C5.amber : bad ? "#B0603A" : C5.faint, 700, "center");
@@ -57041,8 +57047,8 @@ ${POINT_CSS}`;
           }
           if (it && !wet(i)) hit({ x: sx, y: sy, w: sw2, h: sh, act: () => startPick(i, p), label: `${placeName(i)} ${p}` });
           if (it) {
-            const img = it.gear ? gearPortrait(it) : lurePortrait(it, 0), two = sh >= 70 && !it.gear, boxH = Math.max(10, sh - (two ? 48 : 36)), k2 = Math.min((sw2 - 12) / img.width, boxH / img.height);
-            sprite2(img, sx + (sw2 - img.width * k2) / 2, sy + 18 + (boxH - img.height * k2) / 2, k2);
+            const img2 = it.gear ? gearPortrait(it) : lurePortrait(it, 0), two = sh >= 70 && !it.gear, boxH = Math.max(10, sh - (two ? 48 : 36)), k2 = Math.min((sw2 - 12) / img2.width, boxH / img2.height);
+            sprite2(img2, sx + (sw2 - img2.width * k2) / 2, sy + 18 + (boxH - img2.height * k2) / 2, k2);
             const nm = shortName(it);
             g.font = font(11, 700);
             if (sh >= 70 && measure(nm).width > sw2 - 10) {
@@ -57137,10 +57143,10 @@ ${POINT_CSS}`;
         panel(inX, yy, inW, rowH, it ? C5.card : C5.board, it ? C5.edgeHi : C5.edge, 3);
         text3(label, inX + 14, yy + 10, 10, C5.amber, 800);
         if (it) {
-          const img = it.gear ? gearPortrait(it) : lurePortrait(it, st.frame % PFRAMES), k = Math.min(1.2, 46 / img.height, inW * 0.3 / img.width);
-          sprite2(img, inX + 12, yy + 24, k);
+          const img2 = it.gear ? gearPortrait(it) : lurePortrait(it, st.frame % PFRAMES), k = Math.min(1.2, 46 / img2.height, inW * 0.3 / img2.width);
+          sprite2(img2, inX + 12, yy + 24, k);
           const others = owned((L2) => partFor(i, L2) === p);
-          const bW = locked2 ? 0 : others ? 132 : 64, tx = inX + 24 + img.width * k, nameW = inX + inW - bW - 12 - tx;
+          const bW = locked2 ? 0 : others ? 132 : 64, tx = inX + 24 + img2.width * k, nameW = inX + inW - bW - 12 - tx;
           text3(fit2(it.name, nameW, 13, 800), tx, yy + 24, 13, C5.ink, 800);
           text3(fit2([it.maker, it.familyLabel].filter(Boolean).join("  \xB7  "), nameW, 10, 600), tx, yy + 44, 10, C5.dim, 600);
           if (!locked2) buttons2([
@@ -57208,9 +57214,9 @@ ${POINT_CSS}`;
       panel(inX, yy, inW, plateH, paper(), C5.sandDk, 3);
       reg("plate", { x: inX, y: yy, w: inW, h: plateH });
       {
-        const img = gearPortrait(L2);
-        g.imageSmoothingEnabled = img.width > PORTRAIT.W * s;
-        g.drawImage(img, Math.round(inX + (inW - PORTRAIT.W * s) / 2), Math.round(yy + 12), Math.round(PORTRAIT.W * s), Math.round(PORTRAIT.H * s));
+        const img2 = gearPortrait(L2);
+        g.imageSmoothingEnabled = img2.width > PORTRAIT.W * s;
+        g.drawImage(img2, Math.round(inX + (inW - PORTRAIT.W * s) / 2), Math.round(yy + 12), Math.round(PORTRAIT.W * s), Math.round(PORTRAIT.H * s));
         g.imageSmoothingEnabled = false;
         if (!isHiGear(L2)) text3("stand-in until the drawing", inX + inW - 10, yy + plateH - 16, 9, "#5A4A36", 600, "right");
       }
@@ -57778,10 +57784,10 @@ ${POINT_CSS}`;
     }, { live: liveFor(town), well: wellFor(town), day: () => town.dayNo });
     town.purse = wallet.cash;
     save2();
-    const root = el5("div", "wr"), bg = el5("img", "wr-bg"), main = el5("div", "wr-main"), side2 = el5("div", "wr-side"), guy = el5("div", "wr-guy"), img = el5("img"), bubble = el5("div", "wr-bubble");
-    img.src = gordo_default;
-    img.alt = "Gordo";
-    guy.append(img);
+    const root = el5("div", "wr"), bg = el5("img", "wr-bg"), main = el5("div", "wr-main"), side2 = el5("div", "wr-side"), guy = el5("div", "wr-guy"), img2 = el5("img"), bubble = el5("div", "wr-bubble");
+    img2.src = gordo_default;
+    img2.alt = "Gordo";
+    guy.append(img2);
     side2.append(guy);
     root.append(bg, main, side2);
     bg.src = tackle_room_default;
@@ -58008,13 +58014,13 @@ ${POINT_CSS}`;
     return boardArt = c;
   }
   function newFish(rand) {
-    const sp = KINDS4[Math.floor(rand() * KINDS4.length)], pic = renderSide({ species: sp, pxPerL: 236, lit: 0.1 });
-    const k = Math.min(W3 * 0.78 / pic.width, H6 * 0.72 / pic.height), fw = pic.width * k, fh = pic.height * k, ox = (W3 - fw) / 2, oy = (H6 - fh) / 2;
-    const g = pic.getContext("2d"), d = g.getImageData(0, 0, pic.width, pic.height).data, tops = [], bots = [];
-    let x0 = pic.width, x1 = 0;
-    for (let x = 0; x < pic.width; x++) {
+    const sp = KINDS4[Math.floor(rand() * KINDS4.length)], pic2 = renderSide({ species: sp, pxPerL: 236, lit: 0.1 });
+    const k = Math.min(W3 * 0.78 / pic2.width, H6 * 0.72 / pic2.height), fw = pic2.width * k, fh = pic2.height * k, ox = (W3 - fw) / 2, oy = (H6 - fh) / 2;
+    const g = pic2.getContext("2d"), d = g.getImageData(0, 0, pic2.width, pic2.height).data, tops = [], bots = [];
+    let x0 = pic2.width, x1 = 0;
+    for (let x = 0; x < pic2.width; x++) {
       let t = -1, b = -1;
-      for (let y = 0; y < pic.height; y++) if (d[(y * pic.width + x) * 4 + 3] > 40) {
+      for (let y = 0; y < pic2.height; y++) if (d[(y * pic2.width + x) * 4 + 3] > 40) {
         if (t < 0) t = y;
         b = y;
       }
@@ -58033,7 +58039,7 @@ ${POINT_CSS}`;
       }
       T2.sort((p, q) => p - q);
       B2.sort((p, q) => p - q);
-      return [T2[T2.length >> 1] ?? 0, B2[B2.length >> 1] ?? pic.height];
+      return [T2[T2.length >> 1] ?? 0, B2[B2.length >> 1] ?? pic2.height];
     };
     const [top, bot] = mid(0.2, 0.7), h = bot - top, P6 = (x, y) => ({ x: ox + x * k, y: oy + y * k });
     const gx = x0 + 0.24 * span, ex = x0 + 0.76 * span;
@@ -58042,7 +58048,7 @@ ${POINT_CSS}`;
       { name: "along the back", a: P6(gx, top + 0.32 * h), b: P6(ex, top + 0.42 * h) },
       { name: "along the belly", a: P6(gx, bot - 0.3 * h), b: P6(ex, top + 0.6 * h) }
     ];
-    return { sp, pic, ox, oy, fw, fh, cuts, done: 0, q: [], t0: performance.now() / 1e3, off: null };
+    return { sp, pic: pic2, ox, oy, fw, fh, cuts, done: 0, q: [], t0: performance.now() / 1e3, off: null };
   }
   function fit(path, c) {
     const ax = c.b.x - c.a.x, ay = c.b.y - c.a.y, L2 = ax * ax + ay * ay || 1;
@@ -58064,10 +58070,10 @@ ${POINT_CSS}`;
     cv.height = H6;
     const g = cv.getContext("2d");
     g.imageSmoothingEnabled = false;
-    const css8 = el6("style", null, `.fl{display:flex;flex-direction:column;gap:6px}.fl-stats{display:flex;gap:14px;font:italic 600 14px Fondamento,Georgia,serif;color:#2A1E14}.fl-stats b{color:#7A2E14}
+    const css9 = el6("style", null, `.fl{display:flex;flex-direction:column;gap:6px}.fl-stats{display:flex;gap:14px;font:italic 600 14px Fondamento,Georgia,serif;color:#2A1E14}.fl-stats b{color:#7A2E14}
 .fl-board{width:100%;max-width:${W3}px;aspect-ratio:${W3}/${H6};image-rendering:pixelated;touch-action:none;cursor:crosshair;border:3px solid #2A1E14;box-shadow:3px 3px 0 rgba(10,8,14,.45)}
 .fl-row{display:flex;gap:8px}.fl-row button{font:italic 600 15px Fondamento,Georgia,serif;color:#241A10;background:#CDBF9F;border:2px solid #2A1E14;min-height:34px;padding:4px 14px;cursor:pointer}`);
-    root.append(css8, stats, cv, row);
+    root.append(css9, stats, cv, row);
     let fish = newFish(rand), path = null, earned = 0, rest = 0, count = 0, startT2 = performance.now() / 1e3, alive = true, flash = null, last = null;
     const stop = el6("button", null, "Hang up the apron");
     stop.onclick = () => {
@@ -58743,10 +58749,10 @@ ${POINT_CSS}`;
     roomCss();
     const { town, save: save2, rand, toast, day } = ctx;
     town.hold ?? (town.hold = []);
-    const root = el7("div", "wr"), bg = el7("img", "wr-bg"), main = el7("div", "wr-main"), side2 = el7("div", "wr-side"), guy = el7("div", "wr-guy"), img = el7("img"), bubble = el7("div", "wr-bubble");
-    img.src = soda_owner_default;
-    img.alt = "Do\xF1a Rosa";
-    guy.append(img);
+    const root = el7("div", "wr"), bg = el7("img", "wr-bg"), main = el7("div", "wr-main"), side2 = el7("div", "wr-side"), guy = el7("div", "wr-guy"), img2 = el7("img"), bubble = el7("div", "wr-bubble");
+    img2.src = soda_owner_default;
+    img2.alt = "Do\xF1a Rosa";
+    guy.append(img2);
     side2.append(guy);
     root.append(bg, main, side2);
     bg.src = soda_room_default;
@@ -59100,10 +59106,10 @@ ${POINT_CSS}`;
   function dockRoom(ctx) {
     roomCss();
     const { town, save: save2, rand } = ctx;
-    const root = el8("div", "wr"), bg = el8("img", "wr-bg"), main = el8("div", "wr-main"), side2 = el8("div", "wr-side"), guy = el8("div", "wr-guy"), img = el8("img"), bubble = el8("div", "wr-bubble");
-    img.src = lena_default;
-    img.alt = "Lena";
-    guy.append(img);
+    const root = el8("div", "wr"), bg = el8("img", "wr-bg"), main = el8("div", "wr-main"), side2 = el8("div", "wr-side"), guy = el8("div", "wr-guy"), img2 = el8("img"), bubble = el8("div", "wr-bubble");
+    img2.src = lena_default;
+    img2.alt = "Lena";
+    guy.append(img2);
     side2.append(guy);
     root.append(bg, main, side2);
     bg.src = dock_room_default;
@@ -60677,12 +60683,12 @@ ${POINT_CSS}`;
         b.style.left = `${R4.x * 100}%`;
         b.style.bottom = `${R4.foot * 100}%`;
         b.style.height = `${R4.h * 100}%`;
-        const img = el10("img");
-        img.src = R4.art;
-        img.alt = R4.name;
+        const img2 = el10("img");
+        img2.src = R4.art;
+        img2.alt = R4.name;
         const tag = el10("span", "cn-tag", `${R4.name}<small>${R4.price}</small>`);
         const clip = el10("span", "cn-clip");
-        clip.append(img);
+        clip.append(img2);
         b.append(clip, tag);
         b.onclick = () => {
           getSfx()?.play.tap?.();
@@ -60703,13 +60709,13 @@ ${POINT_CSS}`;
       root.innerHTML = "";
       root.dataset.view = id;
       root.dataset.open = String(++opens);
-      const R4 = REG[id], bg = el10("img", "wr-bg"), main = el10("div", "cn-station"), side2 = el10("div", "wr-side"), guy = el10("div", "wr-guy"), img = el10("img"), bubble = el10("div", "wr-bubble");
+      const R4 = REG[id], bg = el10("img", "wr-bg"), main = el10("div", "cn-station"), side2 = el10("div", "wr-side"), guy = el10("div", "wr-guy"), img2 = el10("img"), bubble = el10("div", "wr-bubble");
       bg.src = cantina_room_default;
       bg.alt = "";
       bg.style.filter = "brightness(.55)";
-      img.src = R4.art;
-      img.alt = R4.name;
-      guy.append(img);
+      img2.src = R4.art;
+      img2.alt = R4.name;
+      guy.append(img2);
       side2.append(bubble, guy);
       root.append(bg, main, side2);
       let full = "", shown = 0, timer = null;
@@ -61323,10 +61329,10 @@ ${POINT_CSS}`;
     c.width = W7;
     c.height = H10;
     const g = c.getContext("2d");
-    const rec2 = recordOf(R4.id).m, top = Math.max(rec2, ...list.map((q) => q.lengthM)) * 1.04, low = Math.min(R4.m * 0.4, ...list.map((q) => q.lengthM)) * 0.9;
-    const step2 = rec2 > 2.5 ? 0.1 : rec2 > 1.2 ? 0.05 : 0.025, bins = Math.max(1, Math.ceil((top - low) / step2)), n = new Array(bins).fill(0);
-    for (const q of list) n[Math.min(bins - 1, Math.max(0, Math.floor((q.lengthM - low) / step2)))]++;
-    const X = (m) => 30 + (m - low) / (top - low) * (W7 - 44), maxN = Math.max(1, ...n), Y0 = H10 - 24;
+    const rec2 = recordOf(R4.id).m, top = Math.max(rec2, ...list.map((q) => q.lengthM)) * 1.04, low2 = Math.min(R4.m * 0.4, ...list.map((q) => q.lengthM)) * 0.9;
+    const step2 = rec2 > 2.5 ? 0.1 : rec2 > 1.2 ? 0.05 : 0.025, bins = Math.max(1, Math.ceil((top - low2) / step2)), n = new Array(bins).fill(0);
+    for (const q of list) n[Math.min(bins - 1, Math.max(0, Math.floor((q.lengthM - low2) / step2)))]++;
+    const X = (m) => 30 + (m - low2) / (top - low2) * (W7 - 44), maxN = Math.max(1, ...n), Y0 = H10 - 24;
     g.fillStyle = "rgba(242,235,218,0.5)";
     g.fillRect(0, 0, W7, H10);
     g.strokeStyle = "#241A10";
@@ -61337,7 +61343,7 @@ ${POINT_CSS}`;
     g.lineTo(W7 - 10, Y0);
     g.stroke();
     for (let i = 0; i < bins; i++) if (n[i]) {
-      const x0 = X(low + i * step2), x1 = X(low + (i + 1) * step2), h = (Y0 - 22) * n[i] / maxN;
+      const x0 = X(low2 + i * step2), x1 = X(low2 + (i + 1) * step2), h = (Y0 - 22) * n[i] / maxN;
       g.fillStyle = COL3[key] === "#F4F4F4" ? "#5A4A32" : "#5A4A32";
       g.fillRect(x0 + 1, Y0 - h, Math.max(2, x1 - x0 - 2), h);
       g.fillStyle = "#241A10";
@@ -61361,16 +61367,16 @@ ${POINT_CSS}`;
     g.fillStyle = "#5A4A32";
     g.font = "11px Georgia";
     g.textAlign = "center";
-    for (let m = Math.ceil(low / (step2 * 2)) * step2 * 2; m <= top; m += step2 * 2) g.fillText(m.toFixed(rec2 > 1.2 ? 1 : 2), X(m), H10 - 8);
+    for (let m = Math.ceil(low2 / (step2 * 2)) * step2 * 2; m <= top; m += step2 * 2) g.fillText(m.toFixed(rec2 > 1.2 ? 1 : 2), X(m), H10 - 8);
     return c;
   }
   function whereChart(all, key) {
-    const img = chartImage(), k = 1.25, W7 = Math.round(gw * k), H10 = Math.round(gh * k), c = el11("canvas");
+    const img2 = chartImage(), k = 1.25, W7 = Math.round(gw * k), H10 = Math.round(gh * k), c = el11("canvas");
     c.width = W7;
     c.height = H10;
     const g = c.getContext("2d");
     g.imageSmoothingEnabled = false;
-    g.drawImage(img, 0, 0, W7, H10);
+    g.drawImage(img2, 0, 0, W7, H10);
     all = all.map((q) => q.x == null ? q : { ...q, x: q.x * WORLD.widthM / (q.w ?? 11234.5), y: q.y * WORLD.widthM / (q.w ?? 11234.5) });
     const sx = W7 / WORLD.widthM, sy = H10 / WORLD.heightM;
     const mine2 = all.filter((q) => q.x != null && (!key || bookKey(q.speciesId) === key)), rest = key ? all.filter((q) => q.x != null && bookKey(q.speciesId) !== key) : [];
@@ -61556,9 +61562,9 @@ ${POINT_CSS}`;
         p.getContext("2d").drawImage(c, 0, 0);
         return p;
       };
-      const pic = canvasOf3(spr);
+      const pic2 = canvasOf3(spr);
       const words = el11("div", null, `<h3>${sp.name}</h3><p class="bk-sub">${sp.note}</p><div class="bk-kv"><b>where</b><span>${sp.where}</span><b>world record</b><span>${m2(recordOf(R4.id).m)} \xB7 ${kgs(recordOf(R4.id).kg)} kg</span><b>landed here</b><span>${L2.length || legacy(sp.key)?.count || 0}</span></div>`);
-      top.append(pic, words);
+      top.append(pic2, words);
       page2.append(top);
       {
         const F2 = FISH_STORIES[sp.key];
@@ -62370,9 +62376,9 @@ ${POINT_CSS}`;
     roomCss();
     cssOnce2();
     const { town, save: save2 } = ctx;
-    const root = el14("div", "wr"), main = el14("div", "wr-main"), side2 = el14("div", "wr-side"), bubble = el14("div", "wr-bubble"), pic = el14("div", "wr-guy");
-    pic.style.cssText = "display:flex;align-items:flex-end;justify-content:center";
-    side2.append(bubble, pic);
+    const root = el14("div", "wr"), main = el14("div", "wr-main"), side2 = el14("div", "wr-side"), bubble = el14("div", "wr-bubble"), pic2 = el14("div", "wr-guy");
+    pic2.style.cssText = "display:flex;align-items:flex-end;justify-content:center";
+    side2.append(bubble, pic2);
     root.append(main, side2);
     root.style.background = "linear-gradient(#2A1E14,#3A2A1C)";
     let full = "", shown = 0, since = 0, after = null, started = false, last = performance.now() / 1e3;
@@ -62413,10 +62419,10 @@ ${POINT_CSS}`;
     const hers = () => town.boat?.paint ?? "white";
     const kind = () => town.boat?.kind ?? "sport", mine2 = () => boatOf(kind());
     const showBoat = (id, k = kind()) => {
-      pic.innerHTML = "";
+      pic2.innerHTML = "";
       const c = boatPic(id, 260, k);
       c.style.cssText = "height:min(100%,260px);width:auto;image-rendering:auto";
-      pic.append(c);
+      pic2.append(c);
     };
     const cannot = (what, where) => board3(`<p><b>Not on ${mine2().short}.</b></p><p>${what} needs a bigger boat: ${where}. Have a look at the boats.</p>`);
     const fitsOn = (what) => BOAT_IDS.map(boatOf).filter((B2) => B2[what] !== false).map((B2) => `the ${B2.name}`).join(", ").replace(/, ([^,]*)$/, " or $1");
@@ -63684,8 +63690,8 @@ ${POINT_CSS}`;
     const fresh2 = () => {
       const G3 = new Float32Array(GW * GH).fill(-1);
       for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) if (inHull(i, j)) {
-        const r = rand(), low = j / GH;
-        G3[j * GW + i] = r < 0.1 + 0.25 * low ? 3 : r < 0.45 ? 2 : r < 0.92 ? 1 : 0;
+        const r = rand(), low2 = j / GH;
+        G3[j * GW + i] = r < 0.1 + 0.25 * low2 ? 3 : r < 0.45 ? 2 : r < 0.92 ? 1 : 0;
       }
       return { G: G3, t0: performance.now() / 1e3, total: G3.reduce((a, v) => a + Math.max(0, v), 0), who: OWNERS[Math.floor(rand() * OWNERS.length)], done: null };
     };
@@ -63872,7 +63878,7 @@ ${POINT_CSS}`;
     cv.height = H9;
     const g = cv.getContext("2d");
     g.imageSmoothingEnabled = false;
-    const css8 = el16("style", null, `.pz{display:flex;flex-direction:column;gap:6px}.pz-stats{display:flex;flex-wrap:wrap;gap:4px 14px;font:italic 600 14px Fondamento,Georgia,serif;color:#2A1E14}.pz-stats b{color:#7A2E14}
+    const css9 = el16("style", null, `.pz{display:flex;flex-direction:column;gap:6px}.pz-stats{display:flex;flex-wrap:wrap;gap:4px 14px;font:italic 600 14px Fondamento,Georgia,serif;color:#2A1E14}.pz-stats b{color:#7A2E14}
 .pz-main{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-start}.pz-side{flex:1 1 150px;min-width:0;display:flex;flex-direction:column;gap:8px}
 .pz-board{flex:3 1 270px;min-width:0;max-width:${W6}px;height:min(${H9}px,40vh);object-fit:contain;object-position:left top;image-rendering:pixelated;touch-action:none}
 .pz-ask{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font:italic 600 15px Fondamento,Georgia,serif;color:#2A1E14}.pz-ask input{flex:1 1 140px;min-width:120px;accent-color:#7A2E14}.pz-ask output{min-width:64px;color:#5E2414;font-size:18px}
@@ -63880,7 +63886,7 @@ ${POINT_CSS}`;
     const mainRow = el16("div", "pz-main"), side2 = el16("div", "pz-side");
     side2.append(ask, row);
     mainRow.append(cv, side2);
-    root.append(css8, stats, mainRow);
+    root.append(css9, stats, mainRow);
     let R4 = null, alive = true, won = 0;
     const purse = () => town.purse ?? 0;
     const paintStats = () => {
@@ -63915,9 +63921,9 @@ ${POINT_CSS}`;
       save2();
       getSfx()?.play.coins?.();
       if (kind === "heavy") {
-        const f = plazaFish(rand), pic = renderSide({ species: f.sp, pxPerL: 236, lit: 0.1, sizeM: f.m });
-        const fw = f.m * PPM, fh = pic.height * fw / pic.width;
-        R4 = { kind, ...f, pic, fw, fh, t0: performance.now() / 1e3 };
+        const f = plazaFish(rand), pic2 = renderSide({ species: f.sp, pxPerL: 236, lit: 0.1, sizeM: f.m });
+        const fw = f.m * PPM, fh = pic2.height * fw / pic2.width;
+        R4 = { kind, ...f, pic: pic2, fw, fh, t0: performance.now() / 1e3 };
         say10(pick3(["Sit, sit. Here is your rum. That one came in this morning. How heavy is she? The bottle is thirty centimetres, if that helps.", "Look at her. Kilos, mijo. Guess, then I put her on my scale.", "The man at the next table says she is light. He always says that. What do you say?"]));
         slider(0.5, 150, 5, true, "kg");
       } else {
@@ -64052,8 +64058,233 @@ ${POINT_CSS}`;
     return { root, stop };
   }
 
-  // src/ui/old-quay.js
+  // src/data/catch-log.js
+  var LOG = { perRate: 30, countNoise: 0.2, scaleNoise: 0.03, eyeNoise: 0.14, brag: 0.1, bragK: [1.1, 1.28] };
+  var LOG_KINDS = [
+    { kind: "wahoo", species: "wahoo", name: "Wahoo" },
+    { kind: "mahi", species: "mahiBull", name: "Dorado" },
+    { kind: "yellowfin", species: "yellowfin", name: "Yellowfin tuna", short: "Yellowfin" },
+    { kind: "bigeye", species: "bigeye", name: "Bigeye tuna", short: "Bigeye" },
+    { kind: "sail", species: "sailfish", name: "Sailfish", bill: true },
+    { kind: "striped", species: "stripedMarlin", name: "Striped marlin", bill: true },
+    { kind: "blue", species: "blueMarlin", name: "Blue marlin", bill: true },
+    { kind: "black", species: "blackMarlin", name: "Black marlin", bill: true }
+  ];
+  var BOATS2 = ["La Flaca", "Tres Hermanos", "Do\xF1a In\xE9s", "El Zarpe", "Corsario", "Mar y Sol", "La Negra", "Viento Sur", "Don Chepe", "Estrella", "Papagayo", "La Tica", "Reina del Mar", "Gallo Pinto", "Pez Vela", "La Chola"];
+  var SPECIES_OF3 = Object.fromEntries(Object.entries(MODEL_KEY).map(([id, k]) => [k, id]));
+  var rng5 = (seed4) => {
+    let a = seed4 >>> 0;
+    return () => {
+      a = a + 1831565813 >>> 0;
+      let t = a;
+      t = Math.imul(t ^ t >>> 15, t | 1);
+      t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  };
+  var bell2 = (r) => (r() + r() + r() - 1.5) / 0.5;
+  var written = (kg2, byEye) => byEye ? kg2 < 100 ? Math.max(5, Math.round(kg2 / 5) * 5) : Math.round(kg2 / 10) * 10 : kg2 < 10 ? Math.round(kg2 * 10) / 10 : kg2 < 30 ? Math.round(kg2 * 2) / 2 : Math.round(kg2);
+  var kgText = (kg2) => kg2 < 30 && kg2 % 1 ? kg2.toFixed(1) : String(Math.round(kg2));
+  var MEMO = /* @__PURE__ */ new Map();
+  function catchLog(day) {
+    const n = day?.n ?? 0;
+    if (MEMO.has(n)) return MEMO.get(n);
+    const o = oceanOf({ n }), rates = gameRates(o), r = rng5(n * 7919 + 4201), rows = [];
+    for (const K6 of LOG_KINDS) {
+      const want = LOG.perRate * (rates[K6.kind]?.raw ?? 0) * (1 + LOG.countNoise * bell2(r)), count = Math.max(0, Math.floor(want + r()));
+      for (let i = 0; i < count; i++) {
+        let kg2 = kgFromModel(SPECIES_OF3[K6.kind] ?? K6.species, o.sizeOfFish(K6.kind, r(), r()));
+        kg2 *= 1 + (K6.bill ? LOG.eyeNoise : LOG.scaleNoise) * bell2(r);
+        if (r() < LOG.brag) kg2 *= LOG.bragK[0] + (LOG.bragK[1] - LOG.bragK[0]) * r();
+        rows.push({ kind: K6.kind, species: K6.species, name: K6.name, short: K6.short ?? K6.name, kg: written(kg2, !!K6.bill), about: !!K6.bill, kept: !K6.bill, u: r() });
+      }
+    }
+    rows.sort((a, b) => a.u - b.u);
+    const fleet = BOATS2.map((b) => [b, r()]).sort((a, b) => a[1] - b[1]).slice(0, Math.max(3, Math.min(12, Math.ceil(rows.length / 2.2)))).map((b) => b[0]);
+    rows.forEach((q, i) => {
+      q.no = i + 1;
+      q.boat = fleet[Math.floor(r() * fleet.length)];
+      delete q.u;
+    });
+    const tally = LOG_KINDS.map((K6) => {
+      const mine2 = rows.filter((q) => q.kind === K6.kind).map((q) => q.kg);
+      return { kind: K6.kind, species: K6.species, name: K6.name, short: K6.short ?? K6.name, about: !!K6.bill, n: mine2.length, lo: mine2.length ? Math.min(...mine2) : 0, hi: mine2.length ? Math.max(...mine2) : 0 };
+    });
+    const out = { rows, tally, boats: fleet.length };
+    MEMO.set(n, out);
+    if (MEMO.size > 4) MEMO.delete(MEMO.keys().next().value);
+    return out;
+  }
+  var SLIP_FISH = [
+    ["wahoo", "Wahoo"],
+    ["mahiBull", "Dorado"],
+    ["yellowfin", "Yellowfin tuna"],
+    ["bigeye", "Bigeye tuna"],
+    ["skipjack", "Skipjack"],
+    ["bonito", "Bonito"],
+    ["sailfish", "Sailfish"],
+    ["stripedMarlin", "Striped marlin"],
+    ["blueMarlin", "Blue marlin"],
+    ["blackMarlin", "Black marlin"],
+    ["roosterfish", "Roosterfish"],
+    ["snook", "Snook"],
+    ["cubera", "Cubera snapper"],
+    ["amberjack", "Amberjack"],
+    ["sierra", "Spanish mackerel"]
+  ];
+  var SLIPS = { n: 5, over: [1.18, 1.7], usual: [0.06, 0.45], big: [0.6, 0.92] };
+  function falseSlips(rand = Math.random) {
+    const pool = SLIP_FISH.map((f) => [f, rand()]).sort((a, b) => a[1] - b[1]).slice(0, SLIPS.n).map((f) => f[0]);
+    const liar = Math.floor(rand() * SLIPS.n), bigs = /* @__PURE__ */ new Set([Math.floor(rand() * SLIPS.n), Math.floor(rand() * SLIPS.n)]);
+    const boats = BOATS2.map((b) => [b, rand()]).sort((a, b) => a[1] - b[1]).map((b) => b[0]);
+    const mix5 = (a) => a[0] + (a[1] - a[0]) * rand();
+    return pool.map(([species, name], i) => {
+      const rec2 = recordOf(species).kg, k = i === liar ? mix5(SLIPS.over) : bigs.has(i) ? mix5(SLIPS.big) : mix5(SLIPS.usual), kg2 = written(Math.max(0.4, rec2 * k), false);
+      return { boat: boats[i], species, name, kg: kg2, record: Math.round(rec2), lie: i === liar };
+    });
+  }
+  function smallTunas(day) {
+    const rates = gameRates(oceanOf({ n: day?.n ?? 0 })), word = (v) => v > 0.75 ? "plenty" : v > 0.45 ? "some" : v > 0.2 ? "a few" : "hardly any";
+    return [["skipjack", "Skipjack"], ["bonito", "Bonito"]].map(([k, name]) => ({ kind: k, name, word: word(rates[k]?.rel ?? 0) }));
+  }
+
+  // src/ui/capitania-log.js
+  var NEED = 3;
+  var low = (n) => n.startsWith("Spanish") ? n : n[0].toLowerCase() + n.slice(1);
   var el17 = (tag, cls, html) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html != null) e.innerHTML = html;
+    return e;
+  };
+  var CSS13 = `
+.cl{display:flex;flex-direction:column;gap:8px;color:#241A10;font:italic 600 15px Fondamento,Georgia,serif;min-height:0}
+.cl-top{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}.cl-top b{color:#7A2E14}
+.cl-pips{display:inline-flex;gap:5px;vertical-align:middle}.cl-pips i{width:13px;height:13px;border:2px solid #241A10;background:#CDBF9F}.cl-pips i.on{background:#2F5A1E}
+.cl-slips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.cl-slip{position:relative;display:grid;gap:2px;justify-items:center;text-align:center;padding:8px 4px 8px;background:#F2EBDA;border:2px solid #241A10;box-shadow:3px 3px 0 rgba(10,8,14,.35);cursor:pointer;font:inherit;color:inherit;min-width:0;background-image:repeating-linear-gradient(#F2EBDA 0 17px,#D9CDB0 17px 18px)}
+.cl-slip:nth-child(odd){transform:rotate(-1.2deg)}.cl-slip:nth-child(even){transform:rotate(1deg)}
+.cl-slip img{height:30px;max-width:100%;object-fit:contain;image-rendering:pixelated}
+.cl-slip small{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A4A32;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cl-slip span{font-size:14px;line-height:1.1}.cl-slip b{font-size:21px;color:#1E3A5A;line-height:1.1}
+.cl-slip[disabled]{cursor:default}.cl-slip.lie{background:#F0D4C8;background-image:none}.cl-slip.true{opacity:.7}
+.cl-stamp{position:absolute;right:1px;top:22px;transform:rotate(-14deg);font:700 13px Georgia,serif;letter-spacing:.08em;padding:1px 5px;border:2px solid currentColor;color:#A02818;background:rgba(242,235,218,.8)}
+.cl-slip.true .cl-stamp{color:#2F5A1E}
+.cl-tally{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.cl-t{display:grid;justify-items:center;text-align:center;gap:0;padding:3px 4px;background:#F2EBDA;border:2px solid #241A10;min-width:0}
+.cl-t img{height:22px;max-width:100%;object-fit:contain;image-rendering:pixelated}
+.cl-t span{font-size:13px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.cl-t b{font-size:14px;line-height:1.2;color:#1E3A5A;white-space:nowrap}.cl-t b u{text-decoration:none;color:#7A2E14;font-size:17px}
+.cl-t.none{opacity:.55}.cl-t.none b{color:#5A4A32;font-weight:600}
+.cl-book{background:#F2EBDA;border:2px solid #241A10;box-shadow:3px 3px 0 rgba(10,8,14,.35);padding:6px 10px;columns:2;column-gap:22px;column-rule:1px solid #B8A888}
+.cl-row{display:grid;grid-template-columns:20px minmax(0,1fr) minmax(0,1fr) auto;gap:6px;align-items:baseline;padding:2px 0;border-bottom:1px solid #D9CDB0;break-inside:avoid;font-size:14px}
+.cl-row i{font-style:normal;color:#8A7A5E;font-size:12px}.cl-row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cl-row em{color:#5A4A32}
+.cl-row b{color:#1E3A5A;white-space:nowrap}.cl-row.bill b{color:#7A2E14}
+.cl-note{font-size:13px;color:#3A2E1E}
+@media (max-width:720px),(max-height:520px){.cl-slip b{font-size:17px}.cl-slip span{font-size:12px}.cl-slip small{font-size:9px}.cl-slip img{height:22px}.cl-t img{height:18px}.cl-t span{font-size:12px}.cl-t b{font-size:12px}.cl-t b u{font-size:15px}.cl-row{font-size:13px}}
+@media (max-width:520px){.cl-book{columns:1}}
+`;
+  var css7 = () => {
+    if (document.getElementById("cl-css")) return;
+    const s = el17("style");
+    s.id = "cl-css";
+    s.textContent = CSS13;
+    document.head.append(s);
+  };
+  var PICS2 = /* @__PURE__ */ new Map();
+  var pic = (species) => {
+    if (!PICS2.has(species)) {
+      let src = "";
+      try {
+        src = renderSide({ species, pxPerL: 64, lit: 0.1 }).toDataURL();
+      } catch {
+      }
+      PICS2.set(species, src);
+    }
+    return PICS2.get(species);
+  };
+  var img = (species) => {
+    const i = el17("img");
+    i.alt = "";
+    const s = pic(species);
+    if (s) i.src = s;
+    else i.hidden = true;
+    return i;
+  };
+  function catchLogPage({ town, save: save2, say: say10, rand = Math.random, day }) {
+    css7();
+    const root = el17("div", "cl");
+    let alive = true, right = 0, timer = 0;
+    const open5 = () => town.capLog === (day?.n ?? -1);
+    function book() {
+      root.innerHTML = "";
+      const L2 = catchLog(day), small2 = smallTunas(day);
+      root.append(el17("div", "cl-top", `<span>Today's page: <b>${L2.rows.length}</b> fish logged by <b>${L2.boats}</b> boats</span>`));
+      const tally = el17("div", "cl-tally");
+      for (const t of L2.tally) {
+        const c = el17("div", "cl-t" + (t.n ? "" : " none"));
+        c.append(img(t.species), el17("span", null, t.short), el17("b", null, t.n ? `<u>${t.n}</u> \xB7 ${t.lo === t.hi ? `${kgText(t.lo)} kg` : `${kgText(t.lo)} to ${kgText(t.hi)} kg`}` : "none"));
+        tally.append(c);
+      }
+      root.append(tally);
+      const bk = el17("div", "cl-book");
+      for (const q of L2.rows) bk.append(el17("div", "cl-row" + (q.about ? " bill" : ""), `<i>${q.no}</i><span><em>${q.boat}</em></span><span>${q.short}</span><b>${q.about ? "about " : ""}${kgText(q.kg)} kg</b>`));
+      if (!L2.rows.length) bk.append(el17("div", "cl-row", "<i></i><span>Not one line today.</span><span></span><b></b>"));
+      root.append(bk, el17("div", "cl-note", `Billfish are let go: their weights are by eye. Not logged one by one: ${small2.map((s) => `${low(s.name)}, ${s.word}`).join("; ")}. Never logged: where.`));
+      say10(L2.rows.length ? `Today's page so far. A long list of one kind means plenty of them today. The weights show how big they run. A billfish weight is a captain's guess, and captains round up. Nobody logs where.` : "An empty page. Nobody has called in a fish worth the ink today. That tells you something too.");
+    }
+    function round() {
+      root.innerHTML = "";
+      const S5 = falseSlips(rand), top = el17("div", "cl-top"), pips = el17("span", "cl-pips"), slips = el17("div", "cl-slips");
+      for (let i = 0; i < NEED; i++) pips.append(el17("i", i < right ? "on" : ""));
+      top.append(el17("span", null, "One of these five slips is a lie. Tap it."), pips);
+      root.append(top, slips);
+      S5.forEach((q) => {
+        const b = el17("button", "cl-slip");
+        b.type = "button";
+        b.append(el17("small", null, q.boat), img(q.species), el17("span", null, q.name), el17("b", null, `${kgText(q.kg)} kg`));
+        b.onclick = () => {
+          if (!alive) return;
+          const lie = S5.find((x) => x.lie);
+          [...slips.children].forEach((c, i) => {
+            c.disabled = true;
+            c.classList.add(S5[i].lie ? "lie" : "true");
+            c.append(el17("div", "cl-stamp", S5[i].lie ? "LIE" : "OK"));
+          });
+          if (q.lie) {
+            right++;
+            getSfx()?.play.coins?.();
+            say10(right >= NEED ? `That is the one. A ${low(lie.name)} of ${kgText(lie.kg)} kilos, when the heaviest ever weighed was ${lie.record}. You have an eye. The book is yours for today.` : `That is the one. A ${low(lie.name)} of ${kgText(lie.kg)} kilos? The heaviest ever weighed was ${lie.record}. ${NEED - right === 1 ? "One more." : `${NEED - right} more.`}`);
+            if (right >= NEED) {
+              town.capLog = day?.n ?? -1;
+              save2();
+              timer = setTimeout(() => alive && book(), 1900);
+            } else timer = setTimeout(() => alive && round(), 1900);
+          } else {
+            getSfx()?.play.clipPop?.();
+            say10(`No. That ${low(q.name)} is a true fish: they go up to ${q.record} kilos. The lie was the ${low(lie.name)}: ${kgText(lie.kg)} kilos, and the heaviest ever weighed was ${lie.record}. Here are five more.`);
+            timer = setTimeout(() => alive && round(), 3400);
+          }
+        };
+        slips.append(b);
+      });
+      if (right === 0) say10(`Captains log every catch with me. You may read today's page, but help me first. In each five slips one weight is a lie: no fish of that kind was ever so heavy. Find it ${NEED} times.`);
+    }
+    root.work = { solve: () => {
+      clearTimeout(timer);
+      town.capLog = day?.n ?? -1;
+      save2();
+      book();
+    } };
+    if (open5()) book();
+    else round();
+    return { root, stop: () => {
+      alive = false;
+      clearTimeout(timer);
+    } };
+  }
+
+  // src/ui/old-quay.js
+  var el18 = (tag, cls, html) => {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
     if (html != null) e.innerHTML = html;
@@ -64063,7 +64294,7 @@ ${POINT_CSS}`;
     carnada: { title: "La Carnada", sub: "Do\xF1a Rosa's bait shack: rigging ballyhoo, live bait", wide: true },
     slip: { title: "The Slip", sub: "a hull to clean", wide: true },
     plaza: { title: "The Plaza", sub: "a rum and a guessing game", wide: true },
-    capitania: { title: "The Harbour Office", sub: "the mission board", wide: true },
+    capitania: { title: "The Harbour Office", sub: "the mission board, today's catch log", wide: true },
     hielo: { title: "The Ice House", sub: "shut for now", wide: true },
     redes: { title: "The Net Shed", sub: "shut for now", wide: true },
     casa: { title: "The Pink House", sub: "shut for now", wide: true }
@@ -64083,7 +64314,7 @@ ${POINT_CSS}`;
     roomCss();
     const { town, save: save2, rand, toast, day } = ctx;
     setBaitDay(town.dayNo);
-    const root = el17("div", "wr"), bg = el17("img", "wr-bg"), main = el17("div", "wr-main"), side2 = el17("div", "wr-side"), guy = el17("div", "wr-guy"), face = el17("img"), bubble = el17("div", "wr-bubble");
+    const root = el18("div", "wr"), bg = el18("img", "wr-bg"), main = el18("div", "wr-main"), side2 = el18("div", "wr-side"), guy = el18("div", "wr-guy"), face = el18("img"), bubble = el18("div", "wr-bubble");
     const H10 = HOSTS[id];
     if (H10?.room) {
       bg.src = H10.room;
@@ -64115,7 +64346,7 @@ ${POINT_CSS}`;
       main.dataset.open = String(++opens);
     };
     const btn2 = (t, sub, f) => {
-      const b = el17("button", "wr-opt", `<b>${t}</b>${sub ? `<span>${sub}</span>` : ""}`);
+      const b = el18("button", "wr-opt", `<b>${t}</b>${sub ? `<span>${sub}</span>` : ""}`);
       b.onclick = f;
       return b;
     };
@@ -64123,8 +64354,8 @@ ${POINT_CSS}`;
       stop();
       main.innerHTML = "";
       mark2("menu");
-      const opts = el17("div", "wr-opts");
-      main.append(el17("div", "wr-spacer"), bubble, opts);
+      const opts = el18("div", "wr-opts");
+      main.append(el18("div", "wr-spacer"), bubble, opts);
       for (const [t, sub, f] of list) opts.append(btn2(t, sub, f));
       say10(line3);
     }
@@ -64133,13 +64364,13 @@ ${POINT_CSS}`;
       main.innerHTML = "";
       mark2(key);
       side2.insertBefore(bubble, guy);
-      main.append(el17("div", "wr-title", title), body2, el17("div", "wr-spacer"));
-      const nav = el17("div", "wr-opts");
+      main.append(el18("div", "wr-title", title), body2, el18("div", "wr-spacer"));
+      const nav = el18("div", "wr-opts");
       nav.append(btn2("Back", "", home));
       main.append(nav);
     }
     const game = (title, key, make) => () => {
-      const p = el17("div", "wr-board");
+      const p = el18("div", "wr-board");
       page2(title, p, key);
       job = make();
       p.append(job.root);
@@ -64162,7 +64393,7 @@ ${POINT_CSS}`;
       );
       if (id === "plaza") return menu(
         [["A rum and a guess", rumsLeft(town, day) > 0 ? `how heavy, how many \xB7 $${RUM} a round` : "no more rum today", () => {
-          const p = el17("div", "wr-board");
+          const p = el18("div", "wr-board");
           page2("The plaza", p, "plaza");
           job = plazaGame({ town, save: save2, say: say10, rand, day });
           p.append(job.root);
@@ -64171,27 +64402,33 @@ ${POINT_CSS}`;
         pick3(["The almendro gives the only shade in town. Sit.", "Everybody ends up on this bench sooner or later.", "The kiosk is mine too. Do not tell the cantina."])
       );
       if (id === "capitania") {
-        stop();
-        main.innerHTML = "";
-        mark2("missions");
-        side2.insertBefore(bubble, guy);
-        main.append(el17("div", "wr-title", "The mission board"));
-        if (!storyOf(town)) {
-          main.append(el17("div", "wr-board", "<p>Nothing pinned up for you. This is a free game: the sea is yours, no missions.</p>"));
-          say10("Free as a gull, you. Nothing on the board for you.");
-        } else {
-          const box2 = el17("div", "wr-board");
-          main.append(box2);
-          missionsBoard(box2, { town, save: save2, say: say10, toast, refresh: (line3) => {
-            home();
-            if (line3) say10(line3);
-          } });
-        }
-        return;
+        const missions = (line3) => {
+          const box2 = el18("div", "wr-board");
+          page2("The mission board", box2, "missions");
+          if (!storyOf(town)) {
+            box2.innerHTML = "<p>Nothing pinned up for you. This is a free game: the sea is yours, no missions.</p>";
+            say10("Free as a gull, you. Nothing on the board for you.");
+          } else missionsBoard(box2, { town, save: save2, say: say10, toast, refresh: (l) => missions(l) });
+          if (line3) say10(line3);
+        };
+        const open5 = town.capLog === day?.n;
+        return menu([
+          ["The mission board", storyOf(town) ? "what is pinned up for you" : "nothing pinned up: a free game", () => missions()],
+          [
+            "The catch log",
+            open5 ? "today's page is open: wahoo, dorado, tuna, billfish" : "what the boats logged today: wahoo, dorado, tuna, billfish \xB7 check his slips first",
+            () => {
+              const p = el18("div", "wr-board");
+              page2("The catch log", p, "log");
+              job = catchLogPage({ town, save: save2, say: say10, rand, day });
+              p.append(job.root);
+            }
+          ]
+        ], pick3(["Harbour office. Every boat that lands a fish writes it in my book.", "The board is on the wall. The book is on my desk.", "Captains lie about three things. The weight is one of them."]));
       }
       main.innerHTML = "";
       mark2("shut");
-      main.append(el17("div", "wr-spacer"), el17("div", "wr-board", `<p>${SHUT2[id] ?? "Shut for now."}</p><p><i>Something will open here later.</i></p>`));
+      main.append(el18("div", "wr-spacer"), el18("div", "wr-board", `<p>${SHUT2[id] ?? "Shut for now."}</p><p><i>Something will open here later.</i></p>`));
     }
     home();
     return root;
@@ -64210,7 +64447,7 @@ ${POINT_CSS}`;
     ...QUAY_INFO
     // (the old quay's houses: ui/old-quay.js)
   };
-  var el18 = (tag, cls, html) => {
+  var el19 = (tag, cls, html) => {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
     if (html != null) e.innerHTML = html;
@@ -64244,7 +64481,7 @@ ${POINT_CSS}`;
       case "casa":
         return quayRoom(id, ctx);
     }
-    return el18("p", null, "nothing here yet");
+    return el19("p", null, "nothing here yet");
   }
 
   // src/core/state.js
@@ -65304,7 +65541,7 @@ ${POINT_CSS}`;
     function treat() {
       const f = style.filter;
       if (f === "none") return;
-      const img = sg.getImageData(0, 0, CW3, CH4), d = img.data;
+      const img2 = sg.getImageData(0, 0, CW3, CH4), d = img2.data;
       for (let i = 0; i < d.length; i += 4) {
         let r = d[i], gg = d[i + 1], b = d[i + 2];
         if (f === "faded") {
@@ -65326,7 +65563,7 @@ ${POINT_CSS}`;
         d[i + 1] = gg;
         d[i + 2] = b;
       }
-      sg.putImageData(img, 0, 0);
+      sg.putImageData(img2, 0, 0);
     }
     function draw() {
       const o = og3;
@@ -66047,18 +66284,18 @@ ${POINT_CSS}`;
     who.alt = "";
     who.style.cssText = "position:absolute;right:clamp(8px,3vw,40px);bottom:0;height:min(78%,560px);display:none;image-rendering:pixelated;pointer-events:none";
     root.append(who);
-    const low = document.createElement("div");
-    low.style.cssText = "position:absolute;left:clamp(8px,2vw,24px);right:clamp(8px,2vw,24px);bottom:clamp(8px,2vh,20px);display:flex;align-items:flex-end;gap:clamp(6px,1.4vw,14px)";
+    const low2 = document.createElement("div");
+    low2.style.cssText = "position:absolute;left:clamp(8px,2vw,24px);right:clamp(8px,2vw,24px);bottom:clamp(8px,2vh,20px);display:flex;align-items:flex-end;gap:clamp(6px,1.4vw,14px)";
     const face = document.createElement("img");
     face.alt = "";
     face.style.cssText = "flex:none;width:clamp(84px,17vh,150px);height:clamp(84px,17vh,150px);image-rendering:pixelated;background:#3A2C22;border:4px solid #1C1410;box-shadow:inset 0 0 0 2px #8A6A3E,3px 3px 0 #120C0A";
     const bubble = document.createElement("div");
     bubble.className = "wr-bubble";
     bubble.style.cssText = `flex:1;min-width:0;min-height:clamp(56px,11vh,92px);font:italic 600 clamp(15px,2.9vh,22px)/1.3 ${FONT};cursor:pointer`;
-    low.append(face, bubble);
-    root.append(low);
+    low2.append(face, bubble);
+    root.append(low2);
     const pad = () => {
-      low.style.right = who.style.display === "none" ? "clamp(8px,2vw,24px)" : `calc(clamp(8px,3vw,40px) + ${who.clientWidth + 12}px)`;
+      low2.style.right = who.style.display === "none" ? "clamp(8px,2vw,24px)" : `calc(clamp(8px,3vw,40px) + ${who.clientWidth + 12}px)`;
     };
     who.onload = pad;
     const skip = document.createElement("button");
@@ -66820,10 +67057,10 @@ ${POINT_CSS}`;
     g.translate(D2 / 2, D2 / 2);
     g.rotate(ti / TURNS * 2 * Math.PI);
     g.drawImage(src, -src.width / 2, -src.height / 2);
-    const img = g.getImageData(0, 0, D2, D2), a = img.data;
+    const img2 = g.getImageData(0, 0, D2, D2), a = img2.data;
     for (let i = 3; i < a.length; i += 4) a[i] = a[i] >= 110 ? 255 : 0;
     g.setTransform(1, 0, 0, 1, 0, 0);
-    g.putImageData(img, 0, 0);
+    g.putImageData(img2, 0, 0);
     if (TURNED.size > 3e3) TURNED.clear();
     TURNED.set(key, c);
     return c;
@@ -67291,7 +67528,7 @@ ${POINT_CSS}`;
 
   // src/render/tourney-boats.js
   var LURE_POOL = ["moyesSumo", "aliiKaiHardHead", "koyaHardHead", "magicMalolo", "sundowner", "cramptonQuarterToner", "cramptonTube", "cramptonHog", "ruckusCup", "bonzeHulk", "bonzeApache", "poiDogXL", "babyBomb"];
-  var SPECIES_OF3 = Object.fromEntries(Object.entries(MODEL_KEY).map(([id, k]) => [k, id]));
+  var SPECIES_OF4 = Object.fromEntries(Object.entries(MODEL_KEY).map(([id, k]) => [k, id]));
   var hashS = (s) => {
     let h = 2166136261;
     for (let k = 0; k < s.length; k++) {
@@ -67325,7 +67562,7 @@ ${POINT_CSS}`;
   }
   var STYLE2 = (sp) => BILLFISH.includes(sp) ? { runM: sp === "sailfish" ? 120 : 200, depth: 1.2, jumps: sp === "sailfish" ? 8 : 5 } : /mahi/.test(sp) ? { runM: 60, depth: 0.8, jumps: 3 } : sp === "wahoo" ? { runM: 160, depth: 3, jumps: 0 } : /skipjack|bonito/.test(sp) ? { runM: 50, depth: 4, jumps: 0 } : { runM: 150, depth: 25, jumps: 0 };
   function fishPose(B2, C7, key, hl, tau, pose) {
-    const sp = SPECIES_OF3[C7.kind] ?? C7.kind, S5 = STYLE2(sp), dur = Math.max(30, (C7.endT ?? C7.t) - C7.t);
+    const sp = SPECIES_OF4[C7.kind] ?? C7.kind, S5 = STYLE2(sp), dur = Math.max(30, (C7.endT ?? C7.t) - C7.t);
     const at3 = (tt) => {
       const u = Math.max(0, Math.min(1, (tt - C7.t) / dur)), L0 = SPREAD[hl].lenBL * boatLen2();
       const far = S5.runM * (0.7 + 0.6 * u01(key, "run"));
@@ -68588,7 +68825,7 @@ ${POINT_CSS}`;
   // src/render/fish/mill.js
   var S4 = /* @__PURE__ */ new WeakMap();
   var PHASE = { hold: 1, tired: 1, sound: 0.8, cross: 0.45, run: 0.15, jump: 0.1, charge: 0.1 };
-  function rng5(m) {
+  function rng6(m) {
     m.seed = m.seed * 1664525 + 1013904223 >>> 0;
     return m.seed / 4294967296;
   }
@@ -68612,10 +68849,10 @@ ${POINT_CSS}`;
     m.k += (want - m.k) * (1 - Math.exp(-dt / 1));
     const R4 = (C7.reach ?? 0.55) * f.sizeM * heroFish(f) * m.k;
     if (state.t >= m.nextT || Math.hypot(m.tx - m.ox, m.ty - m.oy) < 0.15 * R4 + 0.2) {
-      const a = rng5(m) * 6.2832, r = R4 * Math.sqrt(rng5(m));
+      const a = rng6(m) * 6.2832, r = R4 * Math.sqrt(rng6(m));
       m.tx = Math.cos(a) * r;
       m.ty = Math.sin(a) * r;
-      m.nextT = state.t + 2 + rng5(m) * 3.5;
+      m.nextT = state.t + 2 + rng6(m) * 3.5;
     }
     if (R4 < 0.05) {
       m.tx = 0;
@@ -69974,7 +70211,7 @@ void main() {
     const b = ROW.find((x) => x.id === p.id);
     return b.cu != null ? { ...p, u: b.cu, v: b.cv } : { ...p, u: b.u0 + b.w / 2, v: FQ - 0.5 - (b.back ?? 0) - b.d / 2 };
   });
-  function rng6(seed4) {
+  function rng7(seed4) {
     let s = seed4 >>> 0;
     return () => {
       s = s + 1831565813 >>> 0;
@@ -70263,7 +70500,7 @@ void main() {
       const sh = ROW.find((b) => b.id === "shed"), su = sh.u0 + sh.w / 2;
       shadow2(su - 3, DK, su + 3, DK + 9, (u, v) => Math.abs(u - su) <= 3 && v >= DK && v <= DK + 9, 0.8);
       fill(su - 3, FQ, su + 3, DK + 9, (u, v) => Math.abs(Math.abs(u - su) - 1.6) < 0.25 ? P5.iron : v > DK ? Math.floor(v / 0.5) & 1 ? P5.woodD : P5.wood : null);
-      const r = rng6(31);
+      const r = rng7(31);
       for (let k = 0; k < 26; k++) {
         const u = fu0 + 3 + r() * (fu1 - fu0 - 6), v = FQ + 1.2 + r() * 3.5;
         if (takenRect(u - 0.8, v - 0.8, u + 0.8, v + 0.8) && r() < 0.8) continue;
@@ -70404,7 +70641,7 @@ void main() {
     building(91, -64, 113.2, -46.8, { floors: 2, wall: "#B24C3E", roof: "#5E5048", kind: "gable", mat: "tin", ridgeU: true });
     building(25.4, -57.2, 43, -43.6, { floors: 2, wall: "#D9887A", roof: "#C8583A", kind: "hip", mat: "tile", win: "#3E7A4A" });
     {
-      const r = rng6(5), kinds = [
+      const r = rng7(5), kinds = [
         { wall: "#F2EEE4", roof: "#C8583A", kind: "hip", mat: "tile" },
         { wall: "#8FC8B8", roof: "#8E7A66", kind: "gable", mat: "tin" },
         { wall: "#E8C060", roof: "#9A6A4A", kind: "gable", mat: "tin" },
@@ -70792,15 +71029,15 @@ void main() {
           }
           gl.uniform4f(loc.uShoreW, win.x0, win.y0, win.size, win.size);
         }
-        const img = world?.ground;
-        if (img && img !== groundSeen && img.complete && img.naturalWidth > 0) {
+        const img2 = world?.ground;
+        if (img2 && img2 !== groundSeen && img2.complete && img2.naturalWidth > 0) {
           gl.activeTexture(gl.TEXTURE2);
           gl.bindTexture(gl.TEXTURE_2D, groundTex);
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
-          groundSeen = img;
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img2);
+          groundSeen = img2;
         }
         gl.uniform1f(loc.uWorldOn, world ? 1 : 0);
-        gl.uniform1f(loc.uGroundOn, world && groundSeen === img && shoreSeen && win ? 1 : 0);
+        gl.uniform1f(loc.uGroundOn, world && groundSeen === img2 && shoreSeen && win ? 1 : 0);
         if (world) {
           gl.uniform2f(loc.uWorldSize, world.widthM, world.heightM);
           const wc = CFG.world ?? {};
@@ -71562,7 +71799,7 @@ void main() {
     g.restore();
   }
   function quantise2(g, w, h, levels) {
-    const img = g.getImageData(0, 0, w, h), d = img.data, q = 255 / (levels - 1);
+    const img2 = g.getImageData(0, 0, w, h), d = img2.data, q = 255 / (levels - 1);
     for (let i = 0; i < d.length; i += 4) {
       const a = d[i + 3];
       if (a === 0) continue;
@@ -71575,7 +71812,7 @@ void main() {
       d[i + 2] = Math.round(d[i + 2] / q) * q;
       d[i + 3] = a < 120 ? 90 : a < 200 ? 170 : 255;
     }
-    g.putImageData(img, 0, 0);
+    g.putImageData(img2, 0, 0);
   }
 
   // src/render/portlife.js
@@ -72336,13 +72573,13 @@ void main() {
   }
 
   // src/ui/trip-box.js
-  var el19 = (tag, cls, html) => {
+  var el20 = (tag, cls, html) => {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
     if (html != null) e.innerHTML = html;
     return e;
   };
-  var CSS13 = `
+  var CSS14 = `
 .tb-body{padding:10px 14px;color:#241A10;background:#E6DCC2;box-shadow:inset 0 0 0 2px #241A10}
 .tb-body .bk-charts{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}
 .tb-body .bk-table td{vertical-align:top}
@@ -72355,9 +72592,9 @@ void main() {
   var cssOnce3 = () => {
     css4();
     if (!document.getElementById("tb-style")) {
-      const s = el19("style");
+      const s = el20("style");
       s.id = "tb-style";
-      s.textContent = CSS13;
+      s.textContent = CSS14;
       document.head.append(s);
     }
   };
@@ -72379,8 +72616,8 @@ void main() {
       rows = [];
     }
     if (!rows.length) return;
-    body2.append(el19("h4", "tb-h", "Do\xF1a Rosa's orders today"));
-    const wrap4 = el19("div", "bk-wrap"), t = el19("table", "bk-table");
+    body2.append(el20("h4", "tb-h", "Do\xF1a Rosa's orders today"));
+    const wrap4 = el20("div", "bk-wrap"), t = el20("table", "bk-table");
     t.innerHTML = "<tr><th>Who</th><th>Wants</th><th>So far</th><th>On top</th></tr>" + rows.map(({ q, plan }) => {
       const far = q.done ? "done" : plan.ok ? "all here: take it to her" : plan.lines.map((L2) => L2.item.photo ? L2.have >= L2.need ? "picture taken" : "no picture yet" : L2.item.kg ? `${Math.round(L2.have)} of ${L2.item.kg} kg` : `${Math.min(L2.have, L2.need)} of ${L2.need}`).join(", ");
       return `<tr><td>${q.who}</td><td>${orderWords(q)}</td><td>${far}</td><td>${usd(q.pay)}</td></tr>`;
@@ -72398,8 +72635,8 @@ void main() {
       rows = [];
     }
     if (!rows.length && !due) return;
-    body2.append(el19("h4", "tb-h", `Next milestones${due ? ` (${usd(due)} in prizes waiting at The Book)` : ""}`));
-    const wrap4 = el19("div", "bk-wrap"), t = el19("table", "bk-table");
+    body2.append(el20("h4", "tb-h", `Next milestones${due ? ` (${usd(due)} in prizes waiting at The Book)` : ""}`));
+    const wrap4 = el20("div", "bk-wrap"), t = el20("table", "bk-table");
     t.innerHTML = "<tr><th>Go for</th><th>So far</th><th>Prize</th></tr>" + rows.map(({ m, p }) => `<tr><td>${m.text}</td><td>${progressWords(m, p)}</td><td>${usd(m.pay)}</td></tr>`).join("");
     wrap4.append(t);
     body2.append(wrap4);
@@ -72414,15 +72651,15 @@ void main() {
       big: list.reduce((a, c) => (c.kg ?? 0) > (a?.kg ?? -1) ? c : a, null)
     });
     const me = mine2.map((c) => ({ n: c.species, m: c.lengthM, kg: kgOf2(c), kept: !!c.kept })), rows = [[`${T2.name} (you)`, sum(me)], ...[...T2.players.values()].map((p) => [p.name, sum(p.box ?? [])])];
-    body2.append(el19("h4", "tb-h", "Fishing together today"));
-    const wrap4 = el19("div", "bk-wrap"), t = el19("table", "bk-table");
+    body2.append(el20("h4", "tb-h", "Fishing together today"));
+    const wrap4 = el20("div", "bk-wrap"), t = el20("table", "bk-table");
     t.innerHTML = "<tr><th>Boat</th><th>Landed</th><th>On ice</th><th>Biggest</th></tr>" + rows.map(([name, s]) => `<tr><td>${name}</td><td>${s.n}</td><td>${s.ice} \xB7 ${kgTxt3(s.kg)}</td><td>${s.big ? `${s.big.n}, ${(s.big.m ?? 0).toFixed(2)} m` : ""}</td></tr>`).join("");
     wrap4.append(t);
     body2.append(wrap4);
     for (const p of T2.players.values()) {
       if (!p.box?.length) continue;
-      body2.append(el19("h4", "tb-h", `${p.name}'s fish`));
-      const w2 = el19("div", "bk-wrap"), t2 = el19("table", "bk-table");
+      body2.append(el20("h4", "tb-h", `${p.name}'s fish`));
+      const w2 = el20("div", "bk-wrap"), t2 = el20("table", "bk-table");
       t2.innerHTML = "<tr><th>When</th><th>Fish</th><th>Length</th><th>Weight</th><th>Where</th><th>Rod and lure</th><th></th></tr>" + [...p.box].reverse().map((c) => `<tr><td>${c.t != null ? `${clock(c.t)} out` : ""}</td><td><i class="tb-dot" style="background:${COL3[bookKey(c.sp)] ?? "#FFE45A"}"></i>${c.n}</td><td>${(c.m ?? 0).toFixed(2)} m</td><td>${kgTxt3(c.kg ?? 0)}</td><td>${c.w ?? ""}</td><td>${c.rod ?? ""}<br><span class="bk-dim">${c.lure ?? ""}</span></td><td>${c.kept ? "on ice" : "let go"}</td></tr>`).join("");
       w2.append(t2);
       body2.append(w2);
@@ -72454,7 +72691,7 @@ void main() {
       const head = back.querySelector(".tp-head span");
       if (head) head.textContent = `This trip: ${clock(state.t)} at sea`;
       if (!all.length && !lost.length) {
-        body2.append(el19("p", "tb-none", "Nothing yet. Every fish you hook today goes in here: what it was, how big, where, and on what."));
+        body2.append(el20("p", "tb-none", "Nothing yet. Every fish you hook today goes in here: what it was, how big, where, and on what."));
         orders(body2, state);
         goals(body2);
         crew(body2, all);
@@ -72464,11 +72701,11 @@ void main() {
       const value = kept.reduce((s, c) => s + (canKeep(c.speciesId) ? priceOf2(c) : 0), 0);
       const iceKg = kept.reduce((s, c) => s + kgOf2(c), 0);
       const big = all.reduce((a, c) => kgOf2(c) > (a ? kgOf2(a) : -1) ? c : a, null);
-      const cards = el19("div", "bk-cards");
+      const cards = el20("div", "bk-cards");
       const card2 = (h, big2, more2) => {
-        const d = el19("div", "bk-card");
-        d.append(el19("h4", null, h), el19("div", "bk-big", big2));
-        if (more2) d.append(el19("p", "bk-dim", more2));
+        const d = el20("div", "bk-card");
+        d.append(el20("h4", null, h), el20("div", "bk-big", big2));
+        if (more2) d.append(el20("p", "bk-dim", more2));
         cards.append(d);
       };
       card2("Landed", String(all.length), `${kept.length} on ice, ${let_.length} let go${tubed.length ? `, ${tubed.length} in the tuna tube` : ""}`);
@@ -72479,8 +72716,8 @@ void main() {
       orders(body2, state);
       goals(body2);
       if (all.length) {
-        const charts = el19("div", "bk-charts"), f1 = el19("figure"), f2 = el19("figure");
-        const bars = el19("div", "bk-bars"), byKind = {};
+        const charts = el20("div", "bk-charts"), f1 = el20("figure"), f2 = el20("figure");
+        const bars = el20("div", "bk-bars"), byKind = {};
         for (const c of all) {
           const k = bookKey(c.speciesId);
           byKind[k] = (byKind[k] ?? 0) + 1;
@@ -72489,19 +72726,19 @@ void main() {
         for (const k of KINDS6) {
           const n = byKind[k.key] ?? 0;
           if (!n) continue;
-          bars.append(el19("span", null, `<i class="tb-dot" style="background:${COL3[k.key]}"></i>${k.name}`), el19("span", null, `<u style="width:${Math.round(n / maxN * 100)}%;background:${COL3[k.key]}"></u>`), el19("span", "bk-dim", String(n)));
+          bars.append(el20("span", null, `<i class="tb-dot" style="background:${COL3[k.key]}"></i>${k.name}`), el20("span", null, `<u style="width:${Math.round(n / maxN * 100)}%;background:${COL3[k.key]}"></u>`), el20("span", "bk-dim", String(n)));
         }
-        f1.append(el19("figcaption", null, "Where you caught them today"), whereChart(all, null));
-        f2.append(el19("figcaption", null, "How many of each"), bars);
+        f1.append(el20("figcaption", null, "Where you caught them today"), whereChart(all, null));
+        f2.append(el20("figcaption", null, "How many of each"), bars);
         charts.append(f1, f2);
         body2.append(charts);
       }
       if (all.length) {
-        body2.append(el19("h4", "tb-h", "Every fish today"));
-        const wrap4 = el19("div", "bk-wrap"), t = el19("table", "bk-table");
+        body2.append(el20("h4", "tb-h", "Every fish today"));
+        const wrap4 = el20("div", "bk-wrap"), t = el20("table", "bk-table");
         t.innerHTML = "<tr><th>#</th><th>When</th><th>Fish</th><th>Length</th><th>Weight</th><th>Where</th><th>Depth</th><th>Rod and lure</th><th>Fight took</th><th></th></tr>";
         [...all].reverse().forEach((c, i) => {
-          const tr = el19("tr", c === big ? "best" : null), keep5 = c.kept && canKeep(c.speciesId);
+          const tr = el20("tr", c === big ? "best" : null), keep5 = c.kept && canKeep(c.speciesId);
           tr.innerHTML = `<td>${all.length - i}</td><td>${c.t != null ? `${clock(c.t)} out` : ""}</td><td><i class="tb-dot" style="background:${COL3[bookKey(c.speciesId)] ?? "#FFE45A"}"></i>${c.species}</td><td>${c.lengthM.toFixed(2)} m</td><td>${kgTxt3(kgOf2(c))}</td><td>${whereTxt(c)}<br><span class="bk-dim">${coordsTxt(c)}</span></td><td>${c.depth != null ? `${c.depth} m` : ""}</td><td>${c.rod ?? ""}<br><span class="bk-dim">${c.lure ?? ""}</span></td><td>${mmss2(c.secs)}</td><td>${keep5 ? `on ice \xB7 ${usd(priceOf2(c))}` : c.tubed ? "in the tuna tube" : "let go"}</td>`;
           t.append(tr);
         });
@@ -72509,11 +72746,11 @@ void main() {
         body2.append(wrap4);
       }
       if (lost.length) {
-        body2.append(el19("h4", "tb-h", "The ones that got away"));
-        const wrap4 = el19("div", "bk-wrap"), t = el19("table", "bk-table");
+        body2.append(el20("h4", "tb-h", "The ones that got away"));
+        const wrap4 = el20("div", "bk-wrap"), t = el20("table", "bk-table");
         t.innerHTML = "<tr><th>When</th><th>Fish</th><th>About</th><th>Rod and lure</th><th>Lost after</th><th>What happened</th></tr>";
         for (const q of [...lost].reverse()) {
-          const tr = el19("tr");
+          const tr = el20("tr");
           tr.innerHTML = `<td>${clock(q.hookT)} out</td><td><i class="tb-dot" style="background:${COL3[bookKey(q.speciesId)] ?? "#FFE45A"}"></i>${anatomyOf(q.speciesId).name}</td><td>${(Math.round(q.sizeM * 10) / 10).toFixed(1)} m</td><td>${q.rod}<br><span class="bk-dim">${q.lure}</span></td><td>${mmss2(q.secs)}</td><td>${q.how}</td>`;
           t.append(tr);
         }
@@ -72525,12 +72762,12 @@ void main() {
     function open5() {
       if (back) return;
       cssOnce3();
-      back = el19("div", "tp-back");
+      back = el20("div", "tp-back");
       back.style.zIndex = "8";
       back.dataset.id = "trip";
-      const box2 = el19("div", "tp-panel tp-trip");
+      const box2 = el20("div", "tp-panel tp-trip");
       box2.innerHTML = `<div class="tp-head"><b>Today's box</b><span></span><button class="tp-x" aria-label="close">\xD7</button></div>`;
-      body2 = el19("div", "tp-body tb-body");
+      body2 = el20("div", "tp-body tb-body");
       box2.append(body2);
       back.append(box2);
       stage2.append(back);
@@ -72575,7 +72812,7 @@ void main() {
   var mmss3 = (s) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, "0")}`;
   var fmt3 = (v, u) => u === "lb" ? `${Number.isInteger(v) ? v : v.toFixed(1)} lb` : u === "fish" ? `${v} ${v === 1 ? "fish" : "fish"}` : `${v} pts`;
   var esc2 = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
-  var CSS14 = `
+  var CSS15 = `
 .tz{position:absolute;z-index:7;width:236px;font:13px/1.35 Fondamento,Georgia,serif;color:#E8E2D0;background:rgba(6,24,34,.88);border:1px solid #E0A63A;border-radius:6px;padding:6px 9px;box-shadow:0 4px 14px rgba(0,0,0,.45);pointer-events:auto}
 .tz h4{margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:13px;font-weight:600;color:#F0C060;cursor:pointer}
 .tz h4 i{font-style:normal;color:#E8E2D0;font-weight:400}
@@ -72667,7 +72904,7 @@ void main() {
     if (!document.getElementById("tz-style")) {
       const st = document.createElement("style");
       st.id = "tz-style";
-      st.textContent = CSS14;
+      st.textContent = CSS15;
       document.head.append(st);
     }
     const box2 = document.createElement("div");
@@ -72956,7 +73193,7 @@ void main() {
   }
 
   // src/ui/together-ui.js
-  var el20 = (tag, cls, html) => {
+  var el21 = (tag, cls, html) => {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
     if (html != null) e.innerHTML = html;
@@ -72967,7 +73204,7 @@ void main() {
   var r2 = (v) => Math.round((v ?? 0) * 100) / 100;
   var POINTS2 = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
   var kindName = (id) => anatomyOf(id).name;
-  var CSS15 = `
+  var CSS16 = `
 .tg-chip{position:absolute;z-index:7;font:italic 600 13px Fondamento,Georgia,serif;color:#F0C060;background:rgba(6,24,34,.88);border:1px solid #E0A63A;border-radius:14px;padding:3px 11px;cursor:pointer;white-space:nowrap}
 .tg-chip i{font-style:normal;color:#7BD88F}
 .tg-chip.off i{color:#E07A5A}
@@ -72993,17 +73230,17 @@ void main() {
 .tg-box h3 button{border-color:#111 !important;background:none !important;font:700 22px/1 Georgia,serif !important;width:32px;height:30px;padding:0 !important;display:flex;align-items:center;justify-content:center}
 .tg-box input::placeholder{color:#57524A !important}
 `;
-  var css7 = () => {
+  var css8 = () => {
     if (!document.getElementById("tg-style")) {
-      const s = el20("style");
+      const s = el21("style");
       s.id = "tg-style";
-      s.textContent = CSS15;
+      s.textContent = CSS16;
       document.head.append(s);
     }
   };
   function announce(stage2, text3, sub = "", big = false) {
-    css7();
-    const a = el20("div", "tg-ann" + (big ? " big" : ""), `${esc3(text3)}${sub ? `<small>${esc3(sub)}</small>` : ""}`);
+    css8();
+    const a = el21("div", "tg-ann" + (big ? " big" : ""), `${esc3(text3)}${sub ? `<small>${esc3(sub)}</small>` : ""}`);
     stage2.querySelectorAll(".tg-ann").forEach((x) => x.remove());
     stage2.append(a);
     setTimeout(() => {
@@ -73062,8 +73299,8 @@ void main() {
     }, 8e3);
   }
   function openTogetherPanel(stage2, town, { onChange } = {}) {
-    css7();
-    const back = el20("div", "tg-back"), box2 = el20("div", "tg-box");
+    css8();
+    const back = el21("div", "tg-back"), box2 = el21("div", "tg-box");
     back.append(box2);
     stage2.append(back);
     const close = () => {
@@ -73074,17 +73311,17 @@ void main() {
       if (e.target === back) close();
     });
     const head = () => {
-      const h = el20("h3", null, "Fish together"), x = el20("button", null, "\xD7");
+      const h = el21("h3", null, "Fish together"), x = el21("button", null, "\xD7");
       x.onclick = close;
       h.append(x);
       return h;
     };
     const nameRow = () => {
-      const r = el20("div", "tg-row"), inp = el20("input");
+      const r = el21("div", "tg-row"), inp = el21("input");
       inp.maxLength = 18;
       inp.placeholder = "Your name";
       inp.value = town.playerName ?? "";
-      r.append(el20("span", null, "Your name"), inp);
+      r.append(el21("span", null, "Your name"), inp);
       return { r, inp };
     };
     function draw() {
@@ -73092,7 +73329,7 @@ void main() {
       box2.append(head());
       const T2 = getTogether();
       if (!T2) {
-        box2.append(el20("p", null, "Two boats on the same sea: the same day, the same water, weather and fish. You see each other at sea, what the other trolls and every fish on the line, and you share Today's box. Both need the internet for it."));
+        box2.append(el21("p", null, "Two boats on the same sea: the same day, the same water, weather and fish. You see each other at sea, what the other trolls and every fish on the line, and you share Today's box. Both need the internet for it."));
         const { r, inp } = nameRow();
         box2.append(r);
         const go = (code3, host) => {
@@ -73104,30 +73341,30 @@ void main() {
           onChange?.();
           draw();
         };
-        const start = el20("button", "tg-btn", "Start a session");
+        const start = el21("button", "tg-btn", "Start a session");
         start.onclick = () => go(newCode(), true);
-        const jr = el20("div", "tg-row"), code2 = el20("input");
+        const jr = el21("div", "tg-row"), code2 = el21("input");
         code2.placeholder = "Friend's code, e.g. MARLIN-4821";
         code2.autocapitalize = "characters";
-        const join2 = el20("button", "tg-btn alt", "Join");
+        const join2 = el21("button", "tg-btn alt", "Join");
         join2.onclick = () => {
           const c = normCode(code2.value);
           if (c.length >= 4) go(c, false);
           else code2.focus();
         };
         jr.append(code2, join2);
-        box2.append(el20("div", "tg-row", ""), start, el20("p", "tg-dim", "or, with a friend's code:"), jr);
+        box2.append(el21("div", "tg-row", ""), start, el21("p", "tg-dim", "or, with a friend's code:"), jr);
         return;
       }
       box2.append(
-        el20("p", null, T2.host ? "Send this code to your friend. They type it in Fish together, at the dock or from Options at sea." : "You are in your friend's session."),
-        el20("div", "tg-code", esc3(T2.code)),
-        el20("p", "tg-dim", `${T2.up ? `Connected (${T2.up} of 2 relays)` : "Connecting\u2026"} \xB7 you are ${esc3(T2.name)}${T2.host ? ", and today's sea is yours" : ", on your friend's day"}`)
+        el21("p", null, T2.host ? "Send this code to your friend. They type it in Fish together, at the dock or from Options at sea." : "You are in your friend's session."),
+        el21("div", "tg-code", esc3(T2.code)),
+        el21("p", "tg-dim", `${T2.up ? `Connected (${T2.up} of 2 relays)` : "Connecting\u2026"} \xB7 you are ${esc3(T2.name)}${T2.host ? ", and today's sea is yours" : ", on your friend's day"}`)
       );
-      const list = el20("div", "tg-list"), ps = [...T2.players.values()];
-      if (!ps.length) list.append(el20("div", "tg-p", "Nobody else yet. When your friend joins they show up here."));
-      for (const p of ps) list.append(el20("div", "tg-p", `<b>${esc3(p.name)}</b> \xB7 ${p.where === "sea" ? "at sea" : "in the town"}${p.box?.length ? ` \xB7 ${p.box.length} fish today` : ""}${p.host ? " \xB7 the host" : ""}`));
-      const leave = el20("button", "tg-btn alt", "Leave the session");
+      const list = el21("div", "tg-list"), ps = [...T2.players.values()];
+      if (!ps.length) list.append(el21("div", "tg-p", "Nobody else yet. When your friend joins they show up here."));
+      for (const p of ps) list.append(el21("div", "tg-p", `<b>${esc3(p.name)}</b> \xB7 ${p.where === "sea" ? "at sea" : "in the town"}${p.box?.length ? ` \xB7 ${p.box.length} fish today` : ""}${p.host ? " \xB7 the host" : ""}`));
+      const leave = el21("button", "tg-btn alt", "Leave the session");
       leave.onclick = () => {
         leaveTogether();
         onChange?.();
@@ -73146,8 +73383,8 @@ void main() {
     return { close };
   }
   function chip3(stage2, onTap) {
-    css7();
-    const c = el20("div", "tg-chip");
+    css8();
+    const c = el21("div", "tg-chip");
     c.onclick = onTap;
     stage2.append(c);
     return c;
@@ -73159,7 +73396,7 @@ void main() {
     return { html: `<i>\u25CF</i> Together${n ? ` \xB7 ${[...T2.players.values()].map((p) => esc3(p.name)).join(", ")}` : ` \xB7 ${esc3(T2.code)}`}`, off: off3 };
   };
   function attachTogetherTown(stage2, town) {
-    css7();
+    css8();
     if (!getTogether() && storedTogether()) resumeTogether();
     const c = chip3(stage2, () => openTogetherPanel(stage2, town));
     c.style.right = "calc(12px + env(safe-area-inset-right, 0px))";
@@ -73207,7 +73444,7 @@ void main() {
   function attachTogetherSea(game, { stage: stage2, town }) {
     const T0 = getTogether();
     if (!T0) return null;
-    css7();
+    css8();
     T0.where = "sea";
     hearEvents(stage2);
     hearPair(stage2, town);
@@ -73304,8 +73541,8 @@ void main() {
     function friendsPanel() {
       const T2 = getTogether();
       if (!T2) return openTogetherPanel(stage2, town);
-      css7();
-      const back = el20("div", "tg-back"), bx = el20("div", "tg-box");
+      css8();
+      const back = el21("div", "tg-back"), bx = el21("div", "tg-box");
       back.append(bx);
       stage2.append(back);
       const close = () => back.remove();
@@ -73314,11 +73551,11 @@ void main() {
       });
       const draw = () => {
         bx.innerHTML = "";
-        const h = el20("h3", null, "Fishing together"), x = el20("button", null, "\xD7");
+        const h = el21("h3", null, "Fishing together"), x = el21("button", null, "\xD7");
         x.onclick = close;
         h.append(x);
-        bx.append(h, el20("p", "tg-dim", `Session ${esc3(T2.code)}`));
-        const list = el20("div", "tg-list"), b = S5.boat;
+        bx.append(h, el21("p", "tg-dim", `Session ${esc3(T2.code)}`));
+        const list = el21("div", "tg-list"), b = S5.boat;
         for (const p of T2.players.values()) {
           const st = p.samples.at(-1)?.s, B2 = st?.b;
           let line3 = `<b>${esc3(p.name)}</b> \xB7 `;
@@ -73330,10 +73567,10 @@ void main() {
             line3 += `${(d / 1852).toFixed(1)} nm ${POINTS2[Math.round(brg / 45) % 8]} of you \xB7 ${B2.s.toFixed(1)} knots${on2 ? ` \xB7 <b>fish on: ${esc3(kindName(on2.sp).toLowerCase())}</b>` : ""}<br><span class="tg-dim">trolling: ${lures.length ? lures.map(esc3).join(", ") : "nothing out"}</span>`;
           }
           if (p.box?.length) line3 += `<br><span class="tg-dim">today: ${p.box.length} fish, ${p.box.filter((q) => q.kept).length} on ice</span>`;
-          list.append(el20("div", "tg-p", line3));
+          list.append(el21("div", "tg-p", line3));
         }
-        if (!T2.players.size) list.append(el20("div", "tg-p", `Nobody else in the session yet. The code is ${esc3(T2.code)}.`));
-        const more2 = el20("button", "tg-btn alt", "Session, leave");
+        if (!T2.players.size) list.append(el21("div", "tg-p", `Nobody else in the session yet. The code is ${esc3(T2.code)}.`));
+        const more2 = el21("button", "tg-btn alt", "Session, leave");
         more2.onclick = () => {
           close();
           openTogetherPanel(stage2, town);
@@ -73369,7 +73606,7 @@ void main() {
   }
 
   // src/ui/tourney-panel.js
-  var el21 = (tag, cls, html) => {
+  var el22 = (tag, cls, html) => {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
     if (html != null) e.innerHTML = html;
@@ -73397,7 +73634,7 @@ void main() {
     meat: "Meat fish you keep score a point a pound over their minimum weight (a yellowfin half a point); two of each kind count.",
     grand: "Billfish let go score their points, and meat fish you keep a point a pound over their minimum (a yellowfin half); and a prize for the biggest of each kind."
   };
-  var CSS16 = `
+  var CSS17 = `
 .tz-p .tb-body{padding:10px 14px;color:#241A10;background:#E6DCC2;box-shadow:inset 0 0 0 2px #241A10}
 .tz-p .bk-cards{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 .tz-p .tb-none{margin:18px 4px;font-size:15px;color:#5A4A32}
@@ -73413,9 +73650,9 @@ void main() {
   var cssOnce4 = () => {
     css4();
     if (!document.getElementById("tzp-style")) {
-      const s = el21("style");
+      const s = el22("style");
       s.id = "tzp-style";
-      s.textContent = CSS16;
+      s.textContent = CSS17;
       document.head.append(s);
     }
   };
@@ -73457,11 +73694,11 @@ void main() {
       body2.innerHTML = "";
       const head = back.querySelector(".tp-head span");
       if (head) head.textContent = `${D2.name} \xB7 ${clock2}`;
-      const cards = el21("div", "bk-cards");
+      const cards = el22("div", "bk-cards");
       const card2 = (h, big, more2) => {
-        const d = el21("div", "bk-card");
-        d.append(el21("h4", null, h), el21("div", "bk-big", big));
-        if (more2) d.append(el21("p", "bk-dim", more2));
+        const d = el22("div", "bk-card");
+        d.append(el22("h4", null, h), el22("div", "bk-big", big));
+        if (more2) d.append(el22("p", "bk-dim", more2));
         cards.append(d);
       };
       card2("The clock", R4.phase === "fishing" ? hms(R4.linesOut - t) : R4.phase === "runout" ? hms(R4.linesIn - t) : R4.phase === "return" && !R4.checkedIn ? hms(R4.deadline - t) : "\u2014", clock2);
@@ -73469,8 +73706,8 @@ void main() {
       card2("The purse", usd2(P6.pool), `1st ${usd2(P6.places[0])}, 2nd ${usd2(P6.places[1])}, 3rd ${usd2(P6.places[2])}${R4.pair ? ", split between the two of you" : ""}${P6.biggest ? `; ${usd2(P6.biggest)} for the biggest of each kind` : ""}`);
       card2("What counts", { biggest: "The heaviest", most: "The most", release: "Billfish let go", meat: "By the pound", grand: "Everything" }[D2.type] ?? "\u2014", `${D2.kinds.map((k) => KIND_NAME[k]).join(", ")}; ${rulesText(D2)}`);
       body2.append(cards);
-      body2.append(el21("h4", "tb-h", "The regulations"));
-      const rules = el21("div", "tz-rules");
+      body2.append(el22("h4", "tb-h", "The regulations"));
+      const rules = el22("div", "tz-rules");
       const T2 = CFG.tourney ?? {};
       const sc = [`<li>${TYPE[D2.type] ?? ""}</li>`];
       if (D2.type === "release" || D2.type === "grand") sc.push(...D2.kinds.filter((k) => BILL.includes(k)).map((k) => `<li>${KIND_NAME[k]} let go: ${POINTS[k]} points</li>`));
@@ -73487,7 +73724,7 @@ void main() {
         "<li>Late is out of it. Leave in the middle of it, or never go out, and the fee stays with the club.</li>"
       ];
       const box2 = (h, items) => {
-        const d = el21("div", "bk-card");
+        const d = el22("div", "bk-card");
         d.innerHTML = `<h4>${h}</h4><ul>${items.join("")}</ul>`;
         rules.append(d);
       };
@@ -73506,13 +73743,13 @@ void main() {
         "<li>A place in the money is split between you, half each.</li>"
       ]);
       body2.append(rules);
-      body2.append(el21("h4", "tb-h", R4.pair ? "The teams" : "The boats"));
-      const all = boats(R4), w1 = el21("div", "bk-wrap"), t1 = el21("table", "bk-table");
+      body2.append(el22("h4", "tb-h", R4.pair ? "The teams" : "The boats"));
+      const all = boats(R4), w1 = el22("div", "bk-wrap"), t1 = el22("table", "bk-table");
       t1.innerHTML = `<tr><th>#</th><th>${R4.pair ? "Team" : "Boat"}</th><th>Score</th><th>Fish that count</th><th>Biggest</th><th>Last one in</th></tr>`;
       B2.forEach((b, i) => {
         const who = R4.pair ? all.filter((q) => b.me ? q.team === "us" : b.name.split(" & ").includes(q.name)) : all.filter((q) => q.name === b.name && !!q.me === !!b.me);
         const fish = who.flatMap((q) => [...scoring(D2, q.catches)]), big = fish.reduce((a, c) => c.kg > (a?.kg ?? -1) ? c : a, null), last = fish.reduce((a, c) => Math.max(a, c.t ?? 0), -1);
-        const tr = el21("tr", `${b.me ? "me" : ""}${b.dq ? " dq" : ""}`);
+        const tr = el22("tr", `${b.me ? "me" : ""}${b.dq ? " dq" : ""}`);
         tr.innerHTML = `<td>${b.dq ? "\u2014" : i + 1}</td><td>${esc4(b.name)}${b.me ? " (you)" : ""}</td><td>${b.dq ? "out: late" : b.score ? fmt4(b.score, u) : "\u2014"}</td><td>${fish.length}</td><td>${big ? `${dot3(big.kind)}${KIND_NAME[big.kind]}, ${lb(big.kg)} lb` : ""}</td><td>${last >= 0 ? `${mins(last)} in` : ""}</td>`;
         t1.append(tr);
       });
@@ -73522,13 +73759,13 @@ void main() {
         const S5 = scoring(D2, q.catches);
         return [...q.catches.map((c) => ({ ...c, boat: q.name, me: q.me, partner: q.partner, counts: S5.has(c) })), ...(q.not ?? []).map((c) => ({ ...c, boat: q.name, me: true, counts: false, why: c.why }))];
       }).sort((a, b) => (b.t ?? 0) - (a.t ?? 0));
-      body2.append(el21("h4", "tb-h", `Every fish in it so far (${fishAll.length})`));
-      if (!fishAll.length) body2.append(el21("p", "tb-none", R4.phase === "runout" ? "Lines are not in yet." : "Nobody has one yet. The radio will tell you."));
+      body2.append(el22("h4", "tb-h", `Every fish in it so far (${fishAll.length})`));
+      if (!fishAll.length) body2.append(el22("p", "tb-none", R4.phase === "runout" ? "Lines are not in yet." : "Nobody has one yet. The radio will tell you."));
       else {
-        const w2 = el21("div", "bk-wrap"), t2 = el21("table", "bk-table");
+        const w2 = el22("div", "bk-wrap"), t2 = el22("table", "bk-table");
         t2.innerHTML = "<tr><th>When</th><th>Boat</th><th>Fish</th><th>Weight</th><th></th><th>Counts</th></tr>";
         for (const c of fishAll.slice(0, 120)) {
-          const tr = el21("tr", `${c.me ? "me" : ""}${c.counts ? "" : " no"}`);
+          const tr = el22("tr", `${c.me ? "me" : ""}${c.counts ? "" : " no"}`);
           tr.innerHTML = `<td>${mins(Math.max(0, c.t ?? 0))} in</td><td>${esc4(c.boat)}${c.me ? " (you)" : c.partner ? " (partner)" : ""}</td><td>${dot3(c.kind)}${KIND_NAME[c.kind] ?? c.kind}</td><td>${lb(c.kg)} lb \xB7 ${Math.round(c.kg)} kg</td><td>${c.kept ? "kept" : "let go"}</td><td>${c.counts ? "yes" : c.why ? esc4(c.why) : !D2.kinds.includes(c.kind) ? "not in this one" : D2.type === "biggest" ? c.kept ? "not the biggest" : "let go: only kept fish" : D2.type === "release" ? "kept: only billfish let go" : MEAT.includes(c.kind) && c.kept && lb(c.kg) < (MIN_LB[c.kind] ?? 0) ? `under ${MIN_LB[c.kind]} lb` : MEAT.includes(c.kind) && c.kept ? "two of a kind count" : "no"}</td>`;
           t2.append(tr);
         }
@@ -73536,8 +73773,8 @@ void main() {
         body2.append(w2);
       }
       if (R4.radio.length) {
-        body2.append(el21("h4", "tb-h", "On the radio"));
-        const r = el21("div", "tz-radio");
+        body2.append(el22("h4", "tb-h", "On the radio"));
+        const r = el22("div", "tz-radio");
         r.innerHTML = [...R4.radio].reverse().map((q) => `<p>${esc4(q.text)}</p>`).join("");
         body2.append(r);
       }
@@ -73545,12 +73782,12 @@ void main() {
     function open5() {
       if (back || !state.tourney) return;
       cssOnce4();
-      back = el21("div", "tp-back");
+      back = el22("div", "tp-back");
       back.style.zIndex = "8";
       back.dataset.id = "tourney";
-      const box2 = el21("div", "tp-panel tp-trip tz-p");
+      const box2 = el22("div", "tp-panel tp-trip tz-p");
       box2.innerHTML = '<div class="tp-head"><b>The tournament</b><span></span><button class="tp-x" aria-label="close">\xD7</button></div>';
-      body2 = el21("div", "tp-body tb-body");
+      body2 = el22("div", "tp-body tb-body");
       box2.append(body2);
       back.append(box2);
       stage2.append(back);
@@ -73619,9 +73856,9 @@ void main() {
     return null;
   }
   var clickText = (root, sel, re) => {
-    const el22 = [...root.querySelectorAll(sel)].find((b) => re.test(b.textContent));
-    el22?.click();
-    return !!el22;
+    const el23 = [...root.querySelectorAll(sel)].find((b) => re.test(b.textContent));
+    el23?.click();
+    return !!el23;
   };
   function tapBox(menu, label) {
     menu.redraw();
