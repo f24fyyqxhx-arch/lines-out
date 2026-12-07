@@ -61,7 +61,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("a119140") : "dev";
+  var BUILD = true ? String("26bdc84") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -65072,7 +65072,10 @@ ${POINT_CSS}`;
         R2(o, px - 1, quayBot + ph - 1, 8, 1, C.foam);
       }
       for (let bx = 60; bx < WORLD_W - 40; bx += 92) if (hash3(bx, 3) < 0.7) drawBollard(o, bx, quayBot - 4);
-      for (let lx = 100; lx < WORLD_W; lx += 190) lights.push({ x: lx, y: quayBot - 8, kind: "post" });
+      for (let lx = 100; lx < WORLD_W; lx += 190) {
+        const gx = STREET.lane?.x ?? -999, x = Math.abs(lx - gx) < 34 ? gx + (lx >= gx ? 34 : -34) : lx;
+        lights.push({ x, y: quayBot - 8, kind: "post" });
+      }
     }
     function lighthouse(o, base2) {
       if (!LIGHTHOUSE || !ready3("lighthouse")) return;
