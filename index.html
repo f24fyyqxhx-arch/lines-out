@@ -84,7 +84,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("59e137f") : "dev";
+  var BUILD = true ? String("a515f2c") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -65658,6 +65658,7 @@ ${POINT_CSS}`;
     return e;
   };
   var ICE = 2;
+  var ICE_BREAK = 0.02;
   var QUAY_INFO = {
     carnada: { title: "La Carnada", sub: "Do\xF1a Rosa's bait shack: bait to buy, live and dead, ballyhoo to rig, sardines to catch", wide: true },
     slip: { title: "The Slip", sub: "a hull to clean", wide: true },
@@ -65836,7 +65837,7 @@ ${POINT_CSS}`;
             () => {
               if (has3 || (town.purse ?? 0) < ICE) return;
               town.purse -= ICE;
-              town.ice = { day: day?.n };
+              town.ice = { day: day?.n, breakAt: rand() < ICE_BREAK ? 60 + rand() * 340 : null, walked: 0 };
               save2();
               toast?.("A bag of ice in your arms. It is heavy: you walk slowly now.");
               home();
@@ -66638,6 +66639,7 @@ ${POINT_CSS}`;
       saveTown(town);
     };
     const carrying = () => town.ice?.day === game.day.n;
+    let spill = null;
     const rand = rng2(Date.now() >>> 0);
     const style = { ...STYLES3.evening, name: "evening", ...opts.style ?? {} };
     const evening = () => style.time !== "morning";
@@ -66905,6 +66907,16 @@ ${POINT_CSS}`;
       }
       if (vx || vy) {
         const slow = carrying() ? 0.38 : 1;
+        if (carrying() && town.ice.breakAt != null) {
+          town.ice.walked = (town.ice.walked ?? 0) + Math.hypot(vx * 82, vy * 54) * slow * dt;
+          if (town.ice.walked >= town.ice.breakAt) {
+            spill = { x: hero.x + hero.face * 6, y: hero.y, t: T2 };
+            town.ice = null;
+            saveTown(town);
+            toast = { s: "The bag splits! Your ice is all over the boards. Back to the ice house for another.", t: T2 };
+            getSfx()?.play.tap?.();
+          }
+        }
         hero.x = Math.max(20, Math.min(WORLD_W - 20, hero.x + vx * 82 * slow * dt));
         hero.y = Math.max(floorY(hero.x), Math.min(quayBot - 6, hero.y + vy * 54 * slow * dt));
         if (vx) hero.face = Math.sign(vx);
@@ -67241,6 +67253,18 @@ ${POINT_CSS}`;
         o.drawImage(im, 0, 0);
         o.restore();
       };
+      if (spill && T2 - spill.t < 8) {
+        const k = Math.min(1, (T2 - spill.t) / 0.25), fade2 = T2 - spill.t > 6 ? 1 - (T2 - spill.t - 6) / 2 : 1;
+        ents.push({ y: spill.y - 1, draw: () => {
+          for (let i = 0; i < 9; i++) {
+            const a = i * 2.4, r = (4 + i % 4 * 4) * k, cx = x(spill.x) + Math.round(Math.cos(a) * r * 1.6), cy = Math.round(spill.y - 2 + Math.sin(a) * r * 0.35);
+            o.globalAlpha = Math.max(0, fade2);
+            R2(o, cx, cy, 3, 3, "#1A0E14");
+            R2(o, cx, cy, 2, 2, i % 2 ? "#BFE0EA" : "#E8F6FA");
+            o.globalAlpha = 1;
+          }
+        } });
+      } else if (spill) spill = null;
       ents.push({ y: hero.y, draw: () => {
         castAt("hero", hero.frame === 0 ? 0 : WALK_FRAMES[hero.frame - 1], hero.x, hero.y, hero.face < 0);
         if (carrying() && ready3("ice-bag")) {
