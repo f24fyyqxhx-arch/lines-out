@@ -84,7 +84,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("39ffeb9") : "dev";
+  var BUILD = true ? String("28a925a") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -509,7 +509,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       biteZoom: 8.5,
       zoomTau: 1.4,
       fightMinZoom: 1.3,
-      tensionBar: { phoneW: 0.56, deskW: 0.5, maxW: 640, h: 18 },
+      tensionBar: { phoneW: 0.56, deskW: 0.5, maxW: 640, h: 18, phoneH: 22 },
       /* (the fight's tension bar: this share of the screen's width, centred, this tall — was the full width, 26 px; his note, 5 Dec) */
       fightPhoneCornerX: 30,
       fightPhoneSpoolY: 76,
@@ -2405,6 +2405,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         setS: 0.5,
         setLift: 0.08,
         setOffK: 0.4,
+        setJerk: { v: 8, keyK: 4 },
         offAgain: 0.3,
         /* (8 Dec, his note: 'jigging has too many bites that don't stick — it happens, but way less common than now; and a hook-up second: after the bite and her taking it, half a second to set the hook, moving the rod a little as she starts her run'): hookK 0.62 → 0.88, the first seconds' coming off x offK, and a set (the rod up setLift of its travel within setS of the hook-up) x setOffK again */
         chase: { fast: 0.68, slow: 0.45, spread: 0.22, min: 0.08, max: 0.95, momentum: 0.12, wobble: 0.1, fastS: [0.2, 1.2], slowS: [0.5, 2.5] }
@@ -23071,13 +23072,15 @@ A cup face: more marlin and dorado.`,
     }
     if (bite.rodTarget == null) bite.rodTarget = F2.rod;
     if (bite.rodSide == null) bite.rodSide = F2.side;
-    if (bite.rodCmd) bite.rodTarget = clamp(bite.rodTarget + bite.rodCmd * (C8.rodKeyRate ?? 1.05) * dt, 0, 1);
+    const setWin = !!F2.jig && F2.hookSet == null && state.t - F2.t0 <= (CFG.jig?.strike?.setS ?? 0.5), SJ = CFG.jig?.strike?.setJerk ?? {};
+    if (bite.rodCmd) bite.rodTarget = clamp(bite.rodTarget + bite.rodCmd * (C8.rodKeyRate ?? 1.05) * (setWin ? SJ.keyK ?? 4 : 1) * dt, 0, 1);
     if (bite.sideCmd) bite.rodSide = clamp(bite.rodSide + bite.sideCmd * 1.4 * dt, -1, 1);
     const load7 = clamp(F2.T / (C8.liftLoad ?? 0.55), 0, 1);
     const up2 = (C8.liftFree ?? 1.1) * Math.max(C8.liftMin ?? 0.06, 1 - load7) * (F2.liftFit ?? 1), down2 = (C8.dropFree ?? 1.6) * (1 + load7) * (f.jump ? C8.bowDrop ?? 1.5 : 1);
     const rodPrev = F2.rod;
     const wantV = clamp((bite.rodTarget - F2.rod) * (C8.rodFollow ?? 4.6), -down2, up2);
     F2.rodV = (F2.rodV ?? 0) + (wantV - (F2.rodV ?? 0)) * (1 - Math.exp(-dt / (C8.rodTau ?? 0.22)));
+    if (setWin) F2.rodV = clamp((bite.rodTarget - F2.rod) / Math.max(dt, 1e-3), -(SJ.v ?? 8), SJ.v ?? 8);
     F2.rod = clamp(F2.rod + F2.rodV * dt, 0, 1);
     if (F2.rod === 0 && F2.rodV < 0 || F2.rod === 1 && F2.rodV > 0) F2.rodV = 0;
     F2.lifting = bite.rodTarget > F2.rod + 0.03;
@@ -37958,21 +37961,27 @@ A cup face: more marlin and dorado.`,
     } catch {
     }
   }
-  var JH = { hold: null, bang: null, fight: null, shakeT: -9 };
+  var JH = { hold: null, bang: null, fight: null, shakeT: -9, quiet: false, tight: null };
   function jigHaptics(state) {
     const J = state.jig, F2 = state.fight;
     const hold = J?.fishHold ?? null;
     if (hold && hold !== JH.hold) tick();
     JH.hold = hold;
+    if (hold) JH.quiet = !!(hold.slack || hold.both);
     const bang = J?.bangT ?? null;
-    if (bang != null && bang !== JH.bang) knock();
+    if (bang != null && bang !== JH.bang && !JH.quiet) knock();
     JH.bang = bang;
     const fight = F2 && F2.jig ? F2 : null;
-    if (fight && fight !== JH.fight) thud();
+    if (fight && fight !== JH.fight && !JH.quiet) thud();
     JH.fight = fight;
     if (fight && (fight.shakeNow ?? 0) > 0.12 && state.t - JH.shakeT > 0.35) {
       JH.shakeT = state.t;
       tick();
+    }
+    if (!F2 || F2.jig) JH.tight = F2 ?? null;
+    else if (JH.tight !== F2 && (F2.slack ?? 0) <= 0.3) {
+      JH.tight = F2;
+      knock();
     }
   }
 
@@ -43705,7 +43714,7 @@ A cup face: more marlin and dorado.`,
     const TB = CFG.view.tensionBar ?? {}, SW = W6 + (P6 ? (I.l || 0) + (I.r || 0) : 0);
     const DK = !!ROOM.desk && !ROOM.corners;
     const gw2 = DK ? Math.round(W6 - 2 * pad) : Math.round(Math.min(TB.maxW ?? 640, SW * (P6 ? TB.phoneW ?? 0.56 : TB.deskW ?? 0.5))), gx = DK ? Math.round(pad) : Math.round(SW / 2 - (P6 ? I.l || 0 : 0) - gw2 / 2);
-    const gy = P6 ? (CFG.view.fightPhoneBarY ?? 6) - (I.t || 0) : pad + 46, gh2 = DK ? TB.deskH ?? 26 : TB.h ?? 18;
+    const gy = P6 ? (CFG.view.fightPhoneBarY ?? 6) - (I.t || 0) : pad + 46, gh2 = DK ? TB.deskH ?? 26 : P6 ? TB.phoneH ?? TB.h ?? 18 : TB.h ?? 18;
     const ty0 = P6 ? gy + gh2 - 3 : pad + 14, title = F2.title ?? (F2.jig ? "Jigging" : "Fish on"), secsW = (g.font = type(11), g.measureText("00:00").width);
     g.font = type(14);
     const tw0 = g.measureText(title).width, tx0 = P6 ? W6 - 12 - tw0 - 10 - secsW : pad;
