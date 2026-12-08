@@ -84,7 +84,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("8e77875") : "dev";
+  var BUILD = true ? String("5bf3c81") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -56733,6 +56733,7 @@ ${POINT_CSS}`;
       st.listBox = null;
       st.detBox = null;
       st.pickBox = null;
+      st.fitBlock = null;
       regs = {};
       const narrow2 = w < 760 && !(h < 440 && w >= 640);
       if (st.shop !== "rigs") {
@@ -56892,6 +56893,18 @@ ${POINT_CSS}`;
         (rigs ? drawRigDetail : drawDetail)(detX, top, detW, bottom - top);
       }
       st.clip = null;
+      if (st.showFit) {
+        st.showFit = false;
+        const r = regs.shopblock && st.fitBlock, D2 = st.detBox;
+        if (h < 440 && r && D2) {
+          const over2 = r.y + r.h - (D2.y + D2.h - 8);
+          if (over2 > 0) {
+            st.detY = Math.max(0, Math.min(st.detMax ?? 0, st.detY + Math.min(over2, r.y - (D2.y + 8))));
+            draw();
+            return;
+          }
+        }
+      }
       if (st.listBox) regs.list = { ...st.listBox };
       if (st.detBox) regs.detail = { ...st.detBox };
       if (st.toastT > 0) {
@@ -56994,6 +57007,7 @@ ${POINT_CSS}`;
           st.sel = L2.id;
           st.detY = 0;
           st.narrowDet = true;
+          st.showFit = true;
         }, list: true, label: L2.id });
       }
       g.restore();
@@ -57065,6 +57079,7 @@ ${POINT_CSS}`;
         ];
         const hgt2 = buttons2(row, bx, yy + 44, maxX, 30, true) - yy + 14;
         reg("shopblock", { x: inX, y: yy, w: inW, h: hgt2 });
+        st.fitBlock = { y: yy, h: hgt2 };
         panel(inX, yy, inW, hgt2, C5.cardHi, "#5E6A3A", 3);
         text3(money(price), inX + 14, yy + 12, 20, C5.amber, 800);
         g.font = font(20);
@@ -57099,6 +57114,7 @@ ${POINT_CSS}`;
       const y2 = (row1.length ? buttons2(row1, bx, yy + 44, maxX, 30, true) : yy + 40) + 22;
       const hgt = (slots.length ? buttons2(row2, bx, y2 + 18, maxX, 28, true) : y2 + 14) - yy + 14;
       reg("shopblock", { x: inX, y: yy, w: inW, h: hgt });
+      st.fitBlock = { y: yy, h: hgt };
       panel(inX, yy, inW, hgt, C5.cardHi, "#5E6A3A", 3);
       text3(`${n} in the ${L2.id === "liveTuna" ? "tube" : L2.id === "liveSardine" ? "livewell" : "box"}`, inX + 14, yy + 12, 20, C5.bright, 800);
       if (inW > 360) text3(on2.length ? `on ${on2.map(where).join(", ")}` : L2.sodaPrice ? `Do\xF1a Rosa buys these: ${money(L2.sodaPrice)}` : atSea2 ? "not on a rod" : `sells back for ${money(half)}`, inX + inW - 14, yy + 18, 12, C5.dim, 700, "right");
