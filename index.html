@@ -84,7 +84,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("28a925a") : "dev";
+  var BUILD = true ? String("8e77875") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -56484,8 +56484,7 @@ ${POINT_CSS}`;
       }
       const r = wallet?.fit(i, L2);
       if (!r) return false;
-      const old = typeof r === "string" ? byId(r) : null, wont = rigWhyNot(i);
-      if (wont) say10(`${L2.name} on ${where(i)}  \xB7  won't fish yet: ${wont}`, 4);
+      const old = typeof r === "string" ? byId(r) : null;
       onPick(L2.id, i);
       if (st.target?.slot === i) nextTarget(i, st.target.part);
       return true;
@@ -56541,9 +56540,7 @@ ${POINT_CSS}`;
         wallet.fit(to, L2);
         onPick(id, to);
       }
-      const no = rigWhyNot(to);
       if (missing.length) say10(`${atSea2 ? "Not in the box" : "Not enough cash"} for: ${missing.join(", ")}`);
-      else if (no) say10(`${where(to)} made up like ${where(from)}  \xB7  won't fish yet: ${no}`, 4);
     }
     function stripRig(i) {
       if (wet(i)) return reelFirst(i);
@@ -56735,6 +56732,7 @@ ${POINT_CSS}`;
       st.clip = null;
       st.listBox = null;
       st.detBox = null;
+      st.pickBox = null;
       regs = {};
       const narrow2 = w < 760 && !(h < 440 && w >= 640);
       if (st.shop !== "rigs") {
@@ -57216,7 +57214,7 @@ ${POINT_CSS}`;
         reg("band", { x: bx0, y: by0, w: bandW, h: 26 });
         hit({ x: bx0, y: by0, w: bandW, h: 26, label: "RUBBER BAND", act: () => {
           if (!baitOn) return say10("Only a bait goes in a rubber band, dead or live: this rod has a lure on it", 2.6);
-          if (wallet.setBand(i, !on2)) say10(!on2 ? `Rubber band on ${placeWords(i)}${nb ? "" : ": buy a bag of them in BAIT"}` : `No rubber band on ${placeWords(i)}`, 2.2);
+          if (wallet.setBand(i, !on2) && !on2 && !nb) say10("No rubber bands in the box: buy a bag of them in BAIT", 2.2);
         } });
         qw += bandW + 8;
       }
@@ -57525,7 +57523,7 @@ ${POINT_CSS}`;
         text3(fit2(!baitOn ? "only for a bait, dead or live: this rod has a lure" : !rigs ? "no outriggers on this boat: nothing to hold it" : n ? `${n} in the box  \xB7  for a bait: held in the clip, the reel in free spool` : "none in the box: a bag is in BAIT", inW - bs - 44, 10, 600), bx + bs + 12, yy + 27, 10, !rigs || !n ? C5.dim : C5.note, 600);
         reg("band", { x: inX, y: yy, w: inW, h: bh });
         if (baitOn) hit({ x: inX, y: yy, w: inW, h: bh, act: () => {
-          if (wallet.setBand(i, !on2)) say10(!on2 ? `Rubber band on ${placeWords(i)}${n ? "" : ": buy a bag of them in BAIT"}` : `No rubber band on ${placeWords(i)}`, 2.2);
+          if (wallet.setBand(i, !on2) && !on2 && !n) say10("No rubber bands in the box: buy a bag of them in BAIT", 2.2);
         }, label: "RUBBER BAND" });
         yy += bh + 8;
       }
@@ -57978,7 +57976,7 @@ ${POINT_CSS}`;
       },
       // for tests: re-measure the host now
       state() {
-        return { mode: st.mode, shop: st.shop, kind: st.kind, sel: st.sel, rig: st.rig, rigKind: st.rigKind ?? "trolling", kindOpen: !!st.kindOpen, target: st.target, narrowDet: st.narrowDet, detY: st.detY, detMax: st.detMax, toast: st.toastT > 0 ? st.toast : "", wide: w >= 760 };
+        return { mode: st.mode, shop: st.shop, kind: st.kind, sel: st.sel, rig: st.rig, rigKind: st.rigKind ?? "trolling", kindOpen: !!st.kindOpen, target: st.target, narrowDet: st.narrowDet, detY: st.detY, detMax: st.detMax, listY: st.listY, pickX: st.pickX ?? 0, toast: st.toastT > 0 ? st.toast : "", wide: w >= 760 };
       },
       /** Where things are this frame, by name, in canvas CSS px (the lessons' outlines and notes: lessons/point.js). */
       regions() {
