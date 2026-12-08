@@ -84,7 +84,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("5bf3c81") : "dev";
+  var BUILD = true ? String("fc58af8") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -42229,7 +42229,7 @@ A cup face: more marlin and dorado.`,
       out.push({ id: "split", r: this.splitRect, label: `Sounder split screen: ${sonarSplit() ? "on" : "off"}`, set: "Sounder split screen", sw: sonarSplit(), act: () => {
         setSonarSplit(!sonarSplit());
       } });
-      if (this.onJig) out.push({ id: "bite", r: this.biteRect, label: `Bite chance while jigging: ${biteShow() ? "shown" : "hidden"}`, set: "Bite chance, jigging", sw: biteShow(), act: () => {
+      if (this.onJig && !this._phone) out.push({ id: "bite", r: this.biteRect, label: `Bite chance while jigging: ${biteShow() ? "shown" : "hidden"}`, set: "Bite chance, jigging", sw: biteShow(), act: () => {
         setBiteShow(!biteShow());
       } });
       out.push({ id: "fps", r: this.fpsRect, label: `Frame rate: ${maxFps()} fps${batterySaver() ? " (battery saver)" : ""}`, set: "Frame rate", value: `${maxFps()} fps${batterySaver() ? " \xB7 saver" : ""}`, act: () => {
@@ -65420,7 +65420,7 @@ ${POINT_CSS}`;
       }
       {
         const beam = (Math.sin(T2 * 1.2) + 1) / 2;
-        if (ev && ready3("lighthouse")) {
+        if (ev && LIGHTHOUSE && ready3("lighthouse")) {
           const cx = x(LIGHTHOUSE.x + LIGHTHOUSE.lampX), cy = quayTop + 9 - IMG.lighthouse.naturalHeight + LIGHTHOUSE.lampY;
           for (const [r, a] of [[11 + Math.round(beam * 3), 0.05 + beam * 0.05], [6, 0.08 + beam * 0.08]]) {
             o.fillStyle = `rgba(255,240,176,${a})`;
