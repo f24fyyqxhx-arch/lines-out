@@ -84,7 +84,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("fd11637") : "dev";
+  var BUILD = true ? String("39ffeb9") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -785,8 +785,6 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       // (the rubber band, his note 23 Nov) a bait on a rod ticked RUBBER BAND (any but the stinger): this long with its line still and it is held in the clip by a band — free spool lets none out until a hit breaks it or the reel takes it out (sim/spread.js)
       riggerLenK: 1.16,
       // (the outriggers longer, the lures spread wider: his note, 3 Dec)
-      longWide: { m: 7, fromM: 10, rampM: 25 },
-      // the long rigger's lure (rod 1) this much wider than its tip, out to the left looking back (his note, 8 Dec; sim/spread.js)
       shortRiggerAt: 0.5,
       // the short-rigger clips, where the corner lines run, this far out along each outrigger
       // tangles (his note, 11 Nov): a turn over rateDps for holdS at minKn+ with a deep lure (deepM+) longer than a shallow one
@@ -13713,9 +13711,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         return;
       }
       const len = Math.max(1.5, (spec.kind === "teaser" ? ln.len : lenM * ln.out) + ln.extra);
-      const W1 = CFG.spread.longWide, wide = spec.id === "longRigger" && W1 && can(b, "riggers") && towKey(ln, spec) === spec.tow ? W1.m * Math.max(0, Math.min(1, (len - W1.fromM) / W1.rampM)) : 0;
-      const aim = wide ? { x: tw.x + Math.cos(b.hdg) * wide, y: tw.y + Math.sin(b.hdg) * wide } : tw;
-      const dx = ln.x - aim.x, dy = ln.y - aim.y;
+      const dx = ln.x - tw.x, dy = ln.y - tw.y;
       const dist = Math.hypot(dx, dy);
       if (isLiveBait(ln.lure) && spec.kind !== "teaser") {
         ln.baitFor = ln.lure;
@@ -13739,8 +13735,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       } else if (ln.worn) ln.worn = false;
       if (dist > len) {
         const k = len / dist;
-        ln.x = aim.x + dx * k;
-        ln.y = aim.y + dy * k;
+        ln.x = tw.x + dx * k;
+        ln.y = tw.y + dy * k;
         ln.load += (loadK * (ln.worn ? CFG.bait?.slackK ?? 0.12 : 1) - ln.load) * (1 - Math.exp(-6 * dt));
         ln.slack += (0 - ln.slack) * (1 - Math.exp(-4 * dt));
       } else {
@@ -41401,7 +41397,7 @@ A cup face: more marlin and dorado.`,
         Object.assign(this.panelTab2Rect, { x: -200, y: -200, w: 0, h: 0 });
         D2 = { x: x0 - I.l, y: CT + 6 - I.t, w: x1 - x0, h: dh };
       }
-      const ban = drive ? { x: this.chartRect.x - I.l, y: CT + 6 + this.chartRect.h + 10 - I.t } : { x: Math.max(CL, I.l - 8) - I.l, y: cy + chh + 8 - I.t };
+      const ban = drive ? { x: this.chartRect.x - I.l, y: CT + 6 + this.chartRect.h + 10 - I.t } : { x: CL - I.l, y: cy + chh + 8 - I.t };
       const RS = !drive && radarSlot ? { x: radarSlot.x - I.l, y: radarSlot.y - I.t, w: radarSlot.w, h: radarSlot.h } : null;
       if (drive) this.radarSlotRect = { x: -999, y: -999, w: 0, h: 0 };
       ROOM.corners = { banner: ban, drive: D2, radarSlot: RS, noChart: !drive && !pr.includes("chart"), capTop: 0, readout: { x: CR - readW - I.l, y: CT - I.t }, lever: oldT };
