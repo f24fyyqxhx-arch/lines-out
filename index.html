@@ -84,7 +84,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("bdb3b75") : "dev";
+  var BUILD = true ? String("8aba9c6") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -2286,8 +2286,9 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       // (his note, 19 Nov: "during slow jigging the player doesn't only have to move the rod up to hook up but also reel in, both are
       // needed") a bite on the flutter, slow: the hooks go in only with a lift and REEL together (each within setBothS s); come tight
       // with one alone, she feels it and lets go after setFeltS s unless he does both — sim/jig.js
-      setBothS: 0.5,
-      setFeltS: 0.7,
+      setBothS: 0.8,
+      setFeltS: 1,
+      // (0.5 and 0.7 till 8 Dec: his note, far fewer bites that do not stick)
       // (his note, 19 Nov: "when the jig hits the bottom the line should go slack just like a bite; same if a fish eats it going down —
       // rarely, like 5% of the time — the line goes slack midway and the player has to hook up"): in free spool a jig that stops (the
       // bottom, or a fish) lets the spool run on overrunM + overrunK x its speed (to overrunMax) of line: slack. dropK: the bites on
@@ -2396,11 +2397,16 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       // on fast jigging more common than slow") — chase: her eagerness drawn about fast or slow (spread, the sd), within min..max; each
       // time she comes back + momentum, wobble either way; how soon, fastS or slowS seconds (sim/jig.js chaseOf)
       strike: {
-        hookK: 0.62,
+        hookK: 0.88,
         lateK: 0.4,
         pauseS: 0.5,
         offCurve: [[1.5, 0.15], [5, 0.045], [10, 9e-3]],
+        offK: 0.4,
+        setS: 0.5,
+        setLift: 0.08,
+        setOffK: 0.4,
         offAgain: 0.3,
+        /* (8 Dec, his note: 'jigging has too many bites that don't stick — it happens, but way less common than now; and a hook-up second: after the bite and her taking it, half a second to set the hook, moving the rod a little as she starts her run'): hookK 0.62 → 0.88, the first seconds' coming off x offK, and a set (the rod up setLift of its travel within setS of the hook-up) x setOffK again */
         chase: { fast: 0.68, slow: 0.45, spread: 0.22, min: 0.08, max: 0.95, momentum: 0.12, wobble: 0.1, fastS: [0.2, 1.2], slowS: [0.5, 2.5] }
       },
       firstStrokesS: 8,
@@ -20454,6 +20460,19 @@ A cup face: more marlin and dorado.`,
     },
     // (his note, 6 Dec evening: "the dry stop, a static or a moving slow jig, long or short pumps" — each its own lesson; sim/rock-fish.js WAYS)
     {
+      id: "jig-set",
+      who: "Skip",
+      title: "Set the hook",
+      optional: true,
+      info: true,
+      sea: true,
+      after: ["jig-fast"],
+      at: { place: "sea", when: (c) => !!c.S?.jig || !!c.F?.jig, why: "the jigging rod in hand, after Fast jigging" },
+      point: ["ctl:pad"],
+      say: "When she takes it and the rod loads, lift it a little, right away. You have about half a second, while she turns and starts her run. A good set drives the hooks home, and she is much less likely to throw them in the first seconds. Miss it and the hooks may only be in the skin.",
+      quip: ["Lift. Not a heave. A lift.", "Half a second. I can barely blink in half a second.", "The hooks want an introduction."]
+    },
+    {
       id: "jig-stop",
       who: "Skip",
       title: "The stop",
@@ -23490,7 +23509,14 @@ A cup face: more marlin and dorado.`,
     hazard = hazard * (F2.hookHold ?? 1) + airH * (airHoldNow - (F2.hookHold ?? 1));
     {
       const ST = CFG.jig?.strike ?? {}, since2 = state.t - F2.t0, seg2 = F2.jig ? (ST.offCurve ?? [[10, 0.02]]).find((q) => since2 < q[0]) : null;
-      if (seg2 && r() < 1 - Math.exp(-seg2[1] * (jigProfile(f.species)?.offK ?? 1) * dt)) {
+      if (F2.jig) {
+        F2.set0 ?? (F2.set0 = F2.rod);
+        if (F2.hookSet == null && since2 <= (ST.setS ?? 0.5) && F2.rod - F2.set0 >= (ST.setLift ?? 0.08)) {
+          F2.hookSet = true;
+          say4(state, r() < 0.5 ? "Good set!" : "Hooks in \u2014 good set");
+        } else if (F2.hookSet == null && since2 > (ST.setS ?? 0.5)) F2.hookSet = false;
+      }
+      if (seg2 && r() < 1 - Math.exp(-seg2[1] * (jigProfile(f.species)?.offK ?? 1) * (ST.offK ?? 0.4) * (F2.hookSet ? ST.setOffK ?? 0.4 : 1) * dt)) {
         if (state.jigOn) state.jigOn.cameOff = { z: f.depth, h: Math.hypot(f.x - state.boat.x, f.y - state.boat.y) };
         end(state, "pulled", "She came off! The hooks never went home");
         return;
@@ -37923,6 +37949,30 @@ A cup face: more marlin and dorado.`,
       plug()?.impact?.({ style: "HEAVY" })?.catch?.(() => {
       });
     } catch {
+    }
+  }
+  function thud() {
+    try {
+      plug()?.impact?.({ style: "MEDIUM" })?.catch?.(() => {
+      });
+    } catch {
+    }
+  }
+  var JH = { hold: null, bang: null, fight: null, shakeT: -9 };
+  function jigHaptics(state) {
+    const J = state.jig, F2 = state.fight;
+    const hold = J?.fishHold ?? null;
+    if (hold && hold !== JH.hold) tick();
+    JH.hold = hold;
+    const bang = J?.bangT ?? null;
+    if (bang != null && bang !== JH.bang) knock();
+    JH.bang = bang;
+    const fight = F2 && F2.jig ? F2 : null;
+    if (fight && fight !== JH.fight) thud();
+    JH.fight = fight;
+    if (fight && (fight.shakeNow ?? 0) > 0.12 && state.t - JH.shakeT > 0.35) {
+      JH.shakeT = state.t;
+      tick();
     }
   }
 
@@ -68775,7 +68825,16 @@ ${POINT_CSS}`;
       rv.t = state.t;
     }
     const sLo = sOf(aMin), sHi = sOf(aMax) * 0.985, sWant = sLo + (sHi - sLo) * Math.max(0, Math.min(1, rv.r));
-    const a = aMax - Math.acos(Math.min(1, sWant / R4)), yaw = -0.35 * (J.side ?? 0);
+    const fhS = J.fish, fzS = fhS ? Math.max(0, fhS.depth ?? 99) : 99, upK = fhS && !J.hand ? (() => {
+      const u = Math.max(0, Math.min(1, (10 - fzS) / 4));
+      return u * u * (3 - 2 * u);
+    })() : 0;
+    let a = aMax - Math.acos(Math.min(1, sWant / R4)), yaw = -0.35 * (J.side ?? 0);
+    if (upK > 0) {
+      const lx = (fhS.x - O.x) * st.R.x + (fhS.y - O.y) * st.R.y, ly = (fhS.x - O.x) * F2.x + (fhS.y - O.y) * F2.y, toHer = Math.max(-1.1, Math.min(1.1, Math.atan2(lx, Math.max(0.5, ly))));
+      a += (Math.max(a, aMax * 0.9) - a) * upK;
+      yaw += (toHer - yaw) * upK;
+    }
     const butt = [0.2 + (Z.hipX ?? 0), 0.08, BUTT_Z + Z.hip];
     const rodF = (u) => [butt[0] + u * ROD_M * Math.sin(yaw) * Math.cos(a), butt[1] + u * ROD_M * Math.cos(yaw) * Math.cos(a), butt[2] + u * ROD_M * Math.sin(a)];
     const rodAt = (u) => W32(...rodF(u));
@@ -68815,7 +68874,7 @@ ${POINT_CSS}`;
       const ly = (mx - O.x) * F2.x + (my - O.y) * F2.y;
       under = Math.max(0, Math.min(1, (st.edge + 1.2 - ly) / 1));
     }
-    const kUp = fh ? Math.max(0, Math.min(1, (8 - fz) / 6)) * (1 - under) : 0;
+    const kUp = fh ? Math.max(Math.max(0, Math.min(1, (8 - fz) / 6)), upK) * (1 - under) : 0;
     let mouthP = null;
     if (J.hand) water = cam0.toScreen(J.hand.x, J.hand.y);
     else if (kUp > 0) {
@@ -72201,6 +72260,7 @@ void main() {
         if (!off3("fish")) drawFishes(g, cam, state, sea, school);
         perf.lap("d.fish");
         sounds(state, fdt);
+        jigHaptics(state);
         perf.lap("d.sound");
         if (!off3("frenzy")) drawFrenzies(g, cam, state);
         if (!off3("flyers")) drawFlyers(g, cam, state);
