@@ -81,56 +81,6 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     boot: () => boot2
   });
 
-  // src/core/build.js
-  var FRIENDS = true;
-  var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("53e67ef") : "dev";
-  var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
-  var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
-  var NO_SECRET = true;
-  var LOOK_TRY = typeof __LOOK__ !== "undefined" && __LOOK__ === true;
-  var APP = true;
-  var VERTICAL = typeof __VERTICAL__ !== "undefined" && __VERTICAL__ === true;
-
-  // src/ui/scale.js
-  var BASE_W = 1280;
-  var BASE_H = 800;
-  var SHARP_KEY = "fishon.sharp.v2";
-  var SHARP_STEPS = [2, 1.5, 1];
-  var sharp = null;
-  try {
-    const v = Number(globalThis.localStorage?.getItem(SHARP_KEY));
-    if (SHARP_STEPS.includes(v)) sharp = v;
-  } catch {
-  }
-  var sharpness = () => sharp ?? 2;
-  function nextSharpness() {
-    const k = SHARP_STEPS.indexOf(sharpness());
-    sharp = SHARP_STEPS[(k + 1) % SHARP_STEPS.length];
-    try {
-      globalThis.localStorage?.setItem(SHARP_KEY, String(sharp));
-    } catch {
-    }
-    globalThis.dispatchEvent?.(new Event("resize"));
-  }
-  var screenDpr = () => Math.min(globalThis.devicePixelRatio || 1, APP ? sharpness() : 3);
-  var K = 1;
-  var uiK = () => K;
-  var dprK = () => Math.min(6, screenDpr() * K);
-  function fitStage(stage2) {
-    const iw = innerWidth, ih = innerHeight;
-    const k = Math.max(1, Math.min(3, Math.floor(Math.min(iw / BASE_W, ih / BASE_H) * 20) / 20));
-    K = k;
-    const s = stage2.style;
-    if (k === 1) {
-      for (const p of ["position", "left", "top", "width", "height", "transform", "transformOrigin", "flex"]) s[p] = "";
-      return k;
-    }
-    Object.assign(s, { position: "fixed", left: "0", top: "0", width: `${iw / k}px`, height: `${ih / k}px`, transform: `scale(${k})`, transformOrigin: "0 0", flex: "none" });
-    document.body.style.overflow = "hidden";
-    return k;
-  }
-
   // src/core/canvas-text.js
   var P = globalThis.CanvasRenderingContext2D?.prototype;
   if (P && !P.__midText) {
@@ -2983,6 +2933,109 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   var heroOf = (species, frenzy = false) => CFG.view.fishHero * (frenzy ? CFG.view.fishLook?.[species] ?? 1 : 1);
   var frenzyLook = (f) => !!(f?.school || f?.frenzyLook);
   var heroFish = (f) => heroOf(f?.species, frenzyLook(f)) * (f?.lookK ?? 1);
+
+  // src/data/hands.js
+  var HANDS = {
+    tico: {
+      id: "tico",
+      name: "Tico",
+      wage: 0,
+      callK: 0.75,
+      leaderK: 0.9,
+      boatK: 0.8,
+      reactK: 1.35,
+      what: "A deckhand who takes the wheel. He misses a fish in the spread now and then, he is slow to back down on a running fish, and he loses a few more at the leader."
+    },
+    skip: {
+      id: "skip",
+      name: "Skip",
+      wage: 30,
+      callK: 1,
+      leaderK: 1,
+      boatK: 1,
+      reactK: 1,
+      what: "He has run this boat for years. He calls what he sees, backs down when she runs, and is a fair hand on the leader."
+    },
+    abel: {
+      id: "abel",
+      name: "Don Abel",
+      wage: 90,
+      callK: 1.2,
+      leaderK: 1.07,
+      boatK: 1.15,
+      reactK: 0.8,
+      what: "Forty years at the wheel. He sees a little more in the spread, is quicker and harder with the boat on a hooked fish, and a little surer on the leader."
+    }
+  };
+  var HAND_ORDER = ["tico", "skip", "abel"];
+  var handOf = (town) => HANDS[town?.captain] ?? HANDS.tico;
+  function boardHand(town, save2 = () => {
+  }) {
+    let hand = handOf(town), paid3 = 0, fellBack = null;
+    if (hand.wage > 0 && town.handPaidDay !== town.dayNo) {
+      if ((town.purse ?? 0) >= hand.wage) {
+        town.purse -= hand.wage;
+        town.handPaidDay = town.dayNo;
+        paid3 = hand.wage;
+        save2();
+      } else {
+        fellBack = hand;
+        hand = HANDS.tico;
+      }
+    }
+    CFG.hand = hand;
+    return { hand, paid: paid3, fellBack };
+  }
+
+  // src/core/build.js
+  var FRIENDS = true;
+  var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
+  var BUILD = true ? String("e0d88ad") : "dev";
+  var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
+  var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
+  var NO_SECRET = true;
+  var LOOK_TRY = typeof __LOOK__ !== "undefined" && __LOOK__ === true;
+  var APP = true;
+  var VERTICAL = typeof __VERTICAL__ !== "undefined" && __VERTICAL__ === true;
+
+  // src/ui/scale.js
+  var BASE_W = 1280;
+  var BASE_H = 800;
+  var SHARP_KEY = "fishon.sharp.v2";
+  var SHARP_STEPS = [2, 1.5, 1];
+  var sharp = null;
+  try {
+    const v = Number(globalThis.localStorage?.getItem(SHARP_KEY));
+    if (SHARP_STEPS.includes(v)) sharp = v;
+  } catch {
+  }
+  var sharpness = () => sharp ?? 2;
+  function nextSharpness() {
+    const k = SHARP_STEPS.indexOf(sharpness());
+    sharp = SHARP_STEPS[(k + 1) % SHARP_STEPS.length];
+    try {
+      globalThis.localStorage?.setItem(SHARP_KEY, String(sharp));
+    } catch {
+    }
+    globalThis.dispatchEvent?.(new Event("resize"));
+  }
+  var screenDpr = () => Math.min(globalThis.devicePixelRatio || 1, APP ? sharpness() : 3);
+  var K = 1;
+  var uiK = () => K;
+  var dprK = () => Math.min(6, screenDpr() * K);
+  function fitStage(stage2) {
+    const iw = innerWidth, ih = innerHeight;
+    const k = Math.max(1, Math.min(3, Math.floor(Math.min(iw / BASE_W, ih / BASE_H) * 20) / 20));
+    K = k;
+    const s = stage2.style;
+    if (k === 1) {
+      for (const p of ["position", "left", "top", "width", "height", "transform", "transformOrigin", "flex"]) s[p] = "";
+      return k;
+    }
+    Object.assign(s, { position: "fixed", left: "0", top: "0", width: `${iw / k}px`, height: `${ih / k}px`, transform: `scale(${k})`, transformOrigin: "0 0", flex: "none" });
+    document.body.style.overflow = "hidden";
+    return k;
+  }
 
   // src/data/world.js
   var WORLD = {
@@ -17940,6 +17993,18 @@ A rod needs five things: rod, reel, line, leader and a lure. If one is missing, 
         "Fresh, mijo. Five days in the box and they go soft."
       ]
     },
+    // (his note, 8 Dec: three captains for hire; data/hands.js — what the one at the wheel changes)
+    {
+      id: "hands",
+      who: "Skip",
+      title: "Your captain",
+      info: true,
+      after: ["parts"],
+      at: { place: "room:dock:menu", why: "the dock, where the captain is chosen" },
+      point: "dom:.wr-opts",
+      say: "Three of us will take her out for you, here at the dock. Tico is free: he misses a fish in the spread now and then, he is slow to back down on a running fish, and he loses a few more at the leader. I cost a day's wage. Don Abel costs more, and he is a little better at all three. Not a lot. A little.",
+      quip: ["Tico will be good one day. Not this day.", "Don Abel has forgotten more than I know. He tells me so.", "A good captain does not catch the fish. He just loses fewer."]
+    },
     {
       id: "stat-raise",
       who: "Gordo",
@@ -22850,12 +22915,13 @@ A cup face: more marlin and dorado.`,
   function leaderChance(F2) {
     if (F2.tutor) return 1;
     const SL = CFG.fight.smallLeader ?? {};
+    const hk = CFG.hand?.leaderK ?? 1;
     if (smallOnStrong(F2)) {
       const m = F2.leaderMisses ?? 0;
-      return m >= 2 ? 1 : m === 1 ? SL.second ?? 0.97 : SL.first ?? 0.93;
+      return m >= 2 ? 1 : Math.min(1, (m === 1 ? SL.second ?? 0.97 : SL.first ?? 0.93) * hk);
     }
     const C8 = CFG.fight, spent = Math.pow(clamp(1 - F2.energy, 0, 1), C8.leaderPow ?? 1.5);
-    return (C8.leaderPMin ?? 0.12) + ((C8.leaderPMax ?? 0.9) - (C8.leaderPMin ?? 0.12)) * spent;
+    return Math.min(1, ((C8.leaderPMin ?? 0.12) + ((C8.leaderPMax ?? 0.9) - (C8.leaderPMin ?? 0.12)) * spent) * hk);
   }
   function nextPhase(state, f, F2, r, first = false, force = null) {
     const e = F2.energy;
@@ -25160,9 +25226,14 @@ A cup face: more marlin and dorado.`,
   }
   var HEARD = /FISH ON|Rod \d|hit it|clip|drag|going with it|came out|jumping|Pulled it out/;
   var hush = false;
+  var SPREAD_CALL = /on the teaser|deep behind the|Something's chasing the|looking for it|back on it, looking|circling|coming up|Here she comes|lit up|under the boat/i;
   function call(state, text3) {
     if (!text3) return;
     if (hush && !HEARD.test(text3)) return;
+    {
+      const k = CFG.hand?.callK ?? 1;
+      if (k < 1 && SPREAD_CALL.test(text3) && !HEARD.test(text3) && Math.random() > k) return;
+    }
     (state.calls ?? (state.calls = [])).push({ t: state.t, text: spice(text3) });
     if (state.calls.length > 6) state.calls.shift();
   }
@@ -37504,11 +37575,11 @@ A cup face: more marlin and dorado.`,
     Ly.clear();
     const shOf = (i) => ({ x: cx + A2.sh[i][0], y: cy - 1 - A2.sh[i][1] });
     const iF = side2 > 0 ? 0 : 1, sF = shOf(iF), sA = shOf(1 - iF);
-    const handOf = (sh, q) => {
+    const handOf2 = (sh, q) => {
       const p = px(q), d = Math.hypot(p.x - sh.x, p.y - sh.y) || 1, c = Math.min(1, M4.arm / d);
       return lerp2(sh, { x: sh.x + (p.x - sh.x) * c, y: sh.y + (p.y - sh.y) * c }, Hd.reach);
     };
-    const hF = handOf(sF, fwdH), hA = handOf(sA, aftH);
+    const hF = handOf2(sF, fwdH), hA = handOf2(sA, aftH);
     const arms = [[sA, hA], [sF, hF]].map(([sh, hd]) => {
       const d = Math.hypot(hd.x - sh.x, hd.y - sh.y), q = Math.min(1, d / 22), out = Math.sign(sh.x - cx) || 1, md = lerp2(sh, hd, 0.48);
       const el23 = { x: md.x + out * 3.2 * q, y: md.y + 2.6 * q }, wr = lerp2(el23, hd, 0.72);
@@ -52233,7 +52304,7 @@ ${POINT_CSS}`;
       seenCalls.add(c);
       (state.calls ?? (state.calls = [])).push(c);
       if (state.calls.length > 6) state.calls.shift();
-      if (has3 && Math.random() < (C8.p ?? 1)) queue(kind, opts);
+      if (has3 && Math.random() < said(C8)) queue(kind, opts);
     };
     const speak = (S5) => {
       const t = now3();
@@ -52293,7 +52364,7 @@ ${POINT_CSS}`;
           if (!(was != null && t - was < (C8.series ?? CA().seriesS ?? 8))) runSaid[kind] = false;
           if (runSaid[kind]) continue;
         }
-        if (Math.random() >= (C8.p ?? 1)) continue;
+        if (Math.random() >= said(C8)) continue;
         if (C8.perFight && state.fight) {
           if (fightSaid[kind] === state.fight) continue;
           fightSaid[kind] = state.fight;
@@ -59708,6 +59779,10 @@ ${POINT_CSS}`;
         if (opts.children.length) return;
         opts.append(goBoat());
         if (ctx.onTogether) opts.append(option("Fish together", "with a friend, on the same sea", () => ctx.onTogether()));
+        {
+          const h = handOf(town);
+          opts.append(option(`Captain: ${h.name}`, h.wage ? `$${h.wage} a day at sea \xB7 choose another` : "free \xB7 choose another", () => hands()));
+        }
       };
       const v = town.dockVisits ?? 0;
       const line3 = menu.seen ? "Well?" : v === 0 ? "You're the one with the boat. I'm Lena. I keep her running, which is more than she deserves. Don't touch anything in here." : ["Still running. Don't look so surprised.", "You again. She's where you left her.", "I fixed the thing you broke. You're welcome."][Math.floor(rand() * 3)];
@@ -59719,6 +59794,24 @@ ${POINT_CSS}`;
       }
     }
     menu.seen = false;
+    function hands() {
+      main.innerHTML = "";
+      mark2("hands");
+      const opts = el9("div", "wr-opts"), cur = handOf(town);
+      main.append(el9("div", "wr-spacer"), bubble, opts);
+      for (const id of HAND_ORDER) {
+        const h = HANDS[id], on2 = h.id === cur.id;
+        const b = option(`${h.name}${on2 ? " \xB7 your captain" : ""}`, `${h.wage ? `$${h.wage} a day at sea` : "free"} \xB7 ${h.what}`, () => {
+          town.captain = h.id;
+          save2();
+          hands();
+        });
+        if (on2) b.classList.add("on");
+        opts.append(b);
+      }
+      opts.append(option("Back", "", () => menu()));
+      say10(`Three of them will take her out for you. ${cur.name} has her now. The wage is for a day at sea, paid as you cast off. If you can't pay it, Tico goes: he is free, and he is learning.`);
+    }
     function frame3() {
       if (started && !root.isConnected) {
         removeEventListener("keydown", onKey);
@@ -68606,10 +68699,11 @@ ${POINT_CSS}`;
     const err = Math.atan2(Math.sin(want - b.hdg), Math.cos(want - b.hdg));
     const astern = Math.abs(err) < (c.sternArc ?? 1.2);
     const swing = F2.under?.near ? F2.under.clear ? 4 : 1.5 : 1;
-    const turnMax = (astern ? c.backDownTurn ?? 0.045 : c.chaseTurn ?? 0.09) * swing;
+    const HK = CFG.hand?.boatK ?? 1, HR = CFG.hand?.reactK ?? 1;
+    const turnMax = (astern ? c.backDownTurn ?? 0.045 : c.chaseTurn ?? 0.09) * swing * HK;
     const off3 = Math.abs(err) > (c.sternSlack ?? 0.45) && Math.abs(b.spd) < 6;
     b.capOffT = off3 ? (b.capOffT ?? 0) + dt : 0;
-    const wantYaw = off3 && (b.capOffT > (c.capReact ?? 2) || swing > 1) ? clamp(err * 0.5, -turnMax, turnMax) : 0;
+    const wantYaw = off3 && (b.capOffT > (c.capReact ?? 2) * HR || swing > 1) ? clamp(err * 0.5, -turnMax, turnMax) : 0;
     b.capYaw = (b.capYaw ?? 0) + (wantYaw - (b.capYaw ?? 0)) * (1 - Math.exp(-dt / (c.capYawTau ?? 1.6)));
     b.hdg += b.capYaw * dt;
     const far = dist > (CFG.fight.backDownFromM ?? 30);
@@ -68642,7 +68736,7 @@ ${POINT_CSS}`;
     }
     b.goingAhead = false;
     const SU = CFG.fight.spoolUrge, used = F2.capacityM ? F2.L / F2.capacityM : 0, urge = SU ? clamp((used - SU.from) / Math.max(0.05, SU.full - SU.from), 0, 1) : 0;
-    const backKn = (c.backDownKn ?? 1.8) + ((SU?.backKn ?? 4) - (c.backDownKn ?? 1.8)) * urge, chaseKn = (c.chaseKn ?? 3) + ((SU?.chaseKn ?? 7) - (c.chaseKn ?? 3)) * urge;
+    const backKn = ((c.backDownKn ?? 1.8) + ((SU?.backKn ?? 4) - (c.backDownKn ?? 1.8)) * urge) * HK, chaseKn = ((c.chaseKn ?? 3) + ((SU?.chaseKn ?? 7) - (c.chaseKn ?? 3)) * urge) * HK;
     if (astern || near) {
       b.throttle = !near && far && (loaded || deepCatch) && Math.abs(b.spd) < Math.max(4, backKn + 1) ? -Math.max(backKn, deepCatch ? c.catchKn ?? 2 : 0) / (c.reverseKn ?? 6) : 0;
       b.chasing = false;
@@ -76510,6 +76604,10 @@ void main() {
       lessons.atSea(window.game);
       const save2 = () => saveTown();
       window.seaTackle = attachSeaTackle(window.game, { stage: stage2, town: town.town, save: save2 });
+      {
+        const B2 = boardHand(town.town, save2), S5 = window.game.state;
+        (S5.calls ?? (S5.calls = [])).push({ t: S5.t ?? 0, text: B2.fellBack ? `${B2.fellBack.name} wants his $${B2.fellBack.wage} for the day and you don't have it. ${B2.hand.name} has the wheel` : `${B2.hand.name} has the wheel${B2.paid ? `: $${B2.paid} for the day` : ""}` });
+      }
       lessons.seaTackle = window.seaTackle;
       window.game.controls.onBox = () => {
         window.seaTackle.isOpen ? window.seaTackle.close() : window.seaTackle.open();
