@@ -84,7 +84,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("e540e72") : "dev";
+  var BUILD = true ? String("ba7664d") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -64489,7 +64489,7 @@ ${POINT_CSS}`;
         }
       }
       const need = ak.need ? ak.need[0] + Math.floor(r() * (ak.need[1] - ak.need[0] + 1)) : 1, cash = ak.cash ? Math.round((ak.cash[0] + r() * (ak.cash[1] - ak.cash[0])) / 5) * 5 : 0;
-      const ask = { kind: ak.kind, need, cash };
+      const ask = i === DOG_CAPTAIN ? { kind: "dog", need: 2, cash: 0 } : { kind: ak.kind, need, cash };
       return { boat, i, ask, fishery, fisheryName: FISHERY_NAME[fishery] ?? fishery, seed: n * 7919 + i * 104729 + 13 >>> 0, name: CAPTAINS[i % CAPTAINS.length], look: lookOf(i), fish, main, spot, told, lure: lure7 ? { id: lure7.id, name: lure7.name, rank: li } : null };
     });
     const inN = Math.min(out.length, CAP2.inTown[0] + Math.floor(r() * (CAP2.inTown[1] - CAP2.inTown[0] + 1)));
@@ -64631,6 +64631,7 @@ ${POINT_CSS}`;
     const s = name.toLowerCase();
     return /tuna$|marlin$|wahoo$|dorado$|sailfish$/.test(s) ? s : s + "s";
   };
+  var DOG_CAPTAIN = 2;
   var ASKS = [
     { kind: "bait", p: 22, need: [3, 5] },
     { kind: "hull", p: 16, need: [1, 1] },
@@ -64641,27 +64642,34 @@ ${POINT_CSS}`;
     { kind: "lure", p: 4 }
   ];
   var NUMW = ["no", "one", "two", "three", "four", "five", "six"];
+  var Nw = (c) => NUMW[c.ask.need] ?? c.ask.need;
+  var Ncap = (c) => {
+    const t = Nw(c);
+    return t[0].toUpperCase() + t.slice(1);
+  };
   var ASK_SAY = {
-    bait: (c) => [`My livewell is empty. Catch me ${NUMW[c.ask.need]} live baits under the pier at La Carnada, then we talk.`, `Bait first. ${NUMW[c.ask.need][0].toUpperCase() + NUMW[c.ask.need].slice(1)} live ones off Do\xF1a Rosa's pier, and I'll tell you where we were.`],
-    hull: () => ["My hull has a beard on it. Go and scrub one clean at the slip, and I will tell you everything.", "Clean a hull at the slip for Lena first. A favour for a favour."],
-    fillet: (c) => [`Do\xF1a Rosa is behind on her fish. Fillet ${NUMW[c.ask.need]} for her at the Soda, then come back.`, `Help Rosa first: ${NUMW[c.ask.need]} fish filleted at the Soda. Then I talk.`],
-    rig: (c) => [`I need bait for tomorrow. Rig ${NUMW[c.ask.need]} ballyhoo at La Carnada, then we talk.`, `${NUMW[c.ask.need][0].toUpperCase() + NUMW[c.ask.need].slice(1)} ballyhoo rigged at Do\xF1a Rosa's bait shack first. Then I'll tell you.`],
+    bait: (c) => [`My livewell is empty. Please catch ${Nw(c)} live baits for me under the pier at La Carnada, then we talk.`, `Catch bait for me first. ${Ncap(c)} live ones off the pier at La Carnada, and I'll tell you where we were.`],
+    hull: () => ["Please clean my hull. She is up on the slip with a beard on her bottom. Scrub her and I will tell you everything.", "My boat is on the slip. Clean my hull for me, then come and ask."],
+    fillet: (c) => [`I need you to fillet ${Nw(c)} fish for me. I left them with Do\xF1a Rosa at the Soda.`, `My catch is at Do\xF1a Rosa's Soda and my hands are done. Fillet ${Nw(c)} of them for me, then I talk.`],
+    rig: (c) => [`I need bait for tomorrow. Rig ${Nw(c)} ballyhoo for me at La Carnada, then we talk.`, `Rig me ${Nw(c)} ballyhoo at the bait shack. My fingers are too stiff tonight. Then I'll tell you.`],
     money: (c) => [`Fuel is not free. $${c.ask.cash} and I'll tell you where we were.`, `That kind of talk costs $${c.ask.cash}. Cheap, for what we found.`],
-    ice: () => ["Lena is waiting for ice at the dock. Buy a bag at the ice house and carry it to her, then come and find me.", "Take a bag of ice from the ice house to Lena at the dock. It is heavy. Then we talk."],
-    lure: () => ["I lost my best lure today. Give me one of yours, any skirted one, and I will tell you where the fish are.", "A lure for a spot. Any skirted lure out of your box."]
+    ice: () => ["My fish box is at the dock with Lena and it needs ice. Buy me a bag at the ice house and carry it to her, then come and find me.", "I need ice for my boat. Take a bag from the ice house to Lena at the dock for me. It is heavy. Then we talk."],
+    lure: () => ["I lost my best lure today. Give me one of yours, any skirted one, and I will tell you where the fish are.", "A lure for a spot. Any skirted lure out of your box, for me."],
+    dog: (c) => [`That old dog asleep on the front is mine, and he has not eaten today. Feed him ${Nw(c)} ballyhoo out of your box for me, and I'll tell you where we were.`, `My dog is hungry and my legs are slow. He is asleep on the boards of the front. Give him ${Nw(c)} ballyhoo from your box, then we talk.`]
   };
   var askWords = (c) => {
     const a = ASK_SAY[c.ask.kind](c);
     return a[(c.seed ?? 0) % a.length];
   };
   var askShort = (c) => ({
-    bait: `${c.ask.need} live baits caught at La Carnada`,
-    hull: "a hull cleaned at the slip",
-    fillet: `${c.ask.need} fish filleted at the Soda`,
-    rig: `${c.ask.need} ballyhoo rigged at La Carnada`,
+    bait: `${c.ask.need} live baits caught for him at La Carnada`,
+    hull: "his hull cleaned at the slip",
+    fillet: `${c.ask.need} of his fish filleted at the Soda`,
+    rig: `${c.ask.need} ballyhoo rigged for him at La Carnada`,
     money: `$${c.ask.cash}`,
-    ice: "a bag of ice carried to Lena at the dock",
-    lure: "a skirted lure from your box"
+    ice: "a bag of ice carried to Lena at the dock for his boat",
+    lure: "a skirted lure from your box",
+    dog: `${c.ask.need} ballyhoo fed to his dog on the front`
   })[c.ask.kind];
   var askBook = (town, day) => {
     const n = day?.n ?? -1;
@@ -64785,6 +64793,42 @@ ${POINT_CSS}`;
     save2();
     return true;
   }
+  var BALLY = ["ballyhooUsed", "ballyhooSmall", "ballyhoo", "ballyhooHorse"];
+  var spareBally = (town) => {
+    const W6 = walletOf(town, null);
+    return BALLY.map((id) => [id, W6.count(id)]).filter(([, n]) => n > 0);
+  };
+  function dogRoom({ town, day, save: save2 }) {
+    css8();
+    const root = el17("div", "cp"), box2 = el17("div", "cp-say"), acts = el17("div", "cp-acts"), pic2 = document.createElement("canvas");
+    const im = townImages().dog, ok2 = !!im && im.complete && im.naturalWidth > 0;
+    pic2.width = ok2 ? im.naturalWidth : 40;
+    pic2.height = ok2 ? im.naturalHeight : 16;
+    pic2.style.width = `${pic2.width * 3}px`;
+    pic2.style.height = `${pic2.height * 3}px`;
+    if (ok2) pic2.getContext("2d").drawImage(im, 0, 0);
+    const paint = (line3) => {
+      const have = spareBally(town), n = have.reduce((a, q) => a + q[1], 0), fed = jobCount(town, day, "dog");
+      box2.innerHTML = `${line3 ?? `He opens one eye. He is ${CAPTAINS[DOG_CAPTAIN].split(" ")[0]}'s dog, and he knows the smell of a ballyhoo.`}<div class="cps-note" style="margin-top:6px">${fed ? `${fed} fed today. ` : ""}${n ? `${n} ballyhoo in your tackle box.` : "No ballyhoo in your tackle box: Do\xF1a Rosa sells them at La Carnada."}</div>`;
+      acts.innerHTML = "";
+      const b = el17("button", "cp-btn", n ? "Feed him a ballyhoo" : "Nothing to feed him");
+      b.type = "button";
+      b.disabled = !n;
+      b.onclick = () => {
+        const before = town.purse ?? 0, W6 = walletOf(town, save2);
+        if (!spareBally(town).some(([id]) => W6.sell(itemOf(id)))) return paint("He sniffs your empty hand.");
+        town.purse = before;
+        jobDone(town, day, "dog", 1);
+        save2();
+        paint(["He eats it in two bites and thumps his tail on the boards.", "Gone. He licks the planks where it was.", "He takes it gently, then swallows it whole."][fed % 3]);
+      };
+      acts.append(b);
+      box2.append(acts);
+    };
+    paint();
+    root.append(pic2, box2);
+    return root;
+  }
   function captainRoom(boat, { town, day, save: save2 }) {
     css8();
     const c = captainsToday(day).find((q) => q.boat === boat), root = el17("div", "cp");
@@ -64802,7 +64846,7 @@ ${POINT_CSS}`;
       const st = askState(town, day, c);
       if (!st.done) {
         const box3 = el17("div", "cp-say", `"${askWords(c)}"`), acts2 = el17("div", "cp-acts");
-        if (st.job) box3.append(el17("div", "cps-note", c.ask.kind === "ice" ? town.ice?.day === (day?.n ?? -1) ? "You are carrying the ice. Take it to Lena at the dock, on the front." : "The ice house is on the old quay. Lena is at the dock, at the far end of the front." : `${st.got} of ${st.need} done since he asked. Come back when it is done.`));
+        if (st.job) box3.append(el17("div", "cps-note", c.ask.kind === "ice" ? town.ice?.day === (day?.n ?? -1) ? "You are carrying the ice. Take it to Lena at the dock, on the front." : "The ice house is on the old quay. Lena is at the dock, at the far end of the front." : c.ask.kind === "dog" ? `${st.got} of ${st.need} fed since he asked. The dog is asleep on the boards of the front: tap him.` : `${st.got} of ${st.need} done since he asked. Come back when it is done.`));
         if (c.ask.kind === "money") {
           const b = el17("button", "cp-btn", `Give him $${c.ask.cash}`);
           b.type = "button";
@@ -65824,6 +65868,7 @@ ${POINT_CSS}`;
   };
   function buildPanel(id, ctx) {
     if (id.startsWith("captain:")) return captainRoom(id.slice(8), ctx);
+    if (id === "dog") return dogRoom(ctx);
     if (id !== "soda" && inChapter0(ctx.town)) return closedRoom(id, ctx.town);
     switch (id) {
       case "tackle":
@@ -66681,7 +66726,8 @@ ${POINT_CSS}`;
         if (cw) {
           cw.wait = true;
           openPanel(`captain:${cw.cap.boat}`);
-        } else {
+        } else if (nearDog() && !nearDoor()) openPanel("dog");
+        else {
           const pl = nearDoor();
           if (pl) openPanel(pl.id);
         }
@@ -66696,6 +66742,16 @@ ${POINT_CSS}`;
     function tap(cx, cy) {
       const r = canvas2.getBoundingClientRect(), k = canvas2.clientWidth ? r.width / canvas2.clientWidth : 1;
       const wx2 = cam.x + (cx - r.left) / k / SC, wy = (cy - r.top) / k / SC;
+      {
+        const d = dogAt();
+        if (d && wx2 >= d.x - 2 && wx2 <= d.x + d.w + 2 && wy >= d.y - d.h - 4 && wy <= d.y + 3) {
+          hero.tx = Math.max(20, d.x - 8);
+          hero.ty = Math.max(floorY(hero.tx), Math.min(quayBot - 6, d.y + 4));
+          hero.pending = "dog";
+          cam.follow = true;
+          return;
+        }
+      }
       const cw = walkers.find((w) => w.cap && Math.abs(wx2 - w.x) < 14 && wy >= quayTop + w.dy - 52 && wy <= quayTop + w.dy + 4);
       if (cw) {
         for (const w of walkers) w.wait = false;
@@ -66729,6 +66785,16 @@ ${POINT_CSS}`;
       cam.follow = true;
     }
     const nearDoor = () => PLACES.find((p) => Math.abs(hero.x - p.door) < 22 && hero.y < floorY(p.door) + 14);
+    const dogAt = () => {
+      const im = IMG.dog, w = im?.naturalWidth || 40, h = im?.naturalHeight || 14;
+      if ((STREET.id ?? "front") === "front") return { x: 250 + LANE_W, y: quayTop + 28, w, h };
+      const pz = HOUSES.find((q) => q.id === "plaza");
+      return pz ? { x: pz.x + 40, y: quayTop + 28, w, h } : null;
+    };
+    const nearDog = () => {
+      const d = dogAt();
+      return !!d && hero.x > d.x - 14 && hero.x < d.x + d.w + 14 && Math.abs(hero.y - d.y) < 18;
+    };
     const nearCaptain = () => walkers.filter((w) => w.cap && Math.abs(hero.x - w.x) < 28 && Math.abs(hero.y - (quayTop + w.dy)) < 22).sort((a, b) => Math.abs(hero.x - a.x) - Math.abs(hero.x - b.x))[0] ?? null;
     let panel = null, toast = null;
     const ctx = { day: game.day, sea: game.sea, town, rand, save: () => saveTown(town), close: () => closePanel(), toast: (s) => {
@@ -66773,7 +66839,7 @@ ${POINT_CSS}`;
       getSfx()?.play.paper();
       opts.onRoom?.(id);
       const cap2 = id.startsWith("captain:") ? captainsToday(game.day).find((c) => c.boat === id.slice(8)) : null;
-      const info = cap2 ? { title: cap2.name, sub: `captain of ${cap2.boat}` } : PLACE_INFO[id];
+      const info = cap2 ? { title: cap2.name, sub: `captain of ${cap2.boat}` } : id === "dog" ? { title: "The dog", sub: "asleep on the boards" } : PLACE_INFO[id];
       panel = document.createElement("div");
       panel.className = "tp-back";
       panel.dataset.id = id;
@@ -67279,7 +67345,10 @@ ${POINT_CSS}`;
     function labels() {
       const near = nearDoor(), nc = nearCaptain();
       if (nc && !panel && hero.tx == null) chip4(`${touchUI() ? "tap" : "\u23CE\uFE0E"} Capt. ${nc.cap.name.split(" ")[0]}`, (nc.x - cam.x) * SC, (quayTop + nc.dy - 58) * SC, "#E8C060");
-      else if (near && !panel && hero.tx == null) chip4(`\u23CE\uFE0E ${near.name}`, (hero.x - cam.x) * SC, (hero.y - 60) * SC, "#4FA8B4");
+      else if (!near && nearDog() && !panel && hero.tx == null) {
+        const d = dogAt();
+        chip4(`${touchUI() ? "tap" : "\u23CE\uFE0E"} the dog`, (d.x + d.w / 2 - cam.x) * SC, (d.y - d.h - 6) * SC, "#E8C060");
+      } else if (near && !panel && hero.tx == null) chip4(`\u23CE\uFE0E ${near.name}`, (hero.x - cam.x) * SC, (hero.y - 60) * SC, "#4FA8B4");
       if (toast && T2 - toast.t < 3.5) {
         g.font = `15px ${FONT}`;
         g.textAlign = "center";
