@@ -84,7 +84,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("2a503c5") : "dev";
+  var BUILD = true ? String("eb48ba0") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -66025,19 +66025,6 @@ ${POINT_CSS}`;
     }
     function labels() {
       const near = nearDoor(), nc = nearCaptain();
-      if (!panel) {
-        for (const w of walkers) if (w.cap && w !== nc) {
-          const ax = (w.x - cam.x) * SC, ay = (quayTop + w.dy - 58) * SC;
-          if (ax < -20 || ax > W6 + 20) continue;
-          g.font = `${SC > 1 ? 15 : 11}px ${FONT}`;
-          g.textAlign = "center";
-          g.textBaseline = "middle";
-          g.fillStyle = "rgba(6,24,29,0.7)";
-          g.fillText("\u2693\uFE0E", ax + 1, ay + 1);
-          g.fillStyle = "#E8C060";
-          g.fillText("\u2693\uFE0E", ax, ay);
-        }
-      }
       if (nc && !panel && hero.tx == null) chip4(`${touchUI() ? "tap" : "\u23CE\uFE0E"} Capt. ${nc.cap.name.split(" ")[0]}`, (nc.x - cam.x) * SC, (quayTop + nc.dy - 58) * SC, "#E8C060");
       else if (near && !panel && hero.tx == null) chip4(`\u23CE\uFE0E ${near.name}`, (hero.x - cam.x) * SC, (hero.y - 60) * SC, "#4FA8B4");
       if (toast && T2 - toast.t < 3.5) {
@@ -66057,7 +66044,7 @@ ${POINT_CSS}`;
         g.textAlign = "right";
         g.textBaseline = "alphabetic";
         g.fillStyle = `rgba(242,238,223,${Math.min(1, 9 - T2)})`;
-        g.fillText(W6 < 700 || touchUI() ? "tap a place or a captain (\u2693\uFE0E) \xB7 drag to look around" : "tap a place or a captain (\u2693\uFE0E) \xB7 drag to look along the front \xB7 arrows walk, \u23CE\uFE0E enter or talk", W6 - 14, H9 - 12);
+        g.fillText(W6 < 700 || touchUI() ? "tap a place or a captain \xB7 drag to look around" : "tap a place or a captain \xB7 drag to look along the front \xB7 arrows walk, \u23CE\uFE0E enter or talk", W6 - 14, H9 - 12);
       }
     }
     installPaperLook();
