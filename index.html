@@ -2950,6 +2950,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       id: "skip",
       name: "Skip",
       wage: 30,
+      needs: "express",
       callK: 1,
       leaderK: 1,
       boatK: 1,
@@ -2960,6 +2961,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       id: "abel",
       name: "Don Abel",
       wage: 90,
+      needs: "sport",
       callK: 1.2,
       leaderK: 1.07,
       boatK: 1.15,
@@ -2968,7 +2970,12 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     }
   };
   var HAND_ORDER = ["tico", "skip", "abel"];
-  var handOf = (town) => HANDS[town?.captain] ?? HANDS.tico;
+  var ownedBoats = (town) => new Set(["skiff", ...town?.boat?.owned ?? [], town?.boat?.kind].filter(Boolean));
+  var handOpen = (town, id) => {
+    const h = HANDS[id];
+    return !!h && (!h.needs || ownedBoats(town).has(h.needs));
+  };
+  var handOf = (town) => town?.captain && handOpen(town, town.captain) ? HANDS[town.captain] : HANDS.tico;
   function boardHand(town, save2 = () => {
   }) {
     let hand = handOf(town), paid3 = 0, fellBack = null;
@@ -2990,7 +2997,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("e0d88ad") : "dev";
+  var BUILD = true ? String("5e202f0") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -18002,7 +18009,7 @@ A rod needs five things: rod, reel, line, leader and a lure. If one is missing, 
       after: ["parts"],
       at: { place: "room:dock:menu", why: "the dock, where the captain is chosen" },
       point: "dom:.wr-opts",
-      say: "Three of us will take her out for you, here at the dock. Tico is free: he misses a fish in the spread now and then, he is slow to back down on a running fish, and he loses a few more at the leader. I cost a day's wage. Don Abel costs more, and he is a little better at all three. Not a lot. A little.",
+      say: "Three of us will take her out for you, here at the dock. Tico is free: he misses a fish in the spread now and then, he is slow to back down on a running fish, and he loses a few more at the leader. I cost a day's wage, and I only sign on once you have bought the express. Don Abel costs more, he is a little better at all three, and he waits for an owner with a sportfisher. Once we have signed on, we take out any boat you own.",
       quip: ["Tico will be good one day. Not this day.", "Don Abel has forgotten more than I know. He tells me so.", "A good captain does not catch the fish. He just loses fewer."]
     },
     {
@@ -59800,17 +59807,26 @@ ${POINT_CSS}`;
       const opts = el9("div", "wr-opts"), cur = handOf(town);
       main.append(el9("div", "wr-spacer"), bubble, opts);
       for (const id of HAND_ORDER) {
-        const h = HANDS[id], on2 = h.id === cur.id;
-        const b = option(`${h.name}${on2 ? " \xB7 your captain" : ""}`, `${h.wage ? `$${h.wage} a day at sea` : "free"} \xB7 ${h.what}`, () => {
-          town.captain = h.id;
-          save2();
-          hands();
-        });
+        const h = HANDS[id], on2 = h.id === cur.id, open5 = handOpen(town, id);
+        const b = option(
+          `${h.name}${on2 ? " \xB7 your captain" : open5 ? "" : " \xB7 not yet"}`,
+          open5 ? `${h.wage ? `$${h.wage} a day at sea` : "free"} \xB7 ${h.what}` : `He will work for you once you have bought ${boatOf(h.needs).short}, at the Shipyard. After that, on any of your boats.`,
+          () => {
+            if (!open5) return;
+            town.captain = h.id;
+            save2();
+            hands();
+          }
+        );
         if (on2) b.classList.add("on");
+        if (!open5) {
+          b.disabled = true;
+          b.style.opacity = "0.55";
+        }
         opts.append(b);
       }
       opts.append(option("Back", "", () => menu()));
-      say10(`Three of them will take her out for you. ${cur.name} has her now. The wage is for a day at sea, paid as you cast off. If you can't pay it, Tico goes: he is free, and he is learning.`);
+      say10(`Three of them will take her out for you. ${cur.name} has her now. Skip only works for an owner with a proper boat, the express or bigger. Don Abel wants to see a sportfisher bought. After that they will take out anything you own. The wage is for a day at sea, paid as you cast off. If you can't pay it, Tico goes: he is free, and he is learning.`);
     }
     function frame3() {
       if (started && !root.isConnected) {
