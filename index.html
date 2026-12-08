@@ -2997,7 +2997,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("5e202f0") : "dev";
+  var BUILD = true ? String("2e19512") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -65238,10 +65238,9 @@ ${POINT_CSS}`;
     R4(0, 28, W3, 2, "#2A1E14");
     return c;
   }
-  var RIG_STEPS = ["pick", "limber", "belly", "hook", "pin", "wire", "bill", "swim"];
-  var RIG_WORDS = { pick: "Pick", limber: "Eyes, limber", belly: "Empty", hook: "Hook", pin: "Pin", wire: "Wire", bill: "Bill", swim: "Swim" };
+  var RIG_STEPS = ["pick", "belly", "hook", "wire", "swim"];
+  var RIG_WORDS = { pick: "Pick", belly: "Squeeze", hook: "Hook", wire: "Wire", swim: "Swim" };
   var WRAPS = [27, 25, 21, 18, 15];
-  var WRAP_WORDS = ["through the eye sockets", "through the eye sockets again", "ahead of the pin", "down the bill", "down the bill again"];
   var LIMBER = [0.62, 0.9];
   var TENSE = [0.6, 0.86];
   var SNAP = 12;
@@ -65278,8 +65277,8 @@ ${POINT_CSS}`;
     };
     function finish3() {
       const q = B2.q, wr = B2.wraps.length ? B2.wraps.reduce((a, b) => a + b, 0) / WRAPS.length : 0;
-      const parts = { limber: q.limber ?? 0, belly: q.belly ?? 0, size: q.size ?? 0, line: q.line ?? 0, pin: q.pin ?? 0, wire: B2.cut ? 0 : wr, bill: q.bill ?? 0 };
-      const W8 = { limber: 0.12, belly: 0.1, size: 0.24, line: 0.1, pin: 0.1, wire: 0.24, bill: 0.1 };
+      const parts = { belly: q.belly ?? 0, line: q.line ?? 0, wire: B2.cut ? 0 : wr };
+      const W8 = { belly: 0.25, line: 0.3, wire: 0.45 };
       let Q = 0;
       for (const k in W8) Q += W8[k] * parts[k];
       let v = Math.round((1 + 2 * Math.pow(Q, 1.5)) * 2) / 2;
@@ -65312,23 +65311,10 @@ ${POINT_CSS}`;
         const i = [0, 1, 2].find((i2) => inR(p, trayRect(i2)));
         if (i != null) {
           B2.bait = B2.tray[i];
-          next("limber");
-        }
-        return;
-      }
-      if (B2.step === "limber" && !B2.eyes) {
-        if (Math.hypot(p.x - EYE_AT.x, p.y - EYE_AT.y) < 26) {
           B2.eyes = true;
-          B2.eyeT = performance.now() / 1e3;
-          getSfx()?.play.clipPop?.();
-        } else fail("First push the eyes out: tap the eye.");
-        return;
-      }
-      if (B2.step === "hook" && p.y > 210) {
-        const i = [0, 1, 2, 3].find((i2) => inR(p, hookRect(i2)));
-        if (i != null) {
-          B2.hook = HOOKS2[i];
-          getSfx()?.play.dragClick?.();
+          B2.eyeT = -9;
+          B2.hook = HOOKS2.reduce((a, h) => Math.abs(h.s - idealS()) < Math.abs(a.s - idealS()) ? h : a);
+          next("belly");
         }
         return;
       }
@@ -65338,19 +65324,7 @@ ${POINT_CSS}`;
         B2.tension = 0;
         return;
       }
-      if (B2.step === "bill") {
-        if (Math.abs(p.y - BILL_Y) > 36) return;
-        const x = p.x / K7 - BX;
-        if (x > 22 || x < (B2.bait.fault === "bill" ? 13 : 0)) return;
-        B2.snapX = x;
-        B2.q.bill = x >= WRAPS.at(-1) ? 0 : clamp9(1 - Math.abs(x - SNAP) / 6, 0, 1);
-        getSfx()?.play.clipPop?.();
-        B2.step = "swim";
-        B2.swim0 = performance.now() / 1e3;
-        return;
-      }
-      if (["limber", "belly", "hook", "pin"].includes(B2.step)) {
-        if (B2.step === "hook" && !B2.hook) return fail("Lay a hook along it first (the hooks below).");
+      if (["belly", "hook"].includes(B2.step)) {
         cv.setPointerCapture?.(e.pointerId);
         path = [{ ...p, t: performance.now() / 1e3 }];
       }
@@ -65387,7 +65361,15 @@ ${POINT_CSS}`;
           fail("Loose. Pull it tighter.");
         }
         getSfx()?.play.dragClick?.();
-        if (B2.wraps.length >= WRAPS.length) next("bill");
+        {
+          const w = B2.wraps[0];
+          B2.wraps = WRAPS.map(() => w);
+          B2.snapX = SNAP;
+          B2.q.bill = 1;
+          getSfx()?.play.clipPop?.();
+          B2.step = "swim";
+          B2.swim0 = performance.now() / 1e3;
+        }
         return;
       }
       if (!path) return;
@@ -65413,8 +65395,9 @@ ${POINT_CSS}`;
         const f = fitLine2(p, GILL(), exitOf(B2.hook.s), 12);
         if (f.cover < 0.65) return fail("In at the gill, out where the point lies.");
         B2.q.line = f.acc;
-        B2.q.size = clamp9(1 - Math.abs(B2.hook.s - idealS()) / 5, 0, 1);
-        next("pin");
+        B2.q.size = 1;
+        B2.q.pin = 1;
+        next("wire");
         return;
       }
       if (B2.step === "pin") {
@@ -65427,7 +65410,7 @@ ${POINT_CSS}`;
     };
     cv.addEventListener("pointerup", up2);
     cv.addEventListener("pointercancel", up2);
-    say10("The boats want rigged ballyhoo by morning. Pick a good one off the ice: whole bill, belly shut, clear eyes. Push its eyes out and rub it soft. Squeeze the belly empty, head to tail. Lay a hook along it: the point comes out a fifth of the way down the body. In at the gill, out the belly. The pin up through both jaws. Five wraps of copper: through the eye sockets, ahead of the pin, down the bill. Snap the bill just ahead of the wire. Then we see if it swims.");
+    say10(keep5 ? "For your own boat. Pick a good one off the ice: whole bill, belly shut, clear eyes. Squeeze its belly empty, head to tail. Push the hook in at the gill and out the belly. Then pull the copper tight: let go in the green. The good ones go in your box." : "The boats want rigged ballyhoo by morning. Pick a good one off the ice: whole bill, belly shut, clear eyes. Squeeze its belly empty, head to tail. Push the hook in at the gill and out the belly. Then pull the copper tight: let go in the green. Up to $3 each.");
     const guide = (a, b, now3) => {
       const bad = now3 - flash < 0.6;
       g.save();
@@ -65542,7 +65525,7 @@ ${POINT_CSS}`;
         const b = B2.bait, art4 = ballyhooArt2(b.len, b.fault, B2.eyes);
         let ox = 0, oy = 0, flip = 1, fade2 = 1, swim = false;
         if (B2.step === "swim") {
-          const u = (now3 - B2.swim0) / 1.8;
+          const u = (now3 - B2.swim0) / 1.2;
           ox = -40 + u * 120;
           oy = Math.sin(now3 * 7) * 3;
           swim = true;
@@ -65678,21 +65661,6 @@ ${POINT_CSS}`;
         }
         if (B2.step === "belly") guide(BELLY0(), VENT(), now3);
         if (B2.step === "hook") {
-          HOOKS2.forEach((h, i) => {
-            const r = hookRect(i), on2 = B2.hook === h;
-            g.fillStyle = "#2A1E14";
-            g.fillRect(r.x - 2, r.y - 2, r.w + 4, r.h + 4);
-            g.fillStyle = on2 ? "#F2EBDA" : "#CDBF9F";
-            g.fillRect(r.x, r.y, r.w, r.h);
-            if (on2) {
-              g.fillStyle = "#7A2E14";
-              g.fillRect(r.x, r.y + r.h - 4, r.w, 4);
-            }
-            drawHook(g, r.x + 12, r.y + 13, h.s, 2.6);
-            g.fillStyle = "#2A1E14";
-            g.font = "italic 700 14px Fondamento, Georgia, serif";
-            g.fillText(h.n, r.x + r.w - 32, r.y + 38);
-          });
           if (B2.hook) {
             g.globalAlpha = 0.8;
             const gl = GILL();
@@ -65728,10 +65696,8 @@ ${POINT_CSS}`;
         S5.caption(now3 - flash < 1.4 && flashMsg ? flashMsg : {
           limber: B2.eyes ? "Rub it along the body to soften it: stop in the green" : "Push the eyes out: tap the eye",
           belly: "Squeeze the belly empty: drag from behind the head to the vent",
-          hook: B2.hook ? `A ${B2.hook.n} laid along it. Drag it in at the gill, out the belly, or pick another` : "Lay a hook along it: tap one below",
-          pin: "The pin: drag up through the lower jaw and out the head",
-          wire: `Wrap ${B2.wraps.length + 1} of ${WRAPS.length}, ${WRAP_WORDS[B2.wraps.length] ?? ""}: hold to pull tight, let go in the green`,
-          bill: "Snap the bill just ahead of the wire: tap where it breaks",
+          hook: "The hook: drag it in at the gill and out the belly",
+          wire: "The copper: hold to pull it tight, let go in the green",
           swim: B2.off ? B2.spins ? "It spins\u2026" : "It swims!" : "In the tank\u2026"
         }[B2.step]);
       }
@@ -65743,7 +65709,7 @@ ${POINT_CSS}`;
         g.fillStyle = on2 ? "#FFE070" : done ? "#8ED06A" : "#A89A80";
         g.fillText(t, tx, 19);
         tx += g.measureText(t).width;
-        if (i < 7) {
+        if (i < RIG_STEPS.length - 1) {
           g.fillStyle = "#6A5A44";
           g.fillText(" \xB7 ", tx, 19);
           tx += g.measureText(" \xB7 ").width;
