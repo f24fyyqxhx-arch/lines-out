@@ -84,7 +84,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("eb48ba0") : "dev";
+  var BUILD = true ? String("b0389d9") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -64616,24 +64616,6 @@ ${POINT_CSS}`;
     if (src) c.getContext("2d").drawImage(src, 0, 0);
     return c;
   }
-  function chartButton(c, town, save2) {
-    const named = (w) => w.from === `captain:${c.boat}`;
-    const b = el17("button", "cp-btn");
-    b.type = "button";
-    const set = () => {
-      const on2 = wpList(town).some(named);
-      b.textContent = on2 ? "On your chart" : "Put it on the chart";
-      b.disabled = on2;
-    };
-    b.onclick = () => {
-      if (wpAdd(town, { x: c.told.x, y: c.told.y, name: c.boat, icon: "fish", from: `captain:${c.boat}` })) {
-        save2();
-        set();
-      } else b.textContent = "No room on the chart";
-    };
-    set();
-    return b;
-  }
   function captainRoom(boat, { town, day, save: save2 }) {
     css8();
     const c = captainsToday(day).find((q) => q.boat === boat), root = el17("div", "cp");
@@ -64644,9 +64626,6 @@ ${POINT_CSS}`;
     const first = hear(town, day, boat);
     save2();
     const box2 = el17("div", "cp-say", `${first ? "" : '<i>"I told you already."</i> '}"${captainWords(c)}"`);
-    const acts = el17("div", "cp-acts");
-    acts.append(chartButton(c, town, save2));
-    box2.append(acts);
     root.append(portrait(c.look), box2);
     return root;
   }
@@ -64663,11 +64642,6 @@ ${POINT_CSS}`;
       const row = el17("div", "cps-row"), told = heard.includes(c.boat);
       row.append(portrait(c.look, 1), el17("div", null, `<b>${c.name}</b> \xB7 ${c.boat} \xB7 <i>${lookWords(c.look)}</i>`));
       const line3 = el17("div", null, told ? `"${captainWords(c)}"` : c.street ? "<i>In town today. Go and find him.</i>" : `<i>Not in town: ${c.away}.</i>`);
-      if (told) {
-        const a = el17("div", "cp-acts");
-        a.append(chartButton(c, town, save2));
-        line3.append(a);
-      }
       row.append(line3);
       root.append(row);
     }
