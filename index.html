@@ -84,7 +84,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("fc58af8") : "dev";
+  var BUILD = true ? String("d4b2656") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -51369,7 +51369,12 @@ ${POINT_CSS}`;
         if (t > best2) best2 = t;
       }
       best2 /= (2 * R4 + 1) ** 2;
-      v[id] = { raw: best2, rel: best2 / (FULL[id] ?? 1) };
+      let sum = 0, nw = 0;
+      for (let q = 0; q < V.length; q++) if (V[q] > 0) {
+        sum += V[q];
+        nw++;
+      }
+      v[id] = { raw: best2, rel: best2 / (FULL[id] ?? 1), mean: nw ? sum / nw : 0 };
     });
     if (!within) PRES.set(o, { n: o.day.n, v });
     return v;
@@ -64094,7 +64099,7 @@ ${POINT_CSS}`;
   }
 
   // src/data/catch-log.js
-  var LOG = { perRate: 30, countNoise: 0.2, scaleNoise: 0.03, eyeNoise: 0.14, brag: 0.1, bragK: [1.1, 1.28] };
+  var LOG = { spreadK: 0.7, perRate: 30, countNoise: 0.2, scaleNoise: 0.03, eyeNoise: 0.14, brag: 0.1, bragK: [1.1, 1.28] };
   var LOG_KINDS = [
     { kind: "wahoo", species: "wahoo", name: "Wahoo" },
     { kind: "mahi", species: "mahiBull", name: "Dorado" },
@@ -64125,8 +64130,10 @@ ${POINT_CSS}`;
     const n = day?.n ?? 0;
     if (MEMO.has(n)) return MEMO.get(n);
     const o = oceanOf({ n }), rates = gameRates(o), r = rng5(n * 7919 + 4201), rows = [];
+    const sumRaw = LOG_KINDS.reduce((a, K7) => a + (rates[K7.kind]?.raw ?? 0), 0), sumMean = LOG_KINDS.reduce((a, K7) => a + (rates[K7.kind]?.mean ?? 0), 0);
     for (const K7 of LOG_KINDS) {
-      const want = LOG.perRate * (rates[K7.kind]?.raw ?? 0) * (1 + LOG.countNoise * bell2(r)), count = Math.max(0, Math.floor(want + r()));
+      const share = sumRaw > 0 ? (1 - LOG.spreadK) * (rates[K7.kind]?.raw ?? 0) / sumRaw + LOG.spreadK * (sumMean > 0 ? (rates[K7.kind]?.mean ?? 0) / sumMean : (rates[K7.kind]?.raw ?? 0) / sumRaw) : 0;
+      const want = LOG.perRate * sumRaw * share * (1 + LOG.countNoise * bell2(r)), count = Math.max(0, Math.floor(want + r()));
       for (let i = 0; i < count; i++) {
         let kg2 = kgFromModel(SPECIES_OF3[K7.kind] ?? K7.species, o.sizeOfFish(K7.kind, r(), r()));
         kg2 *= 1 + (K7.bill ? LOG.eyeNoise : LOG.scaleNoise) * bell2(r);
