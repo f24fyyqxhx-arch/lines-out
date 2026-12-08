@@ -84,7 +84,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("a168d73") : "dev";
+  var BUILD = true ? String("a3068f7") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -51383,35 +51383,59 @@ ${POINT_CSS}`;
     return v;
   }
   var GRID = /* @__PURE__ */ new WeakMap();
-  function spotFor(o, kinds, rand = Math.random, near = null) {
-    gameRates(o);
-    const G3 = GRID.get(o)?.g;
-    if (!G3) return null;
-    const want = Object.entries(kinds).map(([id, n]) => [G3.ids.indexOf(id), n]).filter(([i]) => i >= 0);
-    if (!want.length) return null;
-    const C8 = WORLD.cellM, w = new Float64Array(G3.cw * G3.chh);
+  function spotFor(o, kinds, rand = Math.random, opt = null) {
+    const F2 = spotField(o, kinds);
+    if (!F2) return null;
+    const { G: G3, s, max } = F2, C8 = WORLD.cellM, pow = opt?.pow ?? 2, e = opt?.edgeM ?? 0, w = new Float64Array(s.length);
     let tot = 0;
     for (let q2 = 0; q2 < w.length; q2++) {
-      let v = 0;
-      for (const [i, n] of want) v += G3.rate[i][q2] * n;
-      v *= v;
-      if (near && v > 0) {
-        const x = (q2 % G3.cw + 0.5) * G3.S * C8, y = (Math.floor(q2 / G3.cw) + 0.5) * G3.S * C8, e = near.edgeM ?? 0;
-        const d = Math.hypot(x - near.x, y - near.y);
-        if (x < e || y < e || x > WORLD.widthM - e || y > WORLD.heightM - e || d > (near.maxM ?? Infinity)) v = 0;
-        else v /= 1 + Math.pow(d / near.m, 3);
-      }
-      w[q2] = v;
-      tot += v;
+      if (!(s[q2] > 0)) continue;
+      const x = (q2 % G3.cw + 0.5) * G3.S * C8, y = (Math.floor(q2 / G3.cw) + 0.5) * G3.S * C8;
+      if (x < e || y < e || x > WORLD.widthM - e || y > WORLD.heightM - e) continue;
+      w[q2] = Math.pow(s[q2] / max, pow);
+      tot += w[q2];
     }
-    if (!(tot > 0)) return near ? spotFor(o, kinds, rand, null) : null;
+    if (!(tot > 0)) return null;
     let u = rand() * tot, q = 0;
     for (; q < w.length - 1; q++) {
       u -= w[q];
       if (u <= 0) break;
     }
     const ci = q % G3.cw, cj = Math.floor(q / G3.cw);
-    return { x: (ci * G3.S + G3.S * rand()) * C8, y: (cj * G3.S + G3.S * rand()) * C8 };
+    return { x: (ci * G3.S + G3.S * rand()) * C8, y: (cj * G3.S + G3.S * rand()) * C8, good: s[q] / max };
+  }
+  var FIELD = /* @__PURE__ */ new WeakMap();
+  function spotField(o, kinds) {
+    gameRates(o);
+    const G3 = GRID.get(o)?.g;
+    if (!G3) return null;
+    const want = Object.entries(kinds).map(([id, n]) => [G3.ids.indexOf(id), n]).filter(([i]) => i >= 0);
+    if (!want.length) return null;
+    const key = want.map((q) => q.join(":")).join(","), memo3 = FIELD.get(o);
+    if (memo3?.key === key && memo3.n === o.day.n) return memo3.F;
+    const N2 = G3.cw * G3.chh, v = new Float64Array(N2), s = new Float64Array(N2), R4 = 2;
+    let max = 0;
+    for (let q = 0; q < N2; q++) {
+      let t = 0;
+      for (const [i, n] of want) t += G3.rate[i][q] * n;
+      v[q] = t;
+    }
+    for (let cj = R4; cj < G3.chh - R4; cj++) for (let ci = R4; ci < G3.cw - R4; ci++) {
+      if (!(v[cj * G3.cw + ci] > 0)) continue;
+      let t = 0;
+      for (let b = -R4; b <= R4; b++) for (let a = -R4; a <= R4; a++) t += v[(cj + b) * G3.cw + ci + a];
+      s[cj * G3.cw + ci] = t;
+      if (t > max) max = t;
+    }
+    const F2 = max > 0 ? { G: G3, s, max } : null;
+    FIELD.set(o, { key, n: o.day.n, F: F2 });
+    return F2;
+  }
+  function spotGood(o, kinds, x, y) {
+    const F2 = spotField(o, kinds);
+    if (!F2) return 0;
+    const C8 = WORLD.cellM, ci = Math.max(0, Math.min(F2.G.cw - 1, Math.floor(x / C8 / F2.G.S))), cj = Math.max(0, Math.min(F2.G.chh - 1, Math.floor(y / C8 / F2.G.S)));
+    return F2.s[cj * F2.G.cw + ci] / F2.max;
   }
   function luresFor(o, id, n = 10) {
     const s = o.SPECIES.find((q) => q.id === id), W6 = o.wants[id];
@@ -64361,7 +64385,7 @@ ${POINT_CSS}`;
   ];
   var lookOf = (i) => ({ slug: LOOKS2[i % LOOKS2.length][0], words: LOOKS2[i % LOOKS2.length][1] });
   var lookWords = (L2) => L2.words;
-  var CAP2 = { reachM: 5e3, maxM: 1e4, edgeM: 1500, off: { nm: [0.8, 2.2] }, inTown: [3, 5], lureTop: 10, keepBest: 0.2 };
+  var CAP2 = { pow: 10, edgeM: 700, off: { m: [250, 800], keep: 0.8 }, inTown: [3, 5], lureTop: 10, keepBest: 0.2 };
   var rng6 = (seed4) => {
     let a = seed4 >>> 0;
     return () => {
@@ -64374,7 +64398,7 @@ ${POINT_CSS}`;
   };
   var MODEL2 = { Wahoo: "wahoo", Dorado: "mahi", "Yellowfin tuna": "yellowfin", "Bigeye tuna": "bigeye", Sailfish: "sail", "Striped marlin": "striped", "Blue marlin": "blue", "Black marlin": "black" };
   var posText = (x, y) => `${fmtLat(latAt(y), POS_DEC)} ${fmtLon(lonAt(x), POS_DEC)}`;
-  var onWater = (x, y) => x > CAP2.edgeM * 0.6 && y > CAP2.edgeM * 0.6 && x < WORLD.widthM - CAP2.edgeM * 0.6 && y < WORLD.heightM - CAP2.edgeM * 0.6 && !isLand(x, y);
+  var onWater = (x, y) => x > 300 && y > 300 && x < WORLD.widthM - 300 && y < WORLD.heightM - 300 && !isLand(x, y);
   var MEMO2 = /* @__PURE__ */ new Map();
   function captainsToday(day) {
     const n = day?.n ?? 0;
@@ -64392,14 +64416,14 @@ ${POINT_CSS}`;
       }
       const kinds = Object.fromEntries(Object.entries(all).filter(([id]) => own.includes(id))), use = Object.keys(kinds).length ? kinds : all;
       const main = Object.entries(use).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
-      const spot = spotFor(o, use, r, { x: WORLD.start.x, y: WORLD.start.y, m: CAP2.reachM, maxM: CAP2.maxM, edgeM: CAP2.edgeM }) ?? { x: WORLD.start.x - 3e3, y: WORLD.start.y + 3e3 };
-      let told = null;
-      const d = (CAP2.off.nm[0] + (CAP2.off.nm[1] - CAP2.off.nm[0]) * r()) * 1852, a0 = r() * Math.PI * 2;
-      for (let k = 0; k < 12 && !told; k++) {
+      const spot = spotFor(o, use, r, { pow: CAP2.pow, edgeM: CAP2.edgeM }) ?? { x: WORLD.start.x - 3e3, y: WORLD.start.y + 3e3, good: 0 };
+      const d = CAP2.off.m[0] + (CAP2.off.m[1] - CAP2.off.m[0]) * r(), a0 = r() * Math.PI * 2, tries = [];
+      for (let k = 0; k < 12; k++) {
         const a = a0 + k * Math.PI / 6, x = spot.x + Math.cos(a) * d, y = spot.y + Math.sin(a) * d;
-        if (onWater(x, y)) told = { x, y };
+        if (onWater(x, y)) tries.push({ x, y, good: spotGood(o, use, x, y) });
       }
-      told ?? (told = { ...spot });
+      const fine = tries.filter((q) => q.good >= (spot.good ?? 0) * CAP2.off.keep);
+      const told = { ...fine.length ? fine[Math.floor(r() * fine.length)] : tries.sort((p, q) => q.good - p.good)[0] ?? spot };
       told.text = posText(told.x, told.y);
       const top = main ? luresFor(o, main, CAP2.lureTop) : [];
       const li = top.length ? r() < CAP2.keepBest ? 0 : 1 + Math.floor(Math.pow(r(), 1.4) * (top.length - 1)) : -1;
@@ -64592,6 +64616,24 @@ ${POINT_CSS}`;
     if (ok2) c.getContext("2d").drawImage(src, 0, 0);
     return c;
   }
+  function chartButton(c, town, save2) {
+    const named = (w) => w.from === `captain:${c.boat}`;
+    const b = el17("button", "cp-btn");
+    b.type = "button";
+    const set = () => {
+      const on2 = wpList(town).some(named);
+      b.textContent = on2 ? "On your chart" : "Put it on the chart";
+      b.disabled = on2;
+    };
+    b.onclick = () => {
+      if (wpAdd(town, { x: c.told.x, y: c.told.y, name: c.boat, icon: "fish", from: `captain:${c.boat}` })) {
+        save2();
+        set();
+      } else b.textContent = "No room on the chart";
+    };
+    set();
+    return b;
+  }
   function captainRoom(boat, { town, day, save: save2 }) {
     css8();
     const c = captainsToday(day).find((q) => q.boat === boat), root = el17("div", "cp");
@@ -64602,6 +64644,9 @@ ${POINT_CSS}`;
     const first = hear(town, day, boat);
     save2();
     const box2 = el17("div", "cp-say", `${first ? "" : '<i>"I told you already."</i> '}"${captainWords(c)}"`);
+    const acts = el17("div", "cp-acts");
+    acts.append(chartButton(c, town, save2));
+    box2.append(acts);
     root.append(portrait(c.look), box2);
     return root;
   }
@@ -64618,6 +64663,11 @@ ${POINT_CSS}`;
       const row = el17("div", "cps-row"), told = heard.includes(c.boat);
       row.append(portrait(c.look, 1), el17("div", null, `<b>${c.name}</b> \xB7 ${c.boat} \xB7 fishes ${c.fisheryName} \xB7 <i>${lookWords(c.look)}</i>`));
       const line3 = el17("div", null, told ? `"${captainWords(c)}"` : c.street ? "<i>In town today. Go and find him.</i>" : `<i>Not in town: ${c.away}.</i>`);
+      if (told) {
+        const a = el17("div", "cp-acts");
+        a.append(chartButton(c, town, save2));
+        line3.append(a);
+      }
       row.append(line3);
       root.append(row);
     }
@@ -68538,11 +68588,11 @@ ${POINT_CSS}`;
     lay2(foamOf(A, "131,175,173", 2), 0.12 + 0.04 * b, 0.6 * size);
     lay2(foamOf(A, "232,241,238", 1), 0.04 + 0.09 * b * size, Math.min(1, 0.3 + (0.35 + 0.6 * b) * size));
   }
-  var FIELD = /* @__PURE__ */ new Map();
+  var FIELD2 = /* @__PURE__ */ new Map();
   var RES = 2.4;
   var CRACK = "#454F49";
   function fieldCanvas(F2) {
-    let c = FIELD.get(F2);
+    let c = FIELD2.get(F2);
     if (c) return c;
     const res = Math.min(RES, Math.sqrt(42e5 / ((F2.x1 - F2.x0) * (F2.y1 - F2.y0))));
     c = document.createElement("canvas");
@@ -68561,8 +68611,8 @@ ${POINT_CSS}`;
       g.drawImage(canvasOf2(A, 0), -A.w * s / 2, -A.h * s / 2, A.w * s, A.h * s);
       g.restore();
     }
-    if (FIELD.size >= 2) FIELD.delete(FIELD.keys().next().value);
-    FIELD.set(F2, c);
+    if (FIELD2.size >= 2) FIELD2.delete(FIELD2.keys().next().value);
+    FIELD2.set(F2, c);
     return c;
   }
   function drawShallows(g, cam, state) {
