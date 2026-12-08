@@ -84,7 +84,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("2d7c4df") : "dev";
+  var BUILD = true ? String("2a503c5") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -64369,7 +64369,7 @@ ${POINT_CSS}`;
       const top = main ? luresFor(o, main, CAP2.lureTop) : [];
       const li = top.length ? r() < CAP2.keepBest ? 0 : 1 + Math.floor(Math.pow(r(), 1.4) * (top.length - 1)) : -1;
       const lure7 = li >= 0 ? top[li] : null;
-      return { boat, i, name: CAPTAINS[i % CAPTAINS.length], look: lookOf(i), fish, main, spot, told, lure: lure7 ? { id: lure7.id, name: lure7.name, rank: li } : null };
+      return { boat, i, seed: n * 7919 + i * 104729 + 13 >>> 0, name: CAPTAINS[i % CAPTAINS.length], look: lookOf(i), fish, main, spot, told, lure: lure7 ? { id: lure7.id, name: lure7.name, rank: li } : null };
     });
     const inN = Math.min(out.length, CAP2.inTown[0] + Math.floor(r() * (CAP2.inTown[1] - CAP2.inTown[0] + 1)));
     const order = out.map((c) => [c, r()]).sort((a, b) => a[1] - b[1]).map(([c]) => c);
@@ -64382,13 +64382,129 @@ ${POINT_CSS}`;
     if (MEMO2.size > 4) MEMO2.delete(MEMO2.keys().next().value);
     return out;
   }
+  var SAY = {
+    hello: [
+      "",
+      "",
+      "",
+      "Ah, the new one.",
+      "Buenas.",
+      "You again? Fine.",
+      "Pura vida.",
+      "Make it quick, the beer is getting warm.",
+      "Sit, sit.",
+      "You want to know where, eh?",
+      "Everybody asks me that.",
+      "Ha. You heard about our day.",
+      "Alright, alright.",
+      "For you, just this once.",
+      "Don't tell the others.",
+      "Mae, what a morning.",
+      "Listen.",
+      "I'll tell you, it's no secret.",
+      "Okay, I'll talk.",
+      "You buy the next coffee."
+    ],
+    catch1: [
+      "We had {f} today.",
+      "{F} for us today.",
+      "Just {f} today.",
+      "Only {f}, but a good one.",
+      "We got {f}.",
+      "{F}, that was our day.",
+      "We brought in {f}.",
+      "One bite all day: {f}.",
+      "We worked hard for {f}.",
+      "{F}, and that was it.",
+      "Slow day: {f}.",
+      "We put {f} on the boat.",
+      "We had {f}, then nothing.",
+      "A long day for {f}."
+    ],
+    catchN: [
+      "Good day: {f}.",
+      "We had {f} today.",
+      "{F} for us today.",
+      "Not bad: {f}.",
+      "We got {f}.",
+      "We brought in {f}.",
+      "A busy morning: {f}.",
+      "We had {f} on the boat by noon.",
+      "Nice day out there: {f}.",
+      "{F}. My back hurts.",
+      "We kept them coming: {f}.",
+      "The crew is happy: {f}.",
+      "{F}, not counting the ones we lost.",
+      "We had {f}, and more that came off.",
+      "Lots of action: {f}."
+    ],
+    where: [
+      "We fished around {p}.",
+      "We were working around {p}.",
+      "Go out around {p}: that's where we found {t}.",
+      "Around {p}, more or less.",
+      "Out around {p}.",
+      "We were around {p} most of the day.",
+      "Try around {p}.",
+      "We trolled around {p}.",
+      "It was all around {p}.",
+      "Look around {p}.",
+      "We found {t} around {p}.",
+      "Head for {p}, more or less.",
+      "Somewhere around {p}.",
+      "Around {p}, give or take.",
+      "The good water was around {p}.",
+      "We had the lines out around {p}."
+    ],
+    lure: [
+      "We caught {t} on {l}.",
+      "{T} took {l}.",
+      "{L} did it for us.",
+      "{T} came on {l}.",
+      "We had {l} out and {t} ate it.",
+      "{L}, nothing fancy.",
+      "All on {l}.",
+      "We pulled {l}.",
+      "{T} liked {l} today.",
+      "The one that worked was {l}.",
+      "{L} on the long line.",
+      "We put {l} out and that was it.",
+      "{T} hit {l}.",
+      "{L}. Always works for me.",
+      "Mostly {l}.",
+      "We ran {l} back there."
+    ],
+    bye: [
+      "",
+      "",
+      "",
+      "Good luck.",
+      "Suerte.",
+      "Pura vida.",
+      "Don't go crowding my spot.",
+      "Tomorrow it will be different, it always is.",
+      "That's all I know.",
+      "Now let me drink my coffee.",
+      "Bring me a beer if you get one.",
+      "Go early.",
+      "Watch the weather.",
+      "Go, go.",
+      "And don't say I told you."
+    ],
+    none1: ["Nothing worth logging today.", "A slow one for us today.", "Not a single fish worth the book.", "Nothing. Zero.", "We came back with nothing.", "Bad day, mae.", "The sea said no today.", "Skunked."],
+    none2: ["We tried around {p}, but they weren't there.", "We worked around {p} all morning for nothing.", "Don't bother around {p}.", "Around {p} was dead.", "We were around {p}: nothing.", "I wouldn't go around {p} today."]
+  };
   function captainWords(c) {
+    const r = rng6(c.seed ?? c.i * 7 + 1), pick3 = (a) => a[Math.floor(r() * a.length)];
     const NUM3 = ["no", "one", "two", "three", "four", "five", "six"], list = (a) => a.length < 2 ? a[0] : `${a.slice(0, -1).join(", ")} and ${a.at(-1)}`;
-    const fish = c.fish.length ? list(c.fish.map((f) => `${NUM3[f.n] ?? f.n} ${f.n === 1 ? f.name.toLowerCase() : plural(f.name)}`)) : null;
-    const where = `We were about ${c.told.text}. Give or take a mile or two: I won't tell you closer.`;
-    const rough3 = c.lure ? c.lure.name.split(",")[0].replace(/\s+(Red|Blue|Black|Pink|Green)\/\w+$/i, "").replace(/^Rigged /, "rigged ").trim() : "";
-    const lure7 = c.lure ? `${c.lure.rank === 0 ? "They ate" : "Most of them came on"} something like ${/^[aeiou]/i.test(rough3) ? "an" : "a"} ${rough3}${c.lure.rank === 0 ? "." : ", I think."}` : "";
-    return fish ? `${c.boat}. We had ${fish}. ${where} ${lure7}`.trim() : `${c.boat}. Nothing worth the ink today. ${where.replace("We were", "We tried")}`;
+    const n = c.fish.reduce((t, f) => t + f.n, 0), one = n === 1;
+    const fish = n ? list(c.fish.map((f) => `${NUM3[f.n] ?? f.n} ${f.n === 1 ? f.name.toLowerCase() : plural(f.name)}`)) : "";
+    const lure7 = c.lure ? c.lure.name.split(",")[0].replace(/\s+(Red|Blue|Black|Pink|Green|Purple)\/\w+$/i, "").replace(/\s+\d+(\.\d+)?("|F|S|mm)?\b.*$/i, "").replace(/^(Rigged|Cup-face) /, (w) => w.toLowerCase()).trim() : "";
+    const l = lure7 ? `${/^[aeiou]/i.test(lure7) ? "an" : "a"} ${lure7}` : "";
+    const cap2 = (t) => t ? t[0].toUpperCase() + t.slice(1) : t;
+    const fill = (t) => t.replace(/\{f\}/g, fish).replace(/\{F\}/g, cap2(fish)).replace(/\{p\}/g, c.told.text).replace(/\{l\}/g, l).replace(/\{L\}/g, cap2(l)).replace(/\{t\}/g, one ? "her" : "them").replace(/\{T\}/g, one ? "She" : "They");
+    const parts = n ? [pick3(SAY.hello), pick3(one ? SAY.catch1 : SAY.catchN), pick3(SAY.where), l ? pick3(SAY.lure) : "", pick3(SAY.bye)] : [pick3(SAY.hello), pick3(SAY.none1), pick3(SAY.none2), pick3(SAY.bye)];
+    return parts.filter(Boolean).map(fill).join(" ");
   }
   var plural = (name) => {
     const s = name.toLowerCase();
@@ -65318,8 +65434,14 @@ ${POINT_CSS}`;
         e.preventDefault();
       }
       if (e.key === "Enter" || e.key === " " || k === "e") {
-        const pl = nearDoor();
-        if (pl) openPanel(pl.id);
+        const cw = nearCaptain();
+        if (cw) {
+          cw.wait = true;
+          openPanel(`captain:${cw.cap.boat}`);
+        } else {
+          const pl = nearDoor();
+          if (pl) openPanel(pl.id);
+        }
         e.preventDefault();
       }
     });
@@ -65364,6 +65486,7 @@ ${POINT_CSS}`;
       cam.follow = true;
     }
     const nearDoor = () => PLACES.find((p) => Math.abs(hero.x - p.door) < 22 && hero.y < floorY(p.door) + 14);
+    const nearCaptain = () => walkers.filter((w) => w.cap && Math.abs(hero.x - w.x) < 28 && Math.abs(hero.y - (quayTop + w.dy)) < 22).sort((a, b) => Math.abs(hero.x - a.x) - Math.abs(hero.x - b.x))[0] ?? null;
     let panel = null, toast = null;
     const ctx = { day: game.day, sea: game.sea, town, rand, save: () => saveTown(town), close: () => closePanel(), toast: (s) => {
       toast = { s, t: T2 };
@@ -65901,8 +66024,22 @@ ${POINT_CSS}`;
       g.fillText(txt, cx - (w - 14) / 2, cy - h / 2);
     }
     function labels() {
-      const near = nearDoor();
-      if (near && !panel && hero.tx == null) chip4(`\u23CE\uFE0E ${near.name}`, (hero.x - cam.x) * SC, (hero.y - 60) * SC, "#4FA8B4");
+      const near = nearDoor(), nc = nearCaptain();
+      if (!panel) {
+        for (const w of walkers) if (w.cap && w !== nc) {
+          const ax = (w.x - cam.x) * SC, ay = (quayTop + w.dy - 58) * SC;
+          if (ax < -20 || ax > W6 + 20) continue;
+          g.font = `${SC > 1 ? 15 : 11}px ${FONT}`;
+          g.textAlign = "center";
+          g.textBaseline = "middle";
+          g.fillStyle = "rgba(6,24,29,0.7)";
+          g.fillText("\u2693\uFE0E", ax + 1, ay + 1);
+          g.fillStyle = "#E8C060";
+          g.fillText("\u2693\uFE0E", ax, ay);
+        }
+      }
+      if (nc && !panel && hero.tx == null) chip4(`${touchUI() ? "tap" : "\u23CE\uFE0E"} Capt. ${nc.cap.name.split(" ")[0]}`, (nc.x - cam.x) * SC, (quayTop + nc.dy - 58) * SC, "#E8C060");
+      else if (near && !panel && hero.tx == null) chip4(`\u23CE\uFE0E ${near.name}`, (hero.x - cam.x) * SC, (hero.y - 60) * SC, "#4FA8B4");
       if (toast && T2 - toast.t < 3.5) {
         g.font = `15px ${FONT}`;
         g.textAlign = "center";
@@ -65920,7 +66057,7 @@ ${POINT_CSS}`;
         g.textAlign = "right";
         g.textBaseline = "alphabetic";
         g.fillStyle = `rgba(242,238,223,${Math.min(1, 9 - T2)})`;
-        g.fillText(W6 < 700 || touchUI() ? "tap a place \xB7 drag to look around" : "tap a place \xB7 drag to look along the front \xB7 arrows walk, \u23CE\uFE0E enter", W6 - 14, H9 - 12);
+        g.fillText(W6 < 700 || touchUI() ? "tap a place or a captain (\u2693\uFE0E) \xB7 drag to look around" : "tap a place or a captain (\u2693\uFE0E) \xB7 drag to look along the front \xB7 arrows walk, \u23CE\uFE0E enter or talk", W6 - 14, H9 - 12);
       }
     }
     installPaperLook();
