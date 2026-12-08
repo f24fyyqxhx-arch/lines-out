@@ -84,7 +84,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("1a98802") : "dev";
+  var BUILD = true ? String("e540e72") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -53274,7 +53274,7 @@ ${POINT_CSS}`;
  .wr.wr-chartv .wr-nav .wr-sp{display:none}
  .wr.wr-chartv .wr-nav button{padding:5px 8px;font-size:12px}
  .wr.wr-chartv .wr-nav .wr-wpbtn{flex:1 1 100% !important}
- .wr.wr-chartv .wr-nav .wr-saybtn{flex:1 1 auto !important;order:-3}.wr.wr-chartv .wr-nav .wr-zoom{order:-2}
+ .wr.wr-chartv .wr-nav .wr-saybtn{flex:1 1 auto !important;order:-3}.wr.wr-chartv .wr-nav .wr-zooms{order:-2}
  .wr.wr-chartv .wr-nav.wr-fishbar{grid-column:1;grid-row:2;flex-wrap:nowrap !important;overflow-x:auto !important;overflow-y:hidden !important;scrollbar-width:none;gap:4px}
  .wr.wr-chartv .wr-nav.wr-fishbar::-webkit-scrollbar{display:none}
  .wr.wr-chartv .wr-nav.wr-fishbar button{flex:none;padding:4px 8px;font-size:12px}
@@ -53326,7 +53326,7 @@ ${POINT_CSS}`;
 .wr-ex-cap{position:absolute;left:4px;bottom:3px;font-size:10px;color:#F2EEDF;text-shadow:0 1px 0 #000}.wr-ex-why{margin:0;font-size:12px;color:#DCE7E7;max-width:720px}
 .wr-legend{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:#B7C9CD;background:rgba(6,24,29,.8);padding:4px 8px}
 .wr-ramp{display:inline-flex;flex:1;max-width:50%;height:10px}.wr-ramp b{flex:1}
-.wr-nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.wr-nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.wr-zooms{display:inline-flex;gap:6px;flex:none}
 .wr-nav button{font:inherit;font-size:12px;color:#DCE7E7;background:#0C2229;border:2px solid #1E3B43;padding:5px 10px;cursor:pointer;text-transform:uppercase}
 .wr-nav button:hover{border-color:#4FA8B4}.wr-nav button.on{background:#17646F;border-color:#4FA8B4;color:#fff}
 .wr-nav .wr-sp{flex:1}
@@ -53516,8 +53516,9 @@ ${POINT_CSS}`;
         b.onclick = () => setZoom(zi + d);
         return b;
       };
-      const zOut = zoomBtn("\u2212", -1), zIn = zoomBtn("+", 1);
-      nav.append(zOut, zIn);
+      const zOut = zoomBtn("\u2212", -1), zIn = zoomBtn("+", 1), zooms = el4("span", "wr-zooms");
+      zooms.append(zOut, zIn);
+      nav.append(zooms);
       const phone = phoneRoom();
       root.classList.toggle("wr-chartv", phone);
       main.append(area2, legendEl, nav);
