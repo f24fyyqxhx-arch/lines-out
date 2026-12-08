@@ -84,7 +84,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("65e251c") : "dev";
+  var BUILD = true ? String("1a98802") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -53219,14 +53219,16 @@ ${POINT_CSS}`;
     };
     const home = WORLD.harbour;
     show(home.x, home.y, home.name);
-    box2.addEventListener("pointermove", (e) => {
-      const r = box2.getBoundingClientRect();
-      show((e.clientX - r.left) / r.width * WORLD.widthM, (e.clientY - r.top) / r.height * WORLD.heightM);
-    });
-    box2.addEventListener("pointerdown", (e) => {
-      const r = box2.getBoundingClientRect();
-      show((e.clientX - r.left) / r.width * WORLD.widthM, (e.clientY - r.top) / r.height * WORLD.heightM);
-    });
+    box2.posAt = (e) => {
+      const r = G3.getBoundingClientRect();
+      return { x: (e.clientX - r.left) / r.width * WORLD.widthM, y: (e.clientY - r.top) / r.height * WORLD.heightM };
+    };
+    const at3 = (e) => {
+      const p = box2.posAt(e);
+      show(p.x, p.y);
+    };
+    box2.addEventListener("pointermove", at3);
+    box2.addEventListener("pointerdown", at3);
     box2.append(G3, pos);
     return G3;
   }
@@ -53659,7 +53661,7 @@ ${POINT_CSS}`;
       }
       box2.addEventListener("click", (e) => {
         if (e.target.closest?.(".wr-wp")) return;
-        const r = box2.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * WORLD.widthM, y = (e.clientY - r.top) / r.height * WORLD.heightM;
+        const { x, y } = box2.posAt(e);
         if (placing) edit(null, { x, y });
         else if (E) E.setPos(x, y);
       });
