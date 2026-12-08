@@ -84,7 +84,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("781391b") : "dev";
+  var BUILD = true ? String("3609c2b") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -58551,8 +58551,8 @@ ${POINT_CSS}`;
           }
           const said = onFish2?.({ q, value });
           fish.off = { t: performance.now() / 1e3, q };
-          const paid2 = ` ${money2(value)} for that one.`;
-          if (!said) say10((q > 0.8 ? ["Clean. Next.", "That is a fillet, mijo.", "Bueno. My mother would not complain, and she complained about everything."][Math.floor(rand() * 3)] : q > 0.55 ? ["It will do. Next.", "Some of it is a fillet.", "Closer to the line pays more."][Math.floor(rand() * 3)] : ["Ay, you are making ceviche.", "That one goes in the soup.", "Slower. Along the line, not near it."][Math.floor(rand() * 3)]) + paid2);
+          const paid3 = ` ${money2(value)} for that one.`;
+          if (!said) say10((q > 0.8 ? ["Clean. Next.", "That is a fillet, mijo.", "Bueno. My mother would not complain, and she complained about everything."][Math.floor(rand() * 3)] : q > 0.55 ? ["It will do. Next.", "Some of it is a fillet.", "Closer to the line pays more."][Math.floor(rand() * 3)] : ["Ay, you are making ceviche.", "That one goes in the soup.", "Slower. Along the line, not near it."][Math.floor(rand() * 3)]) + paid3);
         }
       } else flash = { c: best2.c, t: performance.now() / 1e3, p };
     };
@@ -62661,8 +62661,8 @@ ${POINT_CSS}`;
         tb.innerHTML = "<tr><th>Day</th><th>Tournament</th><th>Place</th><th>Score</th><th>Won</th></tr>" + L2.map((q) => `<tr><td>${q.dayNo}</td><td>${q.name ?? q.id}</td><td>${q.place ? `${ord2(q.place)} of ${q.of}` : q.out === "dq" ? "out: late" : "out"}</td><td>${q.place ? fmt2(q.score, q.unit) : ""}</td><td>${q.prize ? money5(q.prize) : ""}</td></tr>`).join("");
         main.append(tb);
       }
-      const won = L2.reduce((a, q) => a + (q.prize ?? 0), 0), paid2 = L2.reduce((a, q) => a + (q.fee ?? 0), 0);
-      say10(L2.length ? `${L2.length} entered, ${money5(won)} won, ${money5(paid2)} in fees.` : "Your name is not on the board yet.");
+      const won = L2.reduce((a, q) => a + (q.prize ?? 0), 0), paid3 = L2.reduce((a, q) => a + (q.fee ?? 0), 0);
+      say10(L2.length ? `${L2.length} entered, ${money5(won)} won, ${money5(paid3)} in fees.` : "Your name is not on the board yet.");
     }
     function missions() {
       main.innerHTML = "";
@@ -64600,6 +64600,8 @@ ${POINT_CSS}`;
 .cps-row b{color:#7A2E14;font-style:normal}.cps-row i{color:#5A4A32}
 .cps-note{font-size:13px;color:#3A2E1E}
 `;
+  var paid2 = (town, day) => town.capLog === (day?.n ?? -1);
+  var LOCKED = ["Do I know you? Whatever I caught is in the book at the harbour office.", "Read the book first. Then come and ask me.", "I logged it with Skip this morning. Go and read it.", "You don't even know what I caught. The book is at the harbour office.", "Ask at the harbour office what we had. Then we talk.", "Not now. It is all in the catch log."];
   var css8 = () => {
     if (document.getElementById("cp-css")) return;
     const s = el17("style");
@@ -64641,6 +64643,10 @@ ${POINT_CSS}`;
       root.append(el17("div", "cp-say", "He shrugs and walks on."));
       return root;
     }
+    if (!paid2(town, day)) {
+      root.append(portrait(c.look), el17("div", "cp-say", `"${LOCKED[(c.i + (day?.n ?? 0)) % LOCKED.length]}"<div class="cps-note" style="margin-top:8px">Read today's catch log at the harbour office first. Then you know who caught what, and the captains will talk.</div>`));
+      return root;
+    }
     const first = hear(town, day, boat);
     save2();
     const box2 = el17("div", "cp-say", `${first ? "" : '<i>"I told you already."</i> '}"${captainWords(c)}"`);
@@ -64653,6 +64659,11 @@ ${POINT_CSS}`;
   function captainsPage({ town, day, save: save2, say: say10 }) {
     css8();
     const root = el17("div", "cps"), cs = captainsToday(day), heard = heardToday(town, day);
+    if (!paid2(town, day)) {
+      root.append(el17("div", "cps-note", "Read today's catch log first: it says which boat caught what. After that this page lists every captain and how to know him, and the captains in town will tell you where they fished and what on."));
+      say10?.("Read the book first. Then you know who to go and ask.");
+      return root;
+    }
     if (!cs.length) {
       root.append(el17("div", "cps-note", "No boat logged a fish today: no captain to look for."));
       say10?.("Nobody logged anything. The captains are drinking their sorrows somewhere.");
@@ -64804,7 +64815,7 @@ ${POINT_CSS}`;
           // (his note, 8 Dec: 'another space with the actual captains of each boat… look for them around town'): free, who and how to know him
           [
             "The captains",
-            "who skippers each boat on today's page: find them in town, ask where they fished",
+            open5 ? "who skippers each boat on today's page: find them in town, ask where they fished" : "after you have read today's catch log: who skippers each boat, where to ask them",
             () => {
               const p = el18("div", "wr-board");
               page2("The captains", p, "captains");
