@@ -599,7 +599,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       boatYTrolling: 0.47,
       boatYRunning: 0.63,
       deskForeDown: 0.2,
-      // (the computer looking forward: the boat this share of the screen lower, his note 9 Dec)
+      boatZoom: { express: 1.15, console: 1.35, skiff: 1.6 },
+      // (the camera closer in on the smaller boats, his note 9 Dec: the 50 and the 42 as they were)   // (the computer looking forward: the boat this share of the screen lower, his note 9 Dec)
       // Looking aft: the camera turned through 180°, the boat low on the screen
       // and the spread running up the frame away from you — the view from the
       // bridge chair. Toggle with v. Trying it; the default is still astern.
@@ -2904,8 +2905,6 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       sizeK: 0.8,
       lureSmoke: { life: 1.8, k: 0.9, r: 0.75 },
       steps: { angle: 35, spaceK: 0.5, lenK: 0.6, a: 0.12, maxLenM: 7 },
-      steps50: { count: 7, near: 3, attached: false, ridge: true, lift: 0, liftCap: 0.25, foamK: 0.55, rK: 1.7, churnK: 0, churnR: 2.4, shadeK: 0.04, shadeR: 2.4, troughM: 1.4, stepM: 0.6, flare: 0.8, sway: 0.25, offVar: 0.6, slantVar: 10, gapK: 0.45, minGapM: 3, maxGapM: 9, first: 0.35, sideK: 0.9, outK: 1.3, angle: 35, lenK: 0.8, maxLenM: 6, a: 0.15, fadeAft: 0.55, fromKn: 2, r: 0.75, armK: 0.12 },
-      // (the 50 ft's own crests, a pattern going with her: his notes 9 Dec, render/gl/wakemap.js)
       travel: true,
       bowFeather: 0.28,
       // the thin feather of white off the stem (30 Oct: the old round lobes are gone, a little is back)
@@ -3003,7 +3002,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("744c954") : "dev";
+  var BUILD = true ? String("91b7454") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -71198,7 +71197,8 @@ ${POINT_CSS}`;
       cam.look = (cam.look ?? 1) + (want - (cam.look ?? 1)) * (1 - Math.exp(-dt / lookTau));
       const base2 = aftView ? CFG.view.aftPxPerM * (smallTouch() ? CFG.view.phoneAftK ?? 1 : 1) : CFG.view.forePxPerM * (smallTouch() ? CFG.view.phoneForeK ?? 1 : 1);
       const cap2 = aftView ? CFG.view.aftBiteZoom : biteZoom;
-      let zoom = base2;
+      const bz = CFG.view.boatZoom?.[boatOf(state.boat).id] ?? 1;
+      let zoom = base2 * bz;
       const f = state.fish?.find((x) => x.strike && !x.gone && x.strike.stage !== "fade" && !unseenFish(state, x));
       if (jig) zoom = (CFG.view.jigZoom ?? 44) / (boatOf(state.boat).figK ?? 1);
       else if (cast) zoom = (CFG.view.castZoom ?? 6) * (smallTouch() ? CFG.view.phoneCastK ?? 1 : 1);
@@ -71216,7 +71216,7 @@ ${POINT_CSS}`;
         const fitH = (room - 40) / Math.max(Math.abs(along2) + 8, 4);
         const fitW = (frame3.W / 2 - (phone ? CFG.view.fightPhoneSidePx ?? 220 : 40)) / Math.max(abeam, 3);
         const floor = phone ? CFG.view.phoneFightMinZoom ?? 0.9 : CFG.view.fightMinZoom;
-        const need = Math.max(floor, Math.min(cap2, base2 * (CFG.view.fightInK ?? 1.5), fitH, fitW));
+        const need = Math.max(floor, Math.min(cap2 * bz, base2 * bz * (CFG.view.fightInK ?? 1.5), fitH, fitW));
         const band3 = CFG.view.fightZoomBand ?? 1.5;
         cam.fightZ ?? (cam.fightZ = Math.min(cam.zoom ?? base2, need));
         if (need < cam.fightZ) cam.fightZ = need;
@@ -71309,8 +71309,6 @@ uniform vec2  uWakeCentre;
 uniform float uWakeExtent;
 uniform float uWakeLace;
 uniform float uWakeWhite;
-uniform float uWakeLift;     // (the wake's foam, faint, raising the surface: metres at uLiftCap of it \u2014 the 50 ft's crests as ridges of water, his note 9 Dec)
-uniform float uLiftCap;
 uniform sampler2D uWorld;     // R depth (log), G temperature, B green, A the water close in (0.5 as ever; sim/clarity.js)
 uniform vec2  uWorldSize;     // metres
 uniform float uWorldOn;
@@ -72100,13 +72098,6 @@ void main() {
   float hx = height(world + vec2(e, 0.0), uTime, glassy);
   float hy = height(world + vec2(0.0, e), uTime, glassy);
   { float rk = mix(1.0, 0.05, smoothstep(0.08, 0.5, rvW)); h *= rk; hx *= rk; hy *= rk; }   // no swell up a river
-  // (his note, 9 Dec: the side waves 'part of the water\u2026 a bit more of elevation than just colour'): the churned water stands up a
-  // little, so the sun lights its face and its back falls in shade, as the sea's own swell does
-  if (uWakeLift > 0.0) {
-    h += uWakeLift * min(wk.r, uLiftCap);
-    hx += uWakeLift * min(texture2D(uWake, wuv + vec2(e / uWakeExtent, 0.0)).r * inside, uLiftCap);
-    hy += uWakeLift * min(texture2D(uWake, wuv + vec2(0.0, e / uWakeExtent)).r * inside, uLiftCap);
-  }
 
   vec3 n = normalize(vec3(-(hx - h) / e, -(hy - h) / e, 0.16));
   vec3 L = normalize(vec3(uSun, 0.62));
@@ -73038,8 +73029,6 @@ void main() {
     "uWakeExtent",
     "uWakeLace",
     "uWakeWhite",
-    "uWakeLift",
-    "uLiftCap",
     "uWorld",
     "uWorldSize",
     "uWorldOn",
@@ -73410,8 +73399,6 @@ void main() {
           gl.uniform2f(loc.uWakeCentre, wake.centre.x, wake.centre.y);
           gl.uniform1f(loc.uWakeExtent, wake.extent);
           gl.uniform1f(loc.uWakeLace, CFG.wake.lace ?? 0);
-          gl.uniform1f(loc.uWakeLift, wake.lift ?? 0);
-          gl.uniform1f(loc.uLiftCap, CFG.wake.steps50?.liftCap ?? 0.25);
           gl.uniform1f(loc.uWakeWhite, CFG.wake.white ?? 1);
         } else {
           gl.uniform1f(loc.uWakeExtent, 1e9);
@@ -73584,13 +73571,8 @@ void main() {
       inked.x0 = inked.y0 = Infinity;
       inked.x1 = inked.y1 = -Infinity;
     }
-    let liftNow = 0;
     function paint(state, view3, cam, boatM0, want = null, others = null) {
       clear2(cam);
-      {
-        const S5 = CFG.wake.steps50;
-        liftNow = S5 && S5.ridge !== false && (state.boat?.kind ?? "sport") === "sport" ? S5.lift ?? 0.3 : 0;
-      }
       g.globalCompositeOperation = "lighter";
       if (cover.used) {
         cg.setTransform(1, 0, 0, 1, 0, 0);
@@ -73668,7 +73650,7 @@ void main() {
                 const off3 = arm - line3 * 1.6;
                 if (off3 < 1.5) break;
                 const r = 1 - line3 * 0.15;
-                const a = (0.07 - line3 * 0.02) * fade2 * dr * breathe * reach * (0.4 + 0.6 * SZ) * (CFG.wake.armK ?? 1) * ((b2.kind ?? "sport") === "sport" && CFG.wake.steps50 ? CFG.wake.steps50.armK ?? 0.12 : CFG.wake.steps ? CFG.wake.steps.armK ?? 0.35 : 1) * up2;
+                const a = (0.07 - line3 * 0.02) * fade2 * dr * breathe * reach * (0.4 + 0.6 * SZ) * (CFG.wake.armK ?? 1) * (CFG.wake.steps ? CFG.wake.steps.armK ?? 0.35 : 1) * up2;
                 for (let k = -1; k <= 1; k++) {
                   const ox = tx * k * 1.2, oy = ty * k * 1.2, u1 = hash2(id + k * 31, line3 * 2 + 1) / 4294967296, u2 = hash2(id + k * 31, line3 * 2 + 2) / 4294967296, gap = CFG.wake.armGap ?? 0;
                   if (u1 >= gap) stamp3(FOAM, p.x + ax * off3 + ox, p.y + ay * off3 + oy, r * (0.8 + 0.4 * u2), a * (0.5 + u1));
@@ -73742,59 +73724,7 @@ void main() {
             }
           }
         }
-        const S50 = (b2.kind ?? "sport") === "sport" ? CFG.wake.steps50 : null;
-        if (S50 && w.length > 2 && !aloft && spd > (S50.fromKn ?? 2)) {
-          const bh = new Float64Array(w.length);
-          for (let i2 = w.length - 2; i2 >= 0; i2--) bh[i2] = bh[i2 + 1] + Math.hypot(w[i2 + 1].x - w[i2].x, w[i2 + 1].y - w[i2].y);
-          const t02 = Math.hypot(view4.x - w[w.length - 1].x, view4.y - w[w.length - 1].y), dOf = (i2) => bh[i2] + t02;
-          const v = spd * 0.5144, gap = Math.max(S50.minGapM ?? 3, Math.min(S50.maxGapM ?? 9, (S50.gapK ?? 0.45) * 6.2832 * v * v / 9.81));
-          const th = (S50.angle ?? 35) * Math.PI / 180, cs = Math.cos(th), sn = Math.sin(th), spread = Math.tan(19.5 * Math.PI / 180) * (S50.outK ?? 1.3);
-          const stern = boatM.len * 0.47, N2 = S50.count ?? 6, len = Math.min(S50.maxLenM ?? 6, (S50.lenK ?? 0.8) * gap);
-          const aK = (S50.a ?? 0.15) * Math.min(1, (spd - (S50.fromKn ?? 2)) / 5) * accelOf(w[w.length - 1]);
-          const crest = (x, y, ph, off3, a0, seed4, lenK = 1, tilt = 0) => {
-            const ax = Math.cos(ph), ay = Math.sin(ph), gx = Math.sin(ph), gy = -Math.cos(ph);
-            for (const sd of [-1, 1]) {
-              const h = (k) => hash2(seed4, sd > 0 ? k : k + 50) / 4294967296;
-              const L2 = len * lenK * (0.75 + 0.5 * h(1)), tt = th + tilt + (h(2) - 0.5) * (S50.slantVar ?? 10) * Math.PI / 180, c2 = Math.cos(tt), s2 = Math.sin(tt);
-              const o = off3 + (h(3) - 0.5) * (S50.offVar ?? 0.6) + Math.sin(state.t * (0.7 + 0.6 * h(4)) + 6.28 * h(5)) * (S50.sway ?? 0.25), A2 = a0 * (0.75 + 0.5 * h(6));
-              const ix = -sd * c2, iy = -s2, tm = S50.troughM ?? 0.9, R0 = (S50.r ?? 0.75) * Math.sqrt(SZ);
-              for (let s = 0; s <= L2; s += S50.stepM ?? 0.6) {
-                const q = s / L2, cx = x + ax * sd * o + ax * sd * s2 * s - gx * c2 * s, cy = y + ay * sd * o + ay * sd * s2 * s - gy * c2 * s, taper2 = 1 - q * q, r = R0 * (1 - 0.35 * q);
-                if (S50.ridge === false) {
-                  stamp3(FOAM, cx, cy, r, A2 * taper2);
-                  continue;
-                }
-                if ((S50.churnK ?? 0) > 0) stamp3(CHURN, cx, cy, r * (S50.churnR ?? 2), A2 * taper2 * S50.churnK);
-                if ((S50.shadeK ?? 0) > 0) stamp3(SHADOW2, cx + (ax * ix + gx * iy) * tm, cy + (ay * ix + gy * iy) * tm, r * (S50.shadeR ?? 1.5), A2 * taper2 * S50.shadeK);
-                stamp3(FOAM, cx, cy, r * (S50.rK ?? 1.45), A2 * taper2 * (S50.foamK ?? 0.5));
-              }
-            }
-          };
-          const NEAR2 = Math.min(N2, S50.near ?? 3), D0 = stern + (NEAR2 - 0.5 + (S50.first ?? 0.35)) * gap, Dmax = stern + (N2 + (S50.first ?? 0.35)) * gap;
-          const ATT = S50.attached !== false, D1 = ATT ? D0 : stern + (S50.first ?? 0.35) * gap;
-          let i = w.length - 1;
-          for (let k = 0; k < (ATT ? NEAR2 : 0); k++) {
-            const dk = stern + (k + (S50.first ?? 0.35)) * gap;
-            while (i > 0 && dOf(i - 1) < dk) i--;
-            if (i === 0 && dOf(0) < dk) break;
-            const P6 = i > 0 ? w[i - 1] : null, Q = w[i], dq = dOf(i), dp = P6 ? dOf(i - 1) : dq, u = P6 && dp > dq ? (dk - dq) / (dp - dq) : 0;
-            const near = dk <= t02 ? { x: view4.x, y: view4.y } : Q, far = dk <= t02 ? Q : P6 ?? Q, uu = dk <= t02 ? dk / Math.max(1e-6, t02) : u;
-            crest(near.x + (far.x - near.x) * uu, near.y + (far.y - near.y) * uu, Q.hdg ?? hd, boatM.hb * (S50.sideK ?? 0.9) + (dk - stern) * spread, aK * (1 - (S50.fadeAft ?? 0.55) * k / Math.max(1, N2 - 1)), 1e3 + k * 7);
-          }
-          for (let j = 1; j < w.length; j++) {
-            const p = w[j], q0 = w[j - 1], vp = (p.spd ?? 0) * 0.5144;
-            if (vp < 0.6) continue;
-            const gp = Math.max(S50.minGapM ?? 3, Math.min(S50.maxGapM ?? 9, (S50.gapK ?? 0.45) * 6.2832 * vp * vp / 9.81)), T2 = gp / vp;
-            if (Math.floor(p.t / T2) === Math.floor(q0.t / T2)) continue;
-            const d = dOf(j);
-            if (d < D1 - gap * 0.5 || d > Dmax) continue;
-            const fadeIn = Math.min(1, (d - (D1 - gap * 0.5)) / (gap * 0.5)), left = 1 - Math.max(0, d - D0) / (Dmax - D0), back = d - stern;
-            const off3 = boatM.hb * (S50.sideK ?? 0.9) + back * spread + Math.max(0, d - D0) * spread * (S50.flare ?? 0.8);
-            const kk = (d - stern) / gap - (S50.first ?? 0.35), id = Math.imul(Math.round(p.x * 4), 73856093) ^ Math.imul(Math.round(p.y * 4), 19349663) | 0;
-            crest(p.x, p.y, p.hdg ?? hd, off3, aK * fadeIn * Math.min(1, Math.max(0, left) * 1.6) * (1 - (S50.fadeAft ?? 0.55) * Math.min(1, kk / Math.max(1, N2 - 1))), id, 1 + 0.25 * (1 - Math.max(0, left)));
-          }
-        }
-        const ST = S50 ? null : CFG.wake.steps;
+        const ST = CFG.wake.steps;
         if (ST && w.length > 2 && !aloft) {
           const bh = new Float64Array(w.length);
           for (let i = w.length - 2; i >= 0; i--) bh[i] = bh[i + 1] + Math.hypot(w[i + 1].x - w[i].x, w[i + 1].y - w[i].y);
@@ -74001,9 +73931,7 @@ void main() {
       g.globalCompositeOperation = "source-over";
       g.globalAlpha = 1;
     };
-    return { get lift() {
-      return liftNow;
-    }, canvas: canvas2, inMemory: cpu, inked, centre: centre2, extent, paint, clear: clear2, silhouette, silhouetteFlat, silhouetteMasked, cover, foam: mark2(FOAM), foamSoft, churn: mark2(CHURN), shadow: mark2(SHADOW2) };
+    return { canvas: canvas2, inMemory: cpu, inked, centre: centre2, extent, paint, clear: clear2, silhouette, silhouetteFlat, silhouetteMasked, cover, foam: mark2(FOAM), foamSoft, churn: mark2(CHURN), shadow: mark2(SHADOW2) };
   }
 
   // src/render/spray.js
