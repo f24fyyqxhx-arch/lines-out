@@ -427,7 +427,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       // (and again, his note 9 Dec: 'still too much splash — I want to see the fish eating a bit more; turn it down even more')
       strikeFx: { size: 0.42, white: 0.4, drops: 0.4 },
       chugFx: 0.8,
-      // the popper's splash this big (render/cast.js; his note, 9 Dec: 'a bit too much splash')
+      finWakeK: { roosterfish: 0.3 },
+      // a kind's share of the white water just under the top (render/fish/fish.js; his note, 9 Dec: the roosterfish's fins hidden in it)   // the popper's splash this big (render/cast.js; his note, 9 Dec: 'a bit too much splash')
       castAheadM: 0,
       castOutMax: 26,
       castFigureK: 1.6,
@@ -3008,7 +3009,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("03fc106") : "dev";
+  var BUILD = true ? String("eb7e032") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -24674,9 +24675,21 @@ A cup face: more marlin and dorado.`,
   };
   function startDepth(B2, rand, sp, x, y) {
     const q = rand(), floor = Math.max(1, (depthAt(x, y) || 20) - 1), train = (waysOf(B2, sp)?.train ?? 0) > 0.5;
-    const z = q < 0.35 ? 0.6 + 0.8 * rand() : q < 0.7 ? 2.2 + 1.8 * rand() : 4.5 + 4 * rand(), deep0 = Math.min(floor, z);
+    const M4 = (B2.startMix ?? START_MIX)[sp === "mahiBull" || sp === "mahiCow" ? "mahi" : sp] ?? [0.35, 0.35, 0.3];
+    const z = q < M4[0] ? 0.6 + 0.8 * rand() : q < M4[0] + M4[1] ? 2.2 + 1.8 * rand() : 4.5 + 4 * rand(), deep0 = Math.min(floor, z);
     return { deep0, riseM: deep0 < 2 ? 0 : (deep0 < 4.2 ? 5 + 7 * rand() : 3 + 5 * rand()) * (train ? 2.5 : 1) };
   }
+  var START_MIX = {
+    cubera: [0.15, 0.35, 0.5],
+    mangrove: [0.15, 0.35, 0.5],
+    snook: [0.2, 0.35, 0.45],
+    corvina: [0.15, 0.35, 0.5],
+    jack: [0.4, 0.45, 0.15],
+    wahoo: [0.4, 0.45, 0.15],
+    sierra: [0.4, 0.45, 0.15],
+    roosterfish: [0.6, 0.3, 0.1],
+    tarpon: [0.6, 0.3, 0.1]
+  };
   var waysOf = (B2, sp) => B2.ways?.[sp === "mahiBull" || sp === "mahiCow" ? "mahi" : sp] ?? null;
   var cfg = () => ({ ...BITE, ...CFG.castBite ?? {} });
   var clamp6 = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -36216,6 +36229,7 @@ A cup face: more marlin and dorado.`,
       const zs = smallK(f.sizeM);
       const fx = Math.sin(f.hdg), fy = -Math.cos(f.hdg), sx = Math.cos(f.hdg), sy = Math.sin(f.hdg);
       const at3 = (s, lat2 = 0) => ({ x: f.x + fx * (0.5 - s) * Lm + sx * lat2, y: f.y + fy * (0.5 - s) * Lm + sy * lat2 });
+      const wk = CFG.view.finWakeK?.[f.species] ?? 1;
       const bl = glare(f, state, f.depth * (1 - (CFG.view.strikeLook?.rise ?? 0) * (f._heat ?? 0)), f._heat ?? 0), bx = bl?.ox ?? 0, by = bl?.oy ?? 0;
       const sh = 0.55 * Math.exp(-f.depth / (6 * (sea.clarity ?? 0.8) + 1)) * (bl ? bl.shadow : 1);
       if (CFG.view.fishShadow?.inMap && sh > 0.02 && f.depth >= 0) {
@@ -36236,7 +36250,7 @@ A cup face: more marlin and dorado.`,
         }
       }
       if (f.depth < 1.3 && f.depth > 0) {
-        const a = 0.5 * (1 - f.depth / 1.3);
+        const a = 0.5 * (1 - f.depth / 1.3) * wk;
         for (let s = 0.25; s <= 0.85; s += 0.2) {
           const p = at3(s);
           wakeMap.churn(p.x, p.y, Lm * 0.16, a);
@@ -36318,22 +36332,22 @@ A cup face: more marlin and dorado.`,
         const push = Math.min(1, f.spd / 3);
         const held = f.landed ? 0.45 : 1;
         if (ex.dorsal > 0) {
-          const a = Math.min(1, ex.dorsal * 3.5) * (0.5 + 0.5 * push);
+          const a = Math.min(1, ex.dorsal * 3.5) * (0.5 + 0.5 * push) * wk;
           const p = at3(0.38, -Math.sin(f.roll) * 0.08 * Lm);
           wakeMap.foam(p.x, p.y, 0.55 * held * zs, 0.45 * a * held);
-          if (spray && f.spd > 2 && !f.landed) {
+          if (spray && f.spd > 2 && !f.landed && wk > 0.5) {
             const side2 = Math.sin(f.ph * 0.5) > 0 ? 1 : -1;
             spray.emit(p.x, p.y, sx * side2 * 1.2 - fx * 0.8, sy * side2 * 1.2 - fy * 0.8, 1, 0.5, 0.45);
           }
         }
         if (ex.tail > 0) {
-          const a = Math.min(1, ex.tail * 3.5);
+          const a = Math.min(1, ex.tail * 3.5) * wk;
           const F2 = marlinFrame({ L: Lm, ph: f.ph, amp: f.amp, bend: f.bend, roll: f.roll, species: f.species });
           const tx = f.x + sx * F2.tipU.x - fx * F2.tipU.y, ty = f.y + sy * F2.tipU.x - fy * F2.tipU.y;
           const sweep2 = Math.abs(Math.cos(f.ph));
           wakeMap.foam(tx, ty, (0.7 + sweep2 * 0.3) * held * zs, (0.45 + 0.4 * sweep2) * a * held);
           wakeMap.churn(tx, ty, 1 * zs, 0.35 * a);
-          if (spray && f.spd > 1 && !f.landed) {
+          if (spray && f.spd > 1 && !f.landed && wk > 0.5) {
             const side2 = Math.sign(Math.cos(f.ph)) || 1;
             if (sweep2 > 0.55) spray.emit(tx, ty, sx * side2 * 2.4 * push + fx * 0.6, sy * side2 * 2.4 * push + fy * 0.6, Math.round(2 + sweep2 * 4 * a), 0.7, 0.55);
             spray.emit(tx, ty, -fx * 1, -fy * 1, 1, 0.45, 0.4);
@@ -36396,7 +36410,7 @@ A cup face: more marlin and dorado.`,
         const pat = (s, lat2 = 0) => ({ x: p.x + pfx * (0.5 - s) * Lm + psx * lat2, y: p.y + pfy * (0.5 - s) * Lm + psy * lat2 });
         const pex = exposure(f.sizeM, p.depth, f.species), ppush = Math.min(1, p.spd / 3);
         if (pex.dorsal > 0 && !p.boiled) {
-          const a = Math.min(1, pex.dorsal * 3.5) * (0.5 + 0.5 * ppush);
+          const a = Math.min(1, pex.dorsal * 3.5) * (0.5 + 0.5 * ppush) * wk;
           const q = pat(0.38, -Math.sin(p.roll) * 0.08 * Lm);
           const across = (0.25 + age * p.spd * KELVIN) * Math.sqrt(zs);
           const r = (0.35 + age * 0.22) * zs, fa = 0.18 * a * fade2;
@@ -36405,7 +36419,7 @@ A cup face: more marlin and dorado.`,
           if (age < 1.2) wakeMap.foam(q.x, q.y, 0.5 * zs, 0.3 * a * (1 - age / 1.2));
         }
         if (pex.tail > 0) {
-          const a = Math.min(1, pex.tail * 3.5);
+          const a = Math.min(1, pex.tail * 3.5) * wk;
           const F2 = marlinFrame({ L: Lm, ph: p.ph, amp: f.amp, roll: p.roll, species: f.species });
           const tx = p.x + psx * F2.tipU.x - pfx * F2.tipU.y, ty = p.y + psy * F2.tipU.x - pfy * F2.tipU.y;
           wakeMap.foam(tx, ty, (0.5 + age * 0.3) * zs, 0.28 * a * (0.4 + 0.6 * ppush) * fade2);
