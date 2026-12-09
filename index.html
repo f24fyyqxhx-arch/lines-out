@@ -3003,7 +3003,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("50f4743") : "dev";
+  var BUILD = true ? String("aa5f862") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -24770,7 +24770,7 @@ A cup face: more marlin and dorado.`,
     const LVx = clamp6(C8.lv?.x ?? 0, -6, 6), LVy = clamp6(C8.lv?.y ?? 0, -6, 6);
     const O = C8.from ?? { x: state.boat.x, y: state.boat.y }, dx = C8.at.x - O.x, dy = C8.at.y - O.y, dd = Math.hypot(dx, dy) || 1, bx = dx / dd, by = dy / dd, nx = -by, ny = bx;
     const maxN = 1 + Math.floor(B2.crowd * A2);
-    if (!C8.take && C8.chasers.length < maxN && A2 > B2.boredA) {
+    if (!state.castOnly && !C8.take && C8.chasers.length < maxN && A2 > B2.boredA) {
       const R4 = B2.noticeM[0] + B2.noticeM[1] * A2;
       for (const c of schoolNear(state, C8.at.x, C8.at.y, R4, B2)) {
         if (C8.chasers.length >= maxN) break;
@@ -24784,7 +24784,7 @@ A cup face: more marlin and dorado.`,
         }
       }
     }
-    if (!C8.take && C8.chasers.length < maxN && A2 > B2.boredA) blindSpawn(state, C8, dt, rand, B2, A2, (nearF ? 0.25 : 1) * dryK);
+    if (!state.castOnly && !C8.take && C8.chasers.length < maxN && A2 > B2.boredA) blindSpawn(state, C8, dt, rand, B2, A2, (nearF ? 0.25 : 1) * dryK);
     for (const ch of [...C8.chasers]) {
       const f = ch.f, w = f.want;
       if (!w || f.gone || (ch.bu ? !ch.bu.fish.includes(f) : ch.logF ? !(state.logFish ?? []).includes(f) : !(state.castLoose ?? []).includes(f))) {
@@ -24793,6 +24793,10 @@ A cup face: more marlin and dorado.`,
       }
       if (ch.bu) ch.bu.lifeDur = Math.max(ch.bu.lifeDur, ch.bu.life + 4);
       if (C8.take?.ch === ch) continue;
+      if (state.castOnly && !ch.forced) {
+        drop(C8, ch);
+        continue;
+      }
       ch.e = Math.max(0, ch.e + dt * Math.max(ch.tutor ? 0.5 : ch.forced ? 0.3 : -1e9, W6.tempt * (ch.pref ?? 1) * B2.eK * 1.25 * (1 + (B2.raceK ?? 0.25) * Math.min(3, C8.chasers.length - 1)) - B2.eDown));
       ch.lowT = A2 < B2.boredA ? ch.lowT + dt : 0;
       if (!ch.tutor && (ch.lowT > B2.boredS * (ch.forced ? 3 : 1) || ch.giveUpT && t > ch.giveUpT && !ch.lunge)) {
