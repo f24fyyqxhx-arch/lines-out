@@ -2997,7 +2997,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("2e19512") : "dev";
+  var BUILD = true ? String("3c8482c") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -22437,13 +22437,13 @@ A cup face: more marlin and dorado.`,
   function logIt(state, L2) {
     var _a3;
     const R4 = L2.recap, book = (_a3 = state.log).catches ?? (_a3.catches = []);
-    let kept = null;
+    let kept2 = null;
     try {
-      kept = JSON.parse(globalThis.localStorage?.getItem(BOOK) ?? "null");
+      kept2 = JSON.parse(globalThis.localStorage?.getItem(BOOK) ?? "null");
     } catch {
-      kept = null;
+      kept2 = null;
     }
-    const all = Array.isArray(kept) ? kept : book;
+    const all = Array.isArray(kept2) ? kept2 : book;
     R4.biggest = all.length > 0 && all.every((c) => (c.lengthM ?? 0) < R4.lengthM);
     const key = bookKey(R4.speciesId), legend = TOWN_RECORDS[key];
     if (legend) {
@@ -22459,9 +22459,9 @@ A cup face: more marlin and dorado.`,
     }
     R4.no = all.length + 1;
     book.push(R4);
-    if (Array.isArray(kept)) kept.push(R4);
+    if (Array.isArray(kept2)) kept2.push(R4);
     try {
-      globalThis.localStorage?.setItem(BOOK, JSON.stringify(Array.isArray(kept) ? kept : book));
+      globalThis.localStorage?.setItem(BOOK, JSON.stringify(Array.isArray(kept2) ? kept2 : book));
     } catch {
     }
   }
@@ -27477,7 +27477,7 @@ A cup face: more marlin and dorado.`,
     return true;
   }
   var canJig = (state) => !state.jig && !state.fight && !state.landing && !state.hooked && Math.abs(state.boat?.spd ?? 0) < (CFG.jig?.maxKn ?? 3);
-  function startJig(state, { line: line3 = JIG_LINE, rock = null, keep: kept = null } = {}) {
+  function startJig(state, { line: line3 = JIG_LINE, rock = null, keep: kept2 = null } = {}) {
     var _a3;
     const b = state.boat, rig = state.jigRig ?? null;
     b.throttle = 0;
@@ -27492,7 +27492,7 @@ A cup face: more marlin and dorado.`,
       state.bite.rodSide = 0;
       state.bite.reel = false;
     }
-    const ln = state.spread?.lines?.[line3], keep5 = kept ?? (ln ? { drag: ln.drag, outfit: state.tackle?.lines?.[line3] ?? null } : null);
+    const ln = state.spread?.lines?.[line3], keep5 = kept2 ?? (ln ? { drag: ln.drag, outfit: state.tackle?.lines?.[line3] ?? null } : null);
     if (ln) ln.drag = CFG.fight?.strikeDrag ?? 0.53;
     if (rig?.outfit) ((_a3 = state.tackle ?? (state.tackle = {})).lines ?? (_a3.lines = {}))[line3] = rig.outfit;
     state.jigOn = { line: line3 };
@@ -32618,8 +32618,21 @@ A cup face: more marlin and dorado.`,
     const cw = Math.max(6, Math.round(w / G3 / 2) * 2), ch = Math.max(3, Math.round(cw * src.height / src.width));
     if (cw >= src.width) return src;
     const k = `${key}:${cw}:${G3}`;
-    if (grainCache.has(k)) return grainCache.get(k);
-    if (grainCache.size > 600) grainCache.clear();
+    {
+      const hit = grainCache.get(k);
+      if (hit) {
+        grainCache.delete(k);
+        grainCache.set(k, hit);
+        return hit;
+      }
+    }
+    if (grainCache.size > 1500) {
+      let n = 300;
+      for (const old of grainCache.keys()) {
+        grainCache.delete(old);
+        if (--n <= 0) break;
+      }
+    }
     if (!palCache.has(src)) {
       const d = src.getContext("2d").getImageData(0, 0, src.width, src.height).data, seen = /* @__PURE__ */ new Set();
       for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) seen.add("#" + [d[i], d[i + 1], d[i + 2]].map((v) => v.toString(16).padStart(2, "0")).join(""));
@@ -32731,8 +32744,21 @@ A cup face: more marlin and dorado.`,
     const lvl = Math.round(Math.min(1, tint) * 8);
     if (!lvl) return img2;
     const k = `${key}:${img2.width}:${lvl}`;
-    if (tintCache.has(k)) return tintCache.get(k);
-    if (tintCache.size > 500) tintCache.clear();
+    {
+      const hit = tintCache.get(k);
+      if (hit) {
+        tintCache.delete(k);
+        tintCache.set(k, hit);
+        return hit;
+      }
+    }
+    if (tintCache.size > 1500) {
+      let n = 300;
+      for (const old of tintCache.keys()) {
+        tintCache.delete(old);
+        if (--n <= 0) break;
+      }
+    }
     const c = document.createElement("canvas");
     c.width = img2.width;
     c.height = img2.height;
@@ -38858,7 +38884,8 @@ A cup face: more marlin and dorado.`,
   var GOLD2 = { lo: "#7E5E22", mid: "#C49A3E", hi: "#E9CF7E" };
   var WHEEL_TURN = Math.PI * 1.5;
   var SCRATCH = /* @__PURE__ */ new Map();
-  function seeThrough(g, key, x, y, w, h, alpha, paint) {
+  var SHOWN = /* @__PURE__ */ new Map();
+  function seeThrough(g, key, x, y, w, h, alpha, paint, sig = null) {
     const k = Math.max(1, Math.hypot(g.getTransform?.().a ?? 1, g.getTransform?.().b ?? 0));
     const W6 = Math.ceil(w * k), H9 = Math.ceil(h * k);
     let c = SCRATCH.get(key);
@@ -38873,16 +38900,20 @@ A cup face: more marlin and dorado.`,
       g.restore();
       return;
     }
-    if (c.width !== W6 || c.height !== H9) {
-      c.width = W6;
-      c.height = H9;
+    const now3 = sig != null && CFG.view.light?.ctl !== false ? `${sig}|${x}|${y}|${W6}|${H9}|${k}` : null;
+    if (now3 == null || SHOWN.get(key) !== now3) {
+      if (c.width !== W6 || c.height !== H9) {
+        c.width = W6;
+        c.height = H9;
+      }
+      const o = c.getContext("2d");
+      o.setTransform(1, 0, 0, 1, 0, 0);
+      o.clearRect(0, 0, W6, H9);
+      o.setTransform(k, 0, 0, k, -x * k, -y * k);
+      o.letterSpacing = "0px";
+      paint(o);
+      SHOWN.set(key, now3);
     }
-    const o = c.getContext("2d");
-    o.setTransform(1, 0, 0, 1, 0, 0);
-    o.clearRect(0, 0, W6, H9);
-    o.setTransform(k, 0, 0, k, -x * k, -y * k);
-    o.letterSpacing = "0px";
-    paint(o);
     g.save();
     g.globalAlpha *= alpha;
     g.drawImage(c, x, y, w, h);
@@ -39008,7 +39039,7 @@ A cup face: more marlin and dorado.`,
         g2.fill();
       }
       g2.restore();
-    });
+    }, `${a}`);
   }
   var A0 = -0.95;
   var A1 = 0.95;
@@ -39742,7 +39773,7 @@ A cup face: more marlin and dorado.`,
       g2.arc(cx - kr * 0.1, ky - kr * 0.1, kr * 0.14, 0, Math.PI * 2);
       g2.fill();
       g2.restore();
-    });
+    }, `${v ?? 0}`);
   }
 
   // src/render/angler.js
@@ -42034,34 +42065,36 @@ A cup face: more marlin and dorado.`,
       const notch = Math.round(drag * 10), now3 = performance.now();
       if (bite?.reel) this._crank = (this._crank ?? 2.3) - Math.min(0.1, (now3 - (this._crankT ?? now3)) / 1e3) * (bite.gear === "low" ? 7 : 12);
       this._crankT = now3;
+      const head = !this.dragMag();
+      const spin = this.spinSel(), star = spin && this.starSel();
+      const reelO = spin ? {
+        head,
+        drag,
+        strike: strike2,
+        breakAt: breakAt2,
+        on: on2,
+        strikeAt: strike2 - 1.5 / N2,
+        word: drag >= 1 ? "Full \xB7 100%" : `${drag < strike2 - 1.5 / N2 ? "light" : "strike"} ${notch} \xB7 ${Math.round(drag * 100)}%`,
+        rod: "casting rod"
+      } : {
+        head,
+        freeBig: !head,
+        noFree: !!this.freeRect,
+        drag,
+        strike: strike2,
+        breakAt: breakAt2,
+        N: N2,
+        on: on2,
+        crank: this._crank ?? 2.3,
+        strikeAt: strike2 - 1.5 / N2,
+        // the notch at the mark and the one under it are strike (sim/strike.js TIGHT; his note, 4 Nov)
+        word: drag === 0 ? "Free spool" : drag >= 1 ? "Full \xB7 100%" : `${drag < strike2 - 1.5 / N2 ? "light" : "strike"} ${notch} \xB7 ${Math.round(drag * 100)}%`,
+        rod: (this._full?.jig ?? this._full?.jigOn)?.line === sel ? "jigging rod" : SPREAD[sel].id.replace(/([A-Z])/g, " $1").toLowerCase()
+      };
       seeThrough(g, "drag", d.x - 44, d.y - 6, d.w + 88, d.h + 12, CFG.view.dragAlpha ?? 0.8, (g2) => {
-        const head = !this.dragMag();
-        if (this.spinSel()) (this.starSel() ? drawStarDrag : drawDragKnob)(g2, d, {
-          head,
-          drag,
-          strike: strike2,
-          breakAt: breakAt2,
-          on: on2,
-          strikeAt: strike2 - 1.5 / N2,
-          word: drag >= 1 ? "Full \xB7 100%" : `${drag < strike2 - 1.5 / N2 ? "light" : "strike"} ${notch} \xB7 ${Math.round(drag * 100)}%`,
-          rod: "casting rod"
-        });
-        else drawReel(g2, d, {
-          head,
-          freeBig: !head,
-          noFree: !!this.freeRect,
-          drag,
-          strike: strike2,
-          breakAt: breakAt2,
-          N: N2,
-          on: on2,
-          crank: this._crank ?? 2.3,
-          strikeAt: strike2 - 1.5 / N2,
-          // the notch at the mark and the one under it are strike (sim/strike.js TIGHT; his note, 4 Nov)
-          word: drag === 0 ? "Free spool" : drag >= 1 ? "Full \xB7 100%" : `${drag < strike2 - 1.5 / N2 ? "light" : "strike"} ${notch} \xB7 ${Math.round(drag * 100)}%`,
-          rod: (this._full?.jig ?? this._full?.jigOn)?.line === sel ? "jigging rod" : SPREAD[sel].id.replace(/([A-Z])/g, " $1").toLowerCase()
-        });
-      });
+        if (spin) (star ? drawStarDrag : drawDragKnob)(g2, d, reelO);
+        else drawReel(g2, d, reelO);
+      }, `${spin ? star ? "star" : "knob" : "reel"}|${d.w}|${d.h}|${JSON.stringify(reelO)}`);
       if (this.freeRect) {
         const r = this.freeRect, fr = drag === 0;
         roundRect(g, r.x, r.y, r.w, r.h, 8);
@@ -42925,7 +42958,16 @@ A cup face: more marlin and dorado.`,
 
   // src/sim/tangle.js
   var T = () => ({ rateDps: 3.8, crossDps: 2.8, minKn: 4, holdS: 1.5, warnS: 5, easeK: 0.7, lockS: 120, deepM: 4, shallowM: 1.5, ...CFG.tangle ?? {} });
-  var runsM = (ln, i) => itemOf(rigOf(ln, i).lure)?.depthM ?? 0;
+  var DEPTH_M = /* @__PURE__ */ new Map();
+  var runsM = (ln, i) => {
+    const id = rigOf(ln, i).lure;
+    let d = DEPTH_M.get(id);
+    if (d === void 0) {
+      d = itemOf(id)?.depthM ?? 0;
+      DEPTH_M.set(id, d);
+    }
+    return d;
+  };
   var say7 = (state, text3) => (state.calls ?? (state.calls = [])).push({ t: state.t, text: text3 });
   var wrap3 = (a) => {
     while (a > Math.PI) a -= 2 * Math.PI;
@@ -43001,6 +43043,57 @@ A cup face: more marlin and dorado.`,
     const G3 = state.tangle;
     if (!G3?.phase) return null;
     return G3.phase === "warn" ? { warn: Math.max(0, T().warnS - (state.t - G3.warnT0)) } : { locked: tangleLock(state) };
+  }
+
+  // src/render/kept.js
+  var SLOTS2 = /* @__PURE__ */ new Map();
+  function kept(g, slot2, key, x, y, w, h, paint, keep5 = 1) {
+    const T2 = g.getTransform?.();
+    if (!T2 || T2.b !== 0 || T2.c !== 0 || !(T2.a > 0) || !(T2.d > 0) || CFG.view.light?.kept === false || typeof document === "undefined") {
+      paint(g);
+      return;
+    }
+    const dx = T2.a * x + T2.e, dy = T2.d * y + T2.f, ox = Math.floor(dx), oy = Math.floor(dy);
+    const W6 = Math.ceil(dx - ox + w * T2.a) + 1, H9 = Math.ceil(dy - oy + h * T2.d) + 1;
+    if (!(W6 > 0 && H9 > 0) || W6 > 4096 || H9 > 4096) {
+      paint(g);
+      return;
+    }
+    const k = `${key}|${W6}|${H9}|${T2.a}|${T2.d}|${(dx - ox).toFixed(3)}|${(dy - oy).toFixed(3)}`;
+    let S5 = SLOTS2.get(slot2);
+    if (!S5) {
+      S5 = /* @__PURE__ */ new Map();
+      SLOTS2.set(slot2, S5);
+    }
+    let c = S5.get(k);
+    if (c) {
+      if (keep5 > 1) {
+        S5.delete(k);
+        S5.set(k, c);
+      }
+    } else {
+      if (S5.size >= keep5) {
+        const old = S5.keys().next().value;
+        c = S5.get(old);
+        S5.delete(old);
+      } else c = document.createElement("canvas");
+      if (c.width !== W6 || c.height !== H9) {
+        c.width = W6;
+        c.height = H9;
+      }
+      const q = c.getContext("2d");
+      q.setTransform(1, 0, 0, 1, 0, 0);
+      q.clearRect(0, 0, W6, H9);
+      q.setTransform(T2.a, 0, 0, T2.d, T2.e - ox, T2.f - oy);
+      q.save();
+      paint(q);
+      q.restore();
+      S5.set(k, c);
+    }
+    g.save();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.drawImage(c, ox, oy);
+    g.restore();
   }
 
   // src/render/chart-fine.js
@@ -45082,7 +45175,13 @@ A cup face: more marlin and dorado.`,
       g.stroke();
       g.setLineDash([]);
     }
-    for (const wp of wpList(CHART.town)) if (wpShown(wp, going)) drawWpIcon(g, wp.icon, x + wp.x * sx, y + wp.y * sy, 4.5);
+    {
+      const shown = wpList(CHART.town).filter((wp) => wpShown(wp, going)), marks2 = (q) => {
+        for (const wp of shown) drawWpIcon(q, wp.icon, x + wp.x * sx, y + wp.y * sy, 4.5);
+      };
+      if (CFG.view.light?.wp === false || !shown.length) marks2(g);
+      else kept(g, "wp", shown.map((wp) => `${wp.icon}:${wp.x}:${wp.y}`).join(","), x, y, w, h, marks2);
+    }
     g.restore();
     if (going) {
       const r = rangeBearing(b.x, b.y, going.x, going.y), nm = goR.m / 1852, E = etaOf(state, goR.m), deg = String(Math.round(r.deg) % 360).padStart(3, "0"), d = nm < 10 ? nm.toFixed(2) : nm.toFixed(1);
@@ -45264,6 +45363,25 @@ A cup face: more marlin and dorado.`,
   var SPOOL_GREY = { recess: "#17252D", wall: "#344650", edge: "#536874", low: "#22323A" };
   var DARKER = { hi: "base", base: "sh", sh: "deep", deep: "deep" };
   function lineLevel(g, x0, y0, x1, y1, u, left, rgb3, ph) {
+    if (CFG.view.light?.spool === false) {
+      lineLevelPaint(g, x0, y0, x1, y1, u, left, rgb3, ph);
+      return;
+    }
+    const fullR = Math.max(2 * u, Math.floor(((y1 - y0) / 2 - u) / u) * u), aR = Math.max(u, Math.round(fullR * 0.08 / u) * u);
+    const r = left > 0 ? Math.max(aR + u, Math.round((aR + left * (fullR - aR)) / u) * u) : 0;
+    kept(
+      g,
+      "spool",
+      `${x0}|${y0}|${x1}|${y1}|${u}|${r}|${left > 0 && left < 0.1 ? 1 : 0}|${rgb3}|${(ph % 12 + 12) % 12}`,
+      x0 - 1,
+      y0 - 1,
+      x1 - x0 + 2,
+      y1 - y0 + 2,
+      (q) => lineLevelPaint(q, x0, y0, x1, y1, u, left, rgb3, ph),
+      14
+    );
+  }
+  function lineLevelPaint(g, x0, y0, x1, y1, u, left, rgb3, ph) {
     const T2 = lineTones(rgb3), G3 = SPOOL_GREY, cy = Math.round((y0 + y1) / 2 / u) * u, fullR = Math.max(2 * u, Math.floor(((y1 - y0) / 2 - u) / u) * u), aR = Math.max(u, Math.round(fullR * 0.08 / u) * u);
     const box2 = (x, y, w, h, c) => {
       g.fillStyle = c;
@@ -51912,8 +52030,8 @@ ${POINT_CSS}`;
         const kg2 = o.sizeOfFish(kind, r(), r()), F2 = FIGHT[kind] ?? [3, 0.8];
         const land2 = Math.min(0.97, F2[1] * Math.pow(skill, 0.4) * (light && BILL.includes(kind) ? 0.6 : light ? 0.85 : 1));
         const landed = r() < land2, mins2 = F2[0] * Math.sqrt(kg2 / (TYPICAL_KG[kind] ?? kg2)) * Math.exp(gauss2(r) * 0.3) * (light ? 1.5 : 1) * (landed ? 1 : 0.5);
-        const endT = t + mins2 * 60, kept = landed && !BILL.includes(kind);
-        catches.push({ kind, kg: kgFromModel(SPECIES_OF2[kind] ?? kind, kg2), kept, landed, t, endT, released: landed && BILL.includes(kind) });
+        const endT = t + mins2 * 60, kept2 = landed && !BILL.includes(kind);
+        catches.push({ kind, kg: kgFromModel(SPECIES_OF2[kind] ?? kind, kg2), kept: kept2, landed, t, endT, released: landed && BILL.includes(kind) });
         if (def.kinds.includes(kind)) {
           if (r() < (T2.hookCallP ?? 0.45)) calls.push({ t, ...boatCall(name, voice, r() < 0.6 ? "hookup-1" : "hookup-2") });
           if (landed) calls.push({ t: endT, ...boatCall(name, voice, `${BILL.includes(kind) ? "release" : "boat"}-${kind}`) });
@@ -72946,7 +73064,43 @@ void main() {
       gl.uniform4fv(loc.uRivB, rivB);
       gl.uniform4fv(loc.uRivC, rivC);
     };
+    let wakeSized = 0, wakeShare = 1;
+    const putWake = (wake, cam) => {
+      const px = wake.canvas.width;
+      if (wake.inMemory && wakeSized === px && CFG.view.light?.wakePart !== false && cam.pxPerM > 0) {
+        const sc = px / wake.extent, c = Math.cos(-cam.hdg), sn = Math.sin(-cam.hdg), M4 = 3 * sc + 1;
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        for (const [sx, sy] of [[0, 0], [cam.W, 0], [0, cam.H], [cam.W, cam.H]]) {
+          const dx = sx - cam.ox, dy = sy - cam.oy, mx = (cam.x + (dx * c + dy * sn) / cam.pxPerM - wake.centre.x) * sc + px / 2, my = (cam.y + (-dx * sn + dy * c) / cam.pxPerM - wake.centre.y) * sc + px / 2;
+          x0 = Math.min(x0, mx);
+          x1 = Math.max(x1, mx);
+          y0 = Math.min(y0, my);
+          y1 = Math.max(y1, my);
+        }
+        x0 = Math.max(0, Math.floor(x0 - M4));
+        y0 = Math.max(0, Math.floor(y0 - M4));
+        x1 = Math.min(px, Math.ceil(x1 + M4));
+        y1 = Math.min(px, Math.ceil(y1 + M4));
+        wakeShare = Math.max(0, x1 - x0) * Math.max(0, y1 - y0) / (px * px);
+        if (!(x1 > x0 && y1 > y0)) return;
+        if (wakeShare < 0.7) {
+          gl.texSubImage2D(gl.TEXTURE_2D, 0, x0, y0, gl.RGBA, gl.UNSIGNED_BYTE, wake.canvas.getContext("2d").getImageData(x0, y0, x1 - x0, y1 - y0));
+          return;
+        }
+      }
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, wake.canvas);
+      wakeSized = px;
+      wakeShare = 1;
+    };
     const putWin = (W6) => {
+      if (W6.land == null) {
+        let land2 = false;
+        for (let i = 0, d = W6.data, n = d.length; i < n; i += 4) if (d[i] >= 123) {
+          land2 = true;
+          break;
+        }
+        W6.land = land2;
+      }
       gl.activeTexture(gl.TEXTURE3);
       gl.bindTexture(gl.TEXTURE_2D, shoreTex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W6.w, W6.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, W6.data);
@@ -72993,6 +73147,10 @@ void main() {
       /** Which of the new look's parts the shader was built with (none: as it was, or the chip refused them). */
       get looks() {
         return looks;
+      },
+      /** The share of the wake's map handed to the shader last frame (1: all of it). For drives. */
+      get wakeShare() {
+        return wakeShare;
       },
       /** pixel > 1 renders at a fraction of the resolution and lets CSS scale it up with hard edges. */
       resize(w, h, dpr, pixel = CFG.water.pixel || 1) {
@@ -73087,7 +73245,7 @@ void main() {
         if (wake) {
           gl.activeTexture(gl.TEXTURE0);
           gl.bindTexture(gl.TEXTURE_2D, wakeTex);
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, wake.canvas);
+          putWake(wake, cam);
           gl.uniform2f(loc.uWakeCentre, wake.centre.x, wake.centre.y);
           gl.uniform1f(loc.uWakeExtent, wake.extent);
           gl.uniform1f(loc.uWakeLace, CFG.wake.lace ?? 0);
@@ -73143,6 +73301,7 @@ void main() {
         gl.uniform1i(bTex, 6);
         gl.uniform2f(bSize, canvas2.width, canvas2.height);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
+        if (CFG.view.light?.land !== false && (!world || win && win.land === false)) return;
         gl.useProgram(prog);
         frame3({ w: canvas2.width, h: canvas2.height, d: canvas2.width / cam.W });
         gl.uniform1f(loc.uLand, 1);
@@ -73609,7 +73768,7 @@ void main() {
       g.globalCompositeOperation = "source-over";
       g.globalAlpha = 1;
     };
-    return { canvas: canvas2, centre: centre2, extent, paint, clear: clear2, silhouette, silhouetteFlat, silhouetteMasked, cover, foam: mark2(FOAM), foamSoft, churn: mark2(CHURN), shadow: mark2(SHADOW2) };
+    return { canvas: canvas2, inMemory: cpu, centre: centre2, extent, paint, clear: clear2, silhouette, silhouetteFlat, silhouetteMasked, cover, foam: mark2(FOAM), foamSoft, churn: mark2(CHURN), shadow: mark2(SHADOW2) };
   }
 
   // src/render/spray.js
@@ -74270,7 +74429,7 @@ void main() {
       }
       {
         const R4 = state.tourney;
-        perf.end({ tourney: R4 ? R4.phase : 0, boatsNear: R4?.boats ? R4.boats.filter((q) => Math.hypot(q.x - b.x, q.y - b.y) < 900).length : 0, school: school0(), fish: state.fish?.length ?? 0, covered: covered ? 1 : 0, fight: state.fight ? 1 : 0, cap: maxFps(), skips: loop2?.skipped ?? 0 });
+        perf.end({ tourney: R4 ? R4.phase : 0, boatsNear: R4?.boats ? R4.boats.filter((q) => Math.hypot(q.x - b.x, q.y - b.y) < 900).length : 0, school: school0(), fish: state.fish?.length ?? 0, covered: covered ? 1 : 0, fight: state.fight ? 1 : 0, jig: jigScreen(state) ? 1 : 0, cast: state.castOn ? 1 : 0, kn: Math.round(b.spd ?? 0), aft: CFG.view.lookAft ? 1 : 0, cap: maxFps(), skips: loop2?.skipped ?? 0 });
       }
       const err = loop2?.lastError && Date.now() - loop2.errorT < 12e3 ? loop2.lastError : window.__fishOnError;
       if (err) {
@@ -74290,6 +74449,7 @@ void main() {
       return n;
     };
     api.perf = perf;
+    api.water = water;
     api.wakeMap = wakeMap;
     api.drawFishesOnto = (g2) => drawFishes(g2, api.lastCam, state, seaState(state.sea), schoolFish(state));
     const loop2 = createLoop({ step: step2, draw, dt: CFG.sim.dt, maxFps });
@@ -74728,9 +74888,9 @@ void main() {
         crew(body2, all);
         return;
       }
-      const kept = all.filter((c) => c.kept), let_ = all.filter((c) => !c.kept && !c.tubed), tubed = all.filter((c) => c.tubed);
-      const value = kept.reduce((s, c) => s + (canKeep(c.speciesId) ? priceOf2(c) : 0), 0);
-      const iceKg = kept.reduce((s, c) => s + kgOf2(c), 0);
+      const kept2 = all.filter((c) => c.kept), let_ = all.filter((c) => !c.kept && !c.tubed), tubed = all.filter((c) => c.tubed);
+      const value = kept2.reduce((s, c) => s + (canKeep(c.speciesId) ? priceOf2(c) : 0), 0);
+      const iceKg = kept2.reduce((s, c) => s + kgOf2(c), 0);
       const big = all.reduce((a, c) => kgOf2(c) > (a ? kgOf2(a) : -1) ? c : a, null);
       const cards = el20("div", "bk-cards");
       const card2 = (h, big2, more2) => {
@@ -74739,7 +74899,7 @@ void main() {
         if (more2) d.append(el20("p", "bk-dim", more2));
         cards.append(d);
       };
-      card2("Landed", String(all.length), `${kept.length} on ice, ${let_.length} let go${tubed.length ? `, ${tubed.length} in the tuna tube` : ""}`);
+      card2("Landed", String(all.length), `${kept2.length} on ice, ${let_.length} let go${tubed.length ? `, ${tubed.length} in the tuna tube` : ""}`);
       card2("On ice", kgTxt2(iceKg), `${usd(value)} at Do\xF1a Rosa's`);
       card2("Biggest", big ? `${big.lengthM.toFixed(2)} m` : "\u2014", big ? `${big.species}, ${kgTxt2(kgOf2(big))}` : "");
       card2("Got away", String(lost.length), lost.length ? `${lost.filter((q) => q.how === "threw the hook").length} threw the hook, ${lost.filter((q) => q.how !== "threw the hook").length} broke off` : "none so far");
@@ -74868,9 +75028,9 @@ void main() {
     const S5 = game.state, def = T2.custom ? { ...T2.custom, dayNo: T2.dayNo } : { ...EVENTS[T2.id], id: T2.id, dayNo: T2.dayNo, fishS: T2.fishS ?? CFG.tourney?.fishS ?? 7200 }, myBoat = CFG.tourney?.myBoat ?? "Abuelo";
     const pair = T2.pair ? { me: getTogether()?.name ?? "You", partner: T2.pair.name } : null;
     const hers = T2.pair ? getTogether()?.pair?.get(T2.pair.with)?.state : null;
-    const kept = T2.linesInSea ?? null;
-    if (kept != null) {
-      const ahead = ((kept - seaClock(S5)) % DAY_S + DAY_S * 1.5) % DAY_S - DAY_S / 2, FS = def.fishS ?? CFG.tourney?.fishS ?? 3600;
+    const kept2 = T2.linesInSea ?? null;
+    if (kept2 != null) {
+      const ahead = ((kept2 - seaClock(S5)) % DAY_S + DAY_S * 1.5) % DAY_S - DAY_S / 2, FS = def.fishS ?? CFG.tourney?.fishS ?? 3600;
       if (ahead <= -FS) {
         T2.status = "missed";
         saveTown();
@@ -74886,7 +75046,7 @@ void main() {
       seed: T2.seed,
       crew: !!T2.custom,
       me: T2.custom ? getTogether()?.name ?? "You" : null,
-      linesInSea: firstOut ?? (hers && hers.id === T2.id && hers.seed === T2.seed ? hers.linesInSea : null) ?? kept
+      linesInSea: firstOut ?? (hers && hers.id === T2.id && hers.seed === T2.seed ? hers.linesInSea : null) ?? kept2
     });
     T2.status = "atSea";
     T2.myBoat = myBoat;
