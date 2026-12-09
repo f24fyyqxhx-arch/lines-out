@@ -2904,7 +2904,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       sizeK: 0.8,
       lureSmoke: { life: 1.8, k: 0.9, r: 0.75 },
       steps: { angle: 35, spaceK: 0.5, lenK: 0.6, a: 0.12, maxLenM: 7 },
-      steps50: { count: 7, near: 3, attached: false, ridge: true, lift: 0, liftCap: 0.25, foamK: 0.55, rK: 1.7, churnK: 0, churnR: 2.4, shadeK: 0.04, shadeR: 2.4, troughM: 1.4, stepM: 0.6, flare: 0.8, sway: 0.25, offVar: 0.6, slantVar: 10, gapK: 0.45, minGapM: 3, maxGapM: 9, first: 0.35, sideK: 0.9, outK: 1.3, angle: 35, lenK: 0.8, maxLenM: 6, a: 0.15, fadeAft: 0.55, fromKn: 2, r: 0.75, armK: 0.12 },
+      steps50: { count: 7, near: 3, attached: false, ridge: true, lift: 0, liftCap: 0.25, foamK: 1.3, rK: 0.9, churnK: 0, churnR: 2.4, shadeK: 0, shadeR: 2.4, troughM: 1.4, guideA: 0.028, guideR: 0.55, guideStep: 0.3, skip: 0.15, stepM: 0.6, flare: 0.8, sway: 0.25, offVar: 0.6, slantVar: 10, gapK: 0.45, minGapM: 3, maxGapM: 9, first: 0.35, sideK: 0.9, outK: 1.3, angle: 55, across: 0.45, lenK: 1.2, maxLenM: 7, a: 0.34, fadeAft: 0.55, fromKn: 2, r: 0.75, armK: 0.12 },
       // (the 50 ft's own crests, a pattern going with her: his notes 9 Dec, render/gl/wakemap.js)
       travel: true,
       bowFeather: 0.28,
@@ -3003,7 +3003,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("2362f47") : "dev";
+  var BUILD = true ? String("aef89c9") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -73753,11 +73753,13 @@ void main() {
             const ax = Math.cos(ph), ay = Math.sin(ph), gx = Math.sin(ph), gy = -Math.cos(ph);
             for (const sd of [-1, 1]) {
               const h = (k) => hash2(seed4, sd > 0 ? k : k + 50) / 4294967296;
-              const L2 = len * lenK * (0.75 + 0.5 * h(1)), tt = th + tilt + (h(2) - 0.5) * (S50.slantVar ?? 10) * Math.PI / 180, c2 = Math.cos(tt), s2 = Math.sin(tt);
-              const o = off3 + (h(3) - 0.5) * (S50.offVar ?? 0.6) + Math.sin(state.t * (0.7 + 0.6 * h(4)) + 6.28 * h(5)) * (S50.sway ?? 0.25), A2 = a0 * (0.75 + 0.5 * h(6));
+              if (h(7) < (S50.skip ?? 0)) continue;
+              const L2 = len * lenK * (0.6 + 0.7 * h(1)), tt = th + tilt + (h(2) - 0.5) * (S50.slantVar ?? 10) * Math.PI / 180, c2 = Math.cos(tt), s2 = Math.sin(tt);
+              const o = off3 + (h(3) - 0.5) * (S50.offVar ?? 0.6) + Math.sin(state.t * (0.7 + 0.6 * h(4)) + 6.28 * h(5)) * (S50.sway ?? 0.25), A2 = a0 * (0.5 + 0.8 * h(6));
               const ix = -sd * c2, iy = -s2, tm = S50.troughM ?? 0.9, R0 = (S50.r ?? 0.75) * Math.sqrt(SZ);
-              for (let s = 0; s <= L2; s += S50.stepM ?? 0.6) {
-                const q = s / L2, cx = x + ax * sd * o + ax * sd * s2 * s - gx * c2 * s, cy = y + ay * sd * o + ay * sd * s2 * s - gy * c2 * s, taper2 = 1 - q * q, r = R0 * (1 - 0.35 * q);
+              const s0 = -L2 * (S50.across ?? 0.45);
+              for (let s = s0; s <= L2 + s0; s += S50.stepM ?? 0.6) {
+                const q = Math.abs(s - s0 - L2 / 2) / (L2 / 2), cx = x + ax * sd * o + ax * sd * s2 * s - gx * c2 * s, cy = y + ay * sd * o + ay * sd * s2 * s - gy * c2 * s, taper2 = 1 - q * q, r = R0 * (1 - 0.35 * q);
                 if (S50.ridge === false) {
                   stamp3(FOAM, cx, cy, r, A2 * taper2);
                   continue;
@@ -73778,6 +73780,22 @@ void main() {
             const P6 = i > 0 ? w[i - 1] : null, Q = w[i], dq = dOf(i), dp = P6 ? dOf(i - 1) : dq, u = P6 && dp > dq ? (dk - dq) / (dp - dq) : 0;
             const near = dk <= t02 ? { x: view4.x, y: view4.y } : Q, far = dk <= t02 ? Q : P6 ?? Q, uu = dk <= t02 ? dk / Math.max(1e-6, t02) : u;
             crest(near.x + (far.x - near.x) * uu, near.y + (far.y - near.y) * uu, Q.hdg ?? hd, boatM.hb * (S50.sideK ?? 0.9) + (dk - stern) * spread, aK * (1 - (S50.fadeAft ?? 0.55) * k / Math.max(1, N2 - 1)), 1e3 + k * 7);
+          }
+          if ((S50.guideA ?? 0) > 0) {
+            let gi = w.length - 1;
+            for (let d = stern + 0.5; d <= Dmax; d += S50.guideStep ?? 0.7) {
+              while (gi > 0 && dOf(gi - 1) < d) gi--;
+              if (gi === 0 && dOf(0) < d) break;
+              const P6 = gi > 0 ? w[gi - 1] : null, Q = w[gi], dq = dOf(gi), dp = P6 ? dOf(gi - 1) : dq, u = P6 && dp > dq ? (d - dq) / (dp - dq) : 0;
+              const near = d <= t02 ? { x: view4.x, y: view4.y } : Q, far = d <= t02 ? Q : P6 ?? Q, uu = d <= t02 ? d / Math.max(1e-6, t02) : u;
+              const x = near.x + (far.x - near.x) * uu, y = near.y + (far.y - near.y) * uu, ph = Q.hdg ?? hd, ax = Math.cos(ph), ay = Math.sin(ph);
+              const back = d - stern, off3 = boatM.hb * (S50.sideK ?? 0.9) + back * spread + Math.max(0, d - D0) * spread * (S50.flare ?? 0.8);
+              const left = 1 - back / (Dmax - stern), k = Math.round(d * 3);
+              for (const sd of [-1, 1]) {
+                const sh = 0.65 + 0.35 * Math.sin(state.t * 2.1 + k * 1.37 + sd * 2.2);
+                stamp3(FOAM, x + ax * sd * off3, y + ay * sd * off3, (S50.guideR ?? 0.45) * Math.sqrt(SZ), aK / (S50.a ?? 0.15) * (S50.guideA ?? 0.06) * sh * Math.min(1, left * 2) * Math.min(1, back / 2));
+              }
+            }
           }
           for (let j = 1; j < w.length; j++) {
             const p = w[j], q0 = w[j - 1], vp = (p.spd ?? 0) * 0.5144;
