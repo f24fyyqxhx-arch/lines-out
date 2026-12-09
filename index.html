@@ -2902,6 +2902,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       sizeK: 0.8,
       lureSmoke: { life: 1.8, k: 0.9, r: 0.75 },
       steps: { angle: 35, spaceK: 0.5, lenK: 0.6, a: 0.12, maxLenM: 7 },
+      steps50: { gapK: 1, minGapM: 7, maxGapM: 18, count: 2.6, armK: 0.12, sideK: 1, outK: 1.6, angle: 35, lenK: 0.55, maxLenM: 8, a: 0.16, r: 0.8 },
+      // (the 50 ft's own crests, his note 9 Dec: render/gl/wakemap.js)
       travel: true,
       bowFeather: 0.28,
       // the thin feather of white off the stem (30 Oct: the old round lobes are gone, a little is back)
@@ -2999,7 +3001,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("b1da518") : "dev";
+  var BUILD = true ? String("ef878fc") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -73644,7 +73646,7 @@ void main() {
                 const off3 = arm - line3 * 1.6;
                 if (off3 < 1.5) break;
                 const r = 1 - line3 * 0.15;
-                const a = (0.07 - line3 * 0.02) * fade2 * dr * breathe * reach * (0.4 + 0.6 * SZ) * (CFG.wake.armK ?? 1) * (CFG.wake.steps ? CFG.wake.steps.armK ?? 0.35 : 1) * up2;
+                const a = (0.07 - line3 * 0.02) * fade2 * dr * breathe * reach * (0.4 + 0.6 * SZ) * (CFG.wake.armK ?? 1) * ((b2.kind ?? "sport") === "sport" && CFG.wake.steps50 ? CFG.wake.steps50.armK ?? 0.12 : CFG.wake.steps ? CFG.wake.steps.armK ?? 0.35 : 1) * up2;
                 for (let k = -1; k <= 1; k++) {
                   const ox = tx * k * 1.2, oy = ty * k * 1.2, u1 = hash2(id + k * 31, line3 * 2 + 1) / 4294967296, u2 = hash2(id + k * 31, line3 * 2 + 2) / 4294967296, gap = CFG.wake.armGap ?? 0;
                   if (u1 >= gap) stamp3(FOAM, p.x + ax * off3 + ox, p.y + ay * off3 + oy, r * (0.8 + 0.4 * u2), a * (0.5 + u1));
@@ -73718,7 +73720,31 @@ void main() {
             }
           }
         }
-        const ST = CFG.wake.steps;
+        const S50 = (b2.kind ?? "sport") === "sport" ? CFG.wake.steps50 : null;
+        if (S50 && w.length > 2 && !aloft) {
+          const bh = new Float64Array(w.length);
+          for (let i = w.length - 2; i >= 0; i--) bh[i] = bh[i + 1] + Math.hypot(w[i + 1].x - w[i].x, w[i + 1].y - w[i].y);
+          const t02 = Math.hypot(view4.x - w[w.length - 1].x, view4.y - w[w.length - 1].y);
+          const th = (S50.angle ?? 35) * Math.PI / 180, cs = Math.cos(th), sn = Math.sin(th);
+          const gapOf = (v) => Math.max(S50.minGapM ?? 7, Math.min(S50.maxGapM ?? 18, (S50.gapK ?? 1) * 6.2832 * v * v / 9.81));
+          for (let i = 1; i < w.length; i++) {
+            const p = w[i], q = w[i - 1], v = (p.spd ?? 0) * 0.5144;
+            if (v < 0.6) continue;
+            const T2 = gapOf(v) / v;
+            if (Math.floor(p.t / T2) === Math.floor(q.t / T2)) continue;
+            const age = (state.t - p.t) / CFG.wake.life, dist = bh[i] + t02, gap = gapOf(v), reach = (S50.count ?? 2.2) * gap * SZ;
+            if (age >= 1 || dist > reach) continue;
+            const off3 = boatM.hb * (S50.sideK ?? 1) + (CFG.wake.travel === false ? dist : runOf2(p, state.t)) * kelvinOf(p.spd, boatM.len) * (S50.outK ?? 1.6);
+            const ph = p.hdg ?? hd, ax = Math.cos(ph), ay = Math.sin(ph), gx = Math.sin(ph), gy = -Math.cos(ph);
+            const left = 1 - dist / reach, len = Math.min(S50.maxLenM ?? 8, (S50.lenK ?? 0.55) * gap);
+            const a0 = (S50.a ?? 0.16) * Math.max(0, 1 - age) * Math.min(1, p.spd / 9) * accelOf(p) * (1 - Math.pow(1 - left, 3)) * Math.min(1, dist / 3);
+            for (const sd of [-1, 1]) for (let u = 0; u <= len; u += 0.5) {
+              const qq = u / len, cx = p.x + ax * sd * off3, cy = p.y + ay * sd * off3;
+              stamp3(FOAM, cx + ax * sd * sn * u - gx * cs * u, cy + ay * sd * sn * u - gy * cs * u, (S50.r ?? 0.8) * (1 - 0.4 * qq) * Math.sqrt(SZ), a0 * (1 - qq * qq));
+            }
+          }
+        }
+        const ST = S50 ? null : CFG.wake.steps;
         if (ST && w.length > 2 && !aloft) {
           const bh = new Float64Array(w.length);
           for (let i = w.length - 2; i >= 0; i--) bh[i] = bh[i + 1] + Math.hypot(w[i + 1].x - w[i].x, w[i + 1].y - w[i].y);
