@@ -425,6 +425,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       // (castZoom 6 → 7, his note 21 Nov: 'zoom in a little'; castPadK/Max: the round pad's radius, a share of the screen's height and at most, px — 'much bigger')
       // a fish's strike at a cast lure (render/cast.js; his note, 9 Dec: 'too much and too big, it covers everything'): size, white water, drops
       strikeFx: { size: 0.6, white: 0.65, drops: 0.6 },
+      chugFx: 0.8,
+      // the popper's splash this big (render/cast.js; his note, 9 Dec: 'a bit too much splash')
       castAheadM: 0,
       castOutMax: 26,
       castFigureK: 1.6,
@@ -3005,7 +3007,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("b0e3ba4") : "dev";
+  var BUILD = true ? String("22fdf34") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -40900,6 +40902,10 @@ A cup face: more marlin and dorado.`,
     chugEveryS: 0.18,
     chugFullV: 2.2,
     trailS: 3.2,
+    // (his note, 9 Dec: 'pulled steady it splashes many times in a row — it should be one splash from one pull; pulled slowly through it
+    // barely splashes'): one splash a pull, chugSplashS into it, sized by the pull's pace — nothing much under chugSlowV m/s, full at chugFullV
+    chugSplashS: 0.12,
+    chugSlowV: 1,
     dragV: 0.45,
     dragS: 0.08,
     dragOffS: 0.06,
@@ -41320,6 +41326,7 @@ A cup face: more marlin and dorado.`,
     C8.awayT = goingAway ? (C8.awayT ?? 0) + dt : 0;
     C8.awayOffT = goingAway ? 0 : (C8.awayOffT ?? 0) + dt;
     if (popper) {
+      if (!goingAway) C8.chugDone = false;
       C8.awayVs = (C8.awayVs ?? 0) + (awayV - (C8.awayVs ?? 0)) * Math.min(1, dt / 0.05);
       const want = goingAway && C8.awayT > P6.chugS ? Math.min(1, C8.awayT / P6.chugBuildS) * clamp8(C8.awayVs / P6.chugFullV, 0.3, 1.3) : 0;
       C8.chug = want >= (C8.chug ?? 0) ? want : (C8.chug ?? 0) * Math.exp(-dt / P6.chugFadeS);
@@ -41330,10 +41337,12 @@ A cup face: more marlin and dorado.`,
         }
         C8.mode = "chug";
         C8.noise = (C8.noise ?? 0) + C8.chug * dt;
-        if (state.t - (C8.chugFxT ?? -9) > P6.chugEveryS) {
+        if (!C8.chugDone && C8.awayT >= (P6.chugSplashS ?? 0.12)) {
+          C8.chugDone = true;
           C8.chugFxT = state.t;
           C8.popT = state.t;
-          C8.fx.push({ kind: "chug", t: state.t, x: C8.at.x, y: C8.at.y, dx: hx / hd, dy: hy / hd, size: C8.chug });
+          const sp = clamp8((C8.awayVs - (P6.chugSlowV ?? 1)) / (P6.chugFullV - (P6.chugSlowV ?? 1)), 0, 1.3);
+          C8.fx.push({ kind: "chug", t: state.t, x: C8.at.x, y: C8.at.y, dx: hx / hd, dy: hy / hd, size: 0.08 + 0.92 * Math.pow(sp, 1.3) });
         }
         const last = C8.trail?.[C8.trail.length - 1];
         if (!last || Math.hypot(C8.at.x - last.x, C8.at.y - last.y) > 0.12 || state.t - last.t > 0.05) (C8.trail ?? (C8.trail = [])).push({ x: C8.at.x, y: C8.at.y, t: state.t, c: C8.chug });
@@ -70661,7 +70670,7 @@ ${POINT_CSS}`;
     }
   }
   function drawCastSplashes(g, far, FXL, state, C8) {
-    const SL = FXL * 0.95 * Math.max(0.6, Math.min(1.6, (C8.lure?.sizeCm ?? 12) / 12));
+    const SL = FXL * 0.95 * Math.max(0.6, Math.min(1.6, (C8.lure?.sizeCm ?? 12) / 12)) * (CFG.view.chugFx ?? 1);
     for (const q of C8.fx) {
       if (q.kind !== "chug") continue;
       const age = state.t - q.t;
@@ -70671,7 +70680,7 @@ ${POINT_CSS}`;
         const h1 = Math.sin(q.t * 91.3 + m * 7.7) * 4373.1, rq = h1 - Math.floor(h1), off3 = SL * 0.12 * (m - 1) * (1 + age), rr2 = SL * (0.12 + 0.14 * s) * (0.7 + 0.6 * rq) * (1 + age);
         softBlob(g, p.x + px * off3 + fx * SL * 0.05 * m, p.y + py * off3 + fy * SL * 0.05 * m, rr2, rr2 * 0.65, 0.42 * (1 - age / 1.2) * (0.6 + 0.4 * rq));
       }
-      if (age > 0.55) continue;
+      if (age > 0.55 || s < 0.25) continue;
       const u = age / 0.55, n = Math.round(10 + 12 * s);
       if (u < 0.5) {
         g.fillStyle = `rgba(250,253,255,${(0.9 * (1 - u * 2)).toFixed(2)})`;
@@ -71345,7 +71354,7 @@ ${POINT_CSS}`;
       let zoom = base2 * bz;
       const f = state.fish?.find((x) => x.strike && !x.gone && x.strike.stage !== "fade" && !unseenFish(state, x));
       if (jig) zoom = (CFG.view.jigZoom ?? 44) / (boatOf(state.boat).figK ?? 1);
-      else if (cast) zoom = (CFG.view.castZoom ?? 6) * (smallTouch() ? CFG.view.phoneCastK ?? 1 : 1);
+      else if (cast) zoom = (CFG.view.castZoom ?? 6) * bz * (smallTouch() ? CFG.view.phoneCastK ?? 1 : 1);
       else if (close && frame3) zoom = Math.max(base2, Math.min(CFG.landing.zoomMax, CFG.landing.zoomFill * (V.stage === "leader" ? 0.8 : 1) * frame3.W / Math.max(1, V.Lm ?? 8)));
       else if (f && frame3 && fight) {
         const px = f;
