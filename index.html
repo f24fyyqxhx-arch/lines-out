@@ -424,7 +424,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       // (0.22 / 175 → 0.27 / 215, his note 21 Nov: 'even a bit bigger')
       // (castZoom 6 → 7, his note 21 Nov: 'zoom in a little'; castPadK/Max: the round pad's radius, a share of the screen's height and at most, px — 'much bigger')
       // a fish's strike at a cast lure (render/cast.js; his note, 9 Dec: 'too much and too big, it covers everything'): size, white water, drops
-      strikeFx: { size: 0.6, white: 0.65, drops: 0.6 },
+      // (and again, his note 9 Dec: 'still too much splash — I want to see the fish eating a bit more; turn it down even more')
+      strikeFx: { size: 0.42, white: 0.4, drops: 0.4 },
       chugFx: 0.8,
       // the popper's splash this big (render/cast.js; his note, 9 Dec: 'a bit too much splash')
       castAheadM: 0,
@@ -3007,7 +3008,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("22fdf34") : "dev";
+  var BUILD = true ? String("c69a38f") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
