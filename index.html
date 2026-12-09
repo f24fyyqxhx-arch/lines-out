@@ -335,10 +335,10 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       },
       rangeSay: 8,
       // seconds between the captain's words at the edge of her range
-      accel: 0.9,
-      // knots gained per second toward the throttle setting
-      dragEase: 1.6,
-      // she slows this much faster than she accelerates
+      accel: 1.2,
+      // knots gained per second toward the throttle setting (the 50 ft; 0.9 -> 1.2, his note 9 Dec: "the yacht is a bit slow speeding up")
+      dragEase: 1.2,
+      // she slows this much faster than she accelerates (1.6 at accel 0.9: her slowing kept the same, 1.44 kn/s)
       // A rudder sets a turn RADIUS, not a rate. Speed then decides how fast you
       // travel around it — which is why a boat cannot pivot on the spot and why
       // she swings wider the faster she goes. Tactical diameter for a sportfisher
@@ -2904,7 +2904,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       sizeK: 0.8,
       lureSmoke: { life: 1.8, k: 0.9, r: 0.75 },
       steps: { angle: 35, spaceK: 0.5, lenK: 0.6, a: 0.12, maxLenM: 7 },
-      steps50: { count: 7, near: 3, attached: false, ridge: true, lift: 0, liftCap: 0.25, foamK: 1.3, rK: 0.9, churnK: 0, churnR: 2.4, shadeK: 0, shadeR: 2.4, troughM: 1.4, guideA: 0.028, guideR: 0.55, guideStep: 0.3, skip: 0.15, stepM: 0.6, flare: 0.8, sway: 0.25, offVar: 0.6, slantVar: 10, gapK: 0.45, minGapM: 3, maxGapM: 9, first: 0.35, sideK: 0.9, outK: 1.3, angle: 55, across: 0.45, lenK: 1.2, maxLenM: 7, a: 0.34, fadeAft: 0.55, fromKn: 2, r: 0.75, armK: 0.12 },
+      steps50: { count: 7, near: 3, attached: false, ridge: true, lift: 0, liftCap: 0.25, foamK: 0.55, rK: 1.7, churnK: 0, churnR: 2.4, shadeK: 0.04, shadeR: 2.4, troughM: 1.4, stepM: 0.6, flare: 0.8, sway: 0.25, offVar: 0.6, slantVar: 10, gapK: 0.45, minGapM: 3, maxGapM: 9, first: 0.35, sideK: 0.9, outK: 1.3, angle: 35, lenK: 0.8, maxLenM: 6, a: 0.15, fadeAft: 0.55, fromKn: 2, r: 0.75, armK: 0.12 },
       // (the 50 ft's own crests, a pattern going with her: his notes 9 Dec, render/gl/wakemap.js)
       travel: true,
       bowFeather: 0.28,
@@ -3003,7 +3003,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("aef89c9") : "dev";
+  var BUILD = true ? String("90ef057") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -40729,7 +40729,8 @@ A cup face: more marlin and dorado.`,
     // reeling changes: the current one for the outermost and the other two slower — to target movement better'): inside ringAt[0] the
     // first share, inside ringAt[1] the second, out to the edge the third
     ringAt: [0.33, 0.66],
-    ringPace: [0.3, 0.6, 1],
+    ringPace: [0.2, 0.6, 1],
+    // (the inner ring 0.3 -> 0.2, his note 9 Dec: "make the slowest circle a little slower")
     slackK: 1.8,
     // winding on slack line goes this much quicker (his note, 21 Nov: 'reeling in is easier on slack line, add a bonus to it')
     readyM: 2.5,
@@ -45472,7 +45473,8 @@ A cup face: more marlin and dorado.`,
     const T2 = lineTones(rgb3), G3 = SPOOL_GREY, cy = Math.round((y0 + y1) / 2 / u) * u, fullR = Math.max(2 * u, Math.floor(((y1 - y0) / 2 - u) / u) * u), aR = Math.max(u, Math.round(fullR * 0.08 / u) * u);
     const box2 = (x, y, w, h, c) => {
       g.fillStyle = c;
-      g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+      const X = Math.round(x), Y = Math.round(y);
+      g.fillRect(X, Y, Math.max(1, Math.round(x + w) - X), Math.max(1, Math.round(y + h) - Y));
     };
     box2(x0, y0, x1 - x0, y1 - y0, G3.recess);
     box2(x0, y0, 2 * u, y1 - y0, G3.wall);
@@ -45504,9 +45506,14 @@ A cup face: more marlin and dorado.`,
         box2(x1 - u, y, u, u, T2.sh);
         continue;
       }
-      if ((k + ph) % 4 === 3) continue;
-      const step2 = Math.floor((k + ph) / 4);
-      for (let c = 1; c < cols - 2; c++) if ((c + step2) % 3 === 0) box2(x0 + c * u, y, u, u, T2[DARKER[band3]]);
+      if (CFG.view.spoolGrid) {
+        if ((k + ph) % 4 === 3) continue;
+        const st = Math.floor((k + ph) / 4);
+        for (let c = 1; c < cols - 2; c++) if ((c + st) % 3 === 0) box2(x0 + c * u, y, u, u, T2[DARKER[band3]]);
+        continue;
+      }
+      const gapW = CFG.view.wrapGap ?? 6, step2 = k + ph;
+      for (let c = 1; c < cols - 2; c++) if ((c + step2) % gapW === 0) box2(x0 + c * u, y, u, u, T2[DARKER[band3]]);
     }
     box2(x1 - 2 * u, cy - r, 2 * u, 2 * r, T2.deep);
   }
@@ -52484,6 +52491,7 @@ ${POINT_CSS}`;
   var AGE = { 3: 2.2, 2: 3.2, 1: 9 };
   var KIND_OF_WHO = { Dorado: "kindMahi", Wahoo: "kindWahoo", Tuna: "kindTuna" };
   var CA = () => CFG.captain ?? {};
+  var sayShare = (C8) => Math.min(1, (C8.p ?? 1) * ((C8.pri ?? 1) >= 3 ? Math.max(1, CFG.hand?.callK ?? 1) : CFG.hand?.callK ?? 1));
   function createCaptain() {
     const q = [];
     let busyUntil = 0, busyPri = 0;
@@ -52516,7 +52524,7 @@ ${POINT_CSS}`;
       seenCalls.add(c);
       (state.calls ?? (state.calls = [])).push(c);
       if (state.calls.length > 6) state.calls.shift();
-      if (has3 && Math.random() < said(C8)) queue(kind, opts);
+      if (has3 && Math.random() < sayShare(C8)) queue(kind, opts);
     };
     const speak = (S5) => {
       const t = now3();
@@ -52576,7 +52584,7 @@ ${POINT_CSS}`;
           if (!(was != null && t - was < (C8.series ?? CA().seriesS ?? 8))) runSaid[kind] = false;
           if (runSaid[kind]) continue;
         }
-        if (Math.random() >= said(C8)) continue;
+        if (Math.random() >= sayShare(C8)) continue;
         if (C8.perFight && state.fight) {
           if (fightSaid[kind] === state.fight) continue;
           fightSaid[kind] = state.fight;
@@ -73753,13 +73761,11 @@ void main() {
             const ax = Math.cos(ph), ay = Math.sin(ph), gx = Math.sin(ph), gy = -Math.cos(ph);
             for (const sd of [-1, 1]) {
               const h = (k) => hash2(seed4, sd > 0 ? k : k + 50) / 4294967296;
-              if (h(7) < (S50.skip ?? 0)) continue;
-              const L2 = len * lenK * (0.6 + 0.7 * h(1)), tt = th + tilt + (h(2) - 0.5) * (S50.slantVar ?? 10) * Math.PI / 180, c2 = Math.cos(tt), s2 = Math.sin(tt);
-              const o = off3 + (h(3) - 0.5) * (S50.offVar ?? 0.6) + Math.sin(state.t * (0.7 + 0.6 * h(4)) + 6.28 * h(5)) * (S50.sway ?? 0.25), A2 = a0 * (0.5 + 0.8 * h(6));
+              const L2 = len * lenK * (0.75 + 0.5 * h(1)), tt = th + tilt + (h(2) - 0.5) * (S50.slantVar ?? 10) * Math.PI / 180, c2 = Math.cos(tt), s2 = Math.sin(tt);
+              const o = off3 + (h(3) - 0.5) * (S50.offVar ?? 0.6) + Math.sin(state.t * (0.7 + 0.6 * h(4)) + 6.28 * h(5)) * (S50.sway ?? 0.25), A2 = a0 * (0.75 + 0.5 * h(6));
               const ix = -sd * c2, iy = -s2, tm = S50.troughM ?? 0.9, R0 = (S50.r ?? 0.75) * Math.sqrt(SZ);
-              const s0 = -L2 * (S50.across ?? 0.45);
-              for (let s = s0; s <= L2 + s0; s += S50.stepM ?? 0.6) {
-                const q = Math.abs(s - s0 - L2 / 2) / (L2 / 2), cx = x + ax * sd * o + ax * sd * s2 * s - gx * c2 * s, cy = y + ay * sd * o + ay * sd * s2 * s - gy * c2 * s, taper2 = 1 - q * q, r = R0 * (1 - 0.35 * q);
+              for (let s = 0; s <= L2; s += S50.stepM ?? 0.6) {
+                const q = s / L2, cx = x + ax * sd * o + ax * sd * s2 * s - gx * c2 * s, cy = y + ay * sd * o + ay * sd * s2 * s - gy * c2 * s, taper2 = 1 - q * q, r = R0 * (1 - 0.35 * q);
                 if (S50.ridge === false) {
                   stamp3(FOAM, cx, cy, r, A2 * taper2);
                   continue;
@@ -73780,22 +73786,6 @@ void main() {
             const P6 = i > 0 ? w[i - 1] : null, Q = w[i], dq = dOf(i), dp = P6 ? dOf(i - 1) : dq, u = P6 && dp > dq ? (dk - dq) / (dp - dq) : 0;
             const near = dk <= t02 ? { x: view4.x, y: view4.y } : Q, far = dk <= t02 ? Q : P6 ?? Q, uu = dk <= t02 ? dk / Math.max(1e-6, t02) : u;
             crest(near.x + (far.x - near.x) * uu, near.y + (far.y - near.y) * uu, Q.hdg ?? hd, boatM.hb * (S50.sideK ?? 0.9) + (dk - stern) * spread, aK * (1 - (S50.fadeAft ?? 0.55) * k / Math.max(1, N2 - 1)), 1e3 + k * 7);
-          }
-          if ((S50.guideA ?? 0) > 0) {
-            let gi = w.length - 1;
-            for (let d = stern + 0.5; d <= Dmax; d += S50.guideStep ?? 0.7) {
-              while (gi > 0 && dOf(gi - 1) < d) gi--;
-              if (gi === 0 && dOf(0) < d) break;
-              const P6 = gi > 0 ? w[gi - 1] : null, Q = w[gi], dq = dOf(gi), dp = P6 ? dOf(gi - 1) : dq, u = P6 && dp > dq ? (d - dq) / (dp - dq) : 0;
-              const near = d <= t02 ? { x: view4.x, y: view4.y } : Q, far = d <= t02 ? Q : P6 ?? Q, uu = d <= t02 ? d / Math.max(1e-6, t02) : u;
-              const x = near.x + (far.x - near.x) * uu, y = near.y + (far.y - near.y) * uu, ph = Q.hdg ?? hd, ax = Math.cos(ph), ay = Math.sin(ph);
-              const back = d - stern, off3 = boatM.hb * (S50.sideK ?? 0.9) + back * spread + Math.max(0, d - D0) * spread * (S50.flare ?? 0.8);
-              const left = 1 - back / (Dmax - stern), k = Math.round(d * 3);
-              for (const sd of [-1, 1]) {
-                const sh = 0.65 + 0.35 * Math.sin(state.t * 2.1 + k * 1.37 + sd * 2.2);
-                stamp3(FOAM, x + ax * sd * off3, y + ay * sd * off3, (S50.guideR ?? 0.45) * Math.sqrt(SZ), aK / (S50.a ?? 0.15) * (S50.guideA ?? 0.06) * sh * Math.min(1, left * 2) * Math.min(1, back / 2));
-              }
-            }
           }
           for (let j = 1; j < w.length; j++) {
             const p = w[j], q0 = w[j - 1], vp = (p.spd ?? 0) * 0.5144;
