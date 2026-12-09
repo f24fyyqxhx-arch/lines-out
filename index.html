@@ -543,6 +543,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       // make it a bit more simple in all screens, landing and so on': the trolling view's simple one everywhere, turned round as it was;
       // jigWallH: the wall he faces jigging drawn with its height, m — his note, 'the boat while jigging lacks depth on the rails and edges,
       // it looks like a paper sheet', render/vessel.js jigFace)
+      jigRollK: 0.2,
+      // (his note, 9 Dec: jigging, her roll, pitch and heave this share of the sea's — core/fight-screen.js jigSway)
       jigMatte: true,
       jigBoatPixel: 1,
       jigBoatPoster: 32,
@@ -2997,7 +2999,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("f3d6944") : "dev";
+  var BUILD = true ? String("e658f20") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -20995,6 +20997,7 @@ A cup face: more marlin and dorado.`,
     if (F2.jig || F2.jigClose || F2.wire || F2.cast || state.landing) return true;
     return (state.t ?? 0) - (F2.t0 ?? -99) >= (CFG.view.fightScreenDelayS ?? 1);
   }
+  var jigSway = (state) => state?.jig || state?.fight?.jig || state?.jigOn ? CFG.view.jigRollK ?? 0.2 : 1;
 
   // src/render/jig-stance.js
   var AT = {
@@ -21608,7 +21611,7 @@ A cup face: more marlin and dorado.`,
     if (v === "on" || v === "off") ((_a = CFG).jig ?? (_a.jig = {})).showBite = v === "on";
   } catch {
   }
-  var biteShow = () => !!CFG.jig?.showBite;
+  var biteShow = () => CFG.jig?.showBite ?? !!CFG.jig?.biteDesk;
   function setBiteShow(on2) {
     var _a3;
     ((_a3 = CFG).jig ?? (_a3.jig = {})).showBite = !!on2;
@@ -29162,7 +29165,8 @@ A cup face: more marlin and dorado.`,
     const b = state?.boat ?? { spd: 0, roll: 0, pitch: 0, heave: 0, rigOut: 0, throttle: 0 };
     const K8 = boatOf(b).id, { L: L2, hb } = hullPx(K8), A2 = attitude();
     const t = state?.t ?? 0;
-    const bo = b.bounce, roll = (b.roll ?? 0) + (bo?.r ?? 0), pitch = (b.pitch ?? 0) + (b.airPitch ?? 0) + (bo?.p ?? 0), heave = (b.heave ?? 0) + (bo?.h ?? 0), aLift = (b.airH ?? 0) * (CFG.boat.hop?.view ?? 1.6);
+    const SWAY = jigSway(state);
+    const bo = b.bounce, roll = ((b.roll ?? 0) + (bo?.r ?? 0)) * SWAY, pitch = ((b.pitch ?? 0) + (b.airPitch ?? 0) + (bo?.p ?? 0)) * SWAY, heave = ((b.heave ?? 0) + (bo?.h ?? 0)) * SWAY, aLift = (b.airH ?? 0) * (CFG.boat.hop?.view ?? 1.6);
     const shiver = (b.shiver ?? 0) * A2.shiverPx;
     const loads = spreadLoads(state);
     const jigFish = !!state?.fight?.jig || !state?.fight && !!state?.landing && !!state?.jigOn;
@@ -41353,6 +41357,7 @@ A cup face: more marlin and dorado.`,
      *  screen's safe area (ui/safe-area.js; all 0 on a desktop), then every box moved over by the left and top insets. ROOM keeps the
      *  safe area's own frame: the HUD is drawn shifted into it (render/hud.js drawHUD). */
     layout(W6, H9) {
+      var _a3;
       this._W = W6;
       this._H = H9;
       const I = safeInsets();
@@ -41361,6 +41366,7 @@ A cup face: more marlin and dorado.`,
       if (prev.l || prev.t) this._moveBoxes(-prev.l, -prev.t);
       const phone = touchUI() && Math.min(W6, H9) < 500;
       this._phone = phone;
+      ((_a3 = CFG).jig ?? (_a3.jig = {})).biteDesk = !phone;
       this._desk = !phone && !(touchUI() && H9 > W6 * 1.2);
       ROOM.desk = this._desk;
       this._layoutCore(W6 - I.l - I.r, H9 - I.t - I.b);
@@ -44176,11 +44182,11 @@ A cup face: more marlin and dorado.`,
         if (F2.jig && !P6) {
           const st = F2.style ?? (F2.reeling ? "retrieve" : F2.lifting ? "jig" : "still"), word = { speed: "fast jigging", jig: "steady jigging", slowPitch: "slow pitch", retrieve: "just winding", still: "held still", drop: "falling", bottom: "lying on the bottom" }[st] ?? "held still";
           const working = st === "speed" || st === "jig" || st === "slowPitch";
-          g.fillStyle = working ? PALETTE.amber : PALETTE.dim;
-          g.font = type(10);
+          g.fillStyle = working ? PALETTE.amber : P6 ? PALETTE.dim : PALETTE.ink;
+          g.font = type(P6 ? 10 : 14);
           g.letterSpacing = "0px";
           const way = working ? `${st === "slowPitch" && F2.slowWay ? ` \xB7 ${F2.slowWay}` : ""}${F2.pump ? ` \xB7 ${F2.pump} pumps` : ""}${F2.stopOn ? " \xB7 the stop" : ""}` : F2.stopOn ? " \xB7 the stop" : "";
-          g.fillText(`${working || st === "retrieve" ? "working it" : "the jig"} \xB7 ${word}${way}`, gxD + 64, dy + 26);
+          g.fillText(`${working || st === "retrieve" ? "working it" : "the jig"} \xB7 ${word}${way}`, gxD + 64, dy + (P6 ? 26 : 30));
           HUD.jigstyle = { x: gxD + 60, y: dy + 15, w: 170, h: 15 };
           if (biteShow()) {
             if (F2 === state.jig) drawBiteChance(g, state, F2, lx + 300, dy - 14);
@@ -70952,7 +70958,7 @@ ${POINT_CSS}`;
     const st = jigStance(b), O = st.O, F2 = st.F, Rv = st.R;
     const at3 = (y, x) => ({ x: O.x + F2.x * y + Rv.x * x, y: O.y + F2.y * y + Rv.y * x });
     const rodS = J.rodSpec, ROD_M = !rodS ? 1.7 : rodS.action === "slow" ? 2 : 1.62, rodW = !rodS ? 1 : (rodS.action === "slow" ? 0.72 : 1.3) * (1 + 0.2 * ((rodS.grams ?? 300) - 100) / 400);
-    const AT2 = attitude(), sc = 1 + (b.heave ?? 0) * AT2.heaveScale, scY = sc * (1 - Math.abs(b.pitch ?? 0) * AT2.pitchShorten);
+    const SW = jigSway(state), AT2 = attitude(), sc = 1 + (b.heave ?? 0) * SW * AT2.heaveScale, scY = sc * (1 - Math.abs(b.pitch ?? 0) * SW * AT2.pitchShorten);
     const bc = cam0.toScreen(b.x, b.y), bYaw = b.hdg - cam0.hdg, cy = Math.cos(bYaw), sy2 = Math.sin(bYaw);
     const rock = (p) => {
       const vx = p.x - bc.x, vy = p.y - bc.y, lx = vx * cy + vy * sy2, ly = -vx * sy2 + vy * cy, ax = lx * sc, ay = ly * scY;
@@ -70965,7 +70971,7 @@ ${POINT_CSS}`;
       const p = rock(cam0.toScreen(x, y));
       return { x: c0.x + (p.x - c0.x) * sK, y: c0.y + (p.y - c0.y) * sK };
     };
-    const heel = (b.roll ?? 0) * (CFG.view.jigRollLean ?? 0.2);
+    const heel = (b.roll ?? 0) * SW * (CFG.view.jigRollLean ?? 0.2);
     const k = cam.pxPerM;
     const S5 = (p) => cam.toScreen(p.x, p.y);
     const up2 = (p, h) => ({ x: p.x + F2.x * h * UP2, y: p.y + F2.y * h * UP2 });
@@ -73569,7 +73575,7 @@ void main() {
         const hd = view4.hdg + (b2.drift ?? 0);
         const fx = Math.sin(hd), fy = -Math.cos(hd);
         const sx = Math.cos(hd), sy = Math.sin(hd);
-        const roll = b2.roll ?? 0, heave = b2.heave ?? 0, pitch = b2.pitch ?? 0;
+        const SW = b2 === state.boat ? jigSway(state) : 1, roll = (b2.roll ?? 0) * SW, heave = (b2.heave ?? 0) * SW, pitch = (b2.pitch ?? 0) * SW;
         const air = Math.min(1.2, b2.airH ?? 0), aloft = air > 0.12;
         const RD = CFG.look?.ride ? CFG.lookTune.wakeShadow : null, offK = RD ? RD.off : 0.4;
         const lift = 0.9 + heave * (RD ? RD.lift : 0.5) + air * 1.6;
@@ -74517,7 +74523,7 @@ void main() {
         perf.lap("d.others");
         if (!off3("tourney")) drawTourneyBoats(g, cam, state, sea);
         perf.lap("d.tourney");
-        const wander = (b.roll ?? 0) * 0.022 + Math.sin(state.t * 0.7) * 0.01;
+        const wander = ((b.roll ?? 0) * 0.022 + Math.sin(state.t * 0.7) * 0.01) * jigSway(state);
         const yaw = view3.hdg + (b.drift ?? 0) + wander - camPose.hdg;
         const hullView = { x: view3.x, y: view3.y, hdg: view3.hdg + (b.drift ?? 0), kind: b.kind };
         const sp = cam.toScreen(view3.x, view3.y);
