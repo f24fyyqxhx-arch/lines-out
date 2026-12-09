@@ -3011,7 +3011,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("ab5e592") : "dev";
+  var BUILD = true ? String("644a3ac") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -41018,8 +41018,8 @@ A cup face: more marlin and dorado.`,
     // and of the rod's own stroke on a tight line rodPullK goes to the lure (the rest the line and the rod give)
     reelK: 0.85,
     rodPullK: 0.72,
-    popLagS: 0.08,
-    // (his note, 9 Dec: 'a little lag to the popper from the line and the rod, not instant'): the tip as the popper feels it, this far behind   // (reelK, not windK: that one is the wind's on the cast)
+    lagS: 0.08,
+    // (his notes, 9 Dec: 'a little lag to the popper from the line and the rod, not instant' — 'not just the popper, all lures'): the tip as the lure feels it, this far behind   // (reelK, not windK: that one is the wind's on the cast)
     ringAt: [0.33, 0.66],
     ringPace: [0.2, 0.6, 1],
     // (the inner ring 0.3 -> 0.2, his note 9 Dec: "make the slowest circle a little slower")
@@ -41054,7 +41054,7 @@ A cup face: more marlin and dorado.`,
     // barely splashes'): one splash a pull, chugSplashS into it, sized by the pull's pace — nothing much under chugSlowV m/s, full at chugFullV
     chugSplashS: 0.16,
     chugSlowV: 1,
-    // (0.12 -> 0.16 with the popper's lag, popLagS: the pull at its pace by then)
+    // (0.12 -> 0.16 with the lure's lag, lagS: the pull at its pace by then)
     dragV: 0.45,
     dragS: 0.08,
     dragOffS: 0.06,
@@ -41429,8 +41429,8 @@ A cup face: more marlin and dorado.`,
   }
   function retrieve(state, C8, P6, dt, space, tip, tipWas) {
     const L0 = C8.lure ?? {}, popper = L0.cast?.style === "popper", swimmer = L0.cast?.style === "swim", diver = L0.cast?.style === "diver", A2 = L0.action ?? {}, amp = A2.wiggle?.amp ?? 0.4, diveMax = clamp8(L0.diveM ?? 0.4, 0.15, 1) * (1 + (A2.dive ?? 0.2));
-    if (popper && P6.popLagS > 0) {
-      const k = 1 - Math.exp(-dt / P6.popLagS), q = C8.tipLag ?? (C8.tipLag = { ...tip });
+    if (P6.lagS > 0) {
+      const k = 1 - Math.exp(-dt / P6.lagS), q = C8.tipLag ?? (C8.tipLag = { ...tip });
       const was2 = { x: q.x, y: q.y, z: q.z };
       q.x += (tip.x - q.x) * k;
       q.y += (tip.y - q.y) * k;
