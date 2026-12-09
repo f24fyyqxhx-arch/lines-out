@@ -3008,7 +3008,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("c69a38f") : "dev";
+  var BUILD = true ? String("0631892") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -24653,8 +24653,26 @@ A cup face: more marlin and dorado.`,
     // (and then: 'one in ten is super low now — leave it at about 40% giving up'): a few more come up (x1.3), less keen, giving up sooner
     blindTempt: 0.5,
     giveUpS: [5, 11],
-    nearM: 15
+    nearM: 15,
+    // each kind's own way on to a cast lure (his note, 9 Dec): the rest circle it, pass it and charge it as the tuna do
+    //   train     the chance she is a freight train: keen at once, from up to trainM away straight at it at trainV x chargeV, hits it, no
+    //             looking it over, and seldom comes again if she misses (trainAgainK)
+    //   look      a second, the chance she stops behind it a moment and looks, then goes on (the cubera and the mangrove snapper)
+    //   behind    she follows behind it, swinging side to side (sway m) at behindM [near, far] — slow (stalk: the snook) or with her
+    //             fin out and turning often (fin, flipK: the roosterfish) — and charges only from lungeK x lungeM
+    //   eK        how fast she makes up her mind; passK more or fewer passes; noLeap never out of the water on it
+    //   whiff     the chance a strike misses it altogether (the tarpon's bony mouth; a roosterfish now and then)
+    ways: {
+      wahoo: { train: 0.9, trainV: 1.7, trainM: 30, noLeap: true, passK: 0.3, trainAgainK: 0.35 },
+      sierra: { train: 0.8, trainV: 1.45, trainM: 26, noLeap: true, passK: 0.4, trainAgainK: 0.4 },
+      cubera: { train: 0.3, trainV: 1.15, trainM: 20, look: 0.35 },
+      mangrove: { train: 0.25, trainV: 1.1, trainM: 14, look: 0.35 },
+      snook: { behind: true, stalk: true, behindM: [1.8, 4.5], sway: 1, orbitVK: 0.5, passK: 0.25, lungeK: 0.55, eK: 0.8 },
+      roosterfish: { behind: true, fin: true, behindM: [2.5, 6], sway: 2.2, flipK: 3, passK: 1.6, lungeK: 0.5, eK: 0.65, whiff: 0.2 },
+      tarpon: { whiff: 0.45 }
+    }
   };
+  var waysOf = (B2, sp) => B2.ways?.[sp === "mahiBull" || sp === "mahiCow" ? "mahi" : sp] ?? null;
   var cfg = () => ({ ...BITE, ...CFG.castBite ?? {} });
   var clamp6 = (v, a, b) => Math.max(a, Math.min(b, v));
   var keepGoing = (w, minV, hdg) => {
@@ -24886,7 +24904,12 @@ A cup face: more marlin and dorado.`,
         drop(C8, ch);
         continue;
       }
-      ch.e = Math.max(0, ch.e + dt * Math.max(ch.tutor ? 0.5 : ch.forced ? 0.3 : -1e9, W6.tempt * (ch.pref ?? 1) * B2.eK * 1.25 * (1 + (B2.raceK ?? 0.25) * Math.min(3, C8.chasers.length - 1)) - B2.eDown));
+      const WY = waysOf(B2, f.species);
+      if (ch.train == null) {
+        ch.train = !ch.tutor && rand() < (WY?.train ?? 0);
+        if (ch.train) ch.e = Math.max(ch.e, ch.thr * 1.05);
+      }
+      ch.e = Math.max(0, ch.e + dt * Math.max(ch.tutor ? 0.5 : ch.forced ? 0.3 : -1e9, W6.tempt * (ch.pref ?? 1) * (WY?.eK ?? 1) * B2.eK * 1.25 * (1 + (B2.raceK ?? 0.25) * Math.min(3, C8.chasers.length - 1)) - B2.eDown));
       ch.lowT = A2 < B2.boredA ? ch.lowT + dt : 0;
       if (!ch.tutor && (ch.lowT > B2.boredS * (ch.forced ? 3 : 1) || ch.giveUpT && t > ch.giveUpT && !ch.lunge)) {
         drop(C8, ch);
@@ -24901,16 +24924,16 @@ A cup face: more marlin and dorado.`,
         ch.phi = Math.atan2(f.y - C8.at.y, f.x - C8.at.x);
       }
       if (ch.lunge) {
-        const ux = (C8.at.x - f.x) / (d || 1), uy = (C8.at.y - f.y) / (d || 1), v2 = B2.chargeV, H9 = ch.how;
+        const ux = (C8.at.x - f.x) / (d || 1), uy = (C8.at.y - f.y) / (d || 1), v = B2.chargeV * (ch.train ? WY?.trainV ?? 1 : 1), H9 = ch.how;
         const off3 = H9 === "slash" ? 0.9 * ch.side : 0, tx = C8.at.x + ux * 1.5 - uy * off3, ty = C8.at.y + uy * 1.5 + ux * off3;
         Object.assign(w, {
           x: tx,
           y: ty,
-          vx: ux * v2 + LVx,
-          vy: uy * v2 + LVy,
+          vx: ux * v + LVx,
+          vy: uy * v + LVy,
           depth: H9 === "boil" ? lz + Math.min(1.5, d * 0.5) : lz,
-          closeMax: v2 + 4,
-          vMax: v2 + 4,
+          closeMax: v + 4,
+          vMax: v + 4,
           accel: 30,
           roll: H9 === "slash" && d < 4 ? ch.side * 1.45 : 0,
           vzMax: H9 === "boil" ? 5 : 3
@@ -24922,7 +24945,7 @@ A cup face: more marlin and dorado.`,
           if (J.spd != null) J.spd *= 0.85;
           f.jump = J;
         }
-        if (d < B2.hitM || t - ch.lungeT > 1.4) strike(state, C8, ch, rand, B2);
+        if (d < B2.hitM || t - ch.lungeT > (ch.lungeMax ?? 1.4)) strike(state, C8, ch, rand, B2);
         continue;
       }
       if (ch.pass) {
@@ -24932,28 +24955,50 @@ A cup face: more marlin and dorado.`,
           ch.phi = Math.atan2(f.y - C8.at.y, f.x - C8.at.x);
           ch.dir = -ch.dir;
         } else {
-          const s0 = -P6.len / 2 + P6.len * u, px = C8.at.x + P6.ux * s0 + P6.nx * P6.off, py = C8.at.y + P6.uy * s0 + P6.ny * P6.off, v2 = P6.len / P6.dur;
-          Object.assign(w, { x: px, y: py, vx: P6.ux * v2 + LVx, vy: P6.uy * v2 + LVy, depth: lz + 0.3, closeMax: v2 + 3, vMax: v2 + 4, accel: 18 });
+          const s0 = -P6.len / 2 + P6.len * u, px = C8.at.x + P6.ux * s0 + P6.nx * P6.off, py = C8.at.y + P6.uy * s0 + P6.ny * P6.off, v = P6.len / P6.dur;
+          Object.assign(w, { x: px, y: py, vx: P6.ux * v + LVx, vy: P6.uy * v + LVy, depth: lz + 0.3, closeMax: v + 3, vMax: v + 4, accel: 18 });
           keepGoing(w, B2.minV, f.hdg);
           continue;
         }
       }
-      ch.phi ?? (ch.phi = Math.atan2(f.y - C8.at.y, f.x - C8.at.x));
-      ch.dir ?? (ch.dir = ch.side);
-      ch.rPh = (ch.rPh ?? rand() * 6.28) + dt * (0.35 + 0.35 * keen) * 6.2832;
-      if (rand() < B2.flipP * dt) ch.dir = -ch.dir;
-      const rMin = B2.orbitM[0], rMax = B2.orbitM[1] - (B2.orbitM[1] - B2.orbitM[2]) * keen, r = rMin + (rMax - rMin) * (0.5 + 0.5 * Math.sin(ch.rPh));
-      const v = B2.orbitV[0] + (B2.orbitV[1] - B2.orbitV[0]) * keen;
-      ch.phi += ch.dir * v / Math.max(1.5, r) * dt;
-      const ox = Math.cos(ch.phi), oy = Math.sin(ch.phi);
-      Object.assign(w, { x: C8.at.x + ox * r, y: C8.at.y + oy * r, vx: -oy * ch.dir * v + LVx, vy: ox * ch.dir * v + LVy, depth: lz + 0.4 + 0.8 * (1 - keen), closeMax: v + 4, vMax: v + 5, accel: 16 });
-      keepGoing(w, B2.minV, f.hdg);
-      if (rand() < B2.passP * (ch.struck ? 1 : B2.firstPassK ?? 1) * dt) {
-        const ux = (C8.at.x - f.x) / (d || 1), uy = (C8.at.y - f.y) / (d || 1), side2 = rand() < 0.5 ? -1 : 1;
-        const len = clamp6(2 * d + 4, 6, 14), pv = B2.passV[0] + (B2.passV[1] - B2.passV[0]) * rand();
-        ch.pass = { t0: t, dur: len / pv, len, ux, uy, nx: -uy, ny: ux, off: side2 * (0.6 + 0.8 * rand()) };
+      if (WY?.look && !ch.train) {
+        if (!ch.lookT && rand() < WY.look * dt * 0.5) ch.lookT = t + 0.8 + 1.2 * rand();
+        if (ch.lookT && t < ch.lookT) {
+          const r = 1.6 + 0.8 * (1 - keen);
+          Object.assign(w, { x: C8.at.x + bx * r, y: C8.at.y + by * r, vx: LVx, vy: LVy, depth: lz + 0.6, closeMax: 3, vMax: 5, accel: 10, vMin: 0.3 });
+          continue;
+        }
+        if (ch.lookT && t >= ch.lookT) ch.lookT = 0;
       }
-      if (!C8.take && ch.e > ch.thr && d < B2.lungeM * (ch.tutor ? 2.5 : 1) && !ch.tutor && (ch.sawOk ?? (ch.sawOk = rand() < Math.max(ch.bu ? CFG.frenzy?.eatFloor ?? 1 : 0, tackleAppeal(SHY_KIND[f.species], kgAt(f.species, f.sizeM), state.castRig?.outfit)))) === false) {
+      if (WY?.behind && !ch.train && !ch.pass) {
+        const M4 = WY.behindM ?? [2, 5], r = M4[0] + (M4[1] - M4[0]) * (1 - keen) * (0.7 + 0.3 * Math.sin(t * 0.9 + ch.side));
+        if (rand() < B2.flipP * (WY.flipK ?? 1) * dt) ch.side = -ch.side;
+        ch.swayX = (ch.swayX ?? 0) + (ch.side * (WY.sway ?? 1) * (0.5 + 0.5 * Math.abs(Math.sin(t * 0.7 + 1.3 * ch.side))) - (ch.swayX ?? 0)) * Math.min(1, dt * (WY.fin ? 2.2 : 0.9));
+        const tx = C8.at.x + bx * r + nx * ch.swayX, ty = C8.at.y + by * r + ny * ch.swayX, v = Math.max(B2.minV * (WY.stalk ? 0.5 : 1), Math.hypot(LVx, LVy) + 0.6);
+        Object.assign(w, { x: tx, y: ty, vx: LVx, vy: LVy, depth: WY.fin ? Math.max(0.05, lz) : lz + 0.5 + 0.4 * (1 - keen), closeMax: v + 3, vMax: v + 4, accel: WY.fin ? 18 : 10, vMin: WY.stalk ? 0.8 : B2.minV });
+        if (rand() < B2.passP * (WY.passK ?? 1) * (ch.struck ? 1 : B2.firstPassK ?? 1) * dt) {
+          const ux = (C8.at.x - f.x) / (d || 1), uy = (C8.at.y - f.y) / (d || 1), sd = rand() < 0.5 ? -1 : 1, len = clamp6(2 * d + 4, 6, 14), pv = B2.passV[0] + (B2.passV[1] - B2.passV[0]) * rand();
+          ch.pass = { t0: t, dur: len / pv, len, ux, uy, nx: -uy, ny: ux, off: sd * (0.6 + 0.8 * rand()) };
+        }
+      } else {
+        ch.phi ?? (ch.phi = Math.atan2(f.y - C8.at.y, f.x - C8.at.x));
+        ch.dir ?? (ch.dir = ch.side);
+        ch.rPh = (ch.rPh ?? rand() * 6.28) + dt * (0.35 + 0.35 * keen) * 6.2832;
+        if (rand() < B2.flipP * dt) ch.dir = -ch.dir;
+        const rMin = B2.orbitM[0], rMax = B2.orbitM[1] - (B2.orbitM[1] - B2.orbitM[2]) * keen, r = rMin + (rMax - rMin) * (0.5 + 0.5 * Math.sin(ch.rPh));
+        const v = B2.orbitV[0] + (B2.orbitV[1] - B2.orbitV[0]) * keen;
+        ch.phi += ch.dir * v / Math.max(1.5, r) * dt;
+        const ox = Math.cos(ch.phi), oy = Math.sin(ch.phi);
+        Object.assign(w, { x: C8.at.x + ox * r, y: C8.at.y + oy * r, vx: -oy * ch.dir * v + LVx, vy: ox * ch.dir * v + LVy, depth: lz + 0.4 + 0.8 * (1 - keen), closeMax: v + 4, vMax: v + 5, accel: 16 });
+        keepGoing(w, B2.minV, f.hdg);
+        if (rand() < B2.passP * (WY?.passK ?? 1) * (ch.struck ? 1 : B2.firstPassK ?? 1) * dt) {
+          const ux = (C8.at.x - f.x) / (d || 1), uy = (C8.at.y - f.y) / (d || 1), side2 = rand() < 0.5 ? -1 : 1;
+          const len = clamp6(2 * d + 4, 6, 14), pv = B2.passV[0] + (B2.passV[1] - B2.passV[0]) * rand();
+          ch.pass = { t0: t, dur: len / pv, len, ux, uy, nx: -uy, ny: ux, off: side2 * (0.6 + 0.8 * rand()) };
+        }
+      }
+      const lungeAt = B2.lungeM * (ch.tutor ? 2.5 : ch.train ? (WY?.trainM ?? 25) / B2.lungeM : WY?.lungeK ?? 1);
+      if (!C8.take && ch.e > ch.thr && d < lungeAt && !ch.tutor && (ch.sawOk ?? (ch.sawOk = rand() < Math.max(ch.bu ? CFG.frenzy?.eatFloor ?? 1 : 0, tackleAppeal(SHY_KIND[f.species], kgAt(f.species, f.sizeM), state.castRig?.outfit)))) === false) {
         logOf(state).shy = (logOf(state).shy ?? 0) + 1;
         drop(C8, ch);
         if (!(state.t < (C8.shySaidT ?? -1e9) + 20)) {
@@ -24962,11 +25007,13 @@ A cup face: more marlin and dorado.`,
         }
         continue;
       }
-      if (!C8.take && ch.e > ch.thr && d < B2.lungeM * (ch.tutor ? 2.5 : 1)) {
+      if (!C8.take && ch.e > ch.thr && d < lungeAt) {
         ch.lunge = true;
         ch.lungeT = t;
         ch.pass = null;
-        ch.how = pickHow(B2, rand, lz > 0.3 || B2.blind[blindKey(f.species)]?.noJump);
+        ch.lookT = 0;
+        ch.how = pickHow(B2, rand, lz > 0.3 || B2.blind[blindKey(f.species)]?.noJump || WY?.noLeap);
+        ch.lungeMax = Math.max(1.4, d / (B2.chargeV * (ch.train ? WY?.trainV ?? 1 : 1)) + 0.8);
       }
     }
     if (C8.take) {
@@ -25057,7 +25104,7 @@ A cup face: more marlin and dorado.`,
       const G3 = S5.group && rand() < S5.group.p ? S5.group.n[0] + Math.floor(rand() * (S5.group.n[1] - S5.group.n[0] + 1)) : 1, a0 = rand() * 6.2832;
       for (let m = 0; m < G3; m++) {
         const idm = sp === "mahi" && m ? rand() < 0.35 ? "mahiBull" : "mahiCow" : id, sz = m ? sizeM * (0.8 + 0.35 * rand()) : sizeM;
-        const a = a0 + (m ? (rand() - 0.5) * 1.6 : 0), d = 6 + 6 * rand() + m * 1.5, f = createFish({ id: 8e5 + (state.castLooseN = (state.castLooseN ?? 0) + 1), species: idm, sizeM: sz, x: C8.at.x + Math.cos(a) * d, y: C8.at.y + Math.sin(a) * d, hdg: rand() * 6.28, depth: 3.5 + 2 * rand(), spd: 2.5 });
+        const a = a0 + (m ? (rand() - 0.5) * 1.6 : 0), d = (waysOf(B2, idm)?.train ? 12 + 10 * rand() : 6 + 6 * rand()) + m * 1.5, f = createFish({ id: 8e5 + (state.castLooseN = (state.castLooseN ?? 0) + 1), species: idm, sizeM: sz, x: C8.at.x + Math.cos(a) * d, y: C8.at.y + Math.sin(a) * d, hdg: rand() * 6.28, depth: 3.5 + 2 * rand(), spd: 2.5 });
         f.lureChase = true;
         f.loose = true;
         f.t = state.t;
@@ -25153,6 +25200,11 @@ A cup face: more marlin and dorado.`,
     }
     if (H9 === "slash") ch.slashT = state.t;
     C8.popT = state.t;
+    const WY = waysOf(B2, f.species);
+    if (!ch.tutor && WY?.whiff && rand() < WY.whiff) {
+      miss(state, C8, ch, rand, B2, "She missed it! Keep it coming");
+      return;
+    }
     const pop = styleOf(C8) === "popper" ? B2.popper ?? null : null, HS = pop?.holdS ?? B2.holdS;
     const tight = (C8.slack ?? 0) < (pop?.tightSlack ?? B2.tightSlack) && (!!state.bite?.reel || (C8.awayT ?? 0) > 0);
     C8.take = { ch, t: state.t, holdS: HS[0] + (HS[1] - HS[0]) * rand(), tight0: tight, dir: rand() < 0.5 ? -1 : 1 };
@@ -25161,7 +25213,7 @@ A cup face: more marlin and dorado.`,
   function miss(state, C8, ch, rand, B2, text3) {
     C8.take = null;
     logOf(state).missed++;
-    if (ch.tutor || rand() < B2.againP) {
+    if (ch.tutor || rand() < B2.againP * (ch.train ? waysOf(B2, ch.f.species)?.trainAgainK ?? 1 : 1)) {
       ch.e = B2.againE[0] + (B2.againE[1] - B2.againE[0]) * rand();
       ch.thr = ch.tutor ? ch.thr : B2.thr[0] + (B2.thr[1] - B2.thr[0]) * rand();
       ch.lowT = 0;
@@ -33359,7 +33411,7 @@ A cup face: more marlin and dorado.`,
       const p = pts[j], q = pts[j + 1];
       if (p.d <= 0 !== q.d <= 0) {
         const c = p.d / (p.d - q.d);
-        g.fillRect(Math.round(p.sx + (q.sx - p.sx) * c) - 1, Math.round(p.sy + (q.sy - p.sy) * c) - 1, 2, 2);
+        g.fillRect(Math.round(p.sx + (q.sx - p.sx) * c - 0.5), Math.round(p.sy + (q.sy - p.sy) * c - 0.5), 1, 1);
       }
     }
   }
