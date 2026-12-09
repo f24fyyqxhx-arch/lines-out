@@ -2999,7 +2999,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("e658f20") : "dev";
+  var BUILD = true ? String("b1da518") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -31600,6 +31600,15 @@ A cup face: more marlin and dorado.`,
     return { sx, sy, mx, my, up: Math.max(-1, Math.min(1, h / Math.max(0.05, scale + mid))) };
   }
 
+  // src/render/line-width.js
+  function lineWidthOf(O) {
+    const T2 = CFG.view.lineThick;
+    if (T2 === false || !O?.lineLb) return 1;
+    const k = Math.sqrt(O.lineLb / (T2?.refLb ?? 120)) * ((O.lineKind ?? "braid") === "mono" ? T2?.monoK ?? 1.5 : 1);
+    return Math.max(T2?.minPx ?? 0.28, Math.min(T2?.maxPx ?? 1.7, k));
+  }
+  var trollLineW = (state, i) => lineWidthOf(state?.tackle?.lines?.[i] ?? OUTFITS[state?.tackle?.outfit ?? CFG.tackle?.outfit ?? "130b"] ?? OUTFITS["130b"]);
+
   // src/ui/safe-area.js
   var probe = null;
   var ZERO = { l: 0, r: 0, t: 0, b: 0 };
@@ -33052,7 +33061,7 @@ A cup face: more marlin and dorado.`,
       const rr2 = rigRodOf(spec);
       if (rr2 && ln.clip !== false && ln.hooked == null) {
         const r0 = at3(rr2, tows[rr2]);
-        g.lineWidth = 1;
+        g.lineWidth = trollLineW(state, i);
         g.strokeStyle = `rgba(${rgbOfLine(state, i)},${(0.28 + ln.load * 0.2).toFixed(2)})`;
         g.beginPath();
         g.moveTo(r0.x, r0.y);
@@ -33070,7 +33079,7 @@ A cup face: more marlin and dorado.`,
         lw.y += ride.dy;
       }
       const b = cam.toScreen(lw.x, lw.y);
-      g.lineWidth = 1;
+      g.lineWidth = spec.kind === "teaser" ? 1 : trollLineW(state, i);
       const lineAl = (0.42 + ln.load * 0.3).toFixed(2), lineRgb = rgbOfLine(state, i);
       const u0 = spec.kind === "teaser" || ln.bare ? 1 : Math.max(0, Math.min(1, 1 - leaderM() / Math.max(0.1, dl)));
       const liveLoose = /^live(Tuna|Sardine)$/.test(ln.lure ?? "") && !ln.liveDead && ln.hooked == null && ln.held == null;
@@ -33210,7 +33219,7 @@ A cup face: more marlin and dorado.`,
       pts[k2].sx = pts[k2].x - (q.y - p.y) / l * pts[k2].th;
       pts[k2].sy = pts[k2].y + (q.x - p.x) / l * pts[k2].th;
     }
-    g.lineWidth = 1;
+    g.lineWidth = trollLineW(state, i);
     g.lineCap = "butt";
     g.lineJoin = "round";
     const alOf = (k2) => base2 * vis(0.5 * (pts[k2].d + pts[k2 + 1].d));
@@ -70687,7 +70696,7 @@ ${POINT_CSS}`;
         g.ellipse(sp.x, sp.y, scale0 * GLYPH_PX * 0.35, scale0 * GLYPH_PX * 0.15, 0, 0, 6.2832);
         g.fill();
         g.strokeStyle = `rgba(${rgb3},0.75)`;
-        g.lineWidth = 1;
+        g.lineWidth = lineWidthOf(C8.rig?.outfit);
         g.beginPath();
         g.moveTo(p1.x, p1.y);
         g.quadraticCurveTo((p1.x + lp.x) / 2 + 6, (p1.y + lp.y) / 2 + 10, lp.x, lp.y);
@@ -70714,7 +70723,7 @@ ${POINT_CSS}`;
         const qp = (u) => ({ x: (1 - u) * (1 - u) * p1.x + 2 * (1 - u) * u * qcx + u * u * wp.x, y: (1 - u) * (1 - u) * p1.y + 2 * (1 - u) * u * qcy + u * u * wp.y });
         const inAt = dep > 0.25 ? Math.max(0.3, Math.min(0.97, tipZ / (tipZ + dep))) : 1;
         g.strokeStyle = `rgba(${rgb3},${sl > 0.3 ? 0.55 : 0.85})`;
-        g.lineWidth = 1;
+        g.lineWidth = lineWidthOf(C8.rig?.outfit);
         g.beginPath();
         g.moveTo(p1.x, p1.y);
         for (let i = 1; i <= 24; i++) {
@@ -70772,7 +70781,7 @@ ${POINT_CSS}`;
     if (C8.stage === "ready" || C8.stage === "load") {
       const hp = Pr(tipF[0], tipF[1], Math.max(0.1, tipF[2] - P0.hangM));
       g.strokeStyle = `rgba(${rgb3},0.85)`;
-      g.lineWidth = 1;
+      g.lineWidth = lineWidthOf(C8.rig?.outfit);
       g.beginPath();
       g.moveTo(p1.x, p1.y);
       g.lineTo(hp.x, hp.y);
@@ -71049,7 +71058,10 @@ ${POINT_CSS}`;
     const tick2 = (J.lineTick ?? 0) * k * 0.05;
     g.save();
     g.strokeStyle = `rgba(${rgb3},${J.slack > 0.5 ? 0.55 : 0.85})`;
-    g.lineWidth = Math.max(1, k * 0.012);
+    {
+      const lw = lineWidthOf(state.jigRig?.outfit);
+      g.lineWidth = Math.max(lw, k * 0.012 * lw);
+    }
     g.lineCap = "round";
     const sv = Math.max(0, Math.min(2, J.slackVis ?? 0)), tt = state.t ?? 0, bow = sv * k * (J.lineDead ? 0.11 : 0.18);
     g.beginPath();
