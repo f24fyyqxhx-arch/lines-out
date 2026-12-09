@@ -2997,7 +2997,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("3c46225") : "dev";
+  var BUILD = true ? String("f3d6944") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -29313,8 +29313,19 @@ A cup face: more marlin and dorado.`,
     marks = null;
   }
   var WHITE = [226, 224, 214];
+  var SNAP = /* @__PURE__ */ new Map();
+  function snapTable(levels) {
+    let T2 = SNAP.get(levels);
+    if (T2) return T2;
+    const q = 255 / (levels - 1);
+    T2 = new Uint8ClampedArray(256);
+    for (let v = 0; v < 256; v++) T2[v] = Math.round(v / q) * q;
+    SNAP.set(levels, T2);
+    return T2;
+  }
   function quantise(g, x0, y0, w, h, levels, matte = false) {
-    const img2 = g.getImageData(x0, y0, w, h), d = img2.data, q = 255 / (levels - 1), wk = CFG.view.jigWhiteK ?? 0.55;
+    const img2 = g.getImageData(x0, y0, w, h), d = img2.data, wk = CFG.view.jigWhiteK ?? 0.55;
+    const L2 = CFG.view.light?.snap === false ? null : snapTable(levels), q = 255 / (levels - 1);
     for (let i = 0; i < d.length; i += 4) {
       const a = d[i + 3];
       if (a < 40) {
@@ -29328,9 +29339,15 @@ A cup face: more marlin and dorado.`,
           for (let c = 0; c < 3; c++) d[i + c] += (WHITE[c] - d[i + c]) * k;
         }
       }
-      d[i] = Math.round(d[i] / q) * q;
-      d[i + 1] = Math.round(d[i + 1] / q) * q;
-      d[i + 2] = Math.round(d[i + 2] / q) * q;
+      if (L2) {
+        d[i] = L2[d[i]];
+        d[i + 1] = L2[d[i + 1]];
+        d[i + 2] = L2[d[i + 2]];
+      } else {
+        d[i] = Math.round(d[i] / q) * q;
+        d[i + 1] = Math.round(d[i + 1] / q) * q;
+        d[i + 2] = Math.round(d[i + 2] / q) * q;
+      }
       if (!matte) d[i + 3] = a < 120 ? 90 : a < 200 ? 170 : 255;
     }
     g.putImageData(img2, x0, y0);
@@ -39829,6 +39846,15 @@ A cup face: more marlin and dorado.`,
       ART4.a = ART4.c.getContext("2d");
       ART4.w = w;
       ART4.h = h;
+      ART4.key = "";
+    }
+    {
+      const T0 = Math.min(1, o.tension ?? 0), key = [w, h, o.rod, o.side, T0, T0 > 0.8 ? o.t : 0, o.fishSide, o.down, o.jig ? 1 : 0, o.bend, o.bendSide, artOf3("pad") ? 1 : 0].join("|");
+      if (ART4.key === key && CFG.view.light?.angler !== false) {
+        lay2(g, rs, o, w, h);
+        return;
+      }
+      ART4.key = key;
     }
     const a = ART4.a;
     a.clearRect(0, 0, w, h);
@@ -39907,6 +39933,10 @@ A cup face: more marlin and dorado.`,
       const ch = artScaled("chair", f), top = h - R4(MAN.chairTop);
       a.drawImage(ch, Math.round(ox - ch.width / 2), top);
     }
+    lay2(g, rs, o, w, h);
+  }
+  function lay2(g, rs, o, w, h) {
+    const dx = Math.round(rs.x + (rs.w - w * K3) / 2), dy = Math.round(rs.y + rs.h - h * K3);
     g.save();
     g.imageSmoothingEnabled = false;
     g.globalAlpha = o.alpha ?? 1;
@@ -65399,7 +65429,7 @@ ${POINT_CSS}`;
   var WRAPS = [27, 25, 21, 18, 15];
   var LIMBER = [0.62, 0.9];
   var TENSE = [0.6, 0.86];
-  var SNAP = 12;
+  var SNAP2 = 12;
   var EYE2 = { x: 25.5, y: 12.5 };
   function riggingGame({ pay, say: say10, rand = Math.random, keep: keep5 = null }) {
     const S5 = shell({ pay, say: say10, wide: true, job: "rig", quit: "Done rigging", quitLine: (S6) => keep5 ? S6.count ? `${S6.count} rigged for your own boat, in your tackle box. Use them before they go soft.` : "Not one? The ballyhoo go back on ice." : S6.count ? `${S6.count} ballyhoo rigged. The boats will take them in the morning. Here, $${S6.earned}.` : "Not one? The ballyhoo go back on ice." });
@@ -65520,7 +65550,7 @@ ${POINT_CSS}`;
         {
           const w = B2.wraps[0];
           B2.wraps = WRAPS.map(() => w);
-          B2.snapX = SNAP;
+          B2.snapX = SNAP2;
           B2.q.bill = 1;
           getSfx()?.play.clipPop?.();
           B2.step = "swim";
@@ -65843,7 +65873,7 @@ ${POINT_CSS}`;
           }
         }
         if (B2.step === "bill") {
-          const k = 0.5 + 0.5 * Math.sin(now3 * 6), sp = A(SNAP, 15);
+          const k = 0.5 + 0.5 * Math.sin(now3 * 6), sp = A(SNAP2, 15);
           g.fillStyle = "rgba(242,235,218,0.22)";
           g.fillRect(BX * K7, BILL_Y - 18, (WRAPS.at(-1) - 1) * K7, 36);
           g.fillStyle = `rgba(255,233,160,${(0.4 + 0.5 * k).toFixed(2)})`;
@@ -65878,7 +65908,7 @@ ${POINT_CSS}`;
       g.fillText(tail, W3 - tw - 14, H6 - 11);
       if (!S5.alive) S5.over("The ballyhoo go back on ice.");
     });
-    S5.root.work = { bait: () => B2, at: { GILL, exitOf, idealS, BELLY0, VENT, PIN_LO, PIN_HI, EYE_AT, trayRect, hookRect, A, WRAPS, SNAP } };
+    S5.root.work = { bait: () => B2, at: { GILL, exitOf, idealS, BELLY0, VENT, PIN_LO, PIN_HI, EYE_AT, trayRect, hookRect, A, WRAPS, SNAP: SNAP2 } };
     return { root: S5.root, stop: () => {
       S5.alive = false;
     } };
@@ -67421,11 +67451,26 @@ ${POINT_CSS}`;
         R2(o, Math.round(x), y, 3 + k % 3, 1, ev ? C.ripple : "#2E8A96");
       }
     }
+    const WATER_ROWS = { c: document.createElement("canvas"), key: "" };
     function frontWater(o) {
       const ev = evening();
-      for (let y = quayBot; y < VH; y++) {
-        const u = (y - quayBot) / (VH - quayBot);
-        R2(o, 0, y, VW, 1, ev ? mix(C.water, C.waterD, u) : mix("#2A8A96", "#1A6070", u));
+      const rows = (q) => {
+        for (let y = quayBot; y < VH; y++) {
+          const u = (y - quayBot) / (VH - quayBot);
+          R2(q, 0, y - (q === o ? 0 : quayBot), VW, 1, ev ? mix(C.water, C.waterD, u) : mix("#2A8A96", "#1A6070", u));
+        }
+      };
+      if (CFG.view?.light?.town === false || VH <= quayBot) rows(o);
+      else {
+        const key = `${ev ? 1 : 0}|${VW}|${VH}|${quayBot}`;
+        if (WATER_ROWS.key !== key) {
+          WATER_ROWS.c.width = VW;
+          WATER_ROWS.c.height = VH - quayBot;
+          const q = WATER_ROWS.c.getContext("2d");
+          rows(q);
+          WATER_ROWS.key = key;
+        }
+        o.drawImage(WATER_ROWS.c, 0, quayBot);
       }
       for (let k = 0; k < 90; k++) {
         const row = k * 7919 % (VH - quayBot), y = quayBot + row, sp = 4 + row % 5 * 2;
@@ -67539,9 +67584,19 @@ ${POINT_CSS}`;
         R2(o, sx, VH - 16, 10, 16, C.pile);
         R2(o, sx - 1, VH - 18, 12, 3, C.plankD);
         R2(o, sx + 2, VH - 16, 2, 16, C.pileL);
-        for (let k = 0; k < 150; k += 2) {
-          const u = k / 150;
-          P2(o, sx + 10 + k, VH - 13 + Math.round(Math.sin(u * Math.PI) * 6), C.rope);
+        if (CFG.view?.light?.town === false) {
+          for (let k = 0; k < 150; k += 2) {
+            const u = k / 150;
+            P2(o, sx + 10 + k, VH - 13 + Math.round(Math.sin(u * Math.PI) * 6), C.rope);
+          }
+        } else {
+          o.fillStyle = C.rope;
+          o.beginPath();
+          for (let k = 0; k < 150; k += 2) {
+            const u = k / 150;
+            o.rect(sx + 10 + k, VH - 13 + Math.round(Math.sin(u * Math.PI) * 6), 1, 1);
+          }
+          o.fill();
         }
       }
     }
@@ -67733,6 +67788,7 @@ ${POINT_CSS}`;
       PLACES,
       canvas: canvas2,
       carrying,
+      CFG,
       get walkers() {
         return walkers;
       },
@@ -69926,7 +69982,7 @@ ${POINT_CSS}`;
   }
   function wash2(g, A2, p, wPx, rot, sea, t, q, size) {
     const ph = ((t / 7.5 + q.x * 0.011 + q.y * 7e-3) % 1 + 1) % 1, b = ph < 0.1 ? ph / 0.1 : Math.exp(-(ph - 0.1) * 3.2);
-    const lay2 = (c, grow2, alpha) => {
+    const lay3 = (c, grow2, alpha) => {
       const sc = wPx / A2.w * (1 + grow2), off3 = wPx * grow2 / 2;
       g.save();
       g.globalAlpha = alpha;
@@ -69935,8 +69991,8 @@ ${POINT_CSS}`;
       g.drawImage(c, -A2.w * sc / 2, -A2.h * sc / 2, A2.w * sc, A2.h * sc);
       g.restore();
     };
-    lay2(foamOf(A2, "131,175,173", 2), 0.12 + 0.04 * b, 0.6 * size);
-    lay2(foamOf(A2, "232,241,238", 1), 0.04 + 0.09 * b * size, Math.min(1, 0.3 + (0.35 + 0.6 * b) * size));
+    lay3(foamOf(A2, "131,175,173", 2), 0.12 + 0.04 * b, 0.6 * size);
+    lay3(foamOf(A2, "232,241,238", 1), 0.04 + 0.09 * b * size, Math.min(1, 0.3 + (0.35 + 0.6 * b) * size));
   }
   var FIELD2 = /* @__PURE__ */ new Map();
   var RES = 2.4;
