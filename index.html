@@ -600,7 +600,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       boatYRunning: 0.63,
       deskForeDown: 0.2,
       boatZoom: { express: 1.15, console: 1.35, skiff: 1.6 },
-      // (the camera closer in on the smaller boats, his note 9 Dec: the 50 and the 42 as they were)   // (the computer looking forward: the boat this share of the screen lower, his note 9 Dec)
+      frenzyBlur: { pixAdd: 1, pixMin: 2, vis: 0.88, tint: 0.12 },
+      // (a frenzy's fish under the water: render/fish/fish.js, his note 9 Dec)   // (the camera closer in on the smaller boats, his note 9 Dec: the 50 and the 42 as they were)   // (the computer looking forward: the boat this share of the screen lower, his note 9 Dec)
       // Looking aft: the camera turned through 180°, the boat low on the screen
       // and the spread running up the frame away from you — the view from the
       // bridge chair. Toggle with v. Trying it; the default is still astern.
@@ -3002,7 +3003,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("bd25705") : "dev";
+  var BUILD = true ? String("422411a") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -15106,7 +15107,10 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   }
   function schoolFish(state) {
     const out = [];
-    for (const F2 of state.frenzies ?? []) for (const bu of F2.school?.busts ?? []) out.push(...bu.fish);
+    for (const F2 of state.frenzies ?? []) for (const bu of F2.school?.busts ?? []) {
+      for (const f of bu.fish) f.frz = true;
+      out.push(...bu.fish);
+    }
     if (state.castLoose?.length) out.push(...state.castLoose);
     if (state.logFish?.length) out.push(...state.logFish);
     return out;
@@ -24493,6 +24497,11 @@ A cup face: more marlin and dorado.`,
     lateK: 0.7,
     againP: 0.65,
     againE: [0.2, 0.6],
+    // (his note, 9 Dec: 'when casting they very very often, almost always, miss or don't take on the first run to the lure — change it so that
+    // this happens not every time but frequently'): her first strike the hooks find firstK times as well, and before it she cuts past the
+    // lure firstPassK as often
+    firstK: 1.45,
+    firstPassK: 0.5,
     species: ["yellowfin", "jack"],
     // (the frenzies' fish that take a cast lure: the yellowfin, and the jacks' own frenzies — his note, 21 Nov)
     // the fish of the place, out of a frenzy (his notes, 21 Nov): each kind where the day has it (sim/world.js fishiness, against its own
@@ -24846,7 +24855,7 @@ A cup face: more marlin and dorado.`,
       const ox = Math.cos(ch.phi), oy = Math.sin(ch.phi);
       Object.assign(w, { x: C8.at.x + ox * r, y: C8.at.y + oy * r, vx: -oy * ch.dir * v + LVx, vy: ox * ch.dir * v + LVy, depth: lz + 0.4 + 0.8 * (1 - keen), closeMax: v + 4, vMax: v + 5, accel: 16 });
       keepGoing(w, B2.minV, f.hdg);
-      if (rand() < B2.passP * dt) {
+      if (rand() < B2.passP * (ch.struck ? 1 : B2.firstPassK ?? 1) * dt) {
         const ux = (C8.at.x - f.x) / (d || 1), uy = (C8.at.y - f.y) / (d || 1), side2 = rand() < 0.5 ? -1 : 1;
         const len = clamp6(2 * d + 4, 6, 14), pv = B2.passV[0] + (B2.passV[1] - B2.passV[0]) * rand();
         ch.pass = { t0: t, dur: len / pv, len, ux, uy, nx: -uy, ny: ux, off: side2 * (0.6 + 0.8 * rand()) };
@@ -24887,7 +24896,7 @@ A cup face: more marlin and dorado.`,
       const self = !!pop && t - T2.t > (pop.selfS ?? 0.8) && (C8.slack ?? 0) < (pop.selfSlack ?? 0.8);
       const tight = (C8.slack ?? 0) < (pop?.tightSlack ?? B2.tightSlack) && (!!state.bite?.reel || (C8.awayT ?? 0) > 0) || self;
       if (tight && t - T2.t >= B2.reactS) {
-        const p = clamp6((B2.hook[styleOf(C8)] ?? 0.6) * (T2.tight0 ? 1 : pop?.lateK ?? B2.lateK) * (C8.feed?.hookK ?? 1) * (B2.blind[blindKey(T2.ch.f.species)]?.hook ?? 1), 0.05, 0.95);
+        const p = clamp6((B2.hook[styleOf(C8)] ?? 0.6) * (T2.tight0 ? 1 : pop?.lateK ?? B2.lateK) * (C8.feed?.hookK ?? 1) * (B2.blind[blindKey(T2.ch.f.species)]?.hook ?? 1) * ((T2.ch.nStrike ?? 1) <= 1 ? B2.firstK ?? 1 : 1), 0.05, 0.95);
         if (T2.ch.tutor || rand() < p) return hookCast(state, C8, T2.ch, rt, B2);
         return miss(state, C8, T2.ch, rand, B2, "Missed her! She came off the hooks \u2014 keep it going, she might come again");
       }
@@ -25029,6 +25038,7 @@ A cup face: more marlin and dorado.`,
     ch.lunge = false;
     if (C8.take) return;
     logOf(state).strikes++;
+    ch.nStrike = (ch.nStrike ?? 0) + 1;
     if (!ch.struck) {
       ch.struck = true;
       logOf(state).took = (logOf(state).took ?? 0) + 1;
@@ -36412,6 +36422,12 @@ A cup face: more marlin and dorado.`,
     const SK2 = CFG.view.strikeLook, heat = strikeHeat(f, state, SK2), D2 = f.depth * (1 - (SK2?.rise ?? 0) * heat);
     const L2 = f.sizeM * hp * perspective(D2) * (1 + (SK2?.size ?? 0) * heat);
     const w = waterOn(D2, sea, L2);
+    if (f.frz && CFG.view.frenzyBlur) {
+      const FB = CFG.view.frenzyBlur;
+      w.pix = Math.max(w.pix + (FB.pixAdd ?? 1), FB.pixMin ?? 2);
+      w.vis *= FB.vis ?? 0.88;
+      w.tint += (1 - w.tint) * (FB.tint ?? 0.12);
+    }
     if (SK2 && heat > 0) {
       w.vis += (0.9 - w.vis) * (SK2.clear ?? 0) * heat;
       w.tint *= 1 - (SK2.tint ?? 0) * heat;
