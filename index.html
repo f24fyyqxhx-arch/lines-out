@@ -2997,7 +2997,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("3c8482c") : "dev";
+  var BUILD = true ? String("3c46225") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -40404,6 +40404,7 @@ A cup face: more marlin and dorado.`,
     band3(1, COL2.arch);
     if (Math.abs(u) < 0.4) band3(0.34, COL2.archLo);
   }
+  var ECHO2 = /* @__PURE__ */ new Map();
   function layerOf2() {
     const by = /* @__PURE__ */ new Map();
     let cur = "#000";
@@ -40440,67 +40441,104 @@ A cup face: more marlin and dorado.`,
     const cw = pw / nc, rh = ph / nr;
     g.fillStyle = COL2.water;
     g.fillRect(px, py, pw, ph);
-    const x0 = px + pw - (cols.length + frac2) * cw;
-    if (S3.inCase || S3.mapOn) (S3.echoMap ?? (S3.echoMap = [])).push({ px, py, pw, ph, x0, cw, cols });
+    if (S3.inCase || S3.mapOn) (S3.echoMap ?? (S3.echoMap = [])).push({ px, py, pw, ph, x0: px + pw - (cols.length + frac2) * cw, cw, cols });
     g.save();
     g.beginPath();
     g.rect(px, py, pw, ph);
     g.clip();
-    const bigs = [], rockF = [];
-    const L1 = layerOf2(), L2 = layerOf2(), L3 = layerOf2(), L4 = layerOf2(), L5 = layerOf2();
-    cols.forEach((c, i) => {
-      const x = Math.floor(x0 + i * cw), w = Math.ceil(cw);
-      L1.rect(COL2.clutter, x, py, w, Math.ceil(rh * (c.clut ?? 1 + (i % 3 === 0 ? 1 : 0))));
-      const yb = py + Math.min(ph, c.d / R4 * ph);
-      if (yb < py + ph && !c.lost) {
-        L2.rect(COL2.bottomHi, x, Math.floor(yb), w, Math.ceil(rh * 1.5));
-        L2.rect(COL2.bottom, x, Math.floor(yb - rh), w, Math.ceil(rh));
-        L2.rect(COL2.tail, x, Math.floor(yb + rh * 1.5), w, Math.ceil(rh * (2 + 3 * c.hard)));
-        L2.rect(COL2.tail2, x, Math.floor(yb + rh * (3.5 + 3 * c.hard)), w, Math.max(0, py + ph - Math.floor(yb + rh * (3.5 + 3 * c.hard))));
+    const paintMarks = (g2, frac3, ext = 0) => {
+      const x0 = px + pw - (cols.length + frac3) * cw;
+      const bigs = [], rockF = [];
+      const L1 = layerOf2(), L2 = layerOf2(), L3 = layerOf2(), L4 = layerOf2(), L5 = layerOf2();
+      cols.forEach((c, i) => {
+        const x = Math.floor(x0 + i * cw), w = Math.ceil(cw);
+        L1.rect(COL2.clutter, x, py - ext, w, Math.ceil(rh * (c.clut ?? 1 + (i % 3 === 0 ? 1 : 0))) + ext);
+        const yb = py + Math.min(ph, c.d / R4 * ph);
+        if (yb < py + ph && !c.lost) {
+          L2.rect(COL2.bottomHi, x, Math.floor(yb), w, Math.ceil(rh * 1.5));
+          L2.rect(COL2.bottom, x, Math.floor(yb - rh), w, Math.ceil(rh));
+          L2.rect(COL2.tail, x, Math.floor(yb + rh * 1.5), w, Math.ceil(rh * (2 + 3 * c.hard)));
+          L2.rect(COL2.tail2, x, Math.floor(yb + rh * (3.5 + 3 * c.hard)), w, Math.max(0, py + ph - Math.floor(yb + rh * (3.5 + 3 * c.hard))) + ext);
+        }
+        if (c.jig != null && c.jig < c.d) L3.rect("#7CF0FF", x, Math.floor(py + c.jig / R4 * ph) - 1, w, Math.max(2, Math.ceil(rh)));
+        const sw = Math.max(1, Math.round(cw * 0.7)), sh = Math.max(1, Math.round(rh * 0.5));
+        for (const m of c.marks) {
+          if (m.z >= c.d) continue;
+          const y = py + (m.f != null ? m.f : m.z / R4) * ph;
+          if (m.k === 4) {
+            bigs.push([x, w, y, m]);
+            continue;
+          } else if (m.k === 6) {
+            rockF.push([i, y, m]);
+            continue;
+          } else if (m.k === 3) {
+            for (let j = -m.L; j <= m.L; j++) {
+              const u = j / m.L;
+              if (u >= (m.u0 ?? -1) && u <= (m.u1 ?? 1)) archSlice(L5.g, Math.floor(x0 + (i + j) * cw), w, y, u, m.s, rh, false, m.thin ?? 1);
+            }
+          } else if (m.k === 7) {
+            const hh3 = Math.max(sh, Math.round((m.z1 - m.z) / R4 * ph)), c2 = Math.round(hh3 * (CFG.sonar?.ballCore ?? 0.44) * Math.min(1, m.core));
+            L4.rect(COL2.bait, x, Math.floor(y), w, hh3);
+            if (c2 >= 1) L5.rect(COL2.baitHi, x, Math.floor(y + (hh3 - c2) / 2), w, c2);
+          } else if (m.k === 8) L4.rect(m.v > 0.6 ? "#6A5CE8" : "#463EA8", x, Math.floor(y), sw, sh);
+          else if (m.k === 5) L4.rect(m.v > 0.66 ? "#5A9AD0" : m.v > 0.33 ? "#3A7AB0" : "#245A86", x, Math.floor(y), sw, sh);
+          else L4.rect(m.k === 2 ? COL2.baitHi : COL2.bait, x, Math.floor(y), sw, sh);
+        }
+      });
+      L1.fill(g2);
+      L2.fill(g2);
+      L3.fill(g2);
+      L4.fill(g2);
+      L5.fill(g2);
+      for (const [i, y, m] of rockF) for (let j = -m.L; j <= m.L; j++) {
+        const c = cols[i + j] ?? cols[cols.length - 1], yb = py + c.d / R4 * ph, u = j / m.L;
+        if (u < (m.u0 ?? -1) || u > (m.u1 ?? 1)) continue;
+        const yt = y + rh * (m.tilt ?? 0) * u, yy = yt + rh * (0.5 + 0.35 * m.s) * (m.thin ?? 1) * u * u;
+        if (yy > yb - rh * 0.6) continue;
+        if (m.fade != null) g2.globalAlpha = 0.35 + 0.65 * m.fade;
+        archSlice(g2, Math.floor(x0 + (i + j) * cw), Math.ceil(cw), yt, u, m.s, rh, m.fade == null || m.fade > 0.55 ? m.lvl ?? 2 : 0, m.thin ?? 1);
+        g2.globalAlpha = 1;
       }
-      if (c.jig != null && c.jig < c.d) L3.rect("#7CF0FF", x, Math.floor(py + c.jig / R4 * ph) - 1, w, Math.max(2, Math.ceil(rh)));
-      const sw = Math.max(1, Math.round(cw * 0.7)), sh = Math.max(1, Math.round(rh * 0.5));
-      for (const m of c.marks) {
-        if (m.z >= c.d) continue;
-        const y = py + (m.f != null ? m.f : m.z / R4) * ph;
-        if (m.k === 4) {
-          bigs.push([x, w, y, m]);
-          continue;
-        } else if (m.k === 6) {
-          rockF.push([i, y, m]);
-          continue;
-        } else if (m.k === 3) {
-          for (let j = -m.L; j <= m.L; j++) {
-            const u = j / m.L;
-            if (u >= (m.u0 ?? -1) && u <= (m.u1 ?? 1)) archSlice(L5.g, Math.floor(x0 + (i + j) * cw), w, y, u, m.s, rh, false, m.thin ?? 1);
+      for (const [x, w, y, m] of bigs) {
+        if (m.fade != null) g2.globalAlpha = 0.35 + 0.65 * m.fade;
+        archSlice(g2, x, w, y, m.u ?? 0, m.s ?? 2.5, rh, m.fade == null || m.fade > 0.55);
+        g2.globalAlpha = 1;
+      }
+    };
+    {
+      const T2 = g.getTransform?.(), ok2 = CFG.view.light?.sonar !== false && T2 && T2.b === 0 && T2.c === 0 && T2.a > 0 && T2.d > 0 && typeof document !== "undefined";
+      const M4 = 2, MR = Math.ceil(cw) + 2;
+      const dx = ok2 ? T2.a * (px - M4) + T2.e : 0, dy = ok2 ? T2.d * (py - M4) + T2.f : 0, ox = Math.floor(dx), oy = Math.floor(dy), Wd = ok2 ? Math.ceil(dx - ox + (pw + M4 + MR) * T2.a) + 1 : 0, Hd = ok2 ? Math.ceil(dy - oy + (ph + 2 * M4) * T2.d) + 1 : 0;
+      if (!ok2 || !(Wd > 0 && Hd > 0) || Wd > 4096 || Hd > 4096) paintMarks(g, frac2);
+      else {
+        const slot2 = `${big ? "B" : "S"}${o.zoom ? "z" : ""}${o.bezel === false ? "h" : ""}`, key = `${S3.lastT}|${cols.length}|${R4}|${nc}|${nr}|${pw}|${ph}|${Wd}|${Hd}|${T2.a}|${T2.d}|${(dx - ox).toFixed(3)}|${(dy - oy).toFixed(3)}`;
+        let K8 = ECHO2.get(slot2);
+        if (!K8) {
+          K8 = { c: document.createElement("canvas"), key: "" };
+          ECHO2.set(slot2, K8);
+        }
+        if (K8.key !== key) {
+          if (K8.c.width !== Wd || K8.c.height !== Hd) {
+            K8.c.width = Wd;
+            K8.c.height = Hd;
           }
-        } else if (m.k === 7) {
-          const hh3 = Math.max(sh, Math.round((m.z1 - m.z) / R4 * ph)), c2 = Math.round(hh3 * (CFG.sonar?.ballCore ?? 0.44) * Math.min(1, m.core));
-          L4.rect(COL2.bait, x, Math.floor(y), w, hh3);
-          if (c2 >= 1) L5.rect(COL2.baitHi, x, Math.floor(y + (hh3 - c2) / 2), w, c2);
-        } else if (m.k === 8) L4.rect(m.v > 0.6 ? "#6A5CE8" : "#463EA8", x, Math.floor(y), sw, sh);
-        else if (m.k === 5) L4.rect(m.v > 0.66 ? "#5A9AD0" : m.v > 0.33 ? "#3A7AB0" : "#245A86", x, Math.floor(y), sw, sh);
-        else L4.rect(m.k === 2 ? COL2.baitHi : COL2.bait, x, Math.floor(y), sw, sh);
+          const q = K8.c.getContext("2d");
+          q.setTransform(1, 0, 0, 1, 0, 0);
+          q.clearRect(0, 0, Wd, Hd);
+          q.setTransform(T2.a, 0, 0, T2.d, T2.e - ox, T2.f - oy);
+          q.save();
+          q.beginPath();
+          q.rect(px - M4, py - M4, pw + M4 + MR, ph + 2 * M4);
+          q.clip();
+          paintMarks(q, 0, M4);
+          q.restore();
+          K8.key = key;
+        }
+        g.save();
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.drawImage(K8.c, ox - Math.round(frac2 * cw * T2.a), oy);
+        g.restore();
       }
-    });
-    L1.fill(g);
-    L2.fill(g);
-    L3.fill(g);
-    L4.fill(g);
-    L5.fill(g);
-    for (const [i, y, m] of rockF) for (let j = -m.L; j <= m.L; j++) {
-      const c = cols[i + j] ?? cols[cols.length - 1], yb = py + c.d / R4 * ph, u = j / m.L;
-      if (u < (m.u0 ?? -1) || u > (m.u1 ?? 1)) continue;
-      const yt = y + rh * (m.tilt ?? 0) * u, yy = yt + rh * (0.5 + 0.35 * m.s) * (m.thin ?? 1) * u * u;
-      if (yy > yb - rh * 0.6) continue;
-      if (m.fade != null) g.globalAlpha = 0.35 + 0.65 * m.fade;
-      archSlice(g, Math.floor(x0 + (i + j) * cw), Math.ceil(cw), yt, u, m.s, rh, m.fade == null || m.fade > 0.55 ? m.lvl ?? 2 : 0, m.thin ?? 1);
-      g.globalAlpha = 1;
-    }
-    for (const [x, w, y, m] of bigs) {
-      if (m.fade != null) g.globalAlpha = 0.35 + 0.65 * m.fade;
-      archSlice(g, x, w, y, m.u ?? 0, m.s ?? 2.5, rh, m.fade == null || m.fade > 0.55);
-      g.globalAlpha = 1;
     }
     g.restore();
     g.strokeStyle = COL2.grid;
@@ -73065,9 +73103,16 @@ void main() {
       gl.uniform4fv(loc.uRivC, rivC);
     };
     let wakeSized = 0, wakeShare = 1;
+    const held = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+    const holdAll = (K8) => {
+      held.x0 = K8 ? K8.x0 : 0;
+      held.y0 = K8 ? K8.y0 : 0;
+      held.x1 = K8 ? K8.x1 : Infinity;
+      held.y1 = K8 ? K8.y1 : Infinity;
+    };
     const putWake = (wake, cam) => {
-      const px = wake.canvas.width;
-      if (wake.inMemory && wakeSized === px && CFG.view.light?.wakePart !== false && cam.pxPerM > 0) {
+      const px = wake.canvas.width, L2 = CFG.view.light;
+      if (wake.inMemory && wakeSized === px && L2?.wakePart !== false && cam.pxPerM > 0) {
         const sc = px / wake.extent, c = Math.cos(-cam.hdg), sn = Math.sin(-cam.hdg), M4 = 3 * sc + 1;
         let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
         for (const [sx, sy] of [[0, 0], [cam.W, 0], [0, cam.H], [cam.W, cam.H]]) {
@@ -73081,16 +73126,41 @@ void main() {
         y0 = Math.max(0, Math.floor(y0 - M4));
         x1 = Math.min(px, Math.ceil(x1 + M4));
         y1 = Math.min(px, Math.ceil(y1 + M4));
+        const K8 = L2?.wakeBox !== false ? wake.inked : null;
+        let whole = true;
+        if (K8) {
+          const ux0 = Math.max(0, Math.floor(Math.min(K8.x0, held.x0)) - 1), uy0 = Math.max(0, Math.floor(Math.min(K8.y0, held.y0)) - 1), ux1 = Math.min(px, Math.ceil(Math.max(K8.x1, held.x1)) + 1), uy1 = Math.min(px, Math.ceil(Math.max(K8.y1, held.y1)) + 1);
+          whole = !(ux1 > ux0 && uy1 > uy0) || x0 <= ux0 && y0 <= uy0 && x1 >= ux1 && y1 >= uy1;
+          x0 = Math.max(x0, ux0);
+          y0 = Math.max(y0, uy0);
+          x1 = Math.min(x1, ux1);
+          y1 = Math.min(y1, uy1);
+        }
+        const keep5 = () => {
+          if (!K8) holdAll(null);
+          else if (whole) holdAll(K8);
+          else {
+            held.x0 = Math.min(held.x0, K8.x0);
+            held.y0 = Math.min(held.y0, K8.y0);
+            held.x1 = Math.max(held.x1, K8.x1);
+            held.y1 = Math.max(held.y1, K8.y1);
+          }
+        };
         wakeShare = Math.max(0, x1 - x0) * Math.max(0, y1 - y0) / (px * px);
-        if (!(x1 > x0 && y1 > y0)) return;
+        if (!(x1 > x0 && y1 > y0)) {
+          keep5();
+          return;
+        }
         if (wakeShare < 0.7) {
           gl.texSubImage2D(gl.TEXTURE_2D, 0, x0, y0, gl.RGBA, gl.UNSIGNED_BYTE, wake.canvas.getContext("2d").getImageData(x0, y0, x1 - x0, y1 - y0));
+          keep5();
           return;
         }
       }
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, wake.canvas);
       wakeSized = px;
       wakeShare = 1;
+      holdAll(L2?.wakeBox !== false ? wake.inked ?? null : null);
     };
     const putWin = (W6) => {
       if (W6.land == null) {
@@ -73385,6 +73455,13 @@ void main() {
     const cg = cov.getContext("2d", { willReadFrequently: true }), FOAM_C = sprite(255, 0, 0, true);
     let covWant = null;
     const cover = { canvas: cov, ctx: cg, px: CPX, scale: covScale, centre: centre2, used: false };
+    const inked = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+    const ink = (x0, y0, x1, y1) => {
+      if (x0 < inked.x0) inked.x0 = x0;
+      if (y0 < inked.y0) inked.y0 = y0;
+      if (x1 > inked.x1) inked.x1 = x1;
+      if (y1 > inked.y1) inked.y1 = y1;
+    };
     function stamp3(sp, wx2, wy, radiusM, alpha) {
       if (sp === FOAM) {
         alpha *= CFG.wake.foamK ?? 1;
@@ -73396,6 +73473,7 @@ void main() {
       if (x < -d || x > px + d || y < -d || y > px + d) return;
       g.globalAlpha = alpha;
       g.drawImage(sp, x - d / 2, y - d / 2, d, d);
+      ink(x - d / 2, y - d / 2, x + d / 2, y + d / 2);
       if (covWant && sp === FOAM) for (const q of covWant) {
         if (Math.abs(wx2 - q.x) > q.r + radiusM || Math.abs(wy - q.y) > q.r + radiusM) continue;
         const cd = radiusM * covScale * 2;
@@ -73410,6 +73488,8 @@ void main() {
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.globalCompositeOperation = "source-over";
       g.clearRect(0, 0, px, px);
+      inked.x0 = inked.y0 = Infinity;
+      inked.x1 = inked.y1 = -Infinity;
     }
     function paint(state, view3, cam, boatM0, want = null, others = null) {
       clear2(cam);
@@ -73700,6 +73780,7 @@ void main() {
       const x = (wx2 - centre2.x) * scale + px / 2, y = (wy - centre2.y) * scale + px / 2;
       const d = lengthM * scale;
       if (x < -d || x > px + d || y < -d || y > px + d) return;
+      ink(x - d * 1.5 - 2, y - d * 1.5 - 2, x + d * 1.5 + 2, y + d * 1.5 + 2);
       g.save();
       g.globalCompositeOperation = "lighter";
       g.globalAlpha = alpha;
@@ -73732,6 +73813,7 @@ void main() {
       g.globalAlpha = alpha;
       g.drawImage(tmp, 0, 0, n, n, x - n / 2, y - n / 2, n, n);
       g.restore();
+      ink(x - n / 2, y - n / 2, x + n / 2, y + n / 2);
       g.globalCompositeOperation = "source-over";
       g.globalAlpha = 1;
     }
@@ -73758,6 +73840,7 @@ void main() {
       g.globalCompositeOperation = "lighter";
       g.globalAlpha = alpha;
       g.drawImage(tmp, 0, 0, mw, mh, mu, mv, mw, mh);
+      ink(mu, mv, mu + mw, mv + mh);
       g.restore();
       g.globalCompositeOperation = "source-over";
       g.globalAlpha = 1;
@@ -73768,7 +73851,7 @@ void main() {
       g.globalCompositeOperation = "source-over";
       g.globalAlpha = 1;
     };
-    return { canvas: canvas2, inMemory: cpu, centre: centre2, extent, paint, clear: clear2, silhouette, silhouetteFlat, silhouetteMasked, cover, foam: mark2(FOAM), foamSoft, churn: mark2(CHURN), shadow: mark2(SHADOW2) };
+    return { canvas: canvas2, inMemory: cpu, inked, centre: centre2, extent, paint, clear: clear2, silhouette, silhouetteFlat, silhouetteMasked, cover, foam: mark2(FOAM), foamSoft, churn: mark2(CHURN), shadow: mark2(SHADOW2) };
   }
 
   // src/render/spray.js
