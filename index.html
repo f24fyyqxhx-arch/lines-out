@@ -1367,7 +1367,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       jumpBig: { mahiBull: [0.9, 0.8], mahiCow: [0.8, 0.6], yellowfin: [0.8, 0.8], bigeye: [0.9, 0.8], skipjack: [0.4, 0.4], bonito: [0.4, 0.4], snook: [0.7, 0.4], tarpon: [1.2, 0.6], roosterfish: [0.7, 0.5] },
       // the mouth open in the air, by jump (0 shut .. 1 wide): the tarpon's tailwalk and shake with her mouth a bucket, the
       // snook's head-shakes (his notes, 14 Nov)
-      jumpGape: { tarpon: { tailwalk: 1, shake: 1, thrash: 0.85, launch: 0.5, twist: 0.4, greyhound: 0.3, backflip: 0.3 }, snook: { thrash: 0.8, shake: 0.85, tailwalk: 0.7, launch: 0.4 } },
+      // (his note, 9 Dec: 'I want the snook to fully open its mouth when jumping and thrashing — same for the tarpon'): wide open in every jump
+      jumpGape: { tarpon: { tailwalk: 1, shake: 1, thrash: 1, launch: 1, twist: 1, greyhound: 1, backflip: 1, skip: 1, dart: 1 }, snook: { tailwalk: 1, shake: 1, thrash: 1, launch: 1, twist: 1, greyhound: 1, backflip: 1, skip: 1, dart: 1 } },
       // a big one hardly clears the water (his note: "bigger ones usually dont fully leave the water when jumping"): from
       // `from` metres, a clear-out, a twist or a backflip is with chance p only half out
       bigPartial: { tarpon: { from: 1.6, p: 0.75 } },
@@ -3010,7 +3011,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("5503ec7") : "dev";
+  var BUILD = true ? String("6b52c2c") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -8133,7 +8134,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     // long, raked back
     gillX: 0.3,
     preopX: 0.196,
-    mouth: { x: 0.108, y: -0.0132, upperX: 0.012, jawY: 0.0161, gapeDeg: 40 },
+    mouth: { x: 0.108, y: -0.0132, upperX: 0.012, jawY: 0.0161, gapeDeg: 55 },
+    // (40 -> 55, his note 9 Dec: 'fully open its mouth')
     eyeAt: { x: 0.099, y: 0.0248, r: 0.011 },
     // (Codex: small, high, dark with a thin gold ring)
     eyeStyle: { pupilK: 0.62 },
@@ -8256,8 +8258,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     pelvicFin: { x: 0.44, len: 0.08, drop: 0.8 },
     gillX: 0.224,
     preopX: 0.158,
-    mouth: { x: 0.137, y: -0.058, upperX: 0.028, jawY: -6e-3, gapeDeg: 55, plate: true },
-    // turned up; the bony plate under it
+    mouth: { x: 0.137, y: -0.058, upperX: 0.028, jawY: -6e-3, gapeDeg: 65, plate: true },
+    // (55 -> 65, his note 9 Dec)   // turned up; the bony plate under it
     eyeAt: { x: 0.098, y: 1e-3, r: 0.016 },
     // (his note, 14 Nov: "a bit too big and forward"; Codex: a touch smaller and lower)
     eyeStyle: { skin: "eyeSkin", skinK: 1.12, ring: "eyeRing2", pupilK: 0.46, irisLo: "eyeLo", irisHi: "eyeHi" },
@@ -11973,7 +11975,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     const sd = new Float32Array(n);
     for (let k = 0; k < n; k++) sd[k] = F2[k] ? Math.min(cap2, dW[k]) : -Math.min(cap2, dL[k]);
     for (let q = 0; q < ROUND.passes; q++) boxBlur(sd, w, h, ROUND.r);
-    const opened = [];
+    const opened2 = [];
     for (let k = 0; k < n; k++) {
       if (dC[k] > ROUND.near * 3) continue;
       const L2 = sd[k] > 0 ? 1 : 0;
@@ -11981,7 +11983,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       if (L2 === 0) {
         water[k] = 1;
         isle[k] = 0;
-        opened.push(k);
+        opened2.push(k);
       } else {
         water[k] = 0;
         isle[k] = orig[k] === 0 ? 1 : 0;
@@ -11996,12 +11998,12 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       for (let k = 0; k < n; k++) if (F2[k] === 1 && sd[k] <= 0 && dC[k] <= ROUND.near * 3) {
         water[k] = 1;
         isle[k] = 0;
-        opened.push(k);
+        opened2.push(k);
       }
     }
-    for (let pass = 0; pass < 3 && opened.length; pass++)
-      for (let q = opened.length - 1; q >= 0; q--) {
-        const k = opened[q], x = k % w, y = (k - x) / w;
+    for (let pass = 0; pass < 3 && opened2.length; pass++)
+      for (let q = opened2.length - 1; q >= 0; q--) {
+        const k = opened2[q], x = k % w, y = (k - x) / w;
         let d = 0;
         for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
           const xx = x + dx, yy = y + dy;
@@ -12009,10 +12011,10 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         }
         if (d > 0) {
           dep[k] = d;
-          opened.splice(q, 1);
+          opened2.splice(q, 1);
         }
       }
-    for (const k of opened) dep[k] = 1.5;
+    for (const k of opened2) dep[k] = 1.5;
   }
   function makeRivers({ MW: MW2, MH: MH2, mCell: mCell2, get, set, chamfer: chamfer2, list = RIVERS }) {
     const W6 = MW2 * mCell2, H9 = MH2 * mCell2;
@@ -24094,8 +24096,8 @@ A cup face: more marlin and dorado.`,
       f.y += uy * m;
       keepAfloat(f);
     }
-    const opened = F2.openingDone || state.t - F2.t0 > (C8.leaderAfterS ?? 60);
-    if (!F2.leaderBack && opened && state.t - F2.t0 > (C8.leaderMinS ?? 10) && F2.phase !== "run" && F2.phase !== "charge" && (F2.L <= C8.leaderM || d <= C8.leaderM + (C8.leaderReachM ?? 1)) && d < C8.leaderM + 3 && !(F2.under?.near && !F2.under.clear)) {
+    const opened2 = F2.openingDone || state.t - F2.t0 > (C8.leaderAfterS ?? 60);
+    if (!F2.leaderBack && opened2 && state.t - F2.t0 > (C8.leaderMinS ?? 10) && F2.phase !== "run" && F2.phase !== "charge" && (F2.L <= C8.leaderM || d <= C8.leaderM + (C8.leaderReachM ?? 1)) && d < C8.leaderM + 3 && !(F2.under?.near && !F2.under.clear)) {
       const p = leaderChance(F2);
       startWire(state, f, F2, p, r);
       return;
@@ -24691,6 +24693,7 @@ A cup face: more marlin and dorado.`,
     roosterfish: [0.6, 0.3, 0.1],
     tarpon: [0.6, 0.3, 0.1]
   };
+  var mouthOff = (f) => (0.5 - mouthS(f.species)) * (f.sizeM ?? 1) * heroFish(f);
   var waysOf = (B2, sp) => B2.ways?.[sp === "mahiBull" || sp === "mahiCow" ? "mahi" : sp] ?? null;
   var cfg = () => ({ ...BITE, ...CFG.castBite ?? {} });
   var clamp6 = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -24944,7 +24947,7 @@ A cup face: more marlin and dorado.`,
       }
       if (ch.lunge) {
         const ux = (C8.at.x - f.x) / (d || 1), uy = (C8.at.y - f.y) / (d || 1), v = B2.chargeV * (ch.train ? WY?.trainV ?? 1 : 1), H9 = ch.how;
-        const off3 = H9 === "slash" ? 0.9 * ch.side : 0, tx = C8.at.x + ux * 1.5 - uy * off3, ty = C8.at.y + uy * 1.5 + ux * off3;
+        const mo = mouthOff(f), off3 = H9 === "slash" ? 0.25 * ch.side : 0, tx = C8.at.x + ux * (1.5 - mo) - uy * off3, ty = C8.at.y + uy * (1.5 - mo) + ux * off3;
         Object.assign(w, {
           x: tx,
           y: ty,
@@ -24964,7 +24967,8 @@ A cup face: more marlin and dorado.`,
           if (J.spd != null) J.spd *= 0.85;
           f.jump = J;
         }
-        if (d < B2.hitM || t - ch.lungeT > (ch.lungeMax ?? 1.4)) strike(state, C8, ch, rand, B2);
+        const hx2 = Math.sin(f.hdg), hy2 = -Math.cos(f.hdg), dm2 = Math.hypot(f.x + hx2 * mo - C8.at.x, f.y + hy2 * mo - C8.at.y);
+        if (dm2 < B2.hitM * 0.6 || d < B2.hitM && dm2 < B2.hitM || t - ch.lungeT > (ch.lungeMax ?? 1.4)) strike(state, C8, ch, rand, B2);
         continue;
       }
       if (ch.pass) {
@@ -25037,20 +25041,23 @@ A cup face: more marlin and dorado.`,
     }
     if (C8.take) {
       const T2 = C8.take, f = T2.ch.f;
-      T2.phi = (T2.phi ?? Math.atan2(f.y - C8.at.y, f.x - C8.at.x)) + T2.dir * B2.thrashV / 0.8 * dt;
-      const ox = Math.cos(T2.phi), oy = Math.sin(T2.phi);
+      const mo = mouthOff(f), hx = Math.sin(f.hdg), hy = -Math.cos(f.hdg), sh = Math.sin(t * 9 + (T2.dir > 0 ? 0 : 1.6)) * B2.thrashV * 0.45;
       Object.assign(f.want, {
-        x: C8.at.x + ox * 0.8,
-        y: C8.at.y + oy * 0.8,
-        vx: -oy * T2.dir * B2.thrashV + LVx,
-        vy: ox * T2.dir * B2.thrashV + LVy,
+        x: C8.at.x - hx * mo,
+        y: C8.at.y - hy * mo,
+        vx: LVx + hy * -sh + hx * 1.2,
+        vy: LVy - hx * -sh + hy * 1.2,
         depth: (C8.depth ?? 0) + 0.2,
         closeMax: 12,
         vMax: 14,
         accel: 24,
+        vMin: 0.6,
         roll: T2.ch.how === "slash" && t - (T2.ch.slashT ?? -9) < 0.7 ? T2.ch.side * 1.45 : 0
       });
-      keepGoing(f.want, B2.minV, f.hdg);
+      if (!f.jump) {
+        f.x = C8.at.x - hx * mo;
+        f.y = C8.at.y - hy * mo;
+      }
       const pop = styleOf(C8) === "popper" ? B2.popper ?? null : null;
       const self = !!pop && t - T2.t > (pop.selfS ?? 0.8) && (C8.slack ?? 0) < (pop.selfSlack ?? 0.8);
       const tight = (C8.slack ?? 0) < (pop?.tightSlack ?? B2.tightSlack) && (!!state.bite?.reel || (C8.awayT ?? 0) > 0) || self;
@@ -35496,7 +35503,7 @@ A cup face: more marlin and dorado.`,
     }
     g.restore();
     const Mo = M4.mouth, cx = Mo.x, cy = Mo.y, ja = (Mo.gapeDeg ?? 45) * Math.PI / 180 * Math.max(0, Math.min(1, gape));
-    const cs = Math.cos(-ja), sn = Math.sin(-ja), rot = (q) => [cx + (q[0] - cx) * cs - (q[1] - cy) * sn, cy + (q[0] - cx) * sn + (q[1] - cy) * cs];
+    const cs = Math.cos(ja), sn = Math.sin(ja), rot = (q) => [cx + (q[0] - cx) * cs - (q[1] - cy) * sn, cy + (q[0] - cx) * sn + (q[1] - cy) * cs];
     const open5 = ja > 0.02, parts = M4.head ?? [];
     const img2 = g.getImageData(0, 0, W6, H9), d = img2.data;
     const mask = (() => {
@@ -35601,7 +35608,7 @@ A cup face: more marlin and dorado.`,
         fillCrisp([...gl, ...gl.slice().reverse().map(rot)], rgbOf("mouth"), false);
         const tip = rot(gl[0]);
         fillCrisp([[cx, cy], [cx - (cx - gl[0][0]) * 0.4, cy + (gl[0][1] - cy) * 0.4], [cx - (cx - tip[0]) * 0.4, cy + (tip[1] - cy) * 0.4]], rgbOf("throat"), false);
-        const ci = Math.cos(ja), si = Math.sin(ja);
+        const ci = Math.cos(-ja), si = Math.sin(-ja);
         for (let py = Math.floor(Y(cy + 0.02)); py <= Math.ceil(Y(botAt2(0) - cx * 1.2)); py++) for (let px = Math.floor(X(-0.03)); px <= Math.ceil(X(cx + 0.01)); px++) {
           const x = (px + 0.5 - ox) / S5, y = (oy - (py + 0.5)) / S5, xs = cx + (x - cx) * ci - (y - cy) * si, ys = cy + (x - cx) * si + (y - cy) * ci;
           if (xs < 0 || xs > cx || ys > glAt(xs) || ys < botAt2(xs)) continue;
@@ -35759,8 +35766,49 @@ A cup face: more marlin and dorado.`,
     DEC.set(species, A2);
     return A2;
   }
-  function renderArtSide({ species, pxPerL = REF2 }) {
-    const A2 = decoded(species), k = pxPerL / REF2, pad = 3;
+  var ART_MOUTH = { snook: { tip: [2, 56], corner: [32, 64], drop: 16, deg: 55, mouth: [82, 20, 26], throat: [176, 64, 66] } };
+  var OPEN2 = /* @__PURE__ */ new Map();
+  function opened(species, gape) {
+    const A2 = decoded(species), Mo = ART_MOUTH[species], gq = Math.round(Math.max(0, Math.min(1, gape)) * 4) / 4;
+    if (!Mo || gq <= 0) return A2;
+    const key = species + "|" + gq;
+    let O = OPEN2.get(key);
+    if (O) return O;
+    const W6 = A2.w, H9 = A2.h, src = A2.canvas.getContext("2d").getImageData(0, 0, W6, H9).data, c = document.createElement("canvas");
+    c.width = W6;
+    c.height = H9;
+    const g = c.getContext("2d"), img2 = g.createImageData(W6, H9), d = img2.data;
+    d.set(src);
+    const [tx, ty] = Mo.tip, [cx, cy] = Mo.corner, lineY = (x) => ty + (cy - ty) * (x - tx) / (cx - tx);
+    const inJaw = (x, y) => x >= tx - 1 && x <= cx && y > lineY(x) && y <= lineY(x) + Mo.drop && src[(y * W6 + x) * 4 + 3] > 0;
+    const th = -Mo.deg * gq * Math.PI / 180, cs = Math.cos(th), sn = Math.sin(th);
+    const set = (x, y, rgb3) => {
+      if (x < 0 || y < 0 || x >= W6 || y >= H9) return;
+      const i = (y * W6 + x) * 4;
+      d[i] = rgb3[0];
+      d[i + 1] = rgb3[1];
+      d[i + 2] = rgb3[2];
+      d[i + 3] = 255;
+    };
+    const rt = (x, y) => [cx + (x - cx) * cs - (y - cy) * sn, cy + (x - cx) * sn + (y - cy) * cs], tip2 = rt(tx, ty);
+    for (let y = 0; y < H9; y++) for (let x = 0; x <= cx; x++) {
+      const was = inJaw(x, y), ua = (x - cx) * (ty - cy) - (y - cy) * (tx - cx), ub = (x - cx) * (tip2[1] - cy) - (y - cy) * (tip2[0] - cx), wedge = ua <= 0 && ub >= 0 && Math.hypot(x - cx, y - cy) <= Math.hypot(tx - cx, ty - cy);
+      if (was || wedge) set(x, y, Math.hypot(x - cx, y - cy) < 0.35 * Math.hypot(tx - cx, ty - cy) ? Mo.throat : Mo.mouth);
+    }
+    for (let y = 0; y < H9; y++) for (let x = 0; x <= cx + 2; x++) {
+      const xs = Math.round(cx + (x - cx) * cs + (y - cy) * sn), ys = Math.round(cy - (x - cx) * sn + (y - cy) * cs);
+      if (xs < 0 || ys < 0 || xs >= W6 || ys >= H9 || !inJaw(xs, ys)) continue;
+      const j = (ys * W6 + xs) * 4;
+      set(x, y, [src[j], src[j + 1], src[j + 2]]);
+    }
+    const hx = (q) => "#" + q.map((v) => v.toString(16).padStart(2, "0")).join("");
+    g.putImageData(img2, 0, 0);
+    O = { ...A2, canvas: c, pal: [...A2.pal, hx(Mo.mouth), hx(Mo.throat)] };
+    OPEN2.set(key, O);
+    return O;
+  }
+  function renderArtSide({ species, pxPerL = REF2, gape = 0 }) {
+    const A2 = opened(species, gape), k = pxPerL / REF2, pad = 3;
     const w = Math.max(2, Math.round(A2.w * k)), h = Math.max(2, Math.round(A2.h * k));
     const c = document.createElement("canvas");
     c.width = w + 2 * pad;
@@ -35779,7 +35827,7 @@ A cup face: more marlin and dorado.`,
   var TUNAS2 = ["yellowfin", "bigeye", "skipjack", "bonito"];
   function renderSide({ species = "blackMarlin", pxPerL = 118, lit = 0, flex = 0, sizeM = null, sailK = 1, gape = 0 } = {}) {
     let c;
-    if (hasSideArt(species)) return renderArtSide({ species, pxPerL });
+    if (hasSideArt(species)) return renderArtSide({ species, pxPerL, gape });
     if (INSHORE2.includes(species)) return renderInshoreSide({ pxPerL, flex, species, sailK, gape });
     if (species === "mahiBull" || species === "mahiCow") c = renderMahiSide({ pxPerL, lit, flex, species });
     else if (species === "wahoo") c = renderWahooSide({ pxPerL, lit, flex, species });
