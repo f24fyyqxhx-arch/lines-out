@@ -3005,7 +3005,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("d33fd18") : "dev";
+  var BUILD = true ? String("b0e3ba4") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -8301,7 +8301,9 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     peduncle: { x0: 0.85, x1: 0.9, top: 0.04, bot: 0.044, keel: 0 },
     dorsal1: { x0: 0.5, apexX: 0.614, h: 0.104, backX: 0.63, backH: 0.05, dropX: 0.64, lowH: 0.01, x1: 0.645, endH: 6e-3 },
     tail: { base: 0.9, fork: 1, tip: 1.13, upper: 0.14, lower: 0.162 },
-    width: { billTip: 0.012, billBase: 0.05, shoulder: 0.062, maxHalf: 0.064, peduncle: 0.02, widestX: 0.45 },
+    // (his note, 9 Dec: 'tarpon in the water need a bit rounder front, not so pointy'): from above a round snout (noseRound, render/fish/
+    // marlin-top.js), the head filling out sooner (widestX 0.45 -> 0.38)
+    width: { noseRound: 0.7, billTip: 0.012, billBase: 0.054, shoulder: 0.064, maxHalf: 0.066, peduncle: 0.02, widestX: 0.38 },
     pectoralTop: { x: 0.22, yRoot: 0.055, sweepDeg: 30, len: 0.13, base: 0.03 },
     backH: 0.112,
     tailW: 1.35,
@@ -33479,7 +33481,10 @@ A cup face: more marlin and dorado.`,
   function halfWidthAt(s, species) {
     if (species) M3 = anatomyOf(species);
     const W6 = M3.width, B2 = M3.bill;
-    if (s < B2.len) return W6.billTip + s / B2.len * (W6.billBase - W6.billTip);
+    if (s < B2.len) {
+      const u2 = s / B2.len, lin = W6.billTip + u2 * (W6.billBase - W6.billTip);
+      return W6.noseRound ? lin + (Math.max(W6.billTip, W6.billBase * Math.sqrt(1 - Math.pow(1 - u2, 2))) - lin) * W6.noseRound : lin;
+    }
     const wx2 = W6.widestX ?? 0.33;
     if (s < wx2) return W6.billBase + (W6.shoulder - W6.billBase) * Math.pow(sm4((s - B2.len) / (wx2 - B2.len)), 0.55);
     if (s < 0.88) {
