@@ -428,7 +428,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       strikeFx: { size: 0.42, white: 0.4, drops: 0.4 },
       chugFx: 0.8,
       finWakeK: { roosterfish: 0.3 },
-      // a kind's share of the white water just under the top (render/fish/fish.js; his note, 9 Dec: the roosterfish's fins hidden in it)   // the popper's splash this big (render/cast.js; his note, 9 Dec: 'a bit too much splash')
+      depthEye: 14,
+      // a fish under the water drawn eye / (eye + depth / 1.33) of her size, and her shadow with her (render/fish/fish.js perspective)   // a kind's share of the white water just under the top (render/fish/fish.js; his note, 9 Dec: the roosterfish's fins hidden in it)   // the popper's splash this big (render/cast.js; his note, 9 Dec: 'a bit too much splash')
       castAheadM: 0,
       castOutMax: 26,
       castFigureK: 1.6,
@@ -3009,7 +3010,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("eb7e032") : "dev";
+  var BUILD = true ? String("5503ec7") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -35978,7 +35979,7 @@ A cup face: more marlin and dorado.`,
     }
   }
   function perspective(depth) {
-    const eye = 6, n = 1.33;
+    const eye = CFG.view.depthEye ?? 6, n = 1.33;
     return eye / (eye + depth / n);
   }
   function waterOn(depth, sea, L2 = 40) {
