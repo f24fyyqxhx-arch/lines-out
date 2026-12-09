@@ -3008,7 +3008,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("0631892") : "dev";
+  var BUILD = true ? String("03fc106") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -24672,6 +24672,11 @@ A cup face: more marlin and dorado.`,
       tarpon: { whiff: 0.45 }
     }
   };
+  function startDepth(B2, rand, sp, x, y) {
+    const q = rand(), floor = Math.max(1, (depthAt(x, y) || 20) - 1), train = (waysOf(B2, sp)?.train ?? 0) > 0.5;
+    const z = q < 0.35 ? 0.6 + 0.8 * rand() : q < 0.7 ? 2.2 + 1.8 * rand() : 4.5 + 4 * rand(), deep0 = Math.min(floor, z);
+    return { deep0, riseM: deep0 < 2 ? 0 : (deep0 < 4.2 ? 5 + 7 * rand() : 3 + 5 * rand()) * (train ? 2.5 : 1) };
+  }
   var waysOf = (B2, sp) => B2.ways?.[sp === "mahiBull" || sp === "mahiCow" ? "mahi" : sp] ?? null;
   var cfg = () => ({ ...BITE, ...CFG.castBite ?? {} });
   var clamp6 = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -25104,10 +25109,12 @@ A cup face: more marlin and dorado.`,
       const G3 = S5.group && rand() < S5.group.p ? S5.group.n[0] + Math.floor(rand() * (S5.group.n[1] - S5.group.n[0] + 1)) : 1, a0 = rand() * 6.2832;
       for (let m = 0; m < G3; m++) {
         const idm = sp === "mahi" && m ? rand() < 0.35 ? "mahiBull" : "mahiCow" : id, sz = m ? sizeM * (0.8 + 0.35 * rand()) : sizeM;
-        const a = a0 + (m ? (rand() - 0.5) * 1.6 : 0), d = (waysOf(B2, idm)?.train ? 12 + 10 * rand() : 6 + 6 * rand()) + m * 1.5, f = createFish({ id: 8e5 + (state.castLooseN = (state.castLooseN ?? 0) + 1), species: idm, sizeM: sz, x: C8.at.x + Math.cos(a) * d, y: C8.at.y + Math.sin(a) * d, hdg: rand() * 6.28, depth: 3.5 + 2 * rand(), spd: 2.5 });
+        const SD = startDepth(B2, rand, idm, C8.at.x, C8.at.y), a = a0 + (m ? (rand() - 0.5) * 1.6 : 0), d = (waysOf(B2, idm)?.train ? 12 + 10 * rand() : 6 + 10 * rand()) + m * 1.5, f = createFish({ id: 8e5 + (state.castLooseN = (state.castLooseN ?? 0) + 1), species: idm, sizeM: sz, x: C8.at.x + Math.cos(a) * d, y: C8.at.y + Math.sin(a) * d, hdg: rand() * 6.28, depth: SD.deep0, spd: 2.5 });
         f.lureChase = true;
         f.loose = true;
         f.t = state.t;
+        f.deep0 = SD.deep0;
+        f.riseM = SD.riseM;
         (state.castLoose ?? (state.castLoose = [])).push(f);
         state.castDry = 0;
         C8.chasers.push({
@@ -25158,6 +25165,9 @@ A cup face: more marlin and dorado.`,
         f.leaving ?? (f.leaving = { t: state.t });
         const w = f.want;
         Object.assign(w, { x: f.x + Math.sin(f.hdg) * 8, y: f.y - Math.cos(f.hdg) * 8, vx: Math.sin(f.hdg) * 3, vy: -Math.cos(f.hdg) * 3, depth: 8, vzMax: 2, vMin: void 0, closeMax: 4, lit: Math.max(0, 1 - (state.t - f.leaving.t) / 3) });
+      } else if (f.deep0 && f.riseM > 0 && state.cast?.at) {
+        if (Math.hypot(f.x - state.cast.at.x, f.y - state.cast.at.y) > f.riseM) f.want.depth = Math.max(f.want.depth ?? 0, f.deep0);
+        else f.riseM = 0;
       }
       stepFish(f, dt);
     }
