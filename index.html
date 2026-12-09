@@ -423,6 +423,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       castPadMax: 215,
       // (0.22 / 175 → 0.27 / 215, his note 21 Nov: 'even a bit bigger')
       // (castZoom 6 → 7, his note 21 Nov: 'zoom in a little'; castPadK/Max: the round pad's radius, a share of the screen's height and at most, px — 'much bigger')
+      // a fish's strike at a cast lure (render/cast.js; his note, 9 Dec: 'too much and too big, it covers everything'): size, white water, drops
+      strikeFx: { size: 0.6, white: 0.65, drops: 0.6 },
       castAheadM: 0,
       castOutMax: 26,
       castFigureK: 1.6,
@@ -3003,7 +3005,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("e35f02a") : "dev";
+  var BUILD = true ? String("83f18a3") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -8534,7 +8536,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     peduncle: { x0: 0.84, x1: 0.88, top: 0.055, bot: 0.05, keel: 0 },
     dorsal1: { x0: 0.3, apexX: 0.4, h: 0.075, backX: 0.6, backH: 0.06, dropX: 0.7, lowH: 0.07, x1: 0.8, endH: 0.03 },
     tail: { base: 0.88, fork: 1, tip: 1.06, upper: 0.16, lower: 0.16 },
-    width: { billTip: 0.02, billBase: 0.06, shoulder: 0.085, maxHalf: 0.09, peduncle: 0.025, widestX: 0.35 },
+    // (his note, 9 Dec: 'the cubera a bit fatter when hitting lures, more robust, more body'): from above a quarter broader, the tail's root too
+    width: { billTip: 0.022, billBase: 0.07, shoulder: 0.107, maxHalf: 0.113, peduncle: 0.031, widestX: 0.37 },
     pectoralTop: { x: 0.3, yRoot: 0.07, sweepDeg: 22, len: 0.15, base: 0.03 },
     backH: 0.166,
     tailW: 1.35,
@@ -14173,6 +14176,353 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     return J.shakeAmp * swing * env;
   }
 
+  // src/sim/shallows.js
+  var K2 = {
+    scanM: 24,
+    // the coast found on a grid this fine
+    rockyShare: 0.3,
+    // about this much of the coast rocky, in stretches (noise over rockyKm)
+    rockyKm: 0.75,
+    awayMouthM: 450,
+    // none at a river mouth (the snook's sand and mud)
+    awayPortM: 1600,
+    // nor by the harbour
+    reefs: 42,
+    reefSpaceM: 320,
+    reefOut: [60, 800],
+    reefDepth: [2.5, 25],
+    reefR: [22, 65],
+    heads: [3, 9],
+    headR: [3, 11],
+    top: [0.4, 4.2],
+    islets: 15,
+    isletSpaceM: 900,
+    isletOut: [220, 1600],
+    isletDepth: [6, 35],
+    isletR: [8, 28],
+    solidTop: 1.1,
+    // a head this near the top stops a boat
+    cellM: 250,
+    // the index's cells
+    // (25 Nov) more low cliffs, one in each of as many runs of the coast, north-west to south-east; the runs in deepAt get rock far back
+    // into the land (deepM: past what the camera sees of the land from a boat off it, looking ahead); and more reefs, half of them off these
+    more: {
+      cliffs: 15,
+      deepAt: [1, 3, 6, 8, 11, 13],
+      len: [220, 520],
+      deepLen: [620, 900],
+      deepM: [360, 430],
+      spaceM: 600,
+      apartM: 1200,
+      fieldG: 26,
+      rockM: [44, 70],
+      reefs: 50,
+      reefSpaceM: 260
+    }
+  };
+  var LAID = null;
+  function shallows() {
+    return LAID ?? (LAID = lay());
+  }
+  function lay() {
+    const r = rng2(23057 ^ 8807), S5 = K2.scanM, M4 = WORLD.marina, port = M4 ? { x: M4.ox, y: M4.oy } : null;
+    const mouths = (RIVER_META ?? []).map((q) => q.mouth);
+    const away2 = (x, y) => (!port || Math.hypot(x - port.x, y - port.y) > K2.awayPortM) && !mouths.some((m) => Math.hypot(m.x - x, m.y - y) < K2.awayMouthM);
+    const coast = [], GW = Math.floor(widthM / S5), GH = Math.floor(heightM / S5), LG = new Uint8Array(GW * GH);
+    for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) LG[j * GW + i] = isLand(i * S5, j * S5) ? 1 : 0;
+    for (let j = 1; j < GH - 1; j++) for (let i = 1; i < GW - 1; i++) {
+      const q = j * GW + i;
+      if (LG[q] || !(LG[q + 1] || LG[q - 1] || LG[q + GW] || LG[q - GW])) continue;
+      const x = i * S5, y = j * S5;
+      if (riverDepth(x, y) > 0) continue;
+      const gx = shoreAt(x + 8, y) - shoreAt(x - 8, y), gy = shoreAt(x, y + 8) - shoreAt(x, y - 8), gl = Math.hypot(gx, gy) || 1;
+      coast.push({ x, y, nx: -gx / gl, ny: -gy / gl });
+    }
+    const vn = noise2(r);
+    const rockyAt = (x, y) => vn(x / (K2.rockyKm * 1e3), y / (K2.rockyKm * 1e3)) > 1 - K2.rockyShare;
+    const vc = noise2(r);
+    const ROCKY = coast.filter((p) => away2(p.x, p.y) && rockyAt(p.x, p.y)).map((p) => ({ ...p, s: r(), cliff: vc(p.x / 520, p.y / 520) > 0.5 }));
+    const REEFS = [], ISLETS = [], tooNear = (L2, x, y, d) => L2.some((q) => Math.hypot(q.x - x, q.y - y) < d);
+    const pick3 = (L2) => L2[Math.floor(r() * L2.length)];
+    const pool = coast.filter((p) => away2(p.x, p.y));
+    for (let tries = 0; REEFS.length < K2.reefs && tries < 4e3 && pool.length; tries++) {
+      const from = ROCKY.length && r() < 0.75 ? pick3(ROCKY) : pick3(pool), out = K2.reefOut[0] + (K2.reefOut[1] - K2.reefOut[0]) * r();
+      const x = from.x + from.nx * out + (r() - 0.5) * 60, y = from.y + from.ny * out + (r() - 0.5) * 60, d = depthLaid(x, y);
+      if (isLand(x, y) || !(d >= K2.reefDepth[0] && d <= K2.reefDepth[1]) || tooNear(REEFS, x, y, K2.reefSpaceM) || !away2(x, y)) continue;
+      REEFS.push(reefAt(r, x, y, K2.reefR[0] + (K2.reefR[1] - K2.reefR[0]) * r()));
+    }
+    for (let tries = 0; ISLETS.length < K2.islets && tries < 4e3 && pool.length; tries++) {
+      const from = pick3(pool), out = K2.isletOut[0] + (K2.isletOut[1] - K2.isletOut[0]) * r();
+      const x = from.x + from.nx * out, y = from.y + from.ny * out, d = depthLaid(x, y);
+      if (isLand(x, y) || !(d >= K2.isletDepth[0] && d <= K2.isletDepth[1]) || tooNear(ISLETS, x, y, K2.isletSpaceM) || tooNear(REEFS, x, y, 120) || !away2(x, y)) continue;
+      const R4 = K2.isletR[0] + (K2.isletR[1] - K2.isletR[0]) * r(), n = 11, ph = r() * 6.283;
+      const pts = Array.from({ length: n }, (_, i) => {
+        const a = ph + i / n * 6.2832, k = 0.7 + 0.45 * r();
+        return { x: x + Math.cos(a) * R4 * k, y: y + Math.sin(a) * R4 * k * (0.75 + 0.25 * r()) };
+      });
+      const reef = reefAt(r, x, y, R4 + 22 + 20 * r(), R4 * 0.9);
+      ISLETS.push({ x, y, r: R4, pts, heads: reef.heads, s: r() });
+    }
+    const FIELDS = more(coast, pool, away2, ROCKY, REEFS, ISLETS);
+    const grid = /* @__PURE__ */ new Map(), key = (i, j) => i * 1e5 + j, add2 = (kind, q, rad) => {
+      const i0 = Math.floor((q.x - rad) / K2.cellM), i1 = Math.floor((q.x + rad) / K2.cellM), j0 = Math.floor((q.y - rad) / K2.cellM), j1 = Math.floor((q.y + rad) / K2.cellM);
+      for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+        const k = key(i, j);
+        if (!grid.has(k)) grid.set(k, { reefs: [], islets: [], rocky: [], fields: [] });
+        grid.get(k)[kind].push(q);
+      }
+    };
+    for (const q of REEFS) add2("reefs", q, q.r + 220);
+    for (const q of ISLETS) add2("islets", q, q.r + 240);
+    for (const q of ROCKY) add2("rocky", q, 220);
+    for (const q of FIELDS) add2("fields", q, Math.hypot(q.x1 - q.x0, q.y1 - q.y0) / 2);
+    return { ROCKY, REEFS, ISLETS, FIELDS, grid, key };
+  }
+  function more(coast, pool, away2, ROCKY, REEFS, ISLETS) {
+    const r = rng2(791039 ^ 8807), M4 = K2.more, S5 = K2.scanM, FIELDS = [], old = ROCKY.slice(), seeds = [];
+    const at3 = new Map(coast.map((p) => [Math.round(p.y / S5) * 65536 + Math.round(p.x / S5), p]));
+    const near = (L2, x, y, d) => L2.some((q) => Math.abs(q.x - x) < d && Math.abs(q.y - y) < d && Math.hypot(q.x - x, q.y - y) < d);
+    const grow2 = (p0, half) => {
+      const dist = /* @__PURE__ */ new Map([[p0, 0]]), q = [p0], out = [];
+      while (q.length) {
+        const a = q.shift(), da = dist.get(a), i = Math.round(a.x / S5), j = Math.round(a.y / S5);
+        out.push({ p: a, d: da });
+        for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+          const b = at3.get((j + dj) * 65536 + i + di), d = da + S5 * Math.hypot(di, dj);
+          if (!b || dist.has(b) || d > half || !away2(b.x, b.y)) continue;
+          dist.set(b, d);
+          q.push(b);
+        }
+      }
+      return out;
+    };
+    const line3 = pool.slice().sort((a, b) => a.x / widthM + a.y / heightM - (b.x / widthM + b.y / heightM)), per = Math.floor(line3.length / M4.cliffs);
+    const layIn = (b, wantDeep) => {
+      for (let tries = 0; tries < 1200; tries++) {
+        const deep = wantDeep && tries < 700, [l0, l1] = deep ? M4.deepLen : M4.len;
+        const p = line3[b * per + Math.floor(r() * per)], half = (l0 + (l1 - l0) * r()) / 2, D2 = M4.deepM[0] + (M4.deepM[1] - M4.deepM[0]) * r();
+        if (near(old, p.x, p.y, M4.spaceM) || near(seeds, p.x, p.y, M4.apartM)) continue;
+        if ([60, 130, 220].some((o) => isLand(p.x + p.nx * o, p.y + p.ny * o))) continue;
+        if ([40, 80, 120].some((o) => !isLand(p.x - p.nx * o, p.y - p.ny * o))) continue;
+        const run = grow2(p, half);
+        if (run.length < 0.55 * 2 * half / S5) continue;
+        const F2 = deep ? fieldOf(r, run, half, D2) : null;
+        if (deep && !F2) continue;
+        for (const c of run) ROCKY.push({ ...c.p, s: r(), cliff: true, more: true });
+        seeds.push(p);
+        if (F2) FIELDS.push(F2);
+        return true;
+      }
+      return false;
+    };
+    const mid = Math.floor(M4.cliffs / 2), inward = Array.from({ length: M4.cliffs }, (_, i) => i).sort((a, c) => Math.abs(a - mid) - Math.abs(c - mid));
+    for (let b = 0; b < M4.cliffs; b++) if (!layIn(b, M4.deepAt.includes(b))) inward.some((c) => layIn(c, true));
+    const fresh2 = ROCKY.filter((p) => p.more), pick3 = (L2) => L2[Math.floor(r() * L2.length)];
+    for (let n = 0, tries = 0; n < M4.reefs && tries < 8e3 && fresh2.length; tries++) {
+      const u = r(), from = u < 0.5 ? pick3(fresh2) : u < 0.75 ? pick3(ROCKY) : pick3(pool), out = K2.reefOut[0] + (K2.reefOut[1] - K2.reefOut[0]) * r();
+      const x = from.x + from.nx * out + (r() - 0.5) * 60, y = from.y + from.ny * out + (r() - 0.5) * 60, d = depthLaid(x, y);
+      if (isLand(x, y) || !(d >= K2.reefDepth[0] && d <= K2.reefDepth[1]) || near(REEFS, x, y, M4.reefSpaceM) || near(ISLETS, x, y, 150) || !away2(x, y)) continue;
+      REEFS.push(n % 3 === 0 && bigReef(r, x, y, from) || reefAt(r, x, y, K2.reefR[0] + (K2.reefR[1] - K2.reefR[0]) * r()));
+      n++;
+    }
+    return FIELDS;
+  }
+  function bigReef(r, x, y, from) {
+    const u = r(), kind = u < 0.4 ? "ridge" : u < 0.7 ? "crescent" : "field", L2 = 120 + 200 * r();
+    const a0 = Math.atan2(from.ny, from.nx) + (r() < 0.7 ? Math.PI / 2 : 0) + (r() - 0.5) * 0.6, ca = Math.cos(a0), sa = Math.sin(a0);
+    const n = Math.max(5, Math.round(L2 / (kind === "field" ? 17 : 24))), bend = 1.3 + 1.2 * r(), ph = r() * 6.283, wob = 0.05 + 0.07 * r(), slabs = [], heads = [];
+    for (let i = 0; i < n; i++) {
+      const t = i / (n - 1) - 0.5;
+      let px, py;
+      if (kind === "crescent") {
+        const a = t * bend, Rc = L2 / bend;
+        px = Rc * Math.sin(a);
+        py = Rc * (1 - Math.cos(a)) - Rc * (1 - Math.cos(bend / 2)) / 2;
+      } else if (kind === "field") {
+        px = (r() - 0.5) * L2;
+        py = (r() - 0.5) * L2 * 0.55;
+      } else {
+        px = t * L2;
+        py = wob * L2 * Math.sin(t * 5.5 + ph) + (r() - 0.5) * 10;
+      }
+      const hx = x + px * ca - py * sa, hy = y + px * sa + py * ca, d = depthLaid(hx, hy);
+      if (isLand(hx, hy) || d < 2 || riverDepth(hx, hy) > 0) continue;
+      slabs.push({ x: hx, y: hy, r: (11 + 15 * r()) * (kind === "field" ? 1 : 1 - 0.45 * Math.abs(t) * 2), top: Math.min(d - 0.4, 1.5 + 2.6 * r()), s: r(), slab: true });
+    }
+    if (slabs.length < 4) return null;
+    for (const q of slabs) for (let k = 0, m = 1 + Math.floor(r() * 3); k < m; k++) {
+      const a = r() * 6.2832, d = q.r * (0.3 + 1.1 * r()), hx = q.x + Math.cos(a) * d, hy = q.y + Math.sin(a) * d;
+      if (isLand(hx, hy)) continue;
+      heads.push({ x: hx, y: hy, r: K2.headR[0] + (K2.headR[1] - K2.headR[0]) * r(), top: K2.top[0] + (K2.top[1] - K2.top[0]) * Math.pow(r(), 0.8), s: r() });
+    }
+    const all = [...slabs, ...heads], R4 = Math.max(...all.map((h) => Math.hypot(h.x - x, h.y - y) + h.r));
+    return { x, y, r: R4, heads: all, s: r(), big: kind };
+  }
+  function fieldOf(r, run, half, D2) {
+    const g = K2.more.fieldG, cells = /* @__PURE__ */ new Map(), key = (i, j) => (j + 4096) * 16384 + i + 4096, q = [];
+    const dry = (x, y) => {
+      if (!isLand(x, y)) return false;
+      for (let a = 0; a < 8; a++) if (!isLand(x + Math.cos(a * 0.7854) * 12, y + Math.sin(a * 0.7854) * 12)) return false;
+      return true;
+    };
+    const reach = (x, y) => {
+      let bd = 1e9, bq = null;
+      for (const c of run) {
+        const d = Math.hypot(c.p.x - x, c.p.y - y);
+        if (d < bd) {
+          bd = d;
+          bq = c;
+        }
+      }
+      return bd <= 44 + (D2 - 44) * (1 - (bq.d / half) ** 3) ? bd : -1;
+    };
+    const tryCell = (i, j) => {
+      const k = key(i, j);
+      if (cells.has(k)) return;
+      const x = i * g, y = j * g, d = dry(x, y) ? reach(x, y) : -1, c = d < 0 ? null : { i, j, x, y, d };
+      cells.set(k, c);
+      if (c) q.push(c);
+    };
+    for (const c of run) for (const o of [26, 40]) tryCell(Math.round((c.p.x - c.p.nx * o) / g), Math.round((c.p.y - c.p.ny * o) / g));
+    while (q.length) {
+      const c = q.pop();
+      tryCell(c.i + 1, c.j);
+      tryCell(c.i - 1, c.j);
+      tryCell(c.i, c.j + 1);
+      tryCell(c.i, c.j - 1);
+    }
+    const L2 = [...cells.values()].filter(Boolean);
+    if (L2.length < 0.5 * 2 * half * D2 / (g * g)) return null;
+    const [m0, m1] = K2.more.rockM;
+    const rocks = L2.map((c) => ({ x: c.x + (r() - 0.5) * g * 0.7, y: c.y + (r() - 0.5) * g * 0.7, d: c.d, size: (m0 + (m1 - m0) * r()) * (c.d < 45 ? 0.7 : 1), pick: r() < 0.7 ? 2 : 1, rot: (r() - 0.5) * 2.4 })).sort((a, b) => b.d - a.d);
+    const inner = L2.filter((c) => cells.get(key(c.i + 1, c.j)) && cells.get(key(c.i - 1, c.j)) && cells.get(key(c.i, c.j + 1)) && cells.get(key(c.i, c.j - 1))).map((c) => [c.x, c.y]);
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const c of run) {
+      x0 = Math.min(x0, c.p.x);
+      y0 = Math.min(y0, c.p.y);
+      x1 = Math.max(x1, c.p.x);
+      y1 = Math.max(y1, c.p.y);
+    }
+    const e = g / 2;
+    for (let y = Math.floor((y0 - 60) / e) * e; y <= y1 + 60; y += e) for (let x = Math.floor((x0 - 60) / e) * e; x <= x1 + 60; x += e) {
+      if (cells.get(key(Math.round(x / g), Math.round(y / g))) || !isLand(x, y) || !isLand(x + 5, y) || !isLand(x - 5, y) || !isLand(x, y + 5) || !isLand(x, y - 5)) continue;
+      const d = reach(x, y);
+      if (d < 0 || d > 60) continue;
+      rocks.push({ x: x + (r() - 0.5) * 5, y: y + (r() - 0.5) * 5, d, size: 20 + 9 * r(), pick: 0, rot: (r() - 0.5) * 2.4 });
+    }
+    rocks.sort((a, b) => b.d - a.d);
+    for (const c of rocks) {
+      x0 = Math.min(x0, c.x);
+      y0 = Math.min(y0, c.y);
+      x1 = Math.max(x1, c.x);
+      y1 = Math.max(y1, c.y);
+    }
+    x0 -= 48;
+    y0 -= 48;
+    x1 += 48;
+    y1 += 48;
+    return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, x0, y0, x1, y1, g, rocks, inner, s: r() };
+  }
+  function reefAt(r, x, y, R4, hole = 0) {
+    const n = K2.heads[0] + Math.floor(r() * (K2.heads[1] - K2.heads[0] + 1)) + (hole ? 4 : 0), heads = [];
+    for (let i = 0; i < n; i++) {
+      const a = r() * 6.2832, d = hole + (R4 - hole) * Math.sqrt(r()) * (hole ? 1 : 0.85);
+      heads.push({ x: x + Math.cos(a) * d, y: y + Math.sin(a) * d * 0.85, r: K2.headR[0] + (K2.headR[1] - K2.headR[0]) * r() * (1 - 0.4 * d / R4), top: K2.top[0] + (K2.top[1] - K2.top[0]) * Math.pow(r(), 0.8), s: r() });
+    }
+    return { x, y, r: R4, heads, s: r() };
+  }
+  function noise2(r) {
+    const P6 = new Float32Array(256 * 256);
+    for (let i = 0; i < P6.length; i++) P6[i] = r();
+    const at3 = (i, j) => P6[(j & 255) << 8 | i & 255], sm6 = (t) => t * t * (3 - 2 * t);
+    return (x, y) => {
+      const i = Math.floor(x), j = Math.floor(y), u = sm6(x - i), v = sm6(y - j);
+      return (at3(i, j) * (1 - u) + at3(i + 1, j) * u) * (1 - v) + (at3(i, j + 1) * (1 - u) + at3(i + 1, j + 1) * u) * v;
+    };
+  }
+  function shallowsNear(x, y) {
+    const L2 = shallows(), c = L2.grid.get(L2.key(Math.floor(x / K2.cellM), Math.floor(y / K2.cellM)));
+    const out = { reef: 0, islet: 0, rocky: 0 };
+    if (!c) return out;
+    for (const q of c.reefs) {
+      if (q.big) {
+        for (const h of q.heads) if (h.slab) out.reef = Math.max(out.reef, 1 - Math.max(0, Math.hypot(h.x - x, h.y - y) - h.r - 15) / 160);
+      } else out.reef = Math.max(out.reef, 1 - Math.max(0, Math.hypot(q.x - x, q.y - y) - q.r) / 160);
+    }
+    for (const q of c.islets) out.islet = Math.max(out.islet, 1 - Math.max(0, Math.hypot(q.x - x, q.y - y) - q.r) / 200);
+    for (const q of c.rocky) out.rocky = Math.max(out.rocky, 1 - Math.hypot(q.x - x, q.y - y) / 180);
+    out.reef = Math.max(0, out.reef);
+    out.islet = Math.max(0, out.islet);
+    out.rocky = Math.max(0, out.rocky);
+    return out;
+  }
+  function solidAt(x, y) {
+    const L2 = LAID;
+    if (!L2) return false;
+    const c = L2.grid.get(L2.key(Math.floor(x / K2.cellM), Math.floor(y / K2.cellM)));
+    if (!c) return false;
+    for (const q of c.islets) {
+      if (Math.hypot(q.x - x, q.y - y) < q.r * 0.95) return true;
+      for (const h of q.heads) if (h.top < K2.solidTop && Math.hypot(h.x - x, h.y - y) < h.r * 0.8) return true;
+    }
+    for (const q of c.reefs) {
+      if (Math.hypot(q.x - x, q.y - y) > q.r + 15) continue;
+      for (const h of q.heads) if (h.top < K2.solidTop && Math.hypot(h.x - x, h.y - y) < h.r * 0.8) return true;
+    }
+    return false;
+  }
+  var hh = (s, a) => {
+    const v = Math.sin(s * 12.9898 + a * 78.233) * 43758.5453;
+    return v - Math.floor(v);
+  };
+  function boulderOf(q) {
+    const cl = hh(q.s, 1) < 0.14, along2 = (hh(q.s, 4) - 0.5) * 14, o = 1 + 3 * hh(q.s, 5);
+    return { x: q.x + q.nx * o - q.ny * along2, y: q.y + q.ny * o + q.nx * along2, r: (cl ? 7 + 3 * hh(q.s, 6) : 2 + 3 * hh(q.s, 6)) / 2 };
+  }
+  function rockNear(x, y, depth = 1, pad = 3) {
+    const L2 = LAID;
+    if (!L2) return null;
+    const c = L2.grid.get(L2.key(Math.floor(x / K2.cellM), Math.floor(y / K2.cellM)));
+    if (!c) return null;
+    let best2 = null;
+    const look = (cx, cy, R4) => {
+      const dx = x - cx, dy = y - cy;
+      if (Math.abs(dx) > R4 + pad || Math.abs(dy) > R4 + pad) return;
+      const d = Math.hypot(dx, dy) || 1e-3, gap = d - R4;
+      if (gap < pad && (!best2 || gap < best2.gap)) best2 = { ux: dx / d, uy: dy / d, gap };
+    };
+    const heads = (hs) => {
+      for (const h of hs) if ((h.top ?? 0) < depth + 0.3) look(h.x, h.y, h.r * 0.8);
+    };
+    for (const q of c.islets) {
+      look(q.x, q.y, q.r * 0.95);
+      heads(q.heads);
+    }
+    for (const q of c.reefs) {
+      if (Math.hypot(q.x - x, q.y - y) > q.r + 15 + pad) continue;
+      heads(q.heads);
+    }
+    for (const q of c.rocky) {
+      if (Math.abs(q.x - x) > 20 + pad || Math.abs(q.y - y) > 20 + pad) continue;
+      const b = boulderOf(q);
+      look(b.x, b.y, b.r);
+    }
+    return best2;
+  }
+  function inView(cx, cy, R4) {
+    const L2 = shallows(), out = { reefs: /* @__PURE__ */ new Set(), islets: /* @__PURE__ */ new Set(), rocky: /* @__PURE__ */ new Set(), fields: /* @__PURE__ */ new Set() };
+    const i0 = Math.floor((cx - R4) / K2.cellM), i1 = Math.floor((cx + R4) / K2.cellM), j0 = Math.floor((cy - R4) / K2.cellM), j1 = Math.floor((cy + R4) / K2.cellM);
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+      const c = L2.grid.get(L2.key(i, j));
+      if (!c) continue;
+      for (const q of c.reefs) out.reefs.add(q);
+      for (const q of c.islets) out.islets.add(q);
+      for (const q of c.rocky) out.rocky.add(q);
+      for (const q of c.fields) out.fields.add(q);
+    }
+    return out;
+  }
+
   // src/sim/fish.js
   var SHORE_M = 4;
   var seaward = (x, y) => {
@@ -14181,10 +14531,33 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   };
   function keepAfloat(f) {
     const s = shoreAt(f.x, f.y);
-    if (s <= -SHORE_M) return;
-    const u = seaward(f.x, f.y);
-    f.x += u.x * (s + SHORE_M);
-    f.y += u.y * (s + SHORE_M);
+    if (s > -SHORE_M) {
+      const u = seaward(f.x, f.y);
+      f.x += u.x * (s + SHORE_M);
+      f.y += u.y * (s + SHORE_M);
+    }
+    const m = rockPad(f), R4 = rockNear(f.x, f.y, f.depth, m);
+    if (R4 && R4.gap < m) {
+      f.x += R4.ux * (m - R4.gap);
+      f.y += R4.uy * (m - R4.gap);
+    }
+  }
+  var rockPad = (f) => 0.4 + 0.3 * (f.sizeM ?? 1);
+  function wallAt(x, y, depth, more2 = 0, pad = 0.6) {
+    if (shoreAt(x, y) > -SHORE_M - more2) return seaward(x, y);
+    const R4 = rockNear(x, y, depth, pad + more2);
+    return R4 && R4.gap < pad + more2 ? { x: R4.ux, y: R4.uy } : null;
+  }
+  function clearWay(x, y, hdg, look, depth = 1, pad = 1) {
+    const fx = Math.sin(hdg), fy = -Math.cos(hdg);
+    for (const k of [0.35, 0.7, 1]) {
+      const u = wallAt(x + fx * look * k, y + fy * look * k, depth, 2, pad) ?? (k === 0.35 ? wallAt(x, y, depth, 2, pad) : null);
+      if (!u) continue;
+      if (fx * u.x + fy * u.y > 0.3) continue;
+      const s = fx * -u.y + fy * u.x >= 0 ? 1 : -1, tx = -u.y * s, ty = u.x * s, out = 0.35 + 0.5 * (1 - k);
+      return Math.atan2(tx + u.x * out, -(ty + u.y * out));
+    }
+    return hdg;
   }
   function createFish({ id = 0, species = "blackMarlin", sizeM = 3, x = 0, y = 0, hdg = 0, depth = 3, spd = 2 } = {}) {
     return {
@@ -14305,6 +14678,21 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       }
       const out = Math.atan2(fx + u.x * 0.6, -(fy + u.y * 0.6));
       f.hdg += clamp(angleDelta(f.hdg, out), -2.5 * dt, 2.5 * dt);
+    }
+    {
+      const m = rockPad(f), R4 = rockNear(f.x + fx * f.spd * dt * 4, f.y + fy * f.spd * dt * 4, f.depth, m + 0.5);
+      if (R4 && R4.gap < m + 0.5) {
+        const into = -(fx * R4.ux + fy * R4.uy);
+        if (into > 0) {
+          fx += into * R4.ux;
+          fy += into * R4.uy;
+          const l = Math.hypot(fx, fy) || 1;
+          fx /= l;
+          fy /= l;
+        }
+        const out = Math.atan2(fx + R4.ux * 0.4, -(fy + R4.uy * 0.4));
+        f.hdg += clamp(angleDelta(f.hdg, out), -3 * dt, 3 * dt);
+      }
     }
     f.x += fx * f.spd * dt;
     f.y += fy * f.spd * dt;
@@ -15441,7 +15829,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       const a = e() * 6.283, d = Math.sqrt(e()) * rad;
       return [Math.cos(a) * d, Math.sin(a) * d];
     };
-    const crag = (dx, dy, hh3, r, p) => C8.push({ dx, dy, h: hh3, r, p });
+    const crag = (dx, dy, hh4, r, p) => C8.push({ dx, dy, h: hh4, r, p });
     if (form === "hill") {
       rock.base = 0.5 + 0.2 * e();
       const [mx, my] = at3(0.3 * Rm);
@@ -23914,7 +24302,12 @@ A cup face: more marlin and dorado.`,
     }
     const running = F2.phase === "run" || F2.phase === "jump" || F2.phase === "cross" || F2.phase === "charge" || F2.phase === "circle";
     const broad = !!F2.sideNow;
-    const hdgNow = broad ? Math.atan2(f.x - state.boat.x, -(f.y - state.boat.y)) + (F2.weave ?? 0) * 0.35 : running ? F2.hdg : F2.hdg + (F2.weave ?? 0) * (F2.held ? 1.6 : 0.9);
+    if (!F2.jig) {
+      const look = clamp((F2.spd ?? 2) * 3, 10, 30), pad = 0.4 + 0.3 * (f.sizeM ?? 1);
+      F2.hdg = clearWay(f.x, f.y, F2.hdg, look, f.depth, pad);
+    }
+    let hdgNow = broad ? Math.atan2(f.x - state.boat.x, -(f.y - state.boat.y)) + (F2.weave ?? 0) * 0.35 : running ? F2.hdg : F2.hdg + (F2.weave ?? 0) * (F2.held ? 1.6 : 0.9);
+    if (!F2.jig && hdgNow !== F2.hdg) hdgNow = clearWay(f.x, f.y, hdgNow, 10, f.depth, 0.4 + 0.3 * (f.sizeM ?? 1));
     const w = f.want, hx = Math.sin(hdgNow), hy = -Math.cos(hdgNow);
     const ek = running ? 0.7 + 0.3 * F2.energy : 0.5 + 0.5 * F2.energy;
     const pullNow = F2.power * (C8.pullFresh + C8.pullEnergy * F2.energy) * (F2.firstK ?? 1);
@@ -24142,315 +24535,6 @@ A cup face: more marlin and dorado.`,
     state.logFish = (state.logFish ?? []).filter((q) => q !== f);
     const L2 = (state.logs ?? []).find((q) => q.id === f.logId);
     if (L2 && L2.mahiN > 0) L2.mahiN--;
-  }
-
-  // src/sim/shallows.js
-  var K2 = {
-    scanM: 24,
-    // the coast found on a grid this fine
-    rockyShare: 0.3,
-    // about this much of the coast rocky, in stretches (noise over rockyKm)
-    rockyKm: 0.75,
-    awayMouthM: 450,
-    // none at a river mouth (the snook's sand and mud)
-    awayPortM: 1600,
-    // nor by the harbour
-    reefs: 42,
-    reefSpaceM: 320,
-    reefOut: [60, 800],
-    reefDepth: [2.5, 25],
-    reefR: [22, 65],
-    heads: [3, 9],
-    headR: [3, 11],
-    top: [0.4, 4.2],
-    islets: 15,
-    isletSpaceM: 900,
-    isletOut: [220, 1600],
-    isletDepth: [6, 35],
-    isletR: [8, 28],
-    solidTop: 1.1,
-    // a head this near the top stops a boat
-    cellM: 250,
-    // the index's cells
-    // (25 Nov) more low cliffs, one in each of as many runs of the coast, north-west to south-east; the runs in deepAt get rock far back
-    // into the land (deepM: past what the camera sees of the land from a boat off it, looking ahead); and more reefs, half of them off these
-    more: {
-      cliffs: 15,
-      deepAt: [1, 3, 6, 8, 11, 13],
-      len: [220, 520],
-      deepLen: [620, 900],
-      deepM: [360, 430],
-      spaceM: 600,
-      apartM: 1200,
-      fieldG: 26,
-      rockM: [44, 70],
-      reefs: 50,
-      reefSpaceM: 260
-    }
-  };
-  var LAID = null;
-  function shallows() {
-    return LAID ?? (LAID = lay());
-  }
-  function lay() {
-    const r = rng2(23057 ^ 8807), S5 = K2.scanM, M4 = WORLD.marina, port = M4 ? { x: M4.ox, y: M4.oy } : null;
-    const mouths = (RIVER_META ?? []).map((q) => q.mouth);
-    const away2 = (x, y) => (!port || Math.hypot(x - port.x, y - port.y) > K2.awayPortM) && !mouths.some((m) => Math.hypot(m.x - x, m.y - y) < K2.awayMouthM);
-    const coast = [], GW = Math.floor(widthM / S5), GH = Math.floor(heightM / S5), LG = new Uint8Array(GW * GH);
-    for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) LG[j * GW + i] = isLand(i * S5, j * S5) ? 1 : 0;
-    for (let j = 1; j < GH - 1; j++) for (let i = 1; i < GW - 1; i++) {
-      const q = j * GW + i;
-      if (LG[q] || !(LG[q + 1] || LG[q - 1] || LG[q + GW] || LG[q - GW])) continue;
-      const x = i * S5, y = j * S5;
-      if (riverDepth(x, y) > 0) continue;
-      const gx = shoreAt(x + 8, y) - shoreAt(x - 8, y), gy = shoreAt(x, y + 8) - shoreAt(x, y - 8), gl = Math.hypot(gx, gy) || 1;
-      coast.push({ x, y, nx: -gx / gl, ny: -gy / gl });
-    }
-    const vn = noise2(r);
-    const rockyAt = (x, y) => vn(x / (K2.rockyKm * 1e3), y / (K2.rockyKm * 1e3)) > 1 - K2.rockyShare;
-    const vc = noise2(r);
-    const ROCKY = coast.filter((p) => away2(p.x, p.y) && rockyAt(p.x, p.y)).map((p) => ({ ...p, s: r(), cliff: vc(p.x / 520, p.y / 520) > 0.5 }));
-    const REEFS = [], ISLETS = [], tooNear = (L2, x, y, d) => L2.some((q) => Math.hypot(q.x - x, q.y - y) < d);
-    const pick3 = (L2) => L2[Math.floor(r() * L2.length)];
-    const pool = coast.filter((p) => away2(p.x, p.y));
-    for (let tries = 0; REEFS.length < K2.reefs && tries < 4e3 && pool.length; tries++) {
-      const from = ROCKY.length && r() < 0.75 ? pick3(ROCKY) : pick3(pool), out = K2.reefOut[0] + (K2.reefOut[1] - K2.reefOut[0]) * r();
-      const x = from.x + from.nx * out + (r() - 0.5) * 60, y = from.y + from.ny * out + (r() - 0.5) * 60, d = depthLaid(x, y);
-      if (isLand(x, y) || !(d >= K2.reefDepth[0] && d <= K2.reefDepth[1]) || tooNear(REEFS, x, y, K2.reefSpaceM) || !away2(x, y)) continue;
-      REEFS.push(reefAt(r, x, y, K2.reefR[0] + (K2.reefR[1] - K2.reefR[0]) * r()));
-    }
-    for (let tries = 0; ISLETS.length < K2.islets && tries < 4e3 && pool.length; tries++) {
-      const from = pick3(pool), out = K2.isletOut[0] + (K2.isletOut[1] - K2.isletOut[0]) * r();
-      const x = from.x + from.nx * out, y = from.y + from.ny * out, d = depthLaid(x, y);
-      if (isLand(x, y) || !(d >= K2.isletDepth[0] && d <= K2.isletDepth[1]) || tooNear(ISLETS, x, y, K2.isletSpaceM) || tooNear(REEFS, x, y, 120) || !away2(x, y)) continue;
-      const R4 = K2.isletR[0] + (K2.isletR[1] - K2.isletR[0]) * r(), n = 11, ph = r() * 6.283;
-      const pts = Array.from({ length: n }, (_, i) => {
-        const a = ph + i / n * 6.2832, k = 0.7 + 0.45 * r();
-        return { x: x + Math.cos(a) * R4 * k, y: y + Math.sin(a) * R4 * k * (0.75 + 0.25 * r()) };
-      });
-      const reef = reefAt(r, x, y, R4 + 22 + 20 * r(), R4 * 0.9);
-      ISLETS.push({ x, y, r: R4, pts, heads: reef.heads, s: r() });
-    }
-    const FIELDS = more(coast, pool, away2, ROCKY, REEFS, ISLETS);
-    const grid = /* @__PURE__ */ new Map(), key = (i, j) => i * 1e5 + j, add2 = (kind, q, rad) => {
-      const i0 = Math.floor((q.x - rad) / K2.cellM), i1 = Math.floor((q.x + rad) / K2.cellM), j0 = Math.floor((q.y - rad) / K2.cellM), j1 = Math.floor((q.y + rad) / K2.cellM);
-      for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
-        const k = key(i, j);
-        if (!grid.has(k)) grid.set(k, { reefs: [], islets: [], rocky: [], fields: [] });
-        grid.get(k)[kind].push(q);
-      }
-    };
-    for (const q of REEFS) add2("reefs", q, q.r + 220);
-    for (const q of ISLETS) add2("islets", q, q.r + 240);
-    for (const q of ROCKY) add2("rocky", q, 220);
-    for (const q of FIELDS) add2("fields", q, Math.hypot(q.x1 - q.x0, q.y1 - q.y0) / 2);
-    return { ROCKY, REEFS, ISLETS, FIELDS, grid, key };
-  }
-  function more(coast, pool, away2, ROCKY, REEFS, ISLETS) {
-    const r = rng2(791039 ^ 8807), M4 = K2.more, S5 = K2.scanM, FIELDS = [], old = ROCKY.slice(), seeds = [];
-    const at3 = new Map(coast.map((p) => [Math.round(p.y / S5) * 65536 + Math.round(p.x / S5), p]));
-    const near = (L2, x, y, d) => L2.some((q) => Math.abs(q.x - x) < d && Math.abs(q.y - y) < d && Math.hypot(q.x - x, q.y - y) < d);
-    const grow2 = (p0, half) => {
-      const dist = /* @__PURE__ */ new Map([[p0, 0]]), q = [p0], out = [];
-      while (q.length) {
-        const a = q.shift(), da = dist.get(a), i = Math.round(a.x / S5), j = Math.round(a.y / S5);
-        out.push({ p: a, d: da });
-        for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
-          const b = at3.get((j + dj) * 65536 + i + di), d = da + S5 * Math.hypot(di, dj);
-          if (!b || dist.has(b) || d > half || !away2(b.x, b.y)) continue;
-          dist.set(b, d);
-          q.push(b);
-        }
-      }
-      return out;
-    };
-    const line3 = pool.slice().sort((a, b) => a.x / widthM + a.y / heightM - (b.x / widthM + b.y / heightM)), per = Math.floor(line3.length / M4.cliffs);
-    const layIn = (b, wantDeep) => {
-      for (let tries = 0; tries < 1200; tries++) {
-        const deep = wantDeep && tries < 700, [l0, l1] = deep ? M4.deepLen : M4.len;
-        const p = line3[b * per + Math.floor(r() * per)], half = (l0 + (l1 - l0) * r()) / 2, D2 = M4.deepM[0] + (M4.deepM[1] - M4.deepM[0]) * r();
-        if (near(old, p.x, p.y, M4.spaceM) || near(seeds, p.x, p.y, M4.apartM)) continue;
-        if ([60, 130, 220].some((o) => isLand(p.x + p.nx * o, p.y + p.ny * o))) continue;
-        if ([40, 80, 120].some((o) => !isLand(p.x - p.nx * o, p.y - p.ny * o))) continue;
-        const run = grow2(p, half);
-        if (run.length < 0.55 * 2 * half / S5) continue;
-        const F2 = deep ? fieldOf(r, run, half, D2) : null;
-        if (deep && !F2) continue;
-        for (const c of run) ROCKY.push({ ...c.p, s: r(), cliff: true, more: true });
-        seeds.push(p);
-        if (F2) FIELDS.push(F2);
-        return true;
-      }
-      return false;
-    };
-    const mid = Math.floor(M4.cliffs / 2), inward = Array.from({ length: M4.cliffs }, (_, i) => i).sort((a, c) => Math.abs(a - mid) - Math.abs(c - mid));
-    for (let b = 0; b < M4.cliffs; b++) if (!layIn(b, M4.deepAt.includes(b))) inward.some((c) => layIn(c, true));
-    const fresh2 = ROCKY.filter((p) => p.more), pick3 = (L2) => L2[Math.floor(r() * L2.length)];
-    for (let n = 0, tries = 0; n < M4.reefs && tries < 8e3 && fresh2.length; tries++) {
-      const u = r(), from = u < 0.5 ? pick3(fresh2) : u < 0.75 ? pick3(ROCKY) : pick3(pool), out = K2.reefOut[0] + (K2.reefOut[1] - K2.reefOut[0]) * r();
-      const x = from.x + from.nx * out + (r() - 0.5) * 60, y = from.y + from.ny * out + (r() - 0.5) * 60, d = depthLaid(x, y);
-      if (isLand(x, y) || !(d >= K2.reefDepth[0] && d <= K2.reefDepth[1]) || near(REEFS, x, y, M4.reefSpaceM) || near(ISLETS, x, y, 150) || !away2(x, y)) continue;
-      REEFS.push(n % 3 === 0 && bigReef(r, x, y, from) || reefAt(r, x, y, K2.reefR[0] + (K2.reefR[1] - K2.reefR[0]) * r()));
-      n++;
-    }
-    return FIELDS;
-  }
-  function bigReef(r, x, y, from) {
-    const u = r(), kind = u < 0.4 ? "ridge" : u < 0.7 ? "crescent" : "field", L2 = 120 + 200 * r();
-    const a0 = Math.atan2(from.ny, from.nx) + (r() < 0.7 ? Math.PI / 2 : 0) + (r() - 0.5) * 0.6, ca = Math.cos(a0), sa = Math.sin(a0);
-    const n = Math.max(5, Math.round(L2 / (kind === "field" ? 17 : 24))), bend = 1.3 + 1.2 * r(), ph = r() * 6.283, wob = 0.05 + 0.07 * r(), slabs = [], heads = [];
-    for (let i = 0; i < n; i++) {
-      const t = i / (n - 1) - 0.5;
-      let px, py;
-      if (kind === "crescent") {
-        const a = t * bend, Rc = L2 / bend;
-        px = Rc * Math.sin(a);
-        py = Rc * (1 - Math.cos(a)) - Rc * (1 - Math.cos(bend / 2)) / 2;
-      } else if (kind === "field") {
-        px = (r() - 0.5) * L2;
-        py = (r() - 0.5) * L2 * 0.55;
-      } else {
-        px = t * L2;
-        py = wob * L2 * Math.sin(t * 5.5 + ph) + (r() - 0.5) * 10;
-      }
-      const hx = x + px * ca - py * sa, hy = y + px * sa + py * ca, d = depthLaid(hx, hy);
-      if (isLand(hx, hy) || d < 2 || riverDepth(hx, hy) > 0) continue;
-      slabs.push({ x: hx, y: hy, r: (11 + 15 * r()) * (kind === "field" ? 1 : 1 - 0.45 * Math.abs(t) * 2), top: Math.min(d - 0.4, 1.5 + 2.6 * r()), s: r(), slab: true });
-    }
-    if (slabs.length < 4) return null;
-    for (const q of slabs) for (let k = 0, m = 1 + Math.floor(r() * 3); k < m; k++) {
-      const a = r() * 6.2832, d = q.r * (0.3 + 1.1 * r()), hx = q.x + Math.cos(a) * d, hy = q.y + Math.sin(a) * d;
-      if (isLand(hx, hy)) continue;
-      heads.push({ x: hx, y: hy, r: K2.headR[0] + (K2.headR[1] - K2.headR[0]) * r(), top: K2.top[0] + (K2.top[1] - K2.top[0]) * Math.pow(r(), 0.8), s: r() });
-    }
-    const all = [...slabs, ...heads], R4 = Math.max(...all.map((h) => Math.hypot(h.x - x, h.y - y) + h.r));
-    return { x, y, r: R4, heads: all, s: r(), big: kind };
-  }
-  function fieldOf(r, run, half, D2) {
-    const g = K2.more.fieldG, cells = /* @__PURE__ */ new Map(), key = (i, j) => (j + 4096) * 16384 + i + 4096, q = [];
-    const dry = (x, y) => {
-      if (!isLand(x, y)) return false;
-      for (let a = 0; a < 8; a++) if (!isLand(x + Math.cos(a * 0.7854) * 12, y + Math.sin(a * 0.7854) * 12)) return false;
-      return true;
-    };
-    const reach = (x, y) => {
-      let bd = 1e9, bq = null;
-      for (const c of run) {
-        const d = Math.hypot(c.p.x - x, c.p.y - y);
-        if (d < bd) {
-          bd = d;
-          bq = c;
-        }
-      }
-      return bd <= 44 + (D2 - 44) * (1 - (bq.d / half) ** 3) ? bd : -1;
-    };
-    const tryCell = (i, j) => {
-      const k = key(i, j);
-      if (cells.has(k)) return;
-      const x = i * g, y = j * g, d = dry(x, y) ? reach(x, y) : -1, c = d < 0 ? null : { i, j, x, y, d };
-      cells.set(k, c);
-      if (c) q.push(c);
-    };
-    for (const c of run) for (const o of [26, 40]) tryCell(Math.round((c.p.x - c.p.nx * o) / g), Math.round((c.p.y - c.p.ny * o) / g));
-    while (q.length) {
-      const c = q.pop();
-      tryCell(c.i + 1, c.j);
-      tryCell(c.i - 1, c.j);
-      tryCell(c.i, c.j + 1);
-      tryCell(c.i, c.j - 1);
-    }
-    const L2 = [...cells.values()].filter(Boolean);
-    if (L2.length < 0.5 * 2 * half * D2 / (g * g)) return null;
-    const [m0, m1] = K2.more.rockM;
-    const rocks = L2.map((c) => ({ x: c.x + (r() - 0.5) * g * 0.7, y: c.y + (r() - 0.5) * g * 0.7, d: c.d, size: (m0 + (m1 - m0) * r()) * (c.d < 45 ? 0.7 : 1), pick: r() < 0.7 ? 2 : 1, rot: (r() - 0.5) * 2.4 })).sort((a, b) => b.d - a.d);
-    const inner = L2.filter((c) => cells.get(key(c.i + 1, c.j)) && cells.get(key(c.i - 1, c.j)) && cells.get(key(c.i, c.j + 1)) && cells.get(key(c.i, c.j - 1))).map((c) => [c.x, c.y]);
-    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-    for (const c of run) {
-      x0 = Math.min(x0, c.p.x);
-      y0 = Math.min(y0, c.p.y);
-      x1 = Math.max(x1, c.p.x);
-      y1 = Math.max(y1, c.p.y);
-    }
-    const e = g / 2;
-    for (let y = Math.floor((y0 - 60) / e) * e; y <= y1 + 60; y += e) for (let x = Math.floor((x0 - 60) / e) * e; x <= x1 + 60; x += e) {
-      if (cells.get(key(Math.round(x / g), Math.round(y / g))) || !isLand(x, y) || !isLand(x + 5, y) || !isLand(x - 5, y) || !isLand(x, y + 5) || !isLand(x, y - 5)) continue;
-      const d = reach(x, y);
-      if (d < 0 || d > 60) continue;
-      rocks.push({ x: x + (r() - 0.5) * 5, y: y + (r() - 0.5) * 5, d, size: 20 + 9 * r(), pick: 0, rot: (r() - 0.5) * 2.4 });
-    }
-    rocks.sort((a, b) => b.d - a.d);
-    for (const c of rocks) {
-      x0 = Math.min(x0, c.x);
-      y0 = Math.min(y0, c.y);
-      x1 = Math.max(x1, c.x);
-      y1 = Math.max(y1, c.y);
-    }
-    x0 -= 48;
-    y0 -= 48;
-    x1 += 48;
-    y1 += 48;
-    return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, x0, y0, x1, y1, g, rocks, inner, s: r() };
-  }
-  function reefAt(r, x, y, R4, hole = 0) {
-    const n = K2.heads[0] + Math.floor(r() * (K2.heads[1] - K2.heads[0] + 1)) + (hole ? 4 : 0), heads = [];
-    for (let i = 0; i < n; i++) {
-      const a = r() * 6.2832, d = hole + (R4 - hole) * Math.sqrt(r()) * (hole ? 1 : 0.85);
-      heads.push({ x: x + Math.cos(a) * d, y: y + Math.sin(a) * d * 0.85, r: K2.headR[0] + (K2.headR[1] - K2.headR[0]) * r() * (1 - 0.4 * d / R4), top: K2.top[0] + (K2.top[1] - K2.top[0]) * Math.pow(r(), 0.8), s: r() });
-    }
-    return { x, y, r: R4, heads, s: r() };
-  }
-  function noise2(r) {
-    const P6 = new Float32Array(256 * 256);
-    for (let i = 0; i < P6.length; i++) P6[i] = r();
-    const at3 = (i, j) => P6[(j & 255) << 8 | i & 255], sm6 = (t) => t * t * (3 - 2 * t);
-    return (x, y) => {
-      const i = Math.floor(x), j = Math.floor(y), u = sm6(x - i), v = sm6(y - j);
-      return (at3(i, j) * (1 - u) + at3(i + 1, j) * u) * (1 - v) + (at3(i, j + 1) * (1 - u) + at3(i + 1, j + 1) * u) * v;
-    };
-  }
-  function shallowsNear(x, y) {
-    const L2 = shallows(), c = L2.grid.get(L2.key(Math.floor(x / K2.cellM), Math.floor(y / K2.cellM)));
-    const out = { reef: 0, islet: 0, rocky: 0 };
-    if (!c) return out;
-    for (const q of c.reefs) {
-      if (q.big) {
-        for (const h of q.heads) if (h.slab) out.reef = Math.max(out.reef, 1 - Math.max(0, Math.hypot(h.x - x, h.y - y) - h.r - 15) / 160);
-      } else out.reef = Math.max(out.reef, 1 - Math.max(0, Math.hypot(q.x - x, q.y - y) - q.r) / 160);
-    }
-    for (const q of c.islets) out.islet = Math.max(out.islet, 1 - Math.max(0, Math.hypot(q.x - x, q.y - y) - q.r) / 200);
-    for (const q of c.rocky) out.rocky = Math.max(out.rocky, 1 - Math.hypot(q.x - x, q.y - y) / 180);
-    out.reef = Math.max(0, out.reef);
-    out.islet = Math.max(0, out.islet);
-    out.rocky = Math.max(0, out.rocky);
-    return out;
-  }
-  function solidAt(x, y) {
-    const L2 = LAID;
-    if (!L2) return false;
-    const c = L2.grid.get(L2.key(Math.floor(x / K2.cellM), Math.floor(y / K2.cellM)));
-    if (!c) return false;
-    for (const q of c.islets) {
-      if (Math.hypot(q.x - x, q.y - y) < q.r * 0.95) return true;
-      for (const h of q.heads) if (h.top < K2.solidTop && Math.hypot(h.x - x, h.y - y) < h.r * 0.8) return true;
-    }
-    for (const q of c.reefs) {
-      if (Math.hypot(q.x - x, q.y - y) > q.r + 15) continue;
-      for (const h of q.heads) if (h.top < K2.solidTop && Math.hypot(h.x - x, h.y - y) < h.r * 0.8) return true;
-    }
-    return false;
-  }
-  function inView(cx, cy, R4) {
-    const L2 = shallows(), out = { reefs: /* @__PURE__ */ new Set(), islets: /* @__PURE__ */ new Set(), rocky: /* @__PURE__ */ new Set(), fields: /* @__PURE__ */ new Set() };
-    const i0 = Math.floor((cx - R4) / K2.cellM), i1 = Math.floor((cx + R4) / K2.cellM), j0 = Math.floor((cy - R4) / K2.cellM), j1 = Math.floor((cy + R4) / K2.cellM);
-    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
-      const c = L2.grid.get(L2.key(i, j));
-      if (!c) continue;
-      for (const q of c.reefs) out.reefs.add(q);
-      for (const q of c.islets) out.islets.add(q);
-      for (const q of c.rocky) out.rocky.add(q);
-      for (const q of c.fields) out.fields.add(q);
-    }
-    return out;
   }
 
   // src/sim/cast-bite.js
@@ -28060,7 +28144,7 @@ A cup face: more marlin and dorado.`,
       J.slantSaid = false;
     }
     {
-      const zz = J.anchor ? J.anchor.z : J.z, hh3 = J.anchor ? J.anchor.d : J.h, th = Math.atan2(hh3, Math.max(1, zz));
+      const zz = J.anchor ? J.anchor.z : J.z, hh4 = J.anchor ? J.anchor.d : J.h, th = Math.atan2(hh4, Math.max(1, zz));
       J.x = J.anchor ? J.anchor.x : b.x + ux * J.h;
       J.y = J.anchor ? J.anchor.y : b.y + uy * J.h;
       J.slantDeg = th * 180 / Math.PI;
@@ -32448,11 +32532,11 @@ A cup face: more marlin and dorado.`,
     g.closePath();
     g.fill();
     if (patch) {
-      const pm = px0 + Math.round((px1 - px0) * 0.5), hh3 = Math.max(1, halfAt(px0) - 2.6);
+      const pm = px0 + Math.round((px1 - px0) * 0.5), hh4 = Math.max(1, halfAt(px0) - 2.6);
       g.fillStyle = patch;
-      g.fillRect(px0 + 2, Math.round(cy - hh3 + 1), pm - px0 - 2, Math.max(1, Math.round(hh3 * 1.2)));
-      g.fillRect(px0 + 1, Math.round(cy - hh3 + 2), 1, Math.max(1, Math.round(hh3 * 0.8)));
-      g.fillRect(pm, Math.round(cy - hh3 + 2), 3, Math.max(1, Math.round(hh3 * 0.7)));
+      g.fillRect(px0 + 2, Math.round(cy - hh4 + 1), pm - px0 - 2, Math.max(1, Math.round(hh4 * 1.2)));
+      g.fillRect(px0 + 1, Math.round(cy - hh4 + 2), 1, Math.max(1, Math.round(hh4 * 0.8)));
+      g.fillRect(pm, Math.round(cy - hh4 + 2), 3, Math.max(1, Math.round(hh4 * 0.7)));
     }
     const shadow2 = shade2(head, 0.7);
     g.fillStyle = shadow2;
@@ -40577,9 +40661,9 @@ A cup face: more marlin and dorado.`,
               if (u >= (m.u0 ?? -1) && u <= (m.u1 ?? 1)) archSlice(L5.g, Math.floor(x0 + (i + j) * cw), w, y, u, m.s, rh, false, m.thin ?? 1);
             }
           } else if (m.k === 7) {
-            const hh3 = Math.max(sh, Math.round((m.z1 - m.z) / R4 * ph)), c2 = Math.round(hh3 * (CFG.sonar?.ballCore ?? 0.44) * Math.min(1, m.core));
-            L4.rect(COL2.bait, x, Math.floor(y), w, hh3);
-            if (c2 >= 1) L5.rect(COL2.baitHi, x, Math.floor(y + (hh3 - c2) / 2), w, c2);
+            const hh4 = Math.max(sh, Math.round((m.z1 - m.z) / R4 * ph)), c2 = Math.round(hh4 * (CFG.sonar?.ballCore ?? 0.44) * Math.min(1, m.core));
+            L4.rect(COL2.bait, x, Math.floor(y), w, hh4);
+            if (c2 >= 1) L5.rect(COL2.baitHi, x, Math.floor(y + (hh4 - c2) / 2), w, c2);
           } else if (m.k === 8) L4.rect(m.v > 0.6 ? "#6A5CE8" : "#463EA8", x, Math.floor(y), sw, sh);
           else if (m.k === 5) L4.rect(m.v > 0.66 ? "#5A9AD0" : m.v > 0.33 ? "#3A7AB0" : "#245A86", x, Math.floor(y), sw, sh);
           else L4.rect(m.k === 2 ? COL2.baitHi : COL2.bait, x, Math.floor(y), sw, sh);
@@ -44704,8 +44788,8 @@ A cup face: more marlin and dorado.`,
       s0 = w / CHART_W;
     }
     V.z = Math.max(Z_MIN, Math.min(Z_MAX, V.z || 1));
-    const s = s0 * V.z, hw = w / 2 / s, hh3 = h / 2 / s;
-    const cx = hw * 2 >= CHART_W ? CHART_W / 2 : Math.max(hw, Math.min(CHART_W - hw, V.cx ?? (PAPER5 ? CHART_W / 2 : b.x))), cy = hh3 * 2 >= CHART_H ? CHART_H / 2 : Math.max(hh3, Math.min(CHART_H - hh3, V.cy ?? (PAPER5 ? CHART_H / 2 : b.y)));
+    const s = s0 * V.z, hw = w / 2 / s, hh4 = h / 2 / s;
+    const cx = hw * 2 >= CHART_W ? CHART_W / 2 : Math.max(hw, Math.min(CHART_W - hw, V.cx ?? (PAPER5 ? CHART_W / 2 : b.x))), cy = hh4 * 2 >= CHART_H ? CHART_H / 2 : Math.max(hh4, Math.min(CHART_H - hh4, V.cy ?? (PAPER5 ? CHART_H / 2 : b.y)));
     if (V.cx != null) {
       V.cx = cx;
       V.cy = cy;
@@ -47850,18 +47934,18 @@ ${POINT_CSS}`;
           top = r.y + r.h + 8;
         }
       }
-      const hw = lastHead.offsetWidth || 200, hh3 = lastHead.offsetHeight || 34;
+      const hw = lastHead.offsetWidth || 200, hh4 = lastHead.offsetHeight || 34;
       if (up2?.el) {
         const a = up2.el.getBoundingClientRect(), x0 = W6 - right - hw, n = { x: (a.left - sb.left) / kq, y: (a.top - sb.top) / kq, w: a.width / kq, h: a.height / kq };
-        if (n.x < W6 - right && n.x + n.w > x0 && n.y < top + hh3 && n.y + n.h > top) top = n.y + n.h + 8;
+        if (n.x < W6 - right && n.x + n.w > x0 && n.y < top + hh4 && n.y + n.h > top) top = n.y + n.h + 8;
       }
-      if (top + hh3 > H9 - 8) {
+      if (top + hh4 > H9 - 8) {
         lastEl.hidden = true;
         return;
       }
       lastEl.style.right = `${Math.round(right)}px`;
       lastEl.style.top = `${Math.round(top)}px`;
-      lastBody.style.maxHeight = `${Math.max(120, Math.round(H9 - top - hh3 - 24))}px`;
+      lastBody.style.maxHeight = `${Math.max(120, Math.round(H9 - top - hh4 - 24))}px`;
     }
     const envOf = (c) => {
       const pn = placeNowCache ?? placeNow();
@@ -57007,15 +57091,15 @@ ${POINT_CSS}`;
       }
       regs[name] = r;
     }
-    function hit(hh3) {
+    function hit(hh4) {
       if (st.noHits) return;
       const c = st.clip;
       if (c) {
-        const x0 = Math.max(hh3.x, c.x), y0 = Math.max(hh3.y, c.y), x1 = Math.min(hh3.x + hh3.w, c.x + c.w), y1 = Math.min(hh3.y + hh3.h, c.y + c.h);
+        const x0 = Math.max(hh4.x, c.x), y0 = Math.max(hh4.y, c.y), x1 = Math.min(hh4.x + hh4.w, c.x + c.w), y1 = Math.min(hh4.y + hh4.h, c.y + c.h);
         if (x1 - x0 < 4 || y1 - y0 < 4) return;
-        hh3 = { ...hh3, x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+        hh4 = { ...hh4, x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
       }
-      st.hits.push(hh3);
+      st.hits.push(hh4);
     }
     const say10 = (msg, secs = 2.2) => {
       st.toast = msg;
@@ -58333,9 +58417,9 @@ ${POINT_CSS}`;
       if (drag && !drag.moved) {
         const r = cv.getBoundingClientRect(), k = cv.clientWidth ? r.width / cv.clientWidth : 1, x = (e.clientX - r.left) / k, y = (e.clientY - r.top) / k;
         for (let i = st.hits.length - 1; i >= 0; i--) {
-          const hh3 = st.hits[i];
-          if (x >= hh3.x && x <= hh3.x + hh3.w && y >= hh3.y && y <= hh3.y + hh3.h) {
-            hh3.act();
+          const hh4 = st.hits[i];
+          if (x >= hh4.x && x <= hh4.x + hh4.w && y >= hh4.y && y <= hh4.y + hh4.h) {
+            hh4.act();
             break;
           }
         }
@@ -58485,7 +58569,7 @@ ${POINT_CSS}`;
       },
       // for tests: a hard bait chosen by its colour and size buttons   // for tests: the wheel over the list (draw clamps it)   // for tests: what the wheel does                                       // for click-through tests (headless barely paints frames)
       hits() {
-        return st.hits.map(({ x, y, w: hw, h: hh3, label }) => ({ x, y, w: hw, h: hh3, label }));
+        return st.hits.map(({ x, y, w: hw, h: hh4, label }) => ({ x, y, w: hw, h: hh4, label }));
       },
       // for click-through tests
       destroy() {
@@ -63750,7 +63834,7 @@ ${POINT_CSS}`;
     return c;
   }
   function fishPx(P6, kind, x, y, d, w, big = false) {
-    const R4 = (dx, dy, ww, hh3, col2) => P6(d > 0 ? x + dx : x - dx - ww + 1, y + dy, col2, ww, hh3);
+    const R4 = (dx, dy, ww, hh4, col2) => P6(d > 0 ? x + dx : x - dx - ww + 1, y + dy, col2, ww, hh4);
     if (kind === "sardine") {
       R4(-4, -1, 7, 1, "#2E5E80");
       R4(-4, 0, 8, 1, "#D0DEE6");
@@ -65343,8 +65427,8 @@ ${POINT_CSS}`;
     const fin = (u, side2, L2, Hh) => {
       const fx = Math.round(44 + u * (len - 31) * 2);
       for (let k = 0; k < L2; k++) {
-        const hh3 = Math.round(Hh * Math.sin(Math.PI * Math.min(1, (k + 1) / L2 * 0.9 + 0.1)) * (1 - k / L2 * 0.5)), e = Math.round(2 * hf((fx + k) / 2, len));
-        px(fx + k, side2 < 0 ? CY - e - hh3 : CY + e - 1, k % 2 ? "#2A6470" : "#1F4A54", 1, hh3 + 1);
+        const hh4 = Math.round(Hh * Math.sin(Math.PI * Math.min(1, (k + 1) / L2 * 0.9 + 0.1)) * (1 - k / L2 * 0.5)), e = Math.round(2 * hf((fx + k) / 2, len));
+        px(fx + k, side2 < 0 ? CY - e - hh4 : CY + e - 1, k % 2 ? "#2A6470" : "#1F4A54", 1, hh4 + 1);
       }
     };
     fin(0.72, -1, 22, 4);
@@ -65732,14 +65816,14 @@ ${POINT_CSS}`;
       g.fillText(label, bx + bw + 14, by + 13);
     };
     const copper = (x, h, w, now3) => {
-      const p = A(x, 15), hh3 = (h + 0.6) * K7, col2 = w >= 1 ? "#D88A44" : w > 0 ? "#B07A4A" : "#7A2E1E", slack = w >= 0.8 ? 0 : 3;
+      const p = A(x, 15), hh4 = (h + 0.6) * K7, col2 = w >= 1 ? "#D88A44" : w > 0 ? "#B07A4A" : "#7A2E1E", slack = w >= 0.8 ? 0 : 3;
       g.lineCap = "round";
       for (const dx of [-2, 2]) {
         g.strokeStyle = "#4A2A14";
         g.lineWidth = 3.4;
         g.beginPath();
-        g.moveTo(p.x + dx - 2 - slack, p.y - hh3);
-        g.lineTo(p.x + dx + 2 + slack, p.y + hh3);
+        g.moveTo(p.x + dx - 2 - slack, p.y - hh4);
+        g.lineTo(p.x + dx + 2 + slack, p.y + hh4);
         g.stroke();
         g.strokeStyle = col2;
         g.lineWidth = 2;
@@ -65749,8 +65833,8 @@ ${POINT_CSS}`;
         g.strokeStyle = "rgba(255,230,180,0.85)";
         g.lineWidth = 1;
         g.beginPath();
-        g.moveTo(p.x - 3, p.y - hh3 + 2);
-        g.lineTo(p.x - 1, p.y - hh3 * 0.3);
+        g.moveTo(p.x - 3, p.y - hh4 + 2);
+        g.lineTo(p.x - 1, p.y - hh4 * 0.3);
         g.stroke();
       }
     };
@@ -69989,7 +70073,7 @@ ${POINT_CSS}`;
   var BOULDERS_ART = [{ "w": 28, "h": 24, "pal": ["#A09D87", "#898978", "#74766A", "#5D6259", "#51584F", "#454F49"], "data": "AAAAAAAAAAAAAAABAQEBAQECAgIAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQECAgICAgAAAAAAAAAAAAAAAAABAQEBAQEBAQECAgICAgMDAwAAAAAAAAAAAAABAQEBAQEBAQECAgICAgIDAwMDAAAAAAAAAAAAAQEBAQEBAQECAgICAgICAgMDAwMAAAAAAAAAAQEBAQEBAQECAgICAgICAgIDAwMEAwAAAAAAAQEBAQEBAQECAgICAgICAgICAwMDAwQAAAAAAAEBAQEBAQECAgICAgICAgICAwMDAwMEAAAAAAEBAQEBAQECAgICAgICAgICAgMDAwMEBAQAAAABAQEBAgICAgICAgICAgIDAwMDAwMEBAQEAAAAAQEBAQICAgICAgICAgIDAwMDAwMEBAQEBAUAAgEBAQICAgICAgICAgIDAwMDAwMEBAQEBAQFAAIBAQICAgICAgMDAwMDAwMDBAQEBAQEBAQFBgICAgICAgICAgMDAwMDAwMDBAQEBAQEBAQEBgACAgICAgICAgMDAwMDAwMDAwQEBAQEBAQEBgYAAwMDAgIDAwMDAwMDAwMDAwQEBAQEBAQEBgYGAAMDAwMDAwMDAwMDAwMDBAQEBAQEBAQGBgYGBgAABAQEAwMDAwMDAwMDBAQEBAQEBAQGBgYGBgAAAAAEBAQDAwMDAwMDBAQEBAQEBAQFBgYGBgAAAAAABAQEBAQDAwQEBAQEBAQEBAUGBgYGBgYAAAAAAAAFBgQEBAQEBAQEBAQEBgYGBgYGBQAAAAAAAAAAAAYGBgYEBAQEBAQEBgYGBgYGBgAAAAAAAAAAAAAAAAAGBgYGBgYGBgYGBgYGBgAAAAAAAAAAAAAAAAAAAAAAAAYGBgYGBgYFAAAAAAAAAAAA" }, { "w": 16, "h": 15, "pal": ["#A09D87", "#898978", "#74766A", "#5D6259", "#51584F", "#454F49"], "data": "AAAAAAAAAQEBAQAAAAAAAAAAAAABAQEBAgICAgAAAAAAAAABAQEBAQICAgIDAAAAAAABAQEBAQECAgIDAwMAAAABAQEBAQICAgICAwMDBAAAAQEBAQECAgICAgIDAwQAAgIBAQECAgICAgICAwMEBAICAgICAgICAgICAwMDBAQCAgICAgIDAwMDAwMDAwUGAwICAgICAwMDAwMDAwQGBgMDAwMDAwMDAwMEBAUEBgYAAwMDAwMDAwQEBAUGBgYAAAAEBAQEBAQFBAYGBgYFAAAAAAAEBAUEBgYGBgYAAAAAAAAAAAAGBgYGAAAAAAAA" }, { "w": 24, "h": 18, "pal": ["#A09D87", "#898978", "#74766A", "#5D6259", "#454F49", "#51584F"], "data": "AAAAAAAAAAAAAAEBAQECAgAAAAAAAAAAAAAAAAAAAAABAQEBAQECAgICAAAAAAAAAAAAAAAAAQEBAQEBAQICAgICAwMAAAAAAAAAAAABAQEBAQEBAgICAgICAgMDAAAAAAAAAAEBAQEBAQICAgICAgICAgMDAwAAAAAAAQEBAQEBAQICAgICAgICAgMDAwQAAAABAQEBAQICAgICAgICAgIDAwMDAwQDAAEBAQEBAgICAgICAgICAwMDAwMDBAQEAAEBAQECAgICAgICAgIDAwMDAwQEBAQFAgIBAQICAgICAgICAwMDAwMDBAQEBAUFAgICAgICAgICAgMDAwMDAwMDBAQEBQUFAwICAgICAgICAwMDAwMEBAQEBAQGBQUAAwMDAgIDAwMDAwMDAwQEBAQEBAUFBQYAAAMDAwMDAwMDAwMDBAQEBAQEBQUFBQUAAAQGBAMDAwMDAwMDBAQFBQUFBQUFBgAAAAAABAQEBAQEBAQEBQUFBQUFBQUAAAAAAAAAAAQFBQYGBgUFBQUFBQUAAAAAAAAAAAAAAAAAAAUFBQUFBQUAAAAAAAAAAAAA" }, { "w": 10, "h": 9, "pal": ["#A09D87", "#898978", "#74766A", "#69794C", "#5D6259", "#51584F", "#454F49"], "data": "AAAAAQEBAgAAAAABAQEBAQIDBAAAAQEBAQICAwMAAgEBAgICAwMDBQICAgICAgMDAwYDAwMDAwMDBQYHAAMDAwMDBQcHAAAFBQUFBQcHBwAAAAAHBwcAAAAA" }, { "w": 22, "h": 19, "pal": ["#A09D87", "#898978", "#74766A", "#5D6259", "#454F49", "#51584F"], "data": "AAAAAAAAAAAAAAAAAQEBAQAAAAAAAAAAAAAAAAAAAAABAQEBAQICAgAAAAAAAAAAAAAAAAABAQEBAQICAgIDAAAAAAAAAAAAAQEBAQEBAQICAgICAwMAAAAAAAAAAQEBAQECAgICAgICAwMDAAAAAAABAQEBAQECAgICAgICAgMDAwMAAAABAQEBAQECAgICAgICAgIDAwMEBAAAAQEBAQECAgICAgICAgICAwMDBAQAAQEBAQICAgICAgICAgICAwMDBAQEAAEBAQICAgICAgICAgICAwMDBAQEBQICAgICAgICAgICAgIDAwMDBAQEBgUCAgICAgICAgICAgIDAwMDAwQEBAUFAgICAgMDAwICAgIDAwMDAwMEBAUFBQMDAwMDAwMDAwMDAwMDAwMEBAQFBQAAAwMDAwMDAwMDAwMDAwQEBAQFBQUAAAMEBAQEAwMDAwMDAwMEBAQFBQUAAAAABAQEBAQEAwMDAwQEBAUFBQUAAAAAAAAAAAYFBQUFBAYFBQUFBQUAAAAAAAAAAAAAAAUFBQUFBQUAAAAAAAAAAA==" }, { "w": 20, "h": 16, "pal": ["#A09D87", "#898978", "#74766A", "#5D6259", "#454F49", "#51584F"], "data": "AAAAAAAAAAEBAQEBAAAAAAAAAAAAAAAAAAEBAQEBAQECAwAAAAAAAAAAAAEBAQEBAQECAgICAgICAAAAAAABAQEBAQEBAgICAgICAgIAAAAAAAEBAQEBAgICAgICAgICAgMAAAAAAQEBAQICAgICAgICAgIDAwMAAAEBAQECAgICAgIDAwMDAwMDAwQBAQECAgICAgICAwMDAwMDAwMEBAICAgICAgICAgMDAwMDAwMEBAQEAQICAgIDAwMDAwMDAwMDBAQEBAUDAwMCAwMDAwMDAwQEBAQEBAUFBQADAwMDAwMDAwMEBAQEBQUFBQUAAAAEBAMDAwMEBAQEBAUFBQUFAAAAAAQEBAQEBAQEBAQFBQUFBQAAAAAAAAUGBAQEBAQGBQUFBQUFAAAAAAAAAAAFBQUFBQUFAAAAAAAAAAA=" }, { "w": 14, "h": 14, "pal": ["#A09D87", "#898978", "#74766A", "#5D6259", "#51584F", "#454F49"], "data": "AAAAAAAAAQEBAAAAAAAAAAAAAAEBAQICAwAAAAAAAAEBAQEBAgIDAwAAAAEBAQEBAgICAgIDBAAAAQEBAQICAgICAgMEAAEBAgICAgICAgIDAwMFAgICAgICAgICAwMDBAQDAgICAgICAgMDAwQEBgIDAwICAgIDAwMEBQYAAAQEAwMDAwMEBAYGBgAAAAQEBAMDBAQGBgYAAAAAAAQEBgUGBgYGBgAAAAAABgYGBgYGBgAAAAAAAAAAAAYGBgYAAAAAAA==" }, { "w": 26, "h": 21, "pal": ["#A09D87", "#898978", "#74766A", "#5D6259", "#51584F", "#526744", "#454F49"], "data": "AAAAAAAAAAAAAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAgAAAAAAAAAAAAAAAAAAAQEBAQEBAQEBAgICAgMAAAAAAAAAAAAAAAEBAQEBAQEBAQICAgICAwMDAAAAAAAAAAABAQEBAQEBAQEBAgICAgIDAwMDAAAAAAAAAAEBAQEBAQEBAQICAgICAgIDAwMEBQAAAAAAAQEBAQEBAQICAgICAgICAgMDAwQGAAAAAAEBAQEBAQECAgICAgICAgMDAwMEBAQAAAAAAQEBAQICAgICAgICAgIDAwMDBAQEBAAAAAEBAQICAgICAgICAgICAwMDAwQEBAQEBAAAAgICAgICAgICAwMDAwMDAwMDBAQEBAQEBQICAgICAgICAgMDAwMDAwMDAwQEBAQEBAUHAgICAgICAgMDAwMDAwMDAwMEBAQEBAQEBwcDAwICAgIDAwMDAwMDAwMEBAQEBAQEBAcHBwMDAwMDAwMDAwMDAwMDBAQEBAQEBQcHBwcHAAQEAwMDAwMDAwMDAwQEBAQEBAcHBwcHBwAABAQEBAMDAwMDAwQEBAQEBAcHBwcHBwcEAAAAAAQEBAQEBAQEBAQEBAUHBwcHBwcHBwAAAAAABwUHBAQEBAQEBAQHBwcHBwcHBwUAAAAAAAAAAAcHBwcHBwcHBwcHBwcHBwAAAAAAAAAAAAAAAAAHBwcHBwcHBwcAAAAAAAAAAAAA" }, { "w": 18, "h": 17, "pal": ["#A09D87", "#74766A", "#898978", "#5D6259", "#454F49", "#51584F"], "data": "AAAAAAAAAAABAQEBAAAAAAAAAAAAAAAAAQEBAQEBAQIAAAAAAAAAAAABAQEBAQEBAwICAAAAAAAAAAABAQEBAQMDAwICAAAAAAAAAQEBAQEBAwMDAwICAgAAAAABAQEBAQMDAwMDAwMCAgAAAAEBAQEBAwMDAwMDAwMCAgQAAQEBAQEDAwMDAwMDAwICAgQAAwEBAwMDAwMDAwICAgICBAQEAwMDAwMDAwMDAgICAgICBAQFAwMDAwMDAwICAgICAgIEBAUFAgIDAwMCAgICAgICAgQEBQUFBAQCAgICAgICAgICAgQEBQUGAAQEBAICAgICBAQEBAQFBQUAAAAEBAQEBAQEBAQEBQUFBQAAAAAAAAUGBgUFBgUFBQUFAAAAAAAAAAAABQUFBQAAAAAAAAAA" }, { "w": 12, "h": 9, "pal": ["#A09D87", "#898978", "#74766A", "#51584F", "#5D6259", "#454F49"], "data": "AAAAAAEBAQEAAAAAAAEBAQEBAQICAwAAAAEBAQECAgICAwMAAgIBAgICAgICAgMEAgICAgICAgICAwMEAwMCAgIDAwMDBQUGAAUDAwMDAwMDBgYFAAQFBQUFBQUFBgYAAAAAAAYGBgYAAAAA" }, { "w": 50, "h": 34, "pal": ["#A09D87", "#898978", "#74766A", "#51584F", "#5D6259", "#454F49"], "data": "AAAAAAAAAAAAAAAAAAABAQEBAQEBAgIDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQECAgICAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQEBAgICAgICAwMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEBAQICAgICAgIDAwMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEBAQICAgICAgICAgMDAwMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAQECAgICAgICAgIDAwMDAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQEBAgICAgICAgICAwMDAwMDBAAAAAABAQEBAQIAAAAAAAAAAAAAAAAAAQEBAQEBAQEBAgICAgICAgICAgMDAwMDAwMFAAABAQEBAQEBAgICAAAAAAAAAAAAAAABAQEBAQEBAgICAgICAgICAgICAwMDAwMDBQUGBgEBAQEBAgICAgIDAwAAAAAAAAAAAQEBAQEBAQECAgICAgICAgICAgIDAwMDBQUFBQYFAQEBAgICAgICAgIDAwAAAAAAAAABAQEBAQEBAgICAgICAgICAgIDAwMDAwUFBQUFBgQBAQICAgICAgICAgMDAwAAAAAAAgEBAQECAgICAgICAgICAgMDAwMDAwMFBQUFBQUGBAICAgICAgICAgICAwMDBQAAAAICAgECAgICAgICAgICAgIDAwMDAwMDAwUFBQUFBQYGAgICAgICAgICAgMDAwMFBQAAAgICAgICAgICAgICAgIDAwMDAwMDAwMDBQUFBQUGBgYCAgIDAwMDAwIDAwMDAwUFAAMCAgICAgICAgMDAgICAwMDAwMDAwMDBQUFBQUFBAYGBgMDAwMDAwMDAwMDAwMFBQUEAwMCAgICAgIDAwMDAwMDAwMDAwMFBQUFBQEBAQEBAgUEBQUDAwMDAwMDAwMFBQUFBQYDAwMCAgIDAwMDAwMDAwMDAwMDBQUFBQEBAQEBAQECAwIFBQUFBQMDBQUFBQUFBQUEBgUDAwMDAwMDAwMDAwMDAwMDBQUFBQEBAQEBAQEBAgICAgICAgUEBQUFBQUFBQUEBAYGBQMDAwMDAwMDAwMDAwMDAwMFBQUFAQEBAQEBAQECAgICAgICBQYFBQUFBQUFBQYGBgAFBQMDAwMDAwMFBQUDAwMDBQUFBQEBAQEBAQEBAgICAgICAgICBQYFBQUFBQUGBgYGAAAFBQMDAwMFBQUFBQUFBQUFBQUBAQEBAQEBAQECAgICAgICAgIDAwYGBQUFBgYGBgAAAAAFBQUFBQUFAQEBAgUFBQUGAQEBAQEBAQICAgICAgICAgIDAwMDAwYGBgYGBgYEAAAAAAUFBQUFAQEBAQECAgYGBgYCAQEBAQICAgICAgICAgIDAwMDAwMDBAYGBgYGBAAAAAAAAAYGAwEBAQEBAgICAwYGAgICAQECAgICAgICAgICAwMDAwMDAwMEBgYGAAAAAAAAAAAAAAEBAQEBAQICAgIDAwQCAgICAgICAgICAwMDAwMDAwMDAwUFBQUGAAAAAAAAAAAAAAABAQEBAQICAgICAgMDBQICAgICAgICAwMDAwMDAwMDAwMFBQUFBgYAAAAAAAAAAAAAAAEBAQICAgICAgIDAwMFAgICAgICAgIDAwMDAwMDAwMDBQUFBQUGAAAAAAAAAAAAAAAAAQECAgICAgIDAwMDBQQDAgICAgIDAwMDAwMDAwMDBQUFBQUGBgYAAAAAAAAAAAAAAAACAgICAgICAwMDAwUFBgMCAgMDAwMDAwMDAwUFBQUFBQUEBgYGBgAAAAAAAAAAAAAAAAMCAgIDAwMDAwMFBQYGBQUDAwMDAwMDAwUFBQUGBgUFBgYGBgYAAAAAAAAAAAAAAAAAAwMDAwMDAwUFBQUGBgYGBQUFAwMDAwUFBQUFBAYGBgYGBgYGAAAAAAAAAAAAAAAAAAAABQUFAwMFBQUGBgYGAAAGBQUFBQUFBQUFBQYGBgYGBgYGAAAAAAAAAAAAAAAAAAAAAAAAAAQEBQQGBgYGAAAAAAAGBgYGBAQFBgYGBgYGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGBgYGAAAAAAAAAAAABgYGBgYGBgYGAAAAAAAAAAAAAAAAAAAAAAAAAAA=" }, { "w": 50, "h": 34, "pal": ["#A09D87", "#898978", "#74766A", "#5D6259", "#51584F", "#454F49", "#526744"], "data": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQICAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQECAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEBAQICAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAQICAgICAgICAgIDAAAAAAAAAAAAAAAAAAAAAAEBAQEBAgAAAAAAAAABAQEBAQEBAQICAgICAgICAgICAgMDAAAAAAAAAAAAAAAAAAEBAQEBAQECAgMAAAAAAQEBAQEBAQECAgICAgICAgICAgIDAwMDAAAAAAAAAAAAAAABAQEBAQEBAgICAgMAAAEBAQEBAQEBAQICAgICAgICAgICAwMDAwMAAAAAAAAAAAAAAQEBAQEBAgICAgICAwQEAQEBAQEBAQICAgICAgICAgICAgIDAwMDBAQAAAAAAAAAAAEBAQEBAQECAgICAgIDBAEBAQEBAQICAgICAgICAgICAgICAwMDAwMEBAAAAAAAAAABAQEBAQICAgICAgICAwMFAQEBAQECAgICAgICAgICAgICAgMDAwMDAwQEBQAAAAAAAQEBAQECAgICAgICAgMDBAYBAQEBAgICAgICAgICAgICAgMDAwMDAwMDBAQGAAAAAAEBAQEBAQICAgICAgIDAwMGAgEBAgICAgICAgICAgICAgIDAwMDAwMDAwQEBAYGAAAAAQEBAQECAgICAgICAwMDAwYCAQECAgICAgICAgIDAwMDAwMDAwMDAwQEBAQEBgYAAAEBAQEBAQICAgICAgIDAwMEBgICAgICAgICAgICAwMDAwMDAwMDAwMEBAQEBAYGBgACAQEBAQICAgICAgICAgMDAwQGAwMDAgICAgICAwMDAwMDAwMDAwMDBAQEBAQGBgYGAAICAQICAgICAgICAgIDAwMEBQYEAwMDAgICAgMDAwMDAwMDAwMEBAQEBAQEBAYGBgYCAgICAgICAgICAgIDAwMDBAQGBgUEAwMDAwMDAwMDAwMDAwMEBAQEBAQEBAQEBgYGBgMCAgICAgICAwMDAwMDAwQEAQEBAQEDBAMDAwMDAwMDAwMDAwQEBAQEBAQEBAYGBgYAAwMCAgIDAwMDAwMDAwMEAwEBAQEBAQICBAQDAwMEBAQDAQEBAQECBAQEBAQGBgYGBgAAAwMDAwMDAwMDAwMEBAMBAQEBAQECAgICBQQEBAQEAQEBAQEBAQICAwQGBgYGBgYGAAAEBAMDAwMDBAMEBAQEAQEBAQEBAQICAgIDBgQEAQEBAQEBAQECAgIDAwYGBgYGBgAAAAAEBAMDBAQEBAQGBgEBAQEBAQECAgICAwMEBgEBAQEBAQEBAgICAgMDAwYGBgYAAAAAAAcEBAQEBAQGBgYCAgEBAQECAgICAgMDAwQBAQEBAQEBAQICAgIDAwMDAwYGBgAAAAAAAAAABgYGBgYGBgICAQEBAgICAgIDAwMEAQEBAQEBAgICAgICAgMDAwMDAwAAAAAAAAAAAAAGBgYGBgYGAgICAQICAgICAgMDAwQBAQEBAQECAgICAgICAwMDAwMDBQAAAAAAAAAAAAAAAAAAAAQDAgICAgICAwMDAwMEAwEBAQEBAgICAgICAwMDAwMDAwQGAAAAAAAAAAAAAAAAAAAAAAMDAwICAgMDAwMDBAYCAgECAgICAgICAgMDAwMDAwMEBgYAAAAAAAAAAAAAAAAAAAAAAwMDAgICAwMDAwMEBgICAQICAgICAgICAwMDAwMDAwUGBgAAAAAAAAAAAAAAAAAAAAADAwMDAwMDAwQEBAYGAgICAgICAgICAwMDAwQDAwQGBgYGAAAAAAAAAAAAAAAAAAAAAAAEBAQDAwMEBAQGBgYCAgICAgIDAwMDAwMEBAQFBgYGBgAAAAAAAAAAAAAAAAAAAAAAAAAABAUEBQQFBgYFBAQCAgIDAwMDAwMDBQYGBgYGBgUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAwMDBAQEBAYGBgYGBgYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQFBQQEBAYGBgYGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGBgYGBgYAAAAAAAAAAAAAAAAAAAA=" }];
 
   // src/render/shallows.js
-  var hh = (s, a) => {
+  var hh2 = (s, a) => {
     const v = Math.sin(s * 12.9898 + a * 78.233) * 43758.5453;
     return v - Math.floor(v);
   };
@@ -70029,10 +70113,10 @@ ${POINT_CSS}`;
   function surf(g, p, rx, ry, rot, swellScr, t, s, strong = 1) {
     const n = 14;
     for (let i = 0; i < n; i++) {
-      if (hh(s, i + 30) < 0.28) continue;
-      const a0 = i / n * 6.2832 + (hh(s, i) - 0.5) * 0.3, a1 = a0 + 6.2832 / n * (0.55 + 0.35 * hh(s, i + 9));
+      if (hh2(s, i + 30) < 0.28) continue;
+      const a0 = i / n * 6.2832 + (hh2(s, i) - 0.5) * 0.3, a1 = a0 + 6.2832 / n * (0.55 + 0.35 * hh2(s, i + 9));
       const face = 0.5 + 0.5 * Math.cos((a0 + a1) / 2 + rot - swellScr);
-      const pulse = 0.5 + 0.5 * Math.sin(t * 0.9 + s * 30 + i * 0.7), out = 1.04 + 0.08 * pulse * face + 0.04 * hh(s, i + 50);
+      const pulse = 0.5 + 0.5 * Math.sin(t * 0.9 + s * 30 + i * 0.7), out = 1.04 + 0.08 * pulse * face + 0.04 * hh2(s, i + 50);
       const a = strong * (0.15 + 0.7 * face) * (0.45 + 0.55 * pulse);
       if (a < 0.08) continue;
       g.strokeStyle = face > 0.55 ? `rgba(189,211,206,${a.toFixed(2)})` : `rgba(131,175,173,${(a * 0.8).toFixed(2)})`;
@@ -70050,7 +70134,7 @@ ${POINT_CSS}`;
     c.height = A2.h;
     const g = c.getContext("2d"), raw = atob(A2.data);
     g.fillStyle = `rgb(${rgb3})`;
-    for (let j = 0; j < A2.h; j++) for (let i = 0; i < A2.w; i++) if (raw.charCodeAt(j * A2.w + i) && hh(i * 0.37 + j * 1.71, holes) > 0.32) g.fillRect(i, j, 1, 1);
+    for (let j = 0; j < A2.h; j++) for (let i = 0; i < A2.w; i++) if (raw.charCodeAt(j * A2.w + i) && hh2(i * 0.37 + j * 1.71, holes) > 0.32) g.fillRect(i, j, 1, 1);
     CACHE2.set(key, c);
     return c;
   }
@@ -70126,7 +70210,7 @@ ${POINT_CSS}`;
         if (!on2(p, h.r * k * 2)) continue;
         const A2 = h.slab ? ISLETS_ART[h.r > 19 ? 2 : h.r > 13 ? 1 : 0] : ROCKS_UNDER[Math.floor(h.s * ROCKS_UNDER.length) % ROCKS_UNDER.length], d = Math.max(0.3, h.top);
         const vis = Math.max(0.15, Math.min(0.72, 0.72 - (d - 0.4) / 3.6 * 0.57)), tint = Math.round(Math.min(4, d / 1)) * 0.12 + 0.1;
-        put(g, A2, tint, p, h.r * 2.1 * k, rot + (hh(h.s, 3) - 0.5) * (h.slab ? 6 : 0.5), vis);
+        put(g, A2, tint, p, h.r * 2.1 * k, rot + (hh2(h.s, 3) - 0.5) * (h.slab ? 6 : 0.5), vis);
         if (h.top < 1.2) surf(g, p, h.r * k * 1, h.r * k * 0.8, rot, swellScr, t, h.s, 0.75 * (1.2 - h.top) / 1.2 + 0.25);
       }
     };
@@ -70149,40 +70233,40 @@ ${POINT_CSS}`;
         if (!q.cliff) continue;
         const p0 = cam.toScreen(q.x, q.y);
         if (!on2(p0, 220)) continue;
-        const back = 9 + 5 * hh(q.s, 21), sz = 26 + 12 * hh(q.s, 23), pick3 = hh(q.s, 22) < 0.45 ? 1 : hh(q.s, 22) < 0.8 ? 2 : 0, A2 = ISLETS_ART[pick3];
-        const x = q.x - q.nx * back + q.ny * (hh(q.s, 28 + back) - 0.5) * 10, y = q.y - q.ny * back - q.nx * (hh(q.s, 28 + back) - 0.5) * 10;
+        const back = 9 + 5 * hh2(q.s, 21), sz = 26 + 12 * hh2(q.s, 23), pick3 = hh2(q.s, 22) < 0.45 ? 1 : hh2(q.s, 22) < 0.8 ? 2 : 0, A2 = ISLETS_ART[pick3];
+        const x = q.x - q.nx * back + q.ny * (hh2(q.s, 28 + back) - 0.5) * 10, y = q.y - q.ny * back - q.nx * (hh2(q.s, 28 + back) - 0.5) * 10;
         const pa = cam.toScreen(x, y), pb = cam.toScreen(x + q.nx * 10, y + q.ny * 10), dl = Math.hypot(pb.x - pa.x, pb.y - pa.y) || 1;
-        wash2(g, A2, pa, sz * k, rot + (hh(q.s, 24 + back) - 0.5) * 2.4, { x: (pb.x - pa.x) / dl, y: (pb.y - pa.y) / dl }, t, q, size);
+        wash2(g, A2, pa, sz * k, rot + (hh2(q.s, 24 + back) - 0.5) * 2.4, { x: (pb.x - pa.x) / dl, y: (pb.y - pa.y) / dl }, t, q, size);
       }
     }
     for (const q of V.rocky) {
       if (!q.cliff) continue;
       const p0 = cam.toScreen(q.x, q.y);
       if (!on2(p0, 220)) continue;
-      for (const [back, size, pick3] of [[26 + 8 * hh(q.s, 25), 40 + 14 * hh(q.s, 26), hh(q.s, 27) < 0.6 ? 2 : 1], [9 + 5 * hh(q.s, 21), 26 + 12 * hh(q.s, 23), hh(q.s, 22) < 0.45 ? 1 : hh(q.s, 22) < 0.8 ? 2 : 0]]) {
-        const x = q.x - q.nx * back + q.ny * (hh(q.s, 28 + back) - 0.5) * 10, y = q.y - q.ny * back - q.nx * (hh(q.s, 28 + back) - 0.5) * 10;
-        put(g, ISLETS_ART[pick3], 0, cam.toScreen(x, y), size * k, rot + (hh(q.s, 24 + back) - 0.5) * 2.4, 1);
+      for (const [back, size, pick3] of [[26 + 8 * hh2(q.s, 25), 40 + 14 * hh2(q.s, 26), hh2(q.s, 27) < 0.6 ? 2 : 1], [9 + 5 * hh2(q.s, 21), 26 + 12 * hh2(q.s, 23), hh2(q.s, 22) < 0.45 ? 1 : hh2(q.s, 22) < 0.8 ? 2 : 0]]) {
+        const x = q.x - q.nx * back + q.ny * (hh2(q.s, 28 + back) - 0.5) * 10, y = q.y - q.ny * back - q.nx * (hh2(q.s, 28 + back) - 0.5) * 10;
+        put(g, ISLETS_ART[pick3], 0, cam.toScreen(x, y), size * k, rot + (hh2(q.s, 24 + back) - 0.5) * 2.4, 1);
       }
     }
     for (const q of V.rocky) {
       const p = cam.toScreen(q.x, q.y);
       if (!on2(p, 40)) continue;
-      const cl = hh(q.s, 1) < 0.14, A2 = cl ? BOULDERS_ART[10 + Math.floor(hh(q.s, 2) * 2)] : BOULDERS_ART[Math.floor(hh(q.s, 2) * 10)];
-      const along2 = (hh(q.s, 4) - 0.5) * 14, bx = q.x + q.nx * (1 + 3 * hh(q.s, 5)) - q.ny * along2, by = q.y + q.ny * (1 + 3 * hh(q.s, 5)) + q.nx * along2, pb = cam.toScreen(bx, by);
-      const wM = cl ? 7 + 3 * hh(q.s, 6) : 2 + 3 * hh(q.s, 6);
-      put(g, A2, 0, pb, wM * k, rot + (hh(q.s, 7) - 0.5) * 0.6, 1);
+      const cl = hh2(q.s, 1) < 0.14, A2 = cl ? BOULDERS_ART[10 + Math.floor(hh2(q.s, 2) * 2)] : BOULDERS_ART[Math.floor(hh2(q.s, 2) * 10)];
+      const along2 = (hh2(q.s, 4) - 0.5) * 14, bx = q.x + q.nx * (1 + 3 * hh2(q.s, 5)) - q.ny * along2, by = q.y + q.ny * (1 + 3 * hh2(q.s, 5)) + q.nx * along2, pb = cam.toScreen(bx, by);
+      const wM = cl ? 7 + 3 * hh2(q.s, 6) : 2 + 3 * hh2(q.s, 6);
+      put(g, A2, 0, pb, wM * k, rot + (hh2(q.s, 7) - 0.5) * 0.6, 1);
       const pulse = 0.5 + 0.5 * Math.sin(t * 0.8 + q.s * 30);
       g.strokeStyle = `rgba(189,211,206,${(0.25 + 0.45 * pulse).toFixed(2)})`;
       g.lineWidth = 1;
       const fx = bx + q.nx * (wM * 0.6 + 1.5 * pulse), fy = by + q.ny * (wM * 0.6 + 1.5 * pulse), pf = cam.toScreen(fx, fy), na = Math.atan2(q.ny, q.nx) + rot - Math.PI / 2;
       g.beginPath();
-      g.arc(pf.x, pf.y, wM * k * 0.55, na - 0.7 + hh(q.s, 8) * 0.3, na + 0.5);
+      g.arc(pf.x, pf.y, wM * k * 0.55, na - 0.7 + hh2(q.s, 8) * 0.3, na + 0.5);
       g.stroke();
     }
     for (const q of V.islets) {
       const p = cam.toScreen(q.x, q.y), wPx = q.r * 2.25 * k;
       if (!on2(p, wPx)) continue;
-      const A2 = ISLETS_ART[q.r < 13 ? 0 : q.r < 21 ? 1 : 2], ry = wPx * A2.h / A2.w / 2, r22 = rot + (hh(q.s, 11) - 0.5) * 0.8;
+      const A2 = ISLETS_ART[q.r < 13 ? 0 : q.r < 21 ? 1 : 2], ry = wPx * A2.h / A2.w / 2, r22 = rot + (hh2(q.s, 11) - 0.5) * 0.8;
       surf(g, p, wPx / 2 * 0.96, ry * 0.96, r22, swellScr, t, q.s, 1);
       put(g, A2, 0, p, wPx, r22, 1);
     }
@@ -70193,7 +70277,7 @@ ${POINT_CSS}`;
   var CELL = 24;
   var SPOTS2 = /* @__PURE__ */ new Map();
   var LIVE2 = /* @__PURE__ */ new Map();
-  var hh2 = (a, b, c) => {
+  var hh3 = (a, b, c) => {
     const v = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453;
     return v - Math.floor(v);
   };
@@ -70221,7 +70305,7 @@ ${POINT_CSS}`;
     let sp = SPOTS2.get(key);
     if (sp !== void 0) return sp;
     sp = null;
-    const x = (ci + 0.15 + 0.7 * hh2(ci, cj, 2)) * CELL, y = (cj + 0.15 + 0.7 * hh2(ci, cj, 3)) * CELL, d = shoreAt(x, y);
+    const x = (ci + 0.15 + 0.7 * hh3(ci, cj, 2)) * CELL, y = (cj + 0.15 + 0.7 * hh3(ci, cj, 3)) * CELL, d = shoreAt(x, y);
     if (Math.abs(d) < 10) {
       const gx = shoreAt(x + 3, y) - shoreAt(x - 3, y), gy = shoreAt(x, y + 3) - shoreAt(x, y - 3), gl = Math.hypot(gx, gy);
       if (gl > 0.05) {
@@ -70231,10 +70315,10 @@ ${POINT_CSS}`;
         ex -= nx * d2;
         ey -= ny * d2;
         if (Math.abs(shoreAt(ex, ey)) < 1.2 && riverDepth(ex - nx * 5, ey - ny * 5) > 0) {
-          const { R: R4, dm: dm2 } = riverAt(ex, ey), mg = R4 ? R4.mangrove * (1 - smooth7(R4.mTo * 0.75, R4.mTo, dm2)) : 0, s = hh2(ci, cj, 4);
+          const { R: R4, dm: dm2 } = riverAt(ex, ey), mg = R4 ? R4.mangrove * (1 - smooth7(R4.mTo * 0.75, R4.mTo, dm2)) : 0, s = hh3(ci, cj, 4);
           const crocK = !R4 ? 0 : R4.id === "tarcoles" ? 0.6 : R4.mud > 0.7 ? 0.08 : 0;
-          const kind = mg < 0.06 && s < crocK ? "croc" : hh2(ci, cj, 5) < 0.3 ? "egret" : null;
-          if (kind) sp = { key, kind, x: ex, y: ey, nx, ny, s, s2: hh2(ci, cj, 6) };
+          const kind = mg < 0.06 && s < crocK ? "croc" : hh3(ci, cj, 5) < 0.3 ? "egret" : null;
+          if (kind) sp = { key, kind, x: ex, y: ey, nx, ny, s, s2: hh3(ci, cj, 6) };
         }
       }
     }
@@ -70268,7 +70352,7 @@ ${POINT_CSS}`;
       L2.t0 = t;
       return;
     }
-    const lie = (hh2(sp.s, sp.s2, 7) - 0.5) * 2.6, turn = lie * (1 - go);
+    const lie = (hh3(sp.s, sp.s2, 7) - 0.5) * 2.6, turn = lie * (1 - go);
     const wx2 = -sp.nx, wy = -sp.ny, ax = wx2 * Math.cos(turn) - wy * Math.sin(turn), ay = wx2 * Math.sin(turn) + wy * Math.cos(turn);
     const up2 = 2.6 - (3.2 + len) * go, cx = sp.x + sp.nx * up2, cy = sp.y + sp.ny * up2;
     const p = cam.toScreen(cx, cy), q = cam.toScreen(cx + ax, cy + ay), rot = Math.atan2(q.y - p.y, q.x - p.x);
@@ -70604,18 +70688,19 @@ ${POINT_CSS}`;
       if (q.kind !== "strike") continue;
       const age = state.t - q.t;
       if (age > 1.8 || age < 0) continue;
-      const p = far(q.x, q.y, 0), S22 = FXL * (1.6 + 0.8 * Math.min(1.6, q.size ?? 1)) * (q.under ? 0.75 : 1), u = Math.min(1, age / 0.8), sd = (q.seed ?? 0.5) * 97.1 + q.t;
-      const hh3 = (a, b) => {
+      const SF = CFG.view.strikeFx ?? {}, WK = SF.white ?? 1;
+      const p = far(q.x, q.y, 0), S22 = FXL * (1.6 + 0.8 * Math.min(1.6, q.size ?? 1)) * (q.under ? 0.75 : 1) * (SF.size ?? 1), u = Math.min(1, age / 0.8), sd = (q.seed ?? 0.5) * 97.1 + q.t;
+      const hh4 = (a, b) => {
         const v = Math.sin(sd * 12.9898 + a * 78.233 + b * 37.719) * 43758.5453;
         return v - Math.floor(v);
       };
       const dir = q.dir ?? 0, dw = far(q.x + Math.sin(dir), q.y - Math.cos(dir), 0), dl = Math.hypot(dw.x - p.x, dw.y - p.y) || 1, dxs = (dw.x - p.x) / dl, dys = (dw.y - p.y) / dl;
       const lean = q.how === "slash" || q.how === "leap" ? 0.35 : q.how === "twist" ? 0.2 : 0.08;
       {
-        const nb = q.under ? 5 : 9, al = (q.under ? 0.5 : 0.8) * (1 - age / 1.8);
+        const nb = q.under ? 4 : Math.round(9 * Math.min(1, 0.4 + 0.6 * WK)), al = (q.under ? 0.5 : 0.8) * (1 - age / 1.8) * WK;
         for (let k = 0; k < nb; k++) {
-          const a = hh3(k, 1) * 6.2832, off3 = S22 * (0.04 + 0.32 * u) * hh3(k, 3), push = S22 * lean * 0.5 * u * hh3(k, 4), rr2 = S22 * (0.12 + 0.3 * u) * (0.55 + 0.8 * hh3(k, 2));
-          softBlob(g, p.x + Math.cos(a) * off3 + dxs * push, p.y + (Math.sin(a) * off3 + dys * push) * 0.75, rr2, rr2 * (0.55 + 0.35 * hh3(k, 5)), al * (0.55 + 0.45 * hh3(k, 6)));
+          const a = hh4(k, 1) * 6.2832, off3 = S22 * (0.04 + 0.32 * u) * hh4(k, 3), push = S22 * lean * 0.5 * u * hh4(k, 4), rr2 = S22 * (0.12 + 0.3 * u) * (0.55 + 0.8 * hh4(k, 2));
+          softBlob(g, p.x + Math.cos(a) * off3 + dxs * push, p.y + (Math.sin(a) * off3 + dys * push) * 0.75, rr2, rr2 * (0.55 + 0.35 * hh4(k, 5)), al * (0.55 + 0.45 * hh4(k, 6)));
         }
       }
       if (age < 0.3 && !q.under) {
@@ -70623,33 +70708,33 @@ ${POINT_CSS}`;
         g.fillStyle = `rgba(10,30,38,${(0.55 * (1 - age / 0.3)).toFixed(2)})`;
         g.beginPath();
         for (let k = 0; k <= 10; k++) {
-          const a = k % 10 / 10 * 6.2832, rr2 = hr * (0.7 + 0.6 * hh3(k, 2));
+          const a = k % 10 / 10 * 6.2832, rr2 = hr * (0.7 + 0.6 * hh4(k, 2));
           k ? g.lineTo(p.x + Math.cos(a) * rr2, p.y + Math.sin(a) * rr2 * 0.7) : g.moveTo(p.x + Math.cos(a) * rr2, p.y + Math.sin(a) * rr2 * 0.7);
         }
         g.fill();
       }
       if (age > 0.18 && age < 0.75 && !q.under) {
         const v = (age - 0.18) / 0.57, hgt = Math.sin(Math.PI * v) * S22 * 0.7 * (0.6 + 0.4 * (q.size ?? 1));
-        g.fillStyle = `rgba(248,252,254,${(0.85 * (1 - v)).toFixed(2)})`;
+        g.fillStyle = `rgba(248,252,254,${(0.85 * (1 - v) * Math.min(1, 0.3 + WK)).toFixed(2)})`;
         for (let k = 0; k < 7; k++) {
-          const yy = p.y - hgt * (k / 6), xx = p.x + (hh3(k, 3) - 0.5) * S22 * 0.12;
+          const yy = p.y - hgt * (k / 6), xx = p.x + (hh4(k, 3) - 0.5) * S22 * 0.12;
           g.fillRect(Math.round(xx), Math.round(yy), k < 3 ? 2 : 1, 2);
         }
       }
-      g.strokeStyle = `rgba(244,250,252,${(0.6 * (1 - age / 1.8)).toFixed(2)})`;
+      g.strokeStyle = `rgba(244,250,252,${(0.6 * (1 - age / 1.8) * Math.min(1, 0.3 + WK)).toFixed(2)})`;
       g.lineWidth = 1.5;
       for (let k = 0; k < 7; k++) {
-        if (hh3(k, 4) < 0.3) continue;
-        const a0 = k / 7 * 6.2832 + (hh3(k, 5) - 0.5) * 0.9, a1 = a0 + 0.25 + 0.5 * hh3(k, 6), rr2 = S22 * (0.25 + 0.9 * age) * (0.65 + 0.7 * hh3(k, 7));
-        const am = (a0 + a1) / 2, along2 = Math.cos(am) * dxs + Math.sin(am) * dys, cx = p.x + (hh3(k, 14) - 0.5) * S22 * 0.35 + dxs * S22 * lean * age, cy = p.y + (hh3(k, 15) - 0.5) * S22 * 0.25 + dys * S22 * lean * age;
+        if (hh4(k, 4) < 0.3) continue;
+        const a0 = k / 7 * 6.2832 + (hh4(k, 5) - 0.5) * 0.9, a1 = a0 + 0.25 + 0.5 * hh4(k, 6), rr2 = S22 * (0.25 + 0.9 * age) * (0.65 + 0.7 * hh4(k, 7));
+        const am = (a0 + a1) / 2, along2 = Math.cos(am) * dxs + Math.sin(am) * dys, cx = p.x + (hh4(k, 14) - 0.5) * S22 * 0.35 + dxs * S22 * lean * age, cy = p.y + (hh4(k, 15) - 0.5) * S22 * 0.25 + dys * S22 * lean * age;
         g.beginPath();
-        g.ellipse(cx, cy, rr2 * (1 + 0.3 * lean * along2), rr2 * (0.55 + 0.3 * hh3(k, 16)), (hh3(k, 17) - 0.5) * 0.5, a0, a1);
+        g.ellipse(cx, cy, rr2 * (1 + 0.3 * lean * along2), rr2 * (0.55 + 0.3 * hh4(k, 16)), (hh4(k, 17) - 0.5) * 0.5, a0, a1);
         g.stroke();
       }
       if (age < 0.85) {
-        const n = q.under ? 10 : 46, spread = q.how === "boil" || q.under ? 6.2832 : q.how === "twist" ? 3.2 : 1.8, uu = Math.min(1, age / 0.85);
+        const n = Math.round((q.under ? 10 : 46) * (SF.drops ?? 1)), spread = q.how === "boil" || q.under ? 6.2832 : q.how === "twist" ? 3.2 : 1.8, uu = Math.min(1, age / 0.85);
         for (let k = 0; k < n; k++) {
-          const r12 = hh3(k, 8), r22 = hh3(k, 9), a = spread > 6 ? r12 * 6.2832 : Math.atan2(dys, dxs) + (r12 - 0.5) * spread;
+          const r12 = hh4(k, 8), r22 = hh4(k, 9), a = spread > 6 ? r12 * 6.2832 : Math.atan2(dys, dxs) + (r12 - 0.5) * spread;
           const reach = S22 * (0.25 + 0.95 * r22) * Math.pow(uu, 0.5), lift = Math.sin(Math.PI * uu) * S22 * 0.6 * (0.3 + r22);
           g.fillStyle = `rgba(248,252,254,${(0.95 * (1 - uu)).toFixed(2)})`;
           const sz = k < 14 ? 2 : 1;
@@ -70658,11 +70743,11 @@ ${POINT_CSS}`;
       }
       if (age > 0.4) {
         const v = (age - 0.4) / 1.4;
-        g.fillStyle = `rgba(236,246,250,${(0.35 * (1 - v)).toFixed(2)})`;
+        g.fillStyle = `rgba(236,246,250,${(0.35 * (1 - v) * WK).toFixed(2)})`;
         for (let k = 0; k < 5; k++) {
-          const a = hh3(k, 10) * 6.2832, dd = S22 * (0.25 + 0.5 * v) * (0.5 + hh3(k, 11)), rr2 = S22 * 0.12 * (0.6 + hh3(k, 12)) * (1 + v);
+          const a = hh4(k, 10) * 6.2832, dd = S22 * (0.25 + 0.5 * v) * (0.5 + hh4(k, 11)), rr2 = S22 * 0.12 * (0.6 + hh4(k, 12)) * (1 + v);
           g.beginPath();
-          g.ellipse(p.x + Math.cos(a) * dd, p.y + Math.sin(a) * dd * 0.75, rr2, rr2 * (0.5 + 0.4 * hh3(k, 13)), a, 0, 6.2832);
+          g.ellipse(p.x + Math.cos(a) * dd, p.y + Math.sin(a) * dd * 0.75, rr2, rr2 * (0.5 + 0.4 * hh4(k, 13)), a, 0, 6.2832);
           g.fill();
         }
       }
@@ -72716,14 +72801,14 @@ void main() {
       });
     };
     const roofAt = (u, v, i, j, f, c, kind, mat, ridgeAlongU, trim) => {
-      const [u0, v0, u1, v1] = f, cu = (u0 + u1) / 2, cv = (v0 + v1) / 2, hw = (u1 - u0) / 2, hh3 = (v1 - v0) / 2;
+      const [u0, v0, u1, v1] = f, cu = (u0 + u1) / 2, cv = (v0 + v1) / 2, hw = (u1 - u0) / 2, hh4 = (v1 - v0) / 2;
       const edge = Math.min(u - u0, u1 - u, v - v0, v1 - v);
       if (edge < 0.45) return trim ? col(trim) : mul2(c, 0.62);
       if (kind === "flat") return edge < 0.9 ? mul2(c, 0.86) : c;
       let face;
       if (kind === "gable") face = ridgeAlongU ? [0, Math.sign(v - cv)] : [Math.sign(u - cu), 0];
-      else face = Math.abs(u - cu) / hw > Math.abs(v - cv) / hh3 ? [Math.sign(u - cu), 0] : [0, Math.sign(v - cv)];
-      if (kind === "gable" && (ridgeAlongU ? Math.abs(v - cv) : Math.abs(u - cu)) < 0.4 || kind !== "gable" && Math.abs(Math.abs(u - cu) * hh3 - Math.abs(v - cv) * hw) < 0.4 * Math.min(hw, hh3)) return mul2(c, 0.68);
+      else face = Math.abs(u - cu) / hw > Math.abs(v - cv) / hh4 ? [Math.sign(u - cu), 0] : [0, Math.sign(v - cv)];
+      if (kind === "gable" && (ridgeAlongU ? Math.abs(v - cv) : Math.abs(u - cu)) < 0.4 || kind !== "gable" && Math.abs(Math.abs(u - cu) * hh4 - Math.abs(v - cv) * hw) < 0.4 * Math.min(hw, hh4)) return mul2(c, 0.68);
       const l = lit(face[0], face[1]);
       let cc = l > 0.1 ? mul2(c, 1.12) : l < -0.1 ? mul2(c, 0.8) : c;
       const across = face[0] ? v : u, down2 = face[0] ? u : v;
@@ -73766,8 +73851,8 @@ void main() {
             for (let u = -half; u <= half; u += 0.7) {
               const s = u / half;
               const back = curve * s * s;
-              const hh3 = hash2(Math.round(u * 7) + k * 101, Math.round(d * 3));
-              const br = 0.85 + 0.15 * (hh3 % 100 / 100);
+              const hh4 = hash2(Math.round(u * 7) + k * 101, Math.round(d * 3));
+              const br = 0.85 + 0.15 * (hh4 % 100 / 100);
               stamp3(
                 FOAM,
                 P6.x + ax * u + bx * back,
