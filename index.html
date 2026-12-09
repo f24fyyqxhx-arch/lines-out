@@ -3003,7 +3003,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("422411a") : "dev";
+  var BUILD = true ? String("50f4743") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -24793,9 +24793,9 @@ A cup face: more marlin and dorado.`,
       }
       if (ch.bu) ch.bu.lifeDur = Math.max(ch.bu.lifeDur, ch.bu.life + 4);
       if (C8.take?.ch === ch) continue;
-      ch.e = Math.max(0, ch.e + dt * Math.max(ch.tutor ? 0.5 : -1e9, W6.tempt * (ch.pref ?? 1) * B2.eK * 1.25 * (1 + (B2.raceK ?? 0.25) * Math.min(3, C8.chasers.length - 1)) - B2.eDown));
+      ch.e = Math.max(0, ch.e + dt * Math.max(ch.tutor ? 0.5 : ch.forced ? 0.3 : -1e9, W6.tempt * (ch.pref ?? 1) * B2.eK * 1.25 * (1 + (B2.raceK ?? 0.25) * Math.min(3, C8.chasers.length - 1)) - B2.eDown));
       ch.lowT = A2 < B2.boredA ? ch.lowT + dt : 0;
-      if (!ch.tutor && (ch.lowT > B2.boredS || ch.giveUpT && t > ch.giveUpT && !ch.lunge)) {
+      if (!ch.tutor && (ch.lowT > B2.boredS * (ch.forced ? 3 : 1) || ch.giveUpT && t > ch.giveUpT && !ch.lunge)) {
         drop(C8, ch);
         logOf(state).refused++;
         if (!C8.chasers.length) say5(state, "She turned away: keep it moving");
