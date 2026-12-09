@@ -3011,7 +3011,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("6b52c2c") : "dev";
+  var BUILD = true ? String("ab5e592") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -24940,14 +24940,15 @@ A cup face: more marlin and dorado.`,
         continue;
       }
       const d = Math.hypot(f.x - C8.at.x, f.y - C8.at.y), keen = clamp6(ch.e / ch.thr, 0, 1), lz = C8.depth ?? 0;
-      Object.assign(w, { lit: 1, roll: 0, agile: 0.9, vzMax: 3, vMin: B2.minV });
+      Object.assign(w, { lit: 1, roll: 0, agile: 1.25, vzMax: 3, vMin: B2.minV });
       if (ch.lunge && C8.take) {
         ch.lunge = false;
         ch.phi = Math.atan2(f.y - C8.at.y, f.x - C8.at.x);
       }
       if (ch.lunge) {
-        const ux = (C8.at.x - f.x) / (d || 1), uy = (C8.at.y - f.y) / (d || 1), v = B2.chargeV * (ch.train ? WY?.trainV ?? 1 : 1), H9 = ch.how;
-        const mo = mouthOff(f), off3 = H9 === "slash" ? 0.25 * ch.side : 0, tx = C8.at.x + ux * (1.5 - mo) - uy * off3, ty = C8.at.y + uy * (1.5 - mo) + ux * off3;
+        const lvs = Math.hypot(LVx, LVy), ux = (C8.at.x - f.x) / (d || 1), uy = (C8.at.y - f.y) / (d || 1), v = Math.max(B2.chargeV * (ch.train ? WY?.trainV ?? 1 : 1), lvs + 6), H9 = ch.how;
+        const lead = Math.min(0.8, d / v), ax = C8.at.x + LVx * lead, ay = C8.at.y + LVy * lead;
+        const mo = mouthOff(f), off3 = H9 === "slash" ? 0.25 * ch.side : 0, tx = ax + ux * (1.5 - mo) - uy * off3, ty = ay + uy * (1.5 - mo) + ux * off3;
         Object.assign(w, {
           x: tx,
           y: ty,
@@ -24968,7 +24969,17 @@ A cup face: more marlin and dorado.`,
           f.jump = J;
         }
         const hx2 = Math.sin(f.hdg), hy2 = -Math.cos(f.hdg), dm2 = Math.hypot(f.x + hx2 * mo - C8.at.x, f.y + hy2 * mo - C8.at.y);
-        if (dm2 < B2.hitM * 0.6 || d < B2.hitM && dm2 < B2.hitM || t - ch.lungeT > (ch.lungeMax ?? 1.4)) strike(state, C8, ch, rand, B2);
+        const hitR = B2.hitM * (0.6 + 0.08 * lvs);
+        if (dm2 < hitR || d < B2.hitM && dm2 < B2.hitM) strike(state, C8, ch, rand, B2);
+        else if (t - ch.lungeT > (ch.lungeMax ?? 1.4)) {
+          if (dm2 < B2.hitM * 1.4) strike(state, C8, ch, rand, B2);
+          else {
+            ch.lunge = false;
+            logOf(state).strikes++;
+            ch.nStrike = (ch.nStrike ?? 0) + 1;
+            miss(state, C8, ch, rand, B2, "She missed it! Keep it coming");
+          }
+        }
         continue;
       }
       if (ch.pass) {
@@ -25041,22 +25052,27 @@ A cup face: more marlin and dorado.`,
     }
     if (C8.take) {
       const T2 = C8.take, f = T2.ch.f;
-      const mo = mouthOff(f), hx = Math.sin(f.hdg), hy = -Math.cos(f.hdg), sh = Math.sin(t * 9 + (T2.dir > 0 ? 0 : 1.6)) * B2.thrashV * 0.45;
+      const mo = mouthOff(f), hx = Math.sin(f.hdg), hy = -Math.cos(f.hdg), sh = Math.sin(t * 9 + (T2.dir > 0 ? 0 : 1.6)) * 1.2, age = t - T2.t;
+      T2.v0 ?? (T2.v0 = clamp6(f.spd ?? 3, 3, T2.ch.train ? 13 : 7));
+      const v = Math.max(2.4, T2.v0 * Math.exp(-age / 0.9)), turn = T2.dir * 0.35 * Math.min(1, age);
+      const ux = Math.sin(f.hdg + turn * dt * 3), uy = -Math.cos(f.hdg + turn * dt * 3);
       Object.assign(f.want, {
-        x: C8.at.x - hx * mo,
-        y: C8.at.y - hy * mo,
-        vx: LVx + hy * -sh + hx * 1.2,
-        vy: LVy - hx * -sh + hy * 1.2,
+        x: f.x + ux * 4,
+        y: f.y + uy * 4,
+        vx: ux * v + uy * -sh,
+        vy: uy * v - ux * -sh,
         depth: (C8.depth ?? 0) + 0.2,
-        closeMax: 12,
-        vMax: 14,
+        closeMax: v + 4,
+        vMax: v + 6,
         accel: 24,
-        vMin: 0.6,
+        vMin: 1.5,
         roll: T2.ch.how === "slash" && t - (T2.ch.slashT ?? -9) < 0.7 ? T2.ch.side * 1.45 : 0
       });
       if (!f.jump) {
-        f.x = C8.at.x - hx * mo;
-        f.y = C8.at.y - hy * mo;
+        C8.at.x = f.x + hx * mo;
+        C8.at.y = f.y + hy * mo;
+        C8.vx = hx * (f.spd ?? v);
+        C8.vy = hy * (f.spd ?? v);
       }
       const pop = styleOf(C8) === "popper" ? B2.popper ?? null : null;
       const self = !!pop && t - T2.t > (pop.selfS ?? 0.8) && (C8.slack ?? 0) < (pop.selfSlack ?? 0.8);
@@ -40998,6 +41014,12 @@ A cup face: more marlin and dorado.`,
     // the wind's pace by the round pad's ring the rod's tip is in (his note, 21 Nov: 'depending on the ring of the circle the speed of
     // reeling changes: the current one for the outermost and the other two slower — to target movement better'): inside ringAt[0] the
     // first share, inside ringAt[1] the second, out to the edge the third
+    // (his note, 9 Dec: 'decrease the reel speed of all stages a little, and the rod pull even a bit more'): every ring's wind reelK as fast,
+    // and of the rod's own stroke on a tight line rodPullK goes to the lure (the rest the line and the rod give)
+    reelK: 0.85,
+    rodPullK: 0.72,
+    popLagS: 0.08,
+    // (his note, 9 Dec: 'a little lag to the popper from the line and the rod, not instant'): the tip as the popper feels it, this far behind   // (reelK, not windK: that one is the wind's on the cast)
     ringAt: [0.33, 0.66],
     ringPace: [0.2, 0.6, 1],
     // (the inner ring 0.3 -> 0.2, his note 9 Dec: "make the slowest circle a little slower")
@@ -41030,8 +41052,9 @@ A cup face: more marlin and dorado.`,
     trailS: 3.2,
     // (his note, 9 Dec: 'pulled steady it splashes many times in a row — it should be one splash from one pull; pulled slowly through it
     // barely splashes'): one splash a pull, chugSplashS into it, sized by the pull's pace — nothing much under chugSlowV m/s, full at chugFullV
-    chugSplashS: 0.12,
+    chugSplashS: 0.16,
     chugSlowV: 1,
+    // (0.12 -> 0.16 with the popper's lag, popLagS: the pull at its pace by then)
     dragV: 0.45,
     dragS: 0.08,
     dragOffS: 0.06,
@@ -41406,6 +41429,15 @@ A cup face: more marlin and dorado.`,
   }
   function retrieve(state, C8, P6, dt, space, tip, tipWas) {
     const L0 = C8.lure ?? {}, popper = L0.cast?.style === "popper", swimmer = L0.cast?.style === "swim", diver = L0.cast?.style === "diver", A2 = L0.action ?? {}, amp = A2.wiggle?.amp ?? 0.4, diveMax = clamp8(L0.diveM ?? 0.4, 0.15, 1) * (1 + (A2.dive ?? 0.2));
+    if (popper && P6.popLagS > 0) {
+      const k = 1 - Math.exp(-dt / P6.popLagS), q = C8.tipLag ?? (C8.tipLag = { ...tip });
+      const was2 = { x: q.x, y: q.y, z: q.z };
+      q.x += (tip.x - q.x) * k;
+      q.y += (tip.y - q.y) * k;
+      q.z += (tip.z - q.z) * k;
+      tipWas = tipWas ? was2 : null;
+      tip = q;
+    } else C8.tipLag = null;
     if (space && P6.armTire) {
       C8.holdT += dt;
       const over2 = Math.max(0, C8.holdT - P6.holdGrace);
@@ -41416,12 +41448,14 @@ A cup face: more marlin and dorado.`,
     }
     const ring2 = castRing(C8.tip, P6);
     C8.ring = ring2;
-    const windV = space ? (C8.rig?.outfit?.retrieveCm ?? 100) / 100 * P6.crankHz * P6.ringPace[ring2] * (P6.armTire ? 0.45 + 0.55 * C8.arm : 1) : 0;
-    C8.L = Math.max(0.5, C8.L - windV * ((C8.slack ?? 0) > 0.05 ? P6.slackK : 1) * dt);
+    const windV = space ? (C8.rig?.outfit?.retrieveCm ?? 100) / 100 * P6.crankHz * P6.ringPace[ring2] * (P6.reelK ?? 1) * (P6.armTire ? 0.45 + 0.55 * C8.arm : 1) : 0;
+    const wound = windV * ((C8.slack ?? 0) > 0.05 ? P6.slackK : 1) * dt;
+    C8.L = Math.max(0.5, C8.L - wound);
     const lx = C8.at.x, ly = C8.at.y, hx = tip.x - lx, hy = tip.y - ly, hd = Math.max(1e-3, Math.hypot(hx, hy)), D3 = Math.hypot(hd, tip.z + C8.depth);
     if (tipWas && (C8.slack ?? 0) < 0.15) {
       const mx = tip.x - tipWas.x, my = tip.y - tipWas.y, ux2 = hx / hd, uy2 = hy / hd, along2 = mx * ux2 + my * uy2, lat2 = Math.hypot(mx - along2 * ux2, my - along2 * uy2);
-      C8.L -= P6.sideDrag * lat2;
+      C8.L -= P6.sideDrag * lat2 * (P6.rodPullK ?? 1);
+      if (along2 > 0) C8.L += along2 * (1 - (P6.rodPullK ?? 1));
     }
     let slack = C8.L - D3, pullV = 0;
     if (slack < 0) {
