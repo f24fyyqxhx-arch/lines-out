@@ -822,8 +822,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         jack: { k: 0.22, beatS: [1.05, 1.3], boutS: [6, 18], gapS: [2, 6] },
         reef: { k: 0.45, everyS: 14, durS: [0.8, 1.5], dip: 0.12 },
         jig: { k: 0.18, beatS: [0.6, 0.85], boutS: [3, 9], gapS: [1.5, 5] },
-        snapper: { type: "reef", k: 0.7, everyS: 22, n: [2, 5], durS: [0.35, 0.6], gapS: [0.15, 0.3], dip: 0.2, over: 0.4 },
-        // rare, hard, 2-5 in a row
+        snapper: { type: "reef", k: 0.55, everyS: 22, n: [2, 5], durS: [0.35, 0.6], gapS: [0.15, 0.3], dip: 0.16, over: 0.3 },
+        // rare, hard, 2-5 in a row   // (k .7 → .55, over .4 → .3, dip .2 → .16: his note 10 Dec, 'a bit extreme now')
         wahoo: { type: "ahi", k: 0.34, everyS: 12, runK: 2, n: [4, 8], hz: [2, 2.8] },
         // violent bursts, quick
         mahi: { type: "ahi", k: 0.3, everyS: 16, runK: 1.5, n: [3, 6], hz: [1.5, 2.2], air: 0.3 },
@@ -3059,7 +3059,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("fc0f159") : "dev";
+  var BUILD = true ? String("d02d2ba") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -19695,7 +19695,7 @@ A cup face: more marlin and dorado.`,
       after: ["dragrun"],
       debrief: true,
       at: { place: "sea:fight", when: (c) => c.F.shakeStyle === "snapper" && (c.F.shakeNow ?? 0) > 0.4, why: "a snapper shaking her head hard on the line" },
-      say: "Snapper shake their heads hard: not often, but two to five big jolts in a row. Each one pulls well past the drag for a moment, harder than any other fish's. With the drag close to what the line can hold, a run of them can snap it. Keep a little room under the break when you have a snapper on.",
+      say: "Snapper shake their heads hard: not often, but two to five big jolts in a row. Each one pulls past the drag for a moment, a little harder than any other fish's. With the drag close to what the line can hold, a run of them can snap it. Keep a little room under the break when you have a snapper on.",
       quip: ["Feel that? That was her saying no.", "A snapper argues in sets of three.", "Leave her some drag to shake against, or she'll shake the line off."]
     },
     {
