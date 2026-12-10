@@ -3048,7 +3048,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("139e427") : "dev";
+  var BUILD = true ? String("dc57971") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -8750,8 +8750,9 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     peduncleX: 0.88,
     peduncle: { x0: 0.84, x1: 0.88, top: 0.024, bot: 0.022, keel: 0.01 },
     dorsal1: { x0: 0.25, apexX: 0.28, h: 0.06, backX: 0.45, backH: 0.03, dropX: 0.55, lowH: 0.05, x1: 0.62, endH: 0.01 },
-    tail: { base: 0.88, fork: 1, tip: 1.2, upper: 0.16, lower: 0.16 },
-    tailFin: { fork: 1, tip: 1.2, spread: 0.16, lower: 1.2, notch: 0.12 },
+    tail: { base: 0.88, fork: 1, tip: 1.2, upper: 0.125, lower: 0.125 },
+    tailFin: { fork: 1, tip: 1.2, spread: 0.125, lower: 1.2, notch: 0.12 },
+    // (.16 → .125, his note 10 Dec: 'the tail of the sierra a bit too long up and down')
     width: { billTip: 0.01, billBase: 0.035, shoulder: 0.05, maxHalf: 0.055, peduncle: 0.014, widestX: 0.35 },
     pectoralTop: { x: 0.22, yRoot: 0.045, sweepDeg: 28, len: 0.08, base: 0.018 },
     backH: 0.09,
@@ -33583,14 +33584,6 @@ A cup face: more marlin and dorado.`,
         g.lineTo(pts[k].sx, pts[k].sy);
       }
       g.stroke();
-    }
-    g.fillStyle = `rgba(240,248,252,${(0.35 + 0.35 * Tn).toFixed(2)})`;
-    for (let j = 0; j < N2; j++) {
-      const p = pts[j], q = pts[j + 1];
-      if (p.d <= 0 !== q.d <= 0) {
-        const c = p.d / (p.d - q.d);
-        g.fillRect(Math.round(p.sx + (q.sx - p.sx) * c - 0.5), Math.round(p.sy + (q.sy - p.sy) * c - 0.5), 1, 1);
-      }
     }
   }
   function lureAction(g, cam, ln, b, ang, depth, since, t, i) {
@@ -71860,8 +71853,6 @@ ${POINT_CSS}`;
             g.lineTo(q.x, q.y);
           }
           g.stroke();
-          g.fillStyle = "rgba(232,244,248,0.55)";
-          g.fillRect(Math.round(q0.x) - 1, Math.round(q0.y), 3, 1);
         }
         const hx = C8.at.x - (O.x + F2.x * 1), hy = C8.at.y - (O.y + F2.y * 1), hd = Math.hypot(hx, hy) || 1;
         const FXL = CFG.view.castFxPx ?? 20, pulling = (C8.pullV ?? 0) > 0.2, sz = Math.max(scale0, FXL / GLYPH_PX / trueFrac) * GLYPH_PX / Math.max(1e-3, cam0.pxPerM) * Math.max(0.6, Math.min(1.5, (C8.lure?.sizeCm ?? 12) / 12));
