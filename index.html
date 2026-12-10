@@ -664,6 +664,16 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         // high-frequency shake at speed in chop
       }
     },
+    // The Graphics setting (core/graphics.js; his note, 9 Dec night: 'don't lower graphics if possible — maybe add graphic settings for lower
+    // power devices, but maintain as much as possible'): Full is the game as drawn (the default); each other step sets only these knobs —
+    //   view.boatPicFps  his boat painted this often a second (jigging, casting close, and trolling on an iPhone; 0/unset: every frame / 30)
+    //   view.wakeFps     the wake's map on the water painted this often a second, held between
+    //   view.dprCap      the screen's pixels a point drawn at most (an iPhone 3; the app's own Sharpness still caps it too)
+    //   water.landMax    the coast's own sharpness over the sea's pixels
+    graphics: { presets: {
+      balanced: { "view.boatPicFps": 20, "view.wakeFps": 30, "view.dprCap": 2 },
+      light: { "view.boatPicFps": 15, "view.wakeFps": 30, "view.dprCap": 1.5, "water.landMax": 1 }
+    } },
     water: {
       // The look. `pixel` renders the sea at 1/pixel resolution and scales it up
       // with hard edges; `poster` quantises colour to that many levels. 1 and 0
@@ -3035,13 +3045,58 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("e135154") : "dev";
+  var BUILD = true ? String("d95ef85") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
   var LOOK_TRY = typeof __LOOK__ !== "undefined" && __LOOK__ === true;
   var APP = true;
   var VERTICAL = typeof __VERTICAL__ !== "undefined" && __VERTICAL__ === true;
+
+  // src/core/graphics.js
+  var KEY = "fishon.graphics.v1";
+  var GFX_STEPS = ["full", "balanced", "light"];
+  var NAMES = { full: "Full", balanced: "Balanced", light: "Light" };
+  var level = "full";
+  try {
+    const v = globalThis.localStorage?.getItem(KEY);
+    if (GFX_STEPS.includes(v)) level = v;
+  } catch {
+  }
+  var knob = (path) => {
+    const ks = path.split("."), last = ks.pop();
+    let o = CFG;
+    for (const k of ks) o = o[k] ?? (o[k] = {});
+    return { o, last };
+  };
+  var START = {};
+  var presets = () => CFG.graphics?.presets ?? {};
+  for (const P6 of Object.values(presets())) for (const path of Object.keys(P6)) if (!(path in START)) {
+    const { o, last } = knob(path);
+    START[path] = o[last];
+  }
+  var graphicsName = () => NAMES[level];
+  function applyGraphics() {
+    const P6 = presets()[level] ?? {};
+    for (const path of Object.keys(START)) {
+      const { o, last } = knob(path);
+      o[last] = path in P6 ? P6[path] : START[path];
+    }
+  }
+  function setGraphics(v) {
+    if (!GFX_STEPS.includes(v)) return;
+    level = v;
+    try {
+      globalThis.localStorage?.setItem(KEY, v);
+    } catch {
+    }
+    applyGraphics();
+    globalThis.dispatchEvent?.(new Event("resize"));
+  }
+  function nextGraphics() {
+    setGraphics(GFX_STEPS[(GFX_STEPS.indexOf(level) + 1) % GFX_STEPS.length]);
+  }
+  applyGraphics();
 
   // src/ui/scale.js
   var BASE_W = 1280;
@@ -3064,7 +3119,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     }
     globalThis.dispatchEvent?.(new Event("resize"));
   }
-  var screenDpr = () => Math.min(globalThis.devicePixelRatio || 1, APP ? sharpness() : 3);
+  var screenDpr = () => Math.min(globalThis.devicePixelRatio || 1, APP ? sharpness() : 3, CFG.view.dprCap ?? 9);
   var K = 1;
   var uiK = () => K;
   var dprK = () => Math.min(6, screenDpr() * K);
@@ -9723,7 +9778,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   var missionBy = (id) => BY[id] ?? SIDE_BY[id] ?? null;
 
   // src/input/keymap.js
-  var KEY = "fishon.keys.v1";
+  var KEY2 = "fishon.keys.v1";
   var ACTIONS = [
     { id: "up", label: "Throttle ahead \xB7 rod up in a fight", group: "At the helm", def: "ArrowUp" },
     { id: "down", label: "Throttle astern \xB7 rod down in a fight", group: "At the helm", def: "ArrowDown" },
@@ -9774,7 +9829,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   }
   function load() {
     try {
-      const v = JSON.parse(globalThis.localStorage?.getItem(KEY) || "null");
+      const v = JSON.parse(globalThis.localStorage?.getItem(KEY2) || "null");
       mine = v && typeof v === "object" ? v : {};
     } catch {
       mine = {};
@@ -9783,7 +9838,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   }
   var save = () => {
     try {
-      globalThis.localStorage?.setItem(KEY, JSON.stringify(mine));
+      globalThis.localStorage?.setItem(KEY2, JSON.stringify(mine));
     } catch {
     }
     rebuild();
@@ -16531,13 +16586,13 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   }
 
   // src/core/fps.js
-  var KEY2 = "fishon.maxFps.v1";
+  var KEY3 = "fishon.maxFps.v1";
   var FPS_SMOOTH = 60;
   var FPS_MID = 50;
   var FPS_SAVER = 30;
   var STEPS = [FPS_SMOOTH, FPS_MID, FPS_SAVER];
   try {
-    const v = Number(globalThis.localStorage?.getItem(KEY2));
+    const v = Number(globalThis.localStorage?.getItem(KEY3));
     if (STEPS.includes(v)) CFG.view.maxFps = v;
   } catch {
   }
@@ -16545,7 +16600,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   function setMaxFps(v) {
     CFG.view.maxFps = v;
     try {
-      globalThis.localStorage?.setItem(KEY2, String(v));
+      globalThis.localStorage?.setItem(KEY3, String(v));
     } catch {
     }
   }
@@ -18076,14 +18131,14 @@ ${P6} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
 .wr-note{font-size:14px;margin:4px 0}.wr-board p{margin:0 0 4px}`;
 
   // src/core/day.js
-  var KEY3 = "fishon.day.v1";
+  var KEY4 = "fishon.day.v1";
   var FIRST = 20260907;
   var DAILY = NO_SECRET;
   var dailySeed = (ms = Date.now()) => 1 + (Math.imul(Math.floor(ms / 864e5), 2654435761) >>> 0) % 2147483e3;
   function daySeed() {
     if (DAILY) return dailySeed();
     try {
-      const v = Number(globalThis.localStorage?.getItem(KEY3));
+      const v = Number(globalThis.localStorage?.getItem(KEY4));
       if (Number.isFinite(v) && v > 0) return v;
     } catch {
     }
@@ -18093,7 +18148,7 @@ ${P6} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     if (DAILY) return daySeed();
     const next = 1 + Math.floor(Math.random() * 2147483e3);
     try {
-      globalThis.localStorage?.setItem(KEY3, String(next));
+      globalThis.localStorage?.setItem(KEY4, String(next));
     } catch {
     }
     return next;
@@ -18103,7 +18158,7 @@ ${P6} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     const v = Math.floor(Number(seed4));
     if (!(v > 0)) return false;
     try {
-      globalThis.localStorage?.setItem(KEY3, String(v));
+      globalThis.localStorage?.setItem(KEY4, String(v));
     } catch {
       return false;
     }
@@ -22535,7 +22590,7 @@ A cup face: more marlin and dorado.`,
     for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
     return (h >>> 0) / 4294967296;
   };
-  var NAMES = [
+  var NAMES2 = [
     "Do\xF1a Chela Brenes",
     "Beto Arias",
     "Las hermanas Salas",
@@ -22631,7 +22686,7 @@ A cup face: more marlin and dorado.`,
       if (!T2) continue;
       const rec2 = recordOf(T2.id), pow = anatomyOf(T2.id).wlPow ?? 3, here = {};
       const order = (L2, salt) => L2.map((_, i) => i).sort((a, b) => hash5(`${key}${salt}${a}`) - hash5(`${key}${salt}${b}`));
-      const oN = order(NAMES, "n"), oS = order(STORIES, "s"), places = ROCKS2.has(key) ? DEEP : INSHORE.has(key) ? IN : OFF, oW = order(places, "w");
+      const oN = order(NAMES2, "n"), oS = order(STORIES, "s"), places = ROCKS2.has(key) ? DEEP : INSHORE.has(key) ? IN : OFF, oW = order(places, "w");
       LINE_CLASSES.forEach((c, i) => {
         const share = Math.min(S5[i], 0.97 - 0.012 * (LINE_CLASSES.length - 1 - i)), kg2 = T2.kg * share, m = rec2.m * Math.pow(kg2 / rec2.kg, 1 / pow);
         const s = `${key}:${c}`, n = Math.round(Math.max(8, Math.min(330, kg2 / c * 7 * (0.7 + 0.6 * hash5(s + "n")))));
@@ -22641,7 +22696,7 @@ A cup face: more marlin and dorado.`,
           m: Math.round(m * 100) / 100,
           kg: Math.round(kg2 * 10) / 10,
           lb: Math.round(kg2 * 2.20462),
-          who: NAMES[oN[i]],
+          who: NAMES2[oN[i]],
           year: 2190 + Math.floor(hash5(s + "y") * 76),
           where: places[oW[i % places.length]],
           story: STORIES[oS[i % STORIES.length]](c, n, NAME[key] ?? key)
@@ -25133,7 +25188,7 @@ A cup face: more marlin and dorado.`,
     }
     return false;
   }
-  var NAMES2 = { yellowfin: "A yellowfin", jack: "A jack", snook: "A snook", tarpon: "A TARPON", cubera: "A cubera snapper", roosterfish: "A roosterfish", sierra: "A sierra mackerel", mangrove: "A mangrove snapper", corvina: "A corvina", wahoo: "A wahoo", mahiBull: "A bull dorado", mahiCow: "A dorado" };
+  var NAMES3 = { yellowfin: "A yellowfin", jack: "A jack", snook: "A snook", tarpon: "A TARPON", cubera: "A cubera snapper", roosterfish: "A roosterfish", sierra: "A sierra mackerel", mangrove: "A mangrove snapper", corvina: "A corvina", wahoo: "A wahoo", mahiBull: "A bull dorado", mahiCow: "A dorado" };
   var blindKey = (sp) => sp === "mahiBull" || sp === "mahiCow" ? "mahi" : sp;
   var REF = { n: null, v: {} };
   function refOf(day, key) {
@@ -25357,7 +25412,7 @@ A cup face: more marlin and dorado.`,
     state.cast = null;
     startFight(state, f, line3, rand, { set: 1, hookup: (B2.hook[styleOf(C8)] ?? 0.6) * (B2.blind[blindKey(f.species)]?.hook ?? 1), cast: true });
     if (state.fight) state.fight.cast = true;
-    (state.calls ?? (state.calls = [])).push({ t: state.t, text: `FISH ON! ${NAMES2[f.species] ?? "A fish"} on the ${styleOf(C8) === "popper" ? "popper" : styleOf(C8) === "swim" ? "Madscad" : styleOf(C8) === "diver" ? "X-Rap" : "stickbait"}` });
+    (state.calls ?? (state.calls = [])).push({ t: state.t, text: `FISH ON! ${NAMES3[f.species] ?? "A fish"} on the ${styleOf(C8) === "popper" ? "popper" : styleOf(C8) === "swim" ? "Madscad" : styleOf(C8) === "diver" ? "X-Rap" : "stickbait"}` });
     return true;
   }
 
@@ -28751,22 +28806,22 @@ A cup face: more marlin and dorado.`,
   }
 
   // src/net/together.js
-  var KEY4 = "fishon.together.v1";
+  var KEY5 = "fishon.together.v1";
   var TOPIC = (code2) => `wholikestrolling/v1/${code2}`;
   var WORDS = ["MARLIN", "WAHOO", "DORADO", "TUNA", "SAILFISH", "BONITO", "BIGEYE", "BALLYHOO", "TEASER", "OUTRIGGER"];
   var newCode = () => `${WORDS[Math.floor(Math.random() * WORDS.length)]}-${1e3 + Math.floor(Math.random() * 9e3)}`;
   var normCode = (s) => String(s ?? "").toUpperCase().trim().replace(/[^A-Z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   var load2 = () => {
     try {
-      return JSON.parse(globalThis.localStorage?.getItem(KEY4) || "null");
+      return JSON.parse(globalThis.localStorage?.getItem(KEY5) || "null");
     } catch {
       return null;
     }
   };
   var keep = (v) => {
     try {
-      if (v) globalThis.localStorage?.setItem(KEY4, JSON.stringify(v));
-      else globalThis.localStorage?.removeItem(KEY4);
+      if (v) globalThis.localStorage?.setItem(KEY5, JSON.stringify(v));
+      else globalThis.localStorage?.removeItem(KEY5);
     } catch {
     }
   };
@@ -28914,7 +28969,7 @@ A cup face: more marlin and dorado.`,
     ["mangrove", "The mangroves", "a canopy with height, roots in the water, the trees' shadow and reflection", true],
     ["life", "Life on the coast", "egrets, crocodiles on the T\xE1rcoles, mullet jumping, macaws", true]
   ];
-  var KEY5 = "fishon.look.v1";
+  var KEY6 = "fishon.look.v1";
   var subs = /* @__PURE__ */ new Set();
   var onLookChange = (fn) => {
     subs.add(fn);
@@ -28933,7 +28988,7 @@ A cup face: more marlin and dorado.`,
     if (!LOOK_TRY) return;
     for (const [k, , , ready4] of LOOK_PARTS) CFG.look[k] = ready4 ? 1 : 0;
     try {
-      const s = JSON.parse(localStorage.getItem(KEY5) ?? "null");
+      const s = JSON.parse(localStorage.getItem(KEY6) ?? "null");
       if (s && typeof s === "object") {
         for (const [k, , , ready4] of LOOK_PARTS) if (k in s && ready4) CFG.look[k] = s[k] ? 1 : 0;
       }
@@ -28942,7 +28997,7 @@ A cup face: more marlin and dorado.`,
   }
   var keep2 = () => {
     try {
-      localStorage.setItem(KEY5, JSON.stringify(CFG.look));
+      localStorage.setItem(KEY6, JSON.stringify(CFG.look));
     } catch {
     }
   };
@@ -29561,11 +29616,12 @@ A cup face: more marlin and dorado.`,
   var PIX_KEEP = { on: false, keyNow: "", c: typeof document !== "undefined" ? document.createElement("canvas") : null, g: null, t: -1, key: "" };
   PIX_KEEP.g = PIX_KEEP.c?.getContext("2d") ?? null;
   var PIX_FPS = 30;
+  var pixFps = () => CFG.view.boatPicFps > 0 ? CFG.view.boatPicFps : PIX_FPS;
   function pixKept(g, state, x, y, key) {
     const K8 = PIX_KEEP;
     if (!K8.on || K8.key !== key || !K8.sw) return false;
     const t = state?.t ?? 0;
-    if (t < K8.t || t - K8.t >= 1 / PIX_FPS - 1e-6) return false;
+    if (t < K8.t || t - K8.t >= 1 / pixFps() - 1e-6) return false;
     const dx = x - K8.x, dy = y - K8.y;
     if (Math.abs(dx) > K8.pix * 1.5 || Math.abs(dy) > K8.pix * 1.5) return false;
     g.save();
@@ -41685,6 +41741,7 @@ A cup face: more marlin and dorado.`,
       this.onLook = null;
       this.fpsRect = { x: 0, y: 0, w: 0, h: 0 };
       this.sharpRect = { x: 0, y: 0, w: 0, h: 0 };
+      this.gfxRect = { x: 0, y: 0, w: 0, h: 0 };
       this.biteRect = { x: 0, y: 0, w: 0, h: 0 };
       this.splitRect = { x: 0, y: 0, w: 0, h: 0 };
       this.jigRect = { x: 0, y: 0, w: 0, h: 0 };
@@ -42836,6 +42893,9 @@ A cup face: more marlin and dorado.`,
       out.push({ id: "fps", r: this.fpsRect, label: `Frame rate: ${maxFps()} fps${batterySaver() ? " (battery saver)" : ""}`, set: "Frame rate", value: `${maxFps()} fps${batterySaver() ? " \xB7 saver" : ""}`, act: () => {
         nextFps();
       } });
+      out.push({ id: "gfx", r: this.gfxRect, label: `Graphics: ${graphicsName()}`, set: "Graphics", value: graphicsName(), act: () => {
+        nextGraphics();
+      } });
       if (APP) out.push({ id: "sharp", r: this.sharpRect, label: `Sharpness: ${sharpness()}\xD7`, set: "Sharpness", value: `${sharpness()}\xD7`, act: () => {
         nextSharpness();
       } });
@@ -42849,7 +42909,7 @@ A cup face: more marlin and dorado.`,
      */
     _placeMenu() {
       const o = this.optRect;
-      for (const r of [this.viewRect, this.castRect, this.jigRect, this.boxRect, this.tripRect, this.boardRect, this.tourneyRect, this.togetherRect, this.soundRect, this.lookRect, this.glassesRect, this.splitRect, this.biteRect, this.fpsRect, this.sharpRect]) Object.assign(r, { x: o.x, y: o.y, w: o.w, h: o.h });
+      for (const r of [this.viewRect, this.castRect, this.jigRect, this.boxRect, this.tripRect, this.boardRect, this.tourneyRect, this.togetherRect, this.soundRect, this.lookRect, this.glassesRect, this.splitRect, this.biteRect, this.fpsRect, this.sharpRect, this.gfxRect]) Object.assign(r, { x: o.x, y: o.y, w: o.w, h: o.h });
       const its = this._menuItems(), go = its.filter((i) => !i.set), st = its.filter((i) => i.set), I = ROOM.inset ?? {};
       const H9 = this._H || 800, W6 = this._W || 1280, R4 = o.x + o.w, T2 = o.y + o.h + 6, room = H9 - T2 - (I.b || 0) - 8;
       const pad = 10, gap = 6, bh = 32, rh = 30, head = 22, top = 30;
@@ -47599,10 +47659,10 @@ A cup face: more marlin and dorado.`,
     // her shed (the turbo: his note, 5 Nov)
   };
   var CPS = 100;
-  var KEY6 = "fishon.lessons.v1";
+  var KEY7 = "fishon.lessons.v1";
   var inGuidedRun = () => {
     try {
-      return JSON.parse(globalThis.localStorage?.getItem(KEY6) || "null")?.phase === "tour";
+      return JSON.parse(globalThis.localStorage?.getItem(KEY7) || "null")?.phase === "tour";
     } catch {
       return false;
     }
@@ -47712,7 +47772,7 @@ A cup face: more marlin and dorado.`,
   }
   var load3 = () => {
     try {
-      const p = JSON.parse(localStorage.getItem(KEY6) || "null");
+      const p = JSON.parse(localStorage.getItem(KEY7) || "null");
       if (p && p.v === 1) return migrate(p);
     } catch {
     }
@@ -47786,7 +47846,7 @@ ${POINT_CSS}`;
     const store = () => {
       if (preview) return;
       try {
-        localStorage.setItem(KEY6, JSON.stringify(P6));
+        localStorage.setItem(KEY7, JSON.stringify(P6));
       } catch {
       }
     };
@@ -51602,7 +51662,7 @@ ${POINT_CSS}`;
     }
     const REEL_OF2 = (size) => size < 0.6 ? "talica" : "tiagra";
     const REC_GAIN = { talica: 2.8, tiagra: 2.1, stella: 0.94, stellaMid: 2.2 };
-    function ratchet(level = 1, key = "drag") {
+    function ratchet(level2 = 1, key = "drag") {
       let on2 = false, g = null, gate = null, cur2 = null, mid = null, size = 1, speed = 0, timer = null, nextT = 0, spin = false;
       const CLICK_REF = 3, SPIN_RATE = (v) => 0.88 + 0.22 * Math.min(1, v / 12), SPIN_CPS = 35;
       const MID_IN = 1, MID_FULL = 1.8, SCREAM_IN = 4, SCREAM_FULL = 6;
@@ -51621,7 +51681,7 @@ ${POINT_CSS}`;
             }
             const c = R4.clicks[Math.floor(Math.random() * R4.clicks.length)], s = ctx.createBufferSource();
             const ck = CLICK_GAIN + (1 - CLICK_GAIN) * Math.pow(Math.min(1, speed / CLICK_REF), 2);
-            const cg = G3(level * REC_GAIN.stella * ck * (0.55 + 0.45 * Math.min(1, speed / CLICK_REF)) * Math.cos(Q * ramp(speed, MID_IN, MID_FULL)) * (0.85 + 0.3 * Math.random()));
+            const cg = G3(level2 * REC_GAIN.stella * ck * (0.55 + 0.45 * Math.min(1, speed / CLICK_REF)) * Math.cos(Q * ramp(speed, MID_IN, MID_FULL)) * (0.85 + 0.3 * Math.random()));
             s.buffer = R4.buf;
             s.playbackRate.value = CLICK_PITCH * (0.96 + 0.08 * Math.random());
             chain(s, cg, g);
@@ -51695,11 +51755,11 @@ ${POINT_CSS}`;
           if (!cur2) return;
           if (spin) {
             const xm = ramp(speed, MID_IN, MID_FULL), xs = ramp(speed, SCREAM_IN, SCREAM_FULL);
-            cur2.g.gain.setTargetAtTime(level * REC_GAIN.stella * Math.min(1, 0.45 + speed / 12) * Math.sin(Q * xs), t, 0.05);
+            cur2.g.gain.setTargetAtTime(level2 * REC_GAIN.stella * Math.min(1, 0.45 + speed / 12) * Math.sin(Q * xs), t, 0.05);
             cur2.s.playbackRate.setTargetAtTime(SPIN_RATE(speed), t, 0.1);
             mid ?? (mid = loop2("stellaMid"));
             if (mid) {
-              mid.g.gain.setTargetAtTime(level * REC_GAIN.stellaMid * MID_LEVEL(speed) * Math.sin(Q * xm) * Math.cos(Q * xs), t, 0.05);
+              mid.g.gain.setTargetAtTime(level2 * REC_GAIN.stellaMid * MID_LEVEL(speed) * Math.sin(Q * xm) * Math.cos(Q * xs), t, 0.05);
               mid.s.playbackRate.setTargetAtTime(MID_RATE(speed), t, 0.1);
             }
             if (!wasSpin) {
@@ -51718,7 +51778,7 @@ ${POINT_CSS}`;
             gate.gain.setValueAtTime(speed >= GATE_FROM ? 1 : 0, t);
             nextT = t;
           }
-          cur2.g.gain.setTargetAtTime(speed > 0.05 ? level * REC_GAIN[key2] * Math.min(1, 0.45 + speed / 12) : 0, t, 0.06);
+          cur2.g.gain.setTargetAtTime(speed > 0.05 ? level2 * REC_GAIN[key2] * Math.min(1, 0.45 + speed / 12) : 0, t, 0.06);
           cur2.s.playbackRate.setTargetAtTime(RATE(speed), t, 0.1);
           if (speed >= GATE_FROM && was < GATE_FROM) {
             gate.gain.cancelScheduledValues(t);
@@ -51773,13 +51833,13 @@ ${POINT_CSS}`;
             chain(soft, F2("lowpass", 2400, 0.7), softG, g);
             soft.start();
           },
-          set({ rate = 0, load: load7 = 0, level = 1, quiet = false } = {}) {
+          set({ rate = 0, load: load7 = 0, level: level2 = 1, quiet = false } = {}) {
             if (!on2) return;
             clicks.loopEnd = Math.max(4e-3, Math.min(0.25, 1 / Math.max(4, rate * 12)));
             soft.loopEnd = Math.max(1 / 18, Math.min(0.25, 1 / Math.max(4, rate * 8)));
             clickG.gain.setTargetAtTime(quiet ? 0 : 0.4, now3(), 0.05);
             softG.gain.setTargetAtTime(quiet ? 0.9 : 0, now3(), 0.05);
-            g.gain.setTargetAtTime(rate > 0.05 ? (0.45 + 0.3 * load7) * level : 0, now3(), 0.06);
+            g.gain.setTargetAtTime(rate > 0.05 ? (0.45 + 0.3 * load7) * level2 : 0, now3(), 0.06);
           },
           stop() {
             if (!on2) return;
@@ -51958,7 +52018,7 @@ ${POINT_CSS}`;
   }
 
   // src/data/intel.js
-  var NAMES3 = {
+  var NAMES4 = {
     bonito: "bonito",
     skipjack: "skipjack",
     wahoo: "wahoo",
@@ -51987,7 +52047,7 @@ ${POINT_CSS}`;
     cabrillaRoja: "cabrilla roja"
   };
   var COAST_KEYS = /* @__PURE__ */ new Set(["snook", "tarpon", "rooster", "cubera", "jack", "amberjack", "sierra", "broomtail", "silk", "cabrilla", "almaco", "seriola", "antenita", "mangrove", "corvina", "cabrillaRoja"]);
-  var fishName = (id) => NAMES3[id] ?? id;
+  var fishName = (id) => NAMES4[id] ?? id;
   var roughly = (x, y) => {
     const Q = 0.25, la0 = Math.round(latAt(y) / Q) * Q, lo0 = Math.round(lonAt(x) / Q) * Q;
     let best2 = null;
@@ -53089,7 +53149,7 @@ ${POINT_CSS}`;
       }
       return last = bag.shift();
     };
-    const level = () => {
+    const level2 = () => {
       const v = S5?.levels?.() ?? { master: 0.8, levels: {} };
       return (v.levels.music ?? LEVEL_DEFAULT.music ?? 1) * v.master;
     };
@@ -53181,7 +53241,7 @@ ${POINT_CSS}`;
     }
     const tick2 = setInterval(() => {
       if (stopped || hidden) return;
-      const now3 = performance.now() / 1e3, L2 = level();
+      const now3 = performance.now() / 1e3, L2 = level2();
       const live2 = playing.filter((T2) => T2.out == null);
       if (!live2.length) {
         start();
@@ -59512,9 +59572,9 @@ ${POINT_CSS}`;
   ];
   function trustOf(town) {
     const T2 = TRUST(), filled = town?.ordersFilled ?? 0;
-    let level = 0;
-    for (let i = 0; i < T2.length; i++) if (filled >= T2[i].at) level = i;
-    return { level, filled, ...T2[level], orders: T2[level].mix.reduce((a, b) => a + b, 0), next: T2[level + 1]?.at ?? null };
+    let level2 = 0;
+    for (let i = 0; i < T2.length; i++) if (filled >= T2[i].at) level2 = i;
+    return { level: level2, filled, ...T2[level2], orders: T2[level2].mix.reduce((a, b) => a + b, 0), next: T2[level2 + 1]?.at ?? null };
   }
   var NICE2 = (kg2) => kg2 < 1 ? 0.1 : kg2 < 4 ? 0.5 : kg2 < 15 ? 1 : kg2 < 40 ? 2 : kg2 < 100 ? 5 : 10;
   var down = (v) => {
@@ -69021,7 +69081,7 @@ ${POINT_CSS}`;
   }
 
   // src/core/perf.js
-  var KEY7 = "fishon.perf.v1";
+  var KEY8 = "fishon.perf.v1";
   var EVERY = 5e3;
   var KEEP2 = 720;
   var now2 = () => performance.now();
@@ -69036,7 +69096,7 @@ ${POINT_CSS}`;
   function load6() {
     if (log) return log;
     try {
-      log = JSON.parse(globalThis.localStorage?.getItem(KEY7) ?? "[]");
+      log = JSON.parse(globalThis.localStorage?.getItem(KEY8) ?? "[]");
     } catch {
       log = [];
     }
@@ -69068,7 +69128,7 @@ ${POINT_CSS}`;
       load6().push(e);
       if (log.length > KEEP2) log.splice(0, log.length - KEEP2);
       try {
-        globalThis.localStorage?.setItem(KEY7, JSON.stringify(log));
+        globalThis.localStorage?.setItem(KEY8, JSON.stringify(log));
       } catch {
       }
       acc = {};
@@ -69080,7 +69140,7 @@ ${POINT_CSS}`;
     clear() {
       log = [];
       try {
-        globalThis.localStorage?.removeItem(KEY7);
+        globalThis.localStorage?.removeItem(KEY8);
       } catch {
       }
     }
@@ -73580,6 +73640,7 @@ void main() {
       held.y1 = K8 ? K8.y1 : Infinity;
     };
     const putWake = (wake, cam) => {
+      if (wake.skipped) return;
       const px = wake.canvas.width, L2 = CFG.view.light;
       if (wake.inMemory && wakeSized === px && L2?.wakePart !== false && cam.pxPerM > 0) {
         const sc = px / wake.extent, c = Math.cos(-cam.hdg), sn = Math.sin(-cam.hdg), M4 = 3 * sc + 1;
@@ -73932,6 +73993,7 @@ void main() {
       if (y1 > inked.y1) inked.y1 = y1;
     };
     function stamp3(sp, wx2, wy, radiusM, alpha) {
+      if (api.skipped) return;
       if (sp === FOAM) {
         alpha *= CFG.wake.foamK ?? 1;
         radiusM *= CFG.wake.sizeK ?? 1;
@@ -73952,6 +74014,7 @@ void main() {
       }
     }
     function clear2(cam) {
+      if (api.skipped) return;
       centre2.x = cam.x;
       centre2.y = cam.y;
       g.setTransform(1, 0, 0, 1, 0, 0);
@@ -73961,6 +74024,7 @@ void main() {
       inked.x1 = inked.y1 = -Infinity;
     }
     function paint(state, view3, cam, boatM0, want = null, others = null) {
+      if (api.skipped) return;
       clear2(cam);
       g.globalCompositeOperation = "lighter";
       if (cover.used) {
@@ -74246,6 +74310,7 @@ void main() {
       g.globalAlpha = 1;
     };
     function silhouette(wx2, wy, hdg, lengthM, alpha, draw) {
+      if (api.skipped) return;
       const x = (wx2 - centre2.x) * scale + px / 2, y = (wy - centre2.y) * scale + px / 2;
       const d = lengthM * scale;
       if (x < -d || x > px + d || y < -d || y > px + d) return;
@@ -74262,6 +74327,7 @@ void main() {
     }
     const tmp = document.createElement("canvas"), tg = tmp.getContext("2d", cpu ? { willReadFrequently: true } : void 0);
     function silhouetteFlat(wx2, wy, hdg, lengthM, alpha, draw) {
+      if (api.skipped) return;
       const x = (wx2 - centre2.x) * scale + px / 2, y = (wy - centre2.y) * scale + px / 2, d = lengthM * scale, n = Math.ceil(d * 1.4) + 4;
       if (x < -d || x > px + d || y < -d || y > px + d) return;
       if (tmp.width < n || tmp.height < n) {
@@ -74287,6 +74353,7 @@ void main() {
       g.globalAlpha = 1;
     }
     function silhouetteMasked(wx2, wy, hdg, lengthM, alpha, draw, mask, flat = false) {
+      if (api.skipped) return;
       if (!mask) return (flat ? silhouetteFlat : silhouette)(wx2, wy, hdg, lengthM, alpha, draw);
       const k = px / CPX, mu = mask.u * k, mv = mask.v * k, mw = Math.ceil(mask.w * k), mh = Math.ceil(mask.h * k);
       if (tmp.width < mw || tmp.height < mh) {
@@ -74320,7 +74387,8 @@ void main() {
       g.globalCompositeOperation = "source-over";
       g.globalAlpha = 1;
     };
-    return { canvas: canvas2, inMemory: cpu, inked, centre: centre2, extent, paint, clear: clear2, silhouette, silhouetteFlat, silhouetteMasked, cover, foam: mark2(FOAM), foamSoft, churn: mark2(CHURN), shadow: mark2(SHADOW2) };
+    const api = { canvas: canvas2, inMemory: cpu, inked, centre: centre2, extent, paint, clear: clear2, silhouette, silhouetteFlat, silhouetteMasked, cover, foam: mark2(FOAM), foamSoft, churn: mark2(CHURN), shadow: mark2(SHADOW2), skipped: false };
+    return api;
   }
 
   // src/render/spray.js
@@ -74737,7 +74805,7 @@ void main() {
     let prev = snapshot(state.boat);
     state.fish = [];
     landscapeOnly();
-    let W6 = 0, H9 = 0;
+    let W6 = 0, H9 = 0, wakeT = -1e9;
     function resize() {
       const dpr = screenDpr(), d2 = Math.max(1, dprK() * (CFG.view.canvasRes ?? 1));
       W6 = canvas2.clientWidth;
@@ -74851,6 +74919,11 @@ void main() {
       } else {
         const coverWant = wakeCoverWanted(state);
         perf.lap("d.pre");
+        {
+          const wf = CFG.view.wakeFps, now4 = performance.now();
+          wakeMap.skipped = wf > 0 && now4 >= wakeT && now4 - wakeT < 1e3 / wf - 4;
+          if (!wakeMap.skipped) wakeT = now4;
+        }
         if (!off3("wake")) wakeMap.paint(state, view3, cam, boatM, coverWant, [...friendWakes(), ...tourneyBoats(state).filter((B2) => Math.hypot(B2.x - state.boat.x, B2.y - state.boat.y) < 900)]);
         perf.lap("d.wake");
         millOn(state);
