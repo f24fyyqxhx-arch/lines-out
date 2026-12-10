@@ -3092,7 +3092,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("566157b") : "dev";
+  var BUILD = true ? String("c2cebd5") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -3764,7 +3764,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     const O = asOutfit(outfit2);
     if (!O) return 1;
     const ld = O.leaderLb ? clampK(Math.pow((T3.rockLeaderRefLb ?? 80) / O.leaderLb, T3.rockLeaderPow ?? 0.8), [0.3, 2.2]) : 1;
-    const lb2 = O.lineLb ? O.lineLb * ((O.lineKind ?? "braid") === "mono" ? T3.rockMonoK ?? 2 : 1) : 0;
+    const lb2 = O.lineLb ? (O.thickLb ?? O.lineLb) * ((O.lineKind ?? "braid") === "mono" ? T3.rockMonoK ?? 2 : 1) : 0;
     const ln = lb2 ? clampK(Math.pow((T3.rockLineRefLb ?? 50) / lb2, T3.rockLinePow ?? 0.5), [0.6, 1.6]) : 1;
     return ld * ln;
   }
@@ -6464,7 +6464,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   function capacityOf(reelId, lineId) {
     const R4 = REELS[reelId], L2 = GEAR[lineId];
     if (!R4 || !L2) return null;
-    const lb2 = L2.lb, kind = L2.family;
+    const lb2 = L2.lb * (L2.thinK ?? 1), kind = L2.family;
     const pts = R4.linesAvailable.filter((x) => x.kind === kind).sort((a2, b2) => a2.lb - b2.lb);
     const exact = pts.find((x) => x.lb === lb2);
     if (exact) return { yd: exact.capacityYd, exact: !exact.backed };
@@ -6494,6 +6494,16 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     note: kind === "mono" ? "The old way to fill a big reel: the stretch cushions a jumping fish and a heavy hand at the leader." : "Thin and strong: the more line there is on the spool, the further she can run before it is all gone.",
     source: "reel makers' spec sheets (capacities); between listed strengths, estimated"
   });
+  var MULTI_COLS = ["#3A7BE0", "#F2D21E", "#E2443A", "#3FBF5A", "#A060DA"];
+  var multiLine = (lb2, price) => ({
+    ...line("braid", lb2, MULTI_COLS[0], price),
+    id: `multi${lb2}`,
+    name: `${lb2} lb multicolour braid`,
+    multi: MULTI_COLS,
+    segM: 10,
+    thinK: 0.8,
+    note: "PE braid dyed a new colour every 10 m, five colours always in the same order: count the colours that go out and you know how deep the jig is. Thinner than a plain braid of its strength, and dearer."
+  });
   var LINES = [
     // (his note, 30 Nov: fewer lines, 'something like 10-20-30-40-50-65-80-100-150-200 for braid' — 250 down to 25 in 25 lb steps before,
     // and 15; the 75 is the 80 now, the rest of the old ones given the nearest that is left: data/town-store.js RETIRED)
@@ -6501,7 +6511,9 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     // and the inshore braids for the Tranx reels (his notes, 15 Nov): 65, 40 and 30 lb; and the light ones (his note, 28 Nov: 'add up to 10 lb
     // braid'): 20, 15 and 10 lb, for the light spinning reel, the Tranx 200 and the light trolling classes
     // (his note, 5 Dec: 'lower lines need a bit more classes: 10 15 20 25 and 30'): 25 and 15 lb back
-    ...[[65, "#58C878", 55], [40, "#F08A3A", 45], [30, "#E8508A", 40], [25, "#F0D040", 38], [20, "#4FA0E0", 36], [15, "#F08A3A", 33], [10, "#58C878", 30]].map(([lb2, c, price]) => line("braid", lb2, c, price))
+    ...[[65, "#58C878", 55], [40, "#F08A3A", 45], [30, "#E8508A", 40], [25, "#F0D040", 38], [20, "#4FA0E0", 36], [15, "#F08A3A", 33], [10, "#58C878", 30]].map(([lb2, c, price]) => line("braid", lb2, c, price)),
+    // the multicolour braid: 1.6 times the plain braid's price of its strength (a light reel's fill priced as theirs, the 50 and 80 as the big reels')
+    ...[[20, 60], [30, 65], [40, 70], [50, 535], [65, 90], [80, 575]].map(([lb2, price]) => multiLine(lb2, price))
     // (a small reel's fill: a few hundred yards, priced so)
   ];
   var LIGHT_LEADERS = [80, 60, 30, 20];
@@ -6686,7 +6698,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   }
   for (const l of LINES) GEAR[l.id].rows = [
     ["strength", `${l.lb} lb`],
-    ["kind", GEAR_FAMILIES[l.family].label],
+    ["kind", l.multi ? "multicolour braid: thinner than a plain one of its strength" : GEAR_FAMILIES[l.family].label],
+    ...l.multi ? [["colours", `a new colour every ${l.segM} m: blue, yellow, red, green, purple, then blue again \u2014 ${l.segM * l.multi.length} m round`]] : [],
     ...REEL_SHOP.map(([id]) => [REELS[id].name, lineFits(REEL_CLASS[id], l.lb, l.family) ? capText(capacityOf(id, l.id), true) : `won't go on: it takes ${rangeText(REEL_CLASS[id], l.family)}`])
   ];
   for (const ln of Object.values(GEAR).filter((g) => g.family === "braid")) {
@@ -6776,6 +6789,11 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       retrieveCm: R4.gears?.high?.retrieveCm ?? null,
       // (line a turn: how fast a jig comes up, sim/jig.js)
       capacityM: cap2?.yd ? Math.round(cap2.yd * 0.9144) : O.capacityM,
+      thickLb: ln.lb * (ln.thinK ?? 1),
+      // (how thick it is, in a plain braid's strength: the multicolour's thinner — the jig's fall, the rocks, the drawing)
+      multi: ln.multi ?? null,
+      segM: ln.segM ?? null,
+      // (the multicolour braid's colours, a new one every segM metres: render/spread.js multiAt)
       reelMinLb: reelMinDragLb(r.reel),
       // (the reel's lowest drag, lb: the fight's floor, sim/fight.js — his note 30 Nov)
       mismatch: !!rodReelMismatch(r),
@@ -18783,6 +18801,17 @@ A rod needs five things: rod, reel, line, leader and a lure. If one is missing, 
         "When you can see the bottom of the spool, start praying."
       ]
     },
+    // (his note, 10 Dec: the multicolour braid — a new colour every 10 m, five in order; thinner than a plain one of its strength, dearer)
+    {
+      id: "multiline",
+      who: "Gordo",
+      title: "Multicolour braid",
+      info: true,
+      after: ["parts"],
+      at: { place: "box:gear", when: (c) => inTown(c) && !!c.item?.multi, why: "a multicolour braid card" },
+      say: "This braid changes colour every 10 metres: blue, yellow, red, green, purple, then blue again. Watch the colours go off the spool and you know how deep the jig is, or how much line a fish has taken. It is thinner than a plain braid of the same strength, so more of it fits on the reel and a jig falls a little quicker on it, but the rocks wear it through a little sooner. It costs more.",
+      quip: ["Blue, yellow, red. Thirty metres and counting.", "The fish do not care what colour it is. You will.", "Count the colours, not the turns."]
+    },
     {
       id: "reeltop",
       who: "Gordo",
@@ -28251,11 +28280,11 @@ A cup face: more marlin and dorado.`,
     return true;
   }
   function slantSS(state, J, v, r, SL) {
-    const g = J.phys?.grams ?? J.jigSpec?.grams ?? 200, lb2 = J.rig?.outfit?.lineLb ?? state.jigRig?.outfit?.lineLb ?? 50;
+    const g = J.phys?.grams ?? J.jigSpec?.grams ?? 200, lb2 = J.rig?.outfit?.thickLb ?? J.rig?.outfit?.lineLb ?? state.jigRig?.outfit?.thickLb ?? state.jigRig?.outfit?.lineLb ?? 50;
     return Math.min(SL.maxTan ?? 3, (SL.k ?? 0.75) * Math.pow(v / 0.257, 2) * Math.pow(Math.max(1, r) / 40, SL.lPow ?? 1) * Math.pow(lb2 / 50, SL.linePow ?? 0.5) / Math.pow(g / 200, SL.jigPow ?? 1));
   }
   function fallLean(state, J, SL) {
-    const g = J.phys?.grams ?? J.jigSpec?.grams ?? 200, lb2 = J.rig?.outfit?.lineLb ?? state.jigRig?.outfit?.lineLb ?? 50;
+    const g = J.phys?.grams ?? J.jigSpec?.grams ?? 200, lb2 = J.rig?.outfit?.thickLb ?? J.rig?.outfit?.lineLb ?? state.jigRig?.outfit?.thickLb ?? state.jigRig?.outfit?.lineLb ?? 50;
     return clamp7((SL.fallK ?? 1) * Math.pow(lb2 / 50, SL.fallLine ?? 0) / Math.pow(g / 200, SL.fallJig ?? 0), SL.fallMin ?? 0.45, SL.fallMax ?? 2.2);
   }
   var overrunOf = (v) => {
@@ -28276,7 +28305,7 @@ A cup face: more marlin and dorado.`,
   function tackleSink(O) {
     const T3 = CFG.jig?.tackle ?? {};
     if (!O) return 1;
-    const ln = O.lineLb ? clamp7(Math.pow((T3.lineRefLb ?? 65) / O.lineLb, T3.lineSinkPow ?? 0.15), 0.8, 1.15) : 1;
+    const tl = O.thickLb ?? O.lineLb, ln = tl ? clamp7(Math.pow((T3.lineRefLb ?? 65) / tl, T3.lineSinkPow ?? 0.15), 0.8, 1.15) : 1;
     const ld = O.leaderLb ? clamp7(Math.pow((T3.leaderRefLb ?? 80) / O.leaderLb, T3.leaderSinkPow ?? 0.06), 0.9, 1.06) : 1;
     return ln * ld;
   }
@@ -28286,7 +28315,7 @@ A cup face: more marlin and dorado.`,
     if (jig?.action === "fast" || !O) return rodF;
     const dK = clamp7((depthM ?? 80) / (C8.depthRef ?? 80), C8.depthMin ?? 0.5, C8.depthMax ?? 2.5);
     const by = (lb2, ref, pow) => !lb2 ? 1 : lb2 > ref ? Math.pow(ref / lb2, pow * dK) : 1 + (C8.thinK ?? 0.12) * dK * (ref - lb2) / ref;
-    return rodF * by(O.lineLb, C8.lineLb ?? 60, C8.linePow ?? 0.8) * by(O.leaderLb, C8.leaderLb ?? 60, C8.leaderPow ?? 0.35);
+    return rodF * by(O.thickLb ?? O.lineLb, C8.lineLb ?? 60, C8.linePow ?? 0.8) * by(O.leaderLb, C8.leaderLb ?? 60, C8.leaderPow ?? 0.35);
   }
   function stepJig(state, dt, rt = null) {
     var _a3, _b;
@@ -28555,7 +28584,7 @@ A cup face: more marlin and dorado.`,
         const stc = jigStance(b), latM = (J.x - b.x) * stc.R.x + (J.y - b.y) * stc.R.y;
         J.lineLat = clamp7(latM / Math.max(3, zz), -1, 1);
       }
-      const lb2 = J.rig?.outfit?.lineLb ?? state.jigRig?.outfit?.lineLb ?? 50;
+      const lb2 = J.rig?.outfit?.thickLb ?? J.rig?.outfit?.lineLb ?? state.jigRig?.outfit?.thickLb ?? state.jigRig?.outfit?.lineLb ?? 50;
       J.dragLoad = (SL.loadK ?? 0.015) * Math.pow(sv / 0.257, 2) * (Math.max(0, J.L - tip) / 40) * Math.pow(lb2 / 50, SL.linePow ?? 0.5);
       if (J.slantDeg > (SL.sayDeg ?? 40) && !J.slantSaid && J.z > 5) {
         J.slantSaid = true;
@@ -32108,7 +32137,7 @@ A cup face: more marlin and dorado.`,
   function lineWidthOf(O) {
     const T3 = CFG.view.lineThick;
     if (T3 === false || !O?.lineLb) return 1;
-    const k = Math.sqrt(O.lineLb / (T3?.refLb ?? 120)) * ((O.lineKind ?? "braid") === "mono" ? T3?.monoK ?? 1.5 : 1);
+    const k = Math.sqrt((O.thickLb ?? O.lineLb) / (T3?.refLb ?? 120)) * ((O.lineKind ?? "braid") === "mono" ? T3?.monoK ?? 1.5 : 1);
     return Math.max(T3?.minPx ?? 0.28, Math.min(T3?.maxPx ?? 1.7, k));
   }
   var trollLineW = (state, i) => lineWidthOf(state?.tackle?.lines?.[i] ?? OUTFITS[state?.tackle?.outfit ?? CFG.tackle?.outfit ?? "130b"] ?? OUTFITS["130b"]);
@@ -33485,7 +33514,31 @@ A cup face: more marlin and dorado.`,
     }
   }
   var lineRGB = /* @__PURE__ */ new Map();
+  var mixHex3 = (h) => {
+    let v = lineRGB.get(h);
+    if (!v) {
+      const c = [1, 3, 5].map((o) => parseInt(h.slice(o, o + 2), 16)), w = [232, 242, 246];
+      v = c.map((x, k) => Math.round(w[k] + (x - w[k]) * LINE_MIX)).join(",");
+      lineRGB.set(h, v);
+    }
+    return v;
+  };
+  var outfitOfLine = (state, i) => state.jigOn?.line === i && (state.jig?.rig?.outfit ?? state.jigRig?.outfit) || state.castOn?.line === i && (state.cast?.rig?.outfit ?? state.castRig?.outfit) || state.tackle?.lines?.[i] || null;
+  function lineOutM(state, i) {
+    const F2 = state.fight;
+    if (F2 && F2.line === i) return F2.L ?? 0;
+    if (state.jigOn?.line === i && state.jig) return state.jig.L ?? 0;
+    if (state.castOn?.line === i && state.cast) return state.cast.L ?? 0;
+    const ln = state.spread?.lines?.[i];
+    return ln ? lineLenM(ln, i) : 0;
+  }
+  function multiAt(O, m) {
+    const seg2 = O.segM ?? 10, n = O.multi.length, x = Math.max(0, m), s = Math.floor(x / seg2);
+    return { rgb: mixHex3(O.multi[s % n]), next: mixHex3(O.multi[(s + 1) % n]), frac: 1 - (x - s * seg2) / seg2 };
+  }
   function rgbOfLine(state, i) {
+    const M4 = outfitOfLine(state, i);
+    if (M4?.multi) return multiAt(M4, lineOutM(state, i)).rgb;
     const id = state.tackle?.lines?.[i]?.id?.split(":")[2];
     if (!id) return "232,242,246";
     let v = lineRGB.get(id);
@@ -33906,7 +33959,7 @@ A cup face: more marlin and dorado.`,
   var DORSAL_LIFT = 0.62;
   var COMB_LIFT = 0.55;
   var COMB_TOP_K = 1.2;
-  var mixHex3 = (a, b, t) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("");
+  var mixHex4 = (a, b, t) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("");
   var hash12 = (n) => {
     let h = Math.imul(n | 0, 374761393) ^ 1540483477;
     h = Math.imul(h ^ h >>> 13, 1274126177);
@@ -34289,7 +34342,7 @@ A cup face: more marlin and dorado.`,
         const p = F2.pt(s), h = finHeightAt(s) * L2;
         return { x: p.x + lean * h + up2.x * h * lift, y: p.y + up2.y * h * lift };
       };
-      g.fillStyle = mixHex3(C8.fin, C8.finEdge, 0.42);
+      g.fillStyle = mixHex4(C8.fin, C8.finEdge, 0.42);
       g.beginPath();
       for (let s = D2.x0; s <= D2.x1 + 1e-6; s += 0.01) {
         const p = F2.pt(s);
@@ -46130,17 +46183,20 @@ A cup face: more marlin and dorado.`,
   };
   var SPOOL_GREY = { recess: "#17252D", wall: "#344650", edge: "#536874", low: "#22323A" };
   var DARKER = { hi: "base", base: "sh", sh: "deep", deep: "deep" };
+  var SPOOL_MIX = null;
+  var mixCell = (c, k) => (hash2(c * 7 + 3, k * 13 + 5) >>> 0) / 4294967296;
   function lineLevel(g, x0, y0, x1, y1, u, left, rgb3, ph) {
     if (CFG.view.light?.spool === false) {
       lineLevelPaint(g, x0, y0, x1, y1, u, left, rgb3, ph);
       return;
     }
+    const mx = SPOOL_MIX ? `${SPOOL_MIX.next}|${Math.round(SPOOL_MIX.frac * 40)}` : "";
     const fullR = Math.max(2 * u, Math.floor(((y1 - y0) / 2 - u) / u) * u), aR = Math.max(u, Math.round(fullR * 0.08 / u) * u);
     const r = left > 0 ? Math.max(aR + u, Math.round((aR + left * (fullR - aR)) / u) * u) : 0;
     kept(
       g,
       "spool",
-      `${x0}|${y0}|${x1}|${y1}|${u}|${r}|${left > 0 && left < 0.1 ? 1 : 0}|${rgb3}|${(ph % 12 + 12) % 12}`,
+      `${x0}|${y0}|${x1}|${y1}|${u}|${r}|${left > 0 && left < 0.1 ? 1 : 0}|${rgb3}|${(ph % 12 + 12) % 12}|${mx}`,
       x0 - 1,
       y0 - 1,
       x1 - x0 + 2,
@@ -46195,6 +46251,13 @@ A cup face: more marlin and dorado.`,
       const gapW = CFG.view.wrapGap ?? 6, step2 = k + ph;
       for (let c = 1; c < cols - 2; c++) if ((c + step2) % gapW === 0) box2(x0 + c * u, y, u, u, T3[DARKER[band3]]);
     }
+    if (SPOOL_MIX && SPOOL_MIX.frac < 1) {
+      const T22 = lineTones(SPOOL_MIX.next), q = Math.round(SPOOL_MIX.frac * 40) / 40;
+      for (let k = 1; k < n; k++) {
+        const t = (k + 0.5) / n, band3 = t < 0.2 ? "sh" : t < 0.4 ? "hi" : t < 0.8 ? "base" : "deep", y = cy - r + k * u;
+        for (let c = 1; c < cols - 2; c++) if (mixCell(Math.floor((c + k % 3) / 3), k) >= q) box2(x0 + c * u, y, u, u, T22[band3]);
+      }
+    }
     box2(x1 - 2 * u, cy - r, 2 * u, 2 * r, T3.deep);
   }
   function lineStanding(g, x0, y0, x1, y1, ax0, ax1, u, left, rgb3, ph) {
@@ -46242,6 +46305,19 @@ A cup face: more marlin and dorado.`,
       g.stroke();
     }
     g.restore();
+    if (SPOOL_MIX && SPOOL_MIX.frac < 1) {
+      const T22 = lineTones(SPOOL_MIX.next), q = Math.round(SPOOL_MIX.frac * 40) / 40, cw = Math.max(1.5, u), rows = Math.ceil(H9 / cw), cs = Math.ceil(2 * r / cw);
+      g.save();
+      g.beginPath();
+      g.roundRect(lx, y0, 2 * r, H9, Math.min(r * 0.25, 3));
+      g.clip();
+      for (let k = 0; k < rows; k++) for (let c = 0; c < cs; c++) if (mixCell(c, k) >= q) {
+        const t = (c + 0.5) / cs;
+        g.fillStyle = t < 0.22 ? T22.hi : t < 0.62 ? T22.base : t < 0.88 ? T22.sh : T22.deep;
+        g.fillRect(lx + c * cw, y0 + k * cw, cw + 0.3, cw + 0.3);
+      }
+      g.restore();
+    }
     g.globalAlpha = 1;
     g.strokeStyle = T3.hi;
     g.lineWidth = Math.max(1, u * 0.6);
@@ -46268,6 +46344,10 @@ A cup face: more marlin and dorado.`,
     SPOOL.rate = rate;
     if (spin && winding) SPOOL.rot += dt * 11;
     const rgb3 = rgbOfLine(state, F2.line) ?? "230,230,230", A2 = SPOOL_ART?.[spin ? "spinning" : "conventional"];
+    {
+      const O = outfitOfLine(state, F2.line);
+      SPOOL_MIX = O?.multi ? multiAt(O, lineOutM(state, F2.line)) : null;
+    }
     const wrapStep = (dir) => {
       const st = Math.floor(SPOOL.ang / (2 * Math.PI) * 16) * dir;
       return (st % 1e6 + 1e6) % 1e6;
