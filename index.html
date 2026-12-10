@@ -3046,7 +3046,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("9ad2ca0") : "dev";
+  var BUILD = true ? String("50343cf") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -43387,7 +43387,7 @@ A cup face: more marlin and dorado.`,
   var CAST_PAD = null;
   function castPadOf(rs) {
     if (CAST_PAD) return CAST_PAD;
-    const { W: W6, H: H9 } = SCREEN, r = Math.max(60, Math.min(CFG.view.castPadMax ?? 175, H9 * (CFG.view.castPadK ?? 0.22), W6 * 0.18));
+    const k = ROOM.desk ? uiK() || 1 : 1, { W: W6, H: H9 } = SCREEN, r = Math.max(60 / k, Math.min((CFG.view.castPadMax ?? 175) / k, H9 * (CFG.view.castPadK ?? 0.22), W6 * 0.18));
     return { x: Math.min(rs.x + rs.w / 2, W6 - r - 46), y: Math.max(r + 40, Math.min(rs.y + rs.h / 2, H9 - r - 50)), r };
   }
   var inCastPad = (rs, p, slack = 10) => {
