@@ -428,7 +428,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       // (and again, his note 9 Dec: 'still too much splash — I want to see the fish eating a bit more; turn it down even more')
       strikeFx: { size: 0.42, white: 0.4, drops: 0.4 },
       chugFx: 0.8,
-      finWakeK: { roosterfish: 0.3 },
+      finWakeK: { roosterfish: 0.18 },
+      // (0.3 → 0.18, his note 10 Dec: "the roosterfish makes a bit too much wake when swimming around, tune it down a little")
       // (his note, 9 Dec: the roosterfish with her comb out 'looks like he's floating'): at least this much of the water over what of her is under it
       underWet: { roosterfish: 0.32 },
       depthEye: 14,
@@ -3085,7 +3086,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("8cfbb5b") : "dev";
+  var BUILD = true ? String("171c5e6") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
