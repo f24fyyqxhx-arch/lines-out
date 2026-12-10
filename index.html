@@ -3062,7 +3062,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("ea51e65") : "dev";
+  var BUILD = true ? String("bcbede0") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -3293,6 +3293,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     MISSIONS: () => MISSIONS,
     SIDE: () => SIDE,
     STARTER: () => STARTER,
+    STARTER_BOX: () => STARTER_BOX,
     STORY_BOAT_PRICE: () => STORY_BOAT_PRICE,
     blocked: () => blocked,
     boatLock: () => boatLock,
@@ -9382,6 +9383,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   var MARLIN4 = ["blue", "black", "striped"];
   var JIG_FISH2 = ["cabrilla", "silk", "almaco", "seriola", "amberjack", "cubera", "antenita"];
   var STARTER = { rod: "tcurve15", reel: "talica20", line: "braid50", leader: "leader80", lure: "xRapSaltwater" };
+  var STARTER_BOX = ["babyApBulletChartreuse", "tunaTreat", "ahiCedarPlug", "jigStreaker100BlackPink", "jigBuffalo100BlackPink", "popper100"];
   var MISSIONS = [
     // (the order, 30 Nov: his list was jacks, sierra, bonito, skipjack, "starting with the most common ones"; tools/skiff-check.mjs, the skiff
     // with one X-Rap at 5 knots, 8 hours each in the best water for them: skipjack and bonito within the hour, but one jack and no Spanish
@@ -9422,9 +9424,10 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       card: "Jacks live along the rocks and the points. Stop the boat close to them, under 3 knots, and press C to cast. Throw at the rocks and wind the lure back past them. They come in packs.",
       tips: { strike: "On! Same as trolling: let her run, wind when she stops. Keep her off the rocks." },
       pay: 300,
-      gives: { owned: { popper120: 1 }, blueprints: ["popper120", "tpOrca100"] },
-      done: "A jack, and on your own cast. Gordo can make poppers for you now."
+      gives: { owned: { popper120: 1 }, blueprints: ["tpOrca100", "bambucha"] },
+      done: "A jack, and on your own cast. A bigger popper from Gordo, and he can make the TP-Orca and the Bambucha for you now."
     },
+    // (the popper's blueprint comes with the skiff since 10 Dec: the Bambucha forward from the cast Spanish mackerel)
     {
       id: "sierra",
       ch: 1,
@@ -9435,7 +9438,13 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       tips: { strike: "Sharp teeth. Keep her coming steadily, and don't give her slack." },
       pay: 400,
       unlock: ["console"],
-      gives: { owned: { ahiCedarPlug: 1, bonzeRocket: 1 }, blueprints: ["ahiCedarPlug", "bonzeRocket"], rigs: { 3: { rod: "tcurve15", reel: "talica20", line: "braid50", leader: "leader80", lure: "ahiCedarPlug" } }, fit: { console: { plotter: true } } },
+      gives: {
+        owned: { ahiCedarPlug: 1, bonzeRocket: 1 },
+        blueprints: ["bonzeRocket", "koya9Bullet"],
+        /* (the cedar plug's blueprint with the skiff since 10 Dec: the Koya forward from the three bonito) */
+        rigs: { 3: { rod: "tcurve15", reel: "talica20", line: "braid50", leader: "leader80", lure: "ahiCedarPlug" } },
+        fit: { console: { plotter: true } }
+      },
       done: "That's the skiff learned. Gordo found a second rod for key 3, and Lena says the center console can be yours now, at the Shipyard. Isidro will put a plotter on her for you, on the house. And Barlow says Gordo has a proper chart now."
     },
     {
@@ -9462,7 +9471,13 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       tips: { strike: "Look at that comb! Easy with her, she goes back." },
       pay: 700,
       unlock: ["jig"],
-      gives: { owned: { madscad115: 1 }, blueprints: ["madscad115", "jigStreaker100BlackPink"], rigs: { [JIG_SLOT]: { rod: "jigFast100", reel: "oceaJigger1500hg", line: "braid30", leader: "leader40", lure: "jigStreaker100BlackPink" } }, fit: { console: { sonar: 2 } } },
+      gives: {
+        owned: { madscad115: 1 },
+        blueprints: ["madscad115", "jigLeaf100BlackPink"],
+        /* (the Streaker's blueprint with the skiff since 10 Dec: the Leaf forward from the cabrilla) */
+        rigs: { [JIG_SLOT]: { rod: "jigFast100", reel: "oceaJigger1500hg", line: "braid30", leader: "leader40", lure: "jigStreaker100BlackPink" } },
+        fit: { console: { sonar: 2 } }
+      },
       done: "Gordo made you a jigging rod. Stop over a rock and press J. Isidro swapped your sounder for the 1 kW: it sees to five hundred metres, deep enough for the rocks you jig."
     },
     {
@@ -9478,7 +9493,12 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       tips: { strike: "Lift her off the bottom fast, or she's back in her hole." },
       pay: 800,
       unlock: ["express"],
-      gives: { owned: { jigBuffalo100BlackPink: 1, ballyhoo: 4, rubberBands: 1, circleHook: 4 }, blueprints: ["jigBuffalo100BlackPink"], fit: { express: { plotter: true } } },
+      gives: {
+        owned: { jigBuffalo100BlackPink: 1, ballyhoo: 4, rubberBands: 1, circleHook: 4 },
+        blueprints: ["jigGypsea100BlackPink"],
+        /* (the Buffalo's with the skiff since 10 Dec: the Gypsea forward from the silk snapper) */
+        fit: { express: { plotter: true } }
+      },
       done: "The coast is yours. The express can be bought at the Shipyard now: out to the blue water. A plotter goes on her with the deal; a sounder is up to you."
     },
     {
@@ -9556,17 +9576,23 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   var inTrip = (k, n) => (c, trip) => keyIs(...[].concat(k))(c) && trip.filter(keyIs(...[].concat(k))).length >= n;
   var SIDE = [
     side("jack3", 1, "Three jacks in one trip", inTrip("jack", 3), 100, ["poiDogXL", "sprocketXS"]),
-    side("sierra5kg", 1, "A Spanish mackerel over 5 kg", over("sierra", 5), 150, ["babyBomb", "tunaTreat"]),
-    side("bonito3", 1, "Three bonito in one trip", inTrip("bonito", 3), 150, ["koya9Bullet", "benchmarkLight"]),
-    side("skip6kg", 1, "A skipjack over 6 kg", over("skipjack", 6), 200, ["ahiPussyBullet", "babyApBulletChartreuse"]),
-    side("castSierra", 1, "A Spanish mackerel on a cast lure", (c) => keyIs("sierra")(c) && !!c.cast, 200, ["bambucha", "magicMalolo"]),
+    side("sierra5kg", 1, "A Spanish mackerel over 5 kg", over("sierra", 5), 250, ["babyBomb"]),
+    // (the Tuna Treat with the skiff since 10 Dec: $100 more)
+    side("bonito3", 1, "Three bonito in one trip", inTrip("bonito", 3), 250, ["benchmarkLight"]),
+    // (the Koya forward to the Spanish mackerel, 10 Dec: $100 more)
+    side("skip6kg", 1, "A skipjack over 6 kg", over("skipjack", 6), 300, ["ahiPussyBullet"]),
+    // (the Baby AP Bullet with the skiff since 10 Dec: $100 more)
+    side("castSierra", 1, "A Spanish mackerel on a cast lure", (c) => keyIs("sierra")(c) && !!c.cast, 300, ["magicMalolo"]),
+    // (the Bambucha forward to the cast jack, 10 Dec: $100 more)
     side("snook10", 2, "A snook over 10 kg", over("snook", 10), 300, ["aliiKaiTube", "smashBait"]),
     side("roosterPopper", 2, "A roosterfish on a popper", (c) => keyIs("rooster")(c) && /^popper/i.test(c.lureId ?? ""), 300, ["babyRuckus", "superPlunger"]),
     side("rooster20", 2, "A roosterfish over 20 kg", over("rooster", 20), 400, ["poiDogLarge", "poiDogHardCut"]),
     side("cubera", 2, "A cubera snapper", keyIs("cubera"), 400, ["jigVortex100BlackPink", "cogginStickSwimmer"]),
-    side("silk", 2, "A silk snapper on the jig", (c) => keyIs("silk")(c) && !!c.jigged, 300, ["jigGypsea100BlackPink", "molokaiJetBlackRed"]),
+    side("silk", 2, "A silk snapper on the jig", (c) => keyIs("silk")(c) && !!c.jigged, 400, ["molokaiJetBlackRed"]),
+    // (the Gypsea forward to the first jigged fish, 10 Dec: $100 more)
     side("almaco", 2, "An almaco jack on the jig", (c) => keyIs("almaco")(c) && !!c.jigged, 300, ["jigBlinky100BlackPink", "ilanderBlueWhite"]),
-    side("cabrilla", 2, "A cabrilla on the jig", (c) => keyIs("cabrilla")(c) && !!c.jigged, 300, ["jigLeaf100BlackPink", "jigFlatFall100BlackPink"]),
+    side("cabrilla", 2, "A cabrilla on the jig", (c) => keyIs("cabrilla")(c) && !!c.jigged, 400, ["jigFlatFall100BlackPink"]),
+    // (the Leaf forward to the roosterfish, 10 Dec: $100 more)
     side("amberjack", 2, "An amberjack", keyIs("amberjack"), 500, ["cramptonHog", "bonzeBankwalker"]),
     side("mahi15", 3, "A dorado over 15 kg", over("mahi", 15), 500, ["aliiKaiHardHead", "sundowner"]),
     side("mahi3", 3, "Three dorado in one trip", inTrip("mahi", 3), 500, ["moldcraftWideRange", "benchmarkHeavy"]),
@@ -9577,7 +9603,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     side("yft100", 4, "A yellowfin over 100 kg", over("yellowfin", 100), 2e3, ["bonzeHulk", "moyesLargeSecret"]),
     side("blue", 4, "A blue marlin", keyIs("blue"), 2500, ["moyesSumo", "cramptonQuarterToner"]),
     side("black", 4, "A black marlin", keyIs("black"), 3e3, ["rickFromArizona", "moyesPipeBomb"]),
-    side("bigeye", 4, "A bigeye tuna", keyIs("bigeye"), 2e3, ["aliiKaiShibi", "tunaTreat"])
+    side("bigeye", 4, "A bigeye tuna", keyIs("bigeye"), 2e3, ["aliiKaiShibi"])
+    // (its Tuna Treat with the skiff since 10 Dec)
   ];
   var SIDE_BY = Object.fromEntries(SIDE.map((s) => [s.id, s]));
   var sizeKey = (L2) => L2?.jig ? L2.name.replace(/ \d+ g,.*$/, "") : L2?.hard ? L2.name.replace(/,.*$/, "") : null;
@@ -9625,14 +9652,31 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   };
   var gearOpenBy = (id) => GEAR_OPEN.id[id] ?? GEAR_OPEN.family[itemOf(id)?.family] ?? null;
   var BLUEPRINT_FROM = (() => {
-    var _a3, _b;
+    var _a3, _b, _c;
     const out = { [modelOf(STARTER.lure)]: { start: true, title: "the skiff" } };
-    for (const m of MISSIONS) for (const id of m.gives?.blueprints ?? []) out[_a3 = modelOf(id)] ?? (out[_a3] = { id: m.id, title: m.title });
-    for (const s of SIDE) for (const id of s.blueprints) out[_b = modelOf(id)] ?? (out[_b] = { id: s.id, title: s.title, side: true });
+    for (const id of STARTER_BOX) out[_a3 = modelOf(id)] ?? (out[_a3] = { start: true, title: "the skiff" });
+    for (const m of MISSIONS) for (const id of m.gives?.blueprints ?? []) out[_b = modelOf(id)] ?? (out[_b] = { id: m.id, title: m.title });
+    for (const s of SIDE) for (const id of s.blueprints) out[_c = modelOf(id)] ?? (out[_c] = { id: s.id, title: s.title, side: true });
     return out;
   })();
   var freshStory = () => ({ v: 1, filleted: 0, cur: 0, done: {}, side: {}, bp: {}, seen: {} });
-  var storyOf = (town = townStore()) => town?.story && !town.story.free ? town.story : null;
+  var storyOf = (town = townStore()) => {
+    const S5 = town?.story && !town.story.free ? town.story : null;
+    if (S5?.skiff && !S5.box) starterBox(town, S5);
+    return S5;
+  };
+  function starterBox(town, S5) {
+    var _a3;
+    S5.box = 1;
+    S5.bp ?? (S5.bp = {});
+    town.shop ?? (town.shop = { owned: {}, rigs: [] });
+    (_a3 = town.shop).owned ?? (_a3.owned = {});
+    for (const id of STARTER_BOX) {
+      town.shop.owned[id] = (town.shop.owned[id] ?? 0) + 1;
+      const m = modelOf(id);
+      if (m) S5.bp[m] = 1;
+    }
+  }
   var isFree = (town = townStore()) => !storyOf(town);
   var inChapter0 = (town = townStore()) => {
     const S5 = storyOf(town);
@@ -9709,6 +9753,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     (_b = town.shop).rigs ?? (_b.rigs = []);
     town.shop.rigs[0] = { ...STARTER };
     S5.bp[modelOf(STARTER.lure)] = 1;
+    if (!S5.box) starterBox(town, S5);
   }
   function onCatch(town, c, trip = [c], boat = town?.boat?.kind) {
     const S5 = storyOf(town);
@@ -60058,7 +60103,7 @@ ${POINT_CSS}`;
     first: "Pase, pase. You are the one from the raffle? Skip told me. Lena has that old skiff in pieces on the dock, and parts cost money. I have fish and no hands. Fillet for me: thirty fish, and I pay a little for each one. Then she can put your boat together.",
     again: ["Back for the apron? Good. The fish are waiting.", "Sit, eat something first. Then the knife.", "Lena came by. She says she needs a few more parts. Keep cutting."],
     at: { 1: "Your first fish! Ragged, but your first. Twenty-nine to go.", 10: "Ten. Your hands are learning. Lena bought a new pull-cord with your money.", 20: "Twenty! Lena says the engine turns over now. Ten more.", 25: "Five more, mijo. I can hear her hammering from here." },
-    done: "Thirty! Listen... that is Lena's horn. The skiff is together, mi amor! She is at the dock, and Gordo left you a rod on her. Go, go. And bring me fish, real ones, with skin."
+    done: "Thirty! Listen... that is Lena's horn. The skiff is together, mi amor! She is at the dock, and Gordo left you a rod on her and a box of lures: two little skirts, a cedar plug, a popper and two jigs for later. Go, go. And bring me fish, real ones, with skin."
   };
   var ORD_CSS = `
 .wr-ord{display:flex;flex-direction:column;gap:2px;padding:7px 0 8px;border-bottom:1px dashed #6E5A3C}
