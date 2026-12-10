@@ -421,7 +421,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       castY: 0.74,
       castPadK: 0.27,
       castPadMax: 215,
-      // (0.22 / 175 → 0.27 / 215, his note 21 Nov: 'even a bit bigger')
+      castPadDesk: { alpha: 0.45, disc: 0.22 },
+      // (his note 10 Dec: the computer's round casting pad more see-through; was 0.6 for both)   // (0.22 / 175 → 0.27 / 215, his note 21 Nov: 'even a bit bigger')
       // (castZoom 6 → 7, his note 21 Nov: 'zoom in a little'; castPadK/Max: the round pad's radius, a share of the screen's height and at most, px — 'much bigger')
       // a fish's strike at a cast lure (render/cast.js; his note, 9 Dec: 'too much and too big, it covers everything'): size, white water, drops
       // (and again, his note 9 Dec: 'still too much splash — I want to see the fish eating a bit more; turn it down even more')
@@ -3045,7 +3046,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("edc8810") : "dev";
+  var BUILD = true ? String("9ad2ca0") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -43394,14 +43395,15 @@ A cup face: more marlin and dorado.`,
     return Math.hypot(p.x - c.x, p.y - c.y) <= c.r + slack;
   };
   function drawCastPad(g, rs, C8, bite, t) {
-    const PA = CFG.view.rodPadAlpha ?? 0.6, c = castPadOf(rs), load7 = C8.stage === "load";
+    const D2 = ROOM.desk ? CFG.view.castPadDesk : null, PA = D2?.alpha ?? CFG.view.rodPadAlpha ?? 0.6, c = castPadOf(rs), load7 = C8.stage === "load";
     const toP = (q) => ({ x: c.x + q.x * c.r, y: c.y - q.y * c.r });
     g.save();
-    g.globalAlpha = PA;
+    g.globalAlpha = D2?.disc ?? PA;
     g.fillStyle = PALETTE.panel;
     g.beginPath();
     g.arc(c.x, c.y, c.r + 8, 0, 6.2832);
     g.fill();
+    g.globalAlpha = PA;
     g.strokeStyle = load7 ? "#E0A63A" : PALETTE.amber;
     g.lineWidth = load7 ? 2.6 : 1.4;
     g.beginPath();
