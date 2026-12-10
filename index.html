@@ -2005,11 +2005,12 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     // on the event's kinds); the fees and the sponsor make the purse, poolK of the fees, split between the first three
     // tagged fish (his note, 10 Dec: some weeks, a few days in them, very rare, a high prize — data/tags.js): weekP of the weeks are tag weeks,
     // daysPerWeek of their days have tagged fish out; then p of the fish of a tag kind hooked carry one; its prize by kind, $ (the Club pays)
-    // (his note, 10 Dec: 'make it one in 8 and double the prices or more'): p .008 -> 1/8 on a tag day, every prize doubled
+    // (his note, 10 Dec: 'make it one in 8 and double the prices or more'): every prize doubled; then 'that's super high, a tag should be like
+    // 1 in 100 max, maybe in 500': p 1/200 on a tag day
     tags: {
       weekP: 0.35,
       daysPerWeek: 2,
-      p: 0.125,
+      p: 5e-3,
       prize: {
         blackMarlin: 3e4,
         blueMarlin: 3e4,
@@ -3098,7 +3099,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("accc90a") : "dev";
+  var BUILD = true ? String("61b75ee") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -20712,7 +20713,7 @@ A cup face: more marlin and dorado.`,
       info: true,
       after: ["parts"],
       at: { place: "tourney:tags", why: "the Club's tagged fish page (it shows in a tag week, or with a tag to hand in)" },
-      say: "Some weeks the institute puts tagged fish out, and the Club's notice says which days. On those days about one fish in eight of the bigger kinds has a little yellow tag on her back, by the fin. You see it in the fight if you look. Get her to the boat, kept or let go, and the number is read off. Bring it here and the Club pays: eight thousand for a dorado, more for a tuna or a sailfish, thirty thousand for a marlin. Lose her and the tag goes with her.",
+      say: "Some weeks the institute puts tagged fish out, and the Club's notice says which days. On those days about one fish in two hundred of the bigger kinds has a little yellow tag on her back, by the fin. You see it in the fight if you look. Get her to the boat, kept or let go, and the number is read off. Bring it here and the Club pays: eight thousand for a dorado, more for a tuna or a sailfish, thirty thousand for a marlin. Lose her and the tag goes with her.",
       quip: ["A yellow tag is the best-paid fish you will ever see.", "Read the number before you let her go.", "Tag days, I watch every back that comes up."]
     },
     {
@@ -64583,7 +64584,7 @@ ${POINT_CSS}`;
       const W6 = tagWeek(), mine2 = (town.tags ?? []).filter((q) => !q.paid), names = W6.days.map((d) => TAG_DAY_NAMES[d]);
       const andOf = (a) => a.length > 1 ? `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}` : a[0];
       const note = el14("div", "tc-card");
-      note.innerHTML = W6.on ? `<b>This is a tag week.</b><p>The institute has tagged fish out on ${andOf(names)}${W6.tagDay ? ": <b>today is one of them</b>" : ""}. About one fish in eight of the bigger kinds, a yellow tag on the back by the fin. Bring the tag's number in, kept or let go, and the Club pays its prize.</p>` : "<b>No tagged fish out this week.</b><p>Some weeks the institute puts tagged fish out. The notice goes up here when it does.</p>";
+      note.innerHTML = W6.on ? `<b>This is a tag week.</b><p>The institute has tagged fish out on ${andOf(names)}${W6.tagDay ? ": <b>today is one of them</b>" : ""}. About one fish in two hundred of the bigger kinds, a yellow tag on the back by the fin. Bring the tag's number in, kept or let go, and the Club pays its prize.</p>` : "<b>No tagged fish out this week.</b><p>Some weeks the institute puts tagged fish out. The notice goes up here when it does.</p>";
       main.append(note);
       const P6 = CFG.tags?.prize ?? {}, rows = [["Marlin", P6.blueMarlin], ["Sailfish", P6.sailfish], ["Tuna", P6.yellowfin], ["Tarpon", P6.tarpon], ["Wahoo", P6.wahoo], ["Dorado", P6.mahiBull], ["Roosterfish", P6.roosterfish], ["Snook, cubera, amberjack", P6.snook]];
       const tb = el14("table", "tc-table");
