@@ -191,7 +191,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
           name: "20 ft center console",
           short: "the center console",
           ft: 20,
-          price: 25e3,
+          price: 15e3,
+          /* (25,000 -> 15,000, his pick 10 Dec: option A, tools/story-career.mjs) */
           maxKn: 40,
           lever: { at: 0.5, kn: 12 },
           rangeM: 0,
@@ -238,7 +239,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
           name: "35 ft express",
           short: "the express",
           ft: 35,
-          price: 6e4,
+          price: 4e4,
+          /* (60,000 -> 40,000, option A) */
           maxKn: 25,
           rangeM: 0,
           rods: 4,
@@ -319,7 +321,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
           name: "50 ft sportfisher",
           short: "the sportfisher",
           ft: 50,
-          price: 95e3,
+          price: 65e3,
+          /* (95,000 -> 65,000, option A: about 70 h of play to her, was ~110) */
           lever: { at: 0.5, kn: 14 },
           rangeM: 0,
           rods: 5,
@@ -3095,7 +3098,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("86ef09c") : "dev";
+  var BUILD = true ? String("accc90a") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -52370,8 +52373,10 @@ ${POINT_CSS}`;
     { ids: ["wahoo"], name: "Wahoo", perKg: 55 },
     { ids: ["yellowfin"], name: "Yellowfin tuna", perKg: 50 },
     { ids: ["mahiBull", "mahiCow"], name: "Dorado", perKg: 40 },
-    { ids: ["skipjack"], name: "Skipjack", perKg: 20 },
-    { ids: ["bonito"], name: "Pacific bonito", perKg: 18 },
+    { ids: ["skipjack"], name: "Skipjack", perKg: 50 },
+    // (20 -> 50, his pick 10 Dec, option A: the skiff's and the console's early trips pay)
+    { ids: ["bonito"], name: "Pacific bonito", perKg: 45 },
+    // (18 -> 45, option A)
     { ids: ["snook"], name: "Snook", perKg: 50 },
     { ids: ["cubera"], name: "Cubera snapper", perKg: 150 },
     // (his notes 15 Nov: a snapper, kept and sold)
