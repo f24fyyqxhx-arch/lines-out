@@ -3086,7 +3086,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("171c5e6") : "dev";
+  var BUILD = true ? String("5a5e800") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -41369,6 +41369,8 @@ A cup face: more marlin and dorado.`,
     // (the inner ring 0.3 -> 0.2, his note 9 Dec: "make the slowest circle a little slower")
     slackK: 1.8,
     // winding on slack line goes this much quicker (his note, 21 Nov: 'reeling in is easier on slack line, add a bonus to it')
+    takeWindK: 1.4,
+    // ...and quicker again while she has it in her mouth and the line is slack: she so often swims at the boat with it (his note, 10 Dec)
     readyM: 2.5,
     // the lure this close to the tip: up and ready to cast again
     // her actions (retrieve): a drag is the tip going away from her faster than dragV m/s for dragS s; a twitch a snap of the tip on the
@@ -41793,7 +41795,7 @@ A cup face: more marlin and dorado.`,
     const ring2 = castRing(C8.tip, P6);
     C8.ring = ring2;
     const windV = space ? (C8.rig?.outfit?.retrieveCm ?? 100) / 100 * P6.crankHz * P6.ringPace[ring2] * (P6.reelK ?? 1) * (P6.armTire ? 0.45 + 0.55 * C8.arm : 1) : 0;
-    const wound = windV * ((C8.slack ?? 0) > 0.05 ? P6.slackK : 1) * dt;
+    const wound = windV * ((C8.slack ?? 0) > 0.05 ? P6.slackK * (C8.take ? P6.takeWindK ?? 1 : 1) : 1) * dt;
     C8.L = Math.max(0.5, C8.L - wound);
     const lx = C8.at.x, ly = C8.at.y, hx = tip.x - lx, hy = tip.y - ly, hd = Math.max(1e-3, Math.hypot(hx, hy)), D3 = Math.hypot(hd, tip.z + C8.depth);
     if (tipWas && (C8.slack ?? 0) < 0.15) {
