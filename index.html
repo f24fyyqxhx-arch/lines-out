@@ -803,7 +803,11 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       shakes: {
         over: 0.25,
         roundS: 0.012,
-        kinds: { yellowfin: "ahi", bigeye: "ahi", jack: "jack", amberjack: "jack", almaco: "jack", seriola: "jack", cubera: "reef", broomtail: "reef", silk: "reef", cabrilla: "reef", cabrillaRoja: "reef", mangrove: "reef", skipjack: "jig", bonito: "jig", wahoo: "jig", sierra: "jig", antenita: "jig", corvina: "jig" },
+        kinds: { yellowfin: "ahi", bigeye: "ahi", jack: "jack", amberjack: "jack", almaco: "jack", seriola: "jack", roosterfish: "jack", cubera: "snapper", silk: "snapper", mangrove: "snapper", broomtail: "reef", cabrilla: "reef", cabrillaRoja: "reef", skipjack: "jig", bonito: "jig", wahoo: "wahoo", sierra: "jig", antenita: "jig", corvina: "jig", mahiBull: "mahi", mahiCow: "mahi", snook: "snook", tarpon: "tarpon" },
+        // (his note, 10 Dec: 'add some headshakes to almost all fish — currently only felt on billfish and tuna; wahoo, jack and snapper have
+        // very good ones, the snapper especially: not super often, but hard, 2-5 in a row, very powerful'): every fish of the game shakes now,
+        // trolled, cast or jigged ('jig' no longer the jigging rod's only). type: whose way she shakes (the four below); air: her head thrown
+        // side to side in a jump as a billfish's; over: how far over the drag hers may reach (the snapper's 0.4, the rest shakes.over)
         // (his note, 21 Nov: 'the pressure going up and down a bit too quick: it should take a little longer to get up and down, a bit only,'
         // not less of it): each about a quarter slower — bill 3-4.5 → 2.3-3.5 a second, ahi 2-3 → 1.6-2.3, a jack's beat 0.7-0.9 → 0.9-1.1 s,
         // a reef bump 0.5-1 → 0.65-1.25 s — as strong as ever
@@ -817,7 +821,14 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         // none (skipjack, bonito, wahoo, sierra, antenita, corvina) a quick small beat of their own — 'jig', on the jigging rod only
         jack: { k: 0.22, beatS: [1.05, 1.3], boutS: [6, 18], gapS: [2, 6] },
         reef: { k: 0.45, everyS: 14, durS: [0.8, 1.5], dip: 0.12 },
-        jig: { k: 0.18, beatS: [0.6, 0.85], boutS: [3, 9], gapS: [1.5, 5] }
+        jig: { k: 0.18, beatS: [0.6, 0.85], boutS: [3, 9], gapS: [1.5, 5] },
+        snapper: { type: "reef", k: 0.7, everyS: 22, n: [2, 5], durS: [0.35, 0.6], gapS: [0.15, 0.3], dip: 0.2, over: 0.4 },
+        // rare, hard, 2-5 in a row
+        wahoo: { type: "ahi", k: 0.34, everyS: 12, runK: 2, n: [4, 8], hz: [2, 2.8] },
+        // violent bursts, quick
+        mahi: { type: "ahi", k: 0.3, everyS: 16, runK: 1.5, n: [3, 6], hz: [1.5, 2.2], air: 0.3 },
+        snook: { type: "ahi", k: 0.26, everyS: 18, runK: 1.5, n: [2, 4], hz: [1.3, 1.8], air: 0.3 },
+        tarpon: { type: "ahi", k: 0.28, everyS: 20, runK: 1.5, n: [2, 4], hz: [1.2, 1.7], air: 0.4 }
       },
       // (leanOver: the most the line sees over the drag, her lean and the opening's punch together)
       reelMax: 0.95,
@@ -3048,7 +3059,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("dc57971") : "dev";
+  var BUILD = true ? String("eb899f0") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -8627,14 +8638,17 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     jaw: { tip: 0, cornerX: 0.13, cornerY: -0.03 },
     belly: { x: 0.4, bot: -0.152 },
     nape: { x: 0.34, top: 0.166 },
-    peduncle: { x0: 0.84, x1: 0.88, top: 0.055, bot: 0.05, keel: 0 },
+    peduncle: { x0: 0.84, x1: 0.88, top: 0.061, bot: 0.056, keel: 0 },
+    // (.055/.05 → .061/.056: the thicker tail side on too, 10 Dec)
     dorsal1: { x0: 0.3, apexX: 0.4, h: 0.075, backX: 0.6, backH: 0.06, dropX: 0.7, lowH: 0.07, x1: 0.8, endH: 0.03 },
     tail: { base: 0.88, fork: 1, tip: 1.06, upper: 0.16, lower: 0.16 },
     // (his note, 9 Dec: 'the cubera a bit fatter when hitting lures, more robust, more body'): from above a quarter broader, the tail's root too
-    width: { billTip: 0.022, billBase: 0.07, shoulder: 0.107, maxHalf: 0.113, peduncle: 0.031, widestX: 0.37 },
+    width: { billTip: 0.022, billBase: 0.07, shoulder: 0.107, maxHalf: 0.113, peduncle: 0.037, widestX: 0.37 },
+    // (peduncle .031 → .037, his note 10 Dec: 'a bit of a thicker tail')
     pectoralTop: { x: 0.3, yRoot: 0.07, sweepDeg: 22, len: 0.15, base: 0.03 },
     backH: 0.166,
-    tailW: 1.35,
+    tailW: 1.7,
+    // (1.35 → 1.7, his note 10 Dec: 'cubera need a bit of a thicker tail')
     glow: 0.15,
     vivid: 0.2,
     near: { tint: 0.3, vis: 0.93 },
@@ -19671,6 +19685,19 @@ A cup face: more marlin and dorado.`,
       say: "The drag decides how far she runs and for how long. Push it up and her runs get shorter and end sooner; a small fish on heavy gear with the drag pushed up hardly takes any line at all. Ease it off and she runs a long way, but the line is safe: the drag gives long before the line does. Only a drag pushed close to what the line can hold will snap it.",
       quip: ["More drag, shorter runs. Not more drag, more fun.", "The drag gives so the line does not have to.", "She can run all she likes on a light drag. She can't break it."]
     },
+    // (his note, 10 Dec: the snapper's head shakes rare but hard, 2-5 in a row — they reach further over the drag than any other fish's)
+    {
+      id: "snappershake",
+      who: "Skip",
+      title: "Snapper shakes",
+      info: true,
+      sea: true,
+      after: ["dragrun"],
+      debrief: true,
+      at: { place: "sea:fight", when: (c) => c.F.shakeStyle === "snapper" && (c.F.shakeNow ?? 0) > 0.4, why: "a snapper shaking her head hard on the line" },
+      say: "Snapper shake their heads hard: not often, but two to five big jolts in a row. Each one pulls well past the drag for a moment, harder than any other fish's. With the drag close to what the line can hold, a run of them can snap it. Keep a little room under the break when you have a snapper on.",
+      quip: ["Feel that? That was her saying no.", "A snapper argues in sets of three.", "Leave her some drag to shake against, or she'll shake the line off."]
+    },
     {
       id: "pump",
       who: "Skip",
@@ -21294,6 +21321,7 @@ A cup face: more marlin and dorado.`,
     "windline",
     "run",
     "dragrun",
+    "snappershake",
     "gain",
     "pump",
     "angle",
@@ -21969,48 +21997,55 @@ A cup face: more marlin and dorado.`,
   var bump = (p) => p <= 0 || p >= 1 ? 0 : 0.5 - 0.5 * Math.cos(2 * Math.PI * p);
   function stepShake(state, f, F2, dt, r = Math.random) {
     const style = F2.shakeStyle !== void 0 ? F2.shakeStyle : F2.shakeStyle = shakeOf(f.species);
-    if (!style || S().on === false || style === "jig" && !F2.jig) return 0;
-    const C8 = S()[style] ?? {}, t = state.t, e = clamp4(F2.energy ?? 1, 0, 1), life = 0.5 + 0.5 * e;
+    if (!style || S().on === false) return 0;
+    const C8 = S()[style] ?? {}, t = state.t, e = clamp4(F2.energy ?? 1, 0, 1), life = 0.5 + 0.5 * e, type2 = C8.type ?? style;
+    if (C8.jigOnly && !F2.jig) return 0;
     const slack = clamp4((F2.slack ?? 0) / 1.5, 0, 1);
     let x = 0;
-    if (style === "bill") {
-      if (f.jump) {
-        const hz = F2.shakeHz ?? (F2.shakeHz = (C8.hz?.[0] ?? 2.3) + ((C8.hz?.[1] ?? 3.5) - (C8.hz?.[0] ?? 2.3)) * r()), tau = t - (f.jump.t0 ?? t);
-        x = (C8.k ?? 0.35) * life * Math.sin(2 * Math.PI * hz * tau) * sm2(tau / 0.2);
-      } else F2.shakeHz = null;
-    } else if (style === "ahi") {
-      if (!F2.shake && r() < dt * (F2.phase === "run" ? C8.runK ?? 2.5 : 1) / (C8.everyS ?? 18)) F2.shake = { t0: t, n: (C8.n?.[0] ?? 3) + Math.floor(r() * ((C8.n?.[1] ?? 6) - (C8.n?.[0] ?? 3) + 1)), hz: (C8.hz?.[0] ?? 1.6) + ((C8.hz?.[1] ?? 2.3) - (C8.hz?.[0] ?? 1.6)) * r() };
-      const B2 = F2.shake;
-      if (B2) {
-        const u = (t - B2.t0) * B2.hz;
-        if (u >= B2.n) F2.shake = null;
-        else x = (C8.k ?? 0.4) * life * Math.sin(2 * Math.PI * u) * sm2(u / 0.75) * sm2((B2.n - u) / 0.75);
-      }
-    } else if (style === "jack" || style === "jig") {
-      const B2 = F2.shake ?? (F2.shake = { on: false, until: t + (C8.gapS?.[0] ?? 2) * r(), beat: (C8.beatS?.[0] ?? 0.9) + ((C8.beatS?.[1] ?? 1.1) - (C8.beatS?.[0] ?? 0.9)) * r(), t0: t });
-      if (t >= B2.until) {
-        B2.on = !B2.on;
-        B2.t0 = t;
-        const R4 = B2.on ? C8.boutS ?? [5, 18] : C8.gapS ?? [2, 8];
-        B2.until = t + R4[0] + (R4[1] - R4[0]) * r();
-      }
-      if (B2.on) {
-        const u = (t - B2.t0) / B2.beat % 1, env = sm2((t - B2.t0) / 0.6) * sm2((B2.until - t) / 0.6);
-        x = (C8.k ?? 0.15) * life * env * (u < 0.45 ? bump(u / 0.45) : -0.35 * bump((u - 0.45) / 0.55));
-      }
-    } else if (style === "reef") {
-      if (!F2.shake && r() < dt / (C8.everyS ?? 25)) {
-        const q = r(), n = q < 0.55 ? 1 : q < 0.85 ? 2 : 3;
-        F2.shake = { t0: t, n, i: 0, dur: (C8.durS?.[0] ?? 0.65) + ((C8.durS?.[1] ?? 1.25) - (C8.durS?.[0] ?? 0.65)) * r(), gap: 0.25 + 0.35 * r() };
-      }
-      const B2 = F2.shake;
-      if (B2) {
-        const span = B2.dur + B2.gap, u = t - B2.t0, i = Math.floor(u / span), w = u - i * span;
-        if (i >= B2.n) F2.shake = null;
-        else if (w < B2.dur) {
-          const p = w / B2.dur;
-          x = (C8.k ?? 0.45) * life * sm2(p / 0.3) * (1 - sm2((p - 0.62) / 0.38));
-        } else x = -(C8.dip ?? 0.12) * life * bump((w - B2.dur) / B2.gap);
+    if (C8.air && type2 !== "bill" && f.jump) {
+      const hz = F2.airHz ?? (F2.airHz = 2 + r()), tau = t - (f.jump.t0 ?? t);
+      x = C8.air * life * Math.sin(2 * Math.PI * hz * tau) * sm2(tau / 0.2);
+    } else if (C8.air) F2.airHz = null;
+    if (x === 0) {
+      if (type2 === "bill") {
+        if (f.jump) {
+          const hz = F2.shakeHz ?? (F2.shakeHz = (C8.hz?.[0] ?? 2.3) + ((C8.hz?.[1] ?? 3.5) - (C8.hz?.[0] ?? 2.3)) * r()), tau = t - (f.jump.t0 ?? t);
+          x = (C8.k ?? 0.35) * life * Math.sin(2 * Math.PI * hz * tau) * sm2(tau / 0.2);
+        } else F2.shakeHz = null;
+      } else if (type2 === "ahi") {
+        if (!F2.shake && r() < dt * (F2.phase === "run" ? C8.runK ?? 2.5 : 1) / (C8.everyS ?? 18)) F2.shake = { t0: t, n: (C8.n?.[0] ?? 3) + Math.floor(r() * ((C8.n?.[1] ?? 6) - (C8.n?.[0] ?? 3) + 1)), hz: (C8.hz?.[0] ?? 1.6) + ((C8.hz?.[1] ?? 2.3) - (C8.hz?.[0] ?? 1.6)) * r() };
+        const B2 = F2.shake;
+        if (B2) {
+          const u = (t - B2.t0) * B2.hz;
+          if (u >= B2.n) F2.shake = null;
+          else x = (C8.k ?? 0.4) * life * Math.sin(2 * Math.PI * u) * sm2(u / 0.75) * sm2((B2.n - u) / 0.75);
+        }
+      } else if (type2 === "jack" || type2 === "jig") {
+        const B2 = F2.shake ?? (F2.shake = { on: false, until: t + (C8.gapS?.[0] ?? 2) * r(), beat: (C8.beatS?.[0] ?? 0.9) + ((C8.beatS?.[1] ?? 1.1) - (C8.beatS?.[0] ?? 0.9)) * r(), t0: t });
+        if (t >= B2.until) {
+          B2.on = !B2.on;
+          B2.t0 = t;
+          const R4 = B2.on ? C8.boutS ?? [5, 18] : C8.gapS ?? [2, 8];
+          B2.until = t + R4[0] + (R4[1] - R4[0]) * r();
+        }
+        if (B2.on) {
+          const u = (t - B2.t0) / B2.beat % 1, env = sm2((t - B2.t0) / 0.6) * sm2((B2.until - t) / 0.6);
+          x = (C8.k ?? 0.15) * life * env * (u < 0.45 ? bump(u / 0.45) : -0.35 * bump((u - 0.45) / 0.55));
+        }
+      } else if (type2 === "reef") {
+        if (!F2.shake && r() < dt / (C8.everyS ?? 25)) {
+          const q = r(), n = C8.n ? C8.n[0] + Math.floor(r() * (C8.n[1] - C8.n[0] + 1)) : q < 0.55 ? 1 : q < 0.85 ? 2 : 3;
+          F2.shake = { t0: t, n, i: 0, dur: (C8.durS?.[0] ?? 0.65) + ((C8.durS?.[1] ?? 1.25) - (C8.durS?.[0] ?? 0.65)) * r(), gap: C8.gapS ? C8.gapS[0] + (C8.gapS[1] - C8.gapS[0]) * r() : 0.25 + 0.35 * r() };
+        }
+        const B2 = F2.shake;
+        if (B2) {
+          const span = B2.dur + B2.gap, u = t - B2.t0, i = Math.floor(u / span), w = u - i * span;
+          if (i >= B2.n) F2.shake = null;
+          else if (w < B2.dur) {
+            const p = w / B2.dur;
+            x = (C8.k ?? 0.45) * life * sm2(p / 0.3) * (1 - sm2((p - 0.62) / 0.38));
+          } else x = -(C8.dip ?? 0.12) * life * bump((w - B2.dur) / B2.gap);
+        }
       }
     }
     const k = 1 - Math.exp(-dt / Math.max(1e-3, S().roundS ?? 0.012));
@@ -24023,7 +24058,7 @@ A cup face: more marlin and dorado.`,
     F2.T += (peak - F2.T) * (1 - Math.exp(-dt / ((C8.tensionTau ?? 0.18) * (F2.airLoad > 0.02 ? C8.airTau ?? 0.4 : 1) * (1 + (C8.softTau ?? 2.5) * soft))));
     {
       const sh = F2.T > 0.05 ? stepShake(state, f, F2, dt, r) : 0, base2 = Math.max(F2.T, 0.15);
-      const off3 = sh > 0 ? Math.min(sh * base2, Math.max(0, F2.dragLine * (1 + (C8.shakes?.over ?? 0.25)) - F2.T)) : Math.max(sh * base2, -F2.T);
+      const off3 = sh > 0 ? Math.min(sh * base2, Math.max(0, F2.dragLine * (1 + (C8.shakes?.[F2.shakeStyle]?.over ?? C8.shakes?.over ?? 0.25)) - F2.T)) : Math.max(sh * base2, -F2.T);
       F2.T += off3;
       F2.shakeOff = off3;
       F2.shakeNow = sh;
