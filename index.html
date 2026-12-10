@@ -1996,7 +1996,10 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     // on the event's kinds); the fees and the sponsor make the purse, poolK of the fees, split between the first three
     tourney: {
       runoutS: 480,
+      shortS: 1800,
+      shortRunoutS: 180,
       fishS: 7200,
+      // (shortS/shortRunoutS: his note 10 Dec, '30 min tournaments, 3 min to lines in')
       returnS: 900,
       afterFightS: 600,
       field: 10,
@@ -3059,7 +3062,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("d02d2ba") : "dev";
+  var BUILD = true ? String("ea51e65") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -38772,7 +38775,7 @@ A cup face: more marlin and dorado.`,
         due,
         lastFish,
         slot: i,
-        tau: -(Q.runoutS ?? 480)
+        tau: -(R4.runoutS ?? Q.runoutS ?? 480)
       };
     });
   }
@@ -38829,7 +38832,7 @@ A cup face: more marlin and dorado.`,
   function stepOne(b, tau, Q, R4) {
     if (b.in) return berth(b, tau, R4);
     let wantSpd = Q.trollKn, want = b.hdg, fish = null;
-    const runout = CFG.tourney?.runoutS ?? 480;
+    const runout = R4?.runoutS ?? CFG.tourney?.runoutS ?? 480;
     if (tau < -runout + b.leave) wantSpd = 0;
     else if (tau < b.back) {
       const toHome = Math.hypot(b.home.x - b.x, b.home.y - b.y);
@@ -51245,6 +51248,26 @@ ${POINT_CSS}`;
   function createSfx({ ctx: given = null } = {}) {
     const AC = globalThis.AudioContext ?? globalThis.webkitAudioContext;
     const ctx = given ?? new AC();
+    if (!given) {
+      const refollow = () => {
+        try {
+          const p = ctx.setSinkId?.({ type: "none" });
+          (p?.then ? p.then(() => ctx.setSinkId("")) : Promise.resolve()).catch(() => {
+          });
+        } catch {
+        }
+        if (ctx.state !== "running" && ctx.state !== "closed") ctx.resume?.().catch?.(() => {
+        });
+      };
+      try {
+        globalThis.navigator?.mediaDevices?.addEventListener?.("devicechange", refollow);
+      } catch {
+      }
+      ctx.onstatechange = () => {
+        if (ctx.state !== "running" && ctx.state !== "closed" && globalThis.document?.visibilityState === "visible") ctx.resume?.().catch?.(() => {
+        });
+      };
+    }
     const out = ctx.createDynamicsCompressor();
     out.threshold.value = -10;
     out.knee.value = 12;
@@ -52455,6 +52478,7 @@ ${POINT_CSS}`;
   var MEAT = ["mahi", "yellowfin", "bigeye", "wahoo"];
   var KIND_NAME = { sail: "sailfish", striped: "striped marlin", blue: "blue marlin", black: "black marlin", mahi: "dorado", yellowfin: "yellowfin tuna", bigeye: "bigeye tuna", wahoo: "wahoo", skipjack: "skipjack", bonito: "bonito" };
   var LB = 2.20462;
+  var runoutOf = (fishS) => (fishS ?? CFG.tourney?.fishS ?? 3600) <= (CFG.tourney?.shortS ?? 1800) ? CFG.tourney?.shortRunoutS ?? 180 : CFG.tourney?.runoutS ?? 480;
   var EVENTS = {
     doradoDerby: {
       name: "Dorado Derby",
@@ -52837,7 +52861,8 @@ ${POINT_CSS}`;
   function startTourney(state, { def, field, myBoat, pair = null, seed: seed4 = 0, linesInSea = null, crew: crew2 = false, me: meName = null }) {
     const T2 = CFG.tourney ?? {}, t = state.t, now3 = seaClock(state), ahead = linesInSea == null ? null : ((linesInSea - now3) % DAY_S + DAY_S * 1.5) % DAY_S - DAY_S / 2;
     const FS = def.fishS ?? T2.fishS ?? 3600;
-    const linesIn = t + (ahead != null && ahead > -FS && ahead < (T2.runoutS ?? 480) + 5 ? ahead : T2.runoutS ?? 480), linesOut2 = linesIn + FS;
+    const RO = runoutOf(FS);
+    const linesIn = t + (ahead != null && ahead > -FS && ahead < RO + 5 ? ahead : RO), linesOut2 = linesIn + FS;
     const calls = field.flatMap((b) => b.calls.map((c) => ({ at: linesIn + c.t, text: c.text, voice: c.voice, from: b.name }))).sort((a, b) => a.at - b.at);
     state.tourney = {
       def,
@@ -52845,6 +52870,7 @@ ${POINT_CSS}`;
       myBoat,
       linesIn,
       linesOut: linesOut2,
+      runoutS: RO,
       deadline: linesOut2 + (T2.returnS ?? 900),
       phase: "runout",
       calls,
@@ -63988,7 +64014,7 @@ ${POINT_CSS}`;
           G3()?.sendPair({ type: "join", id: "custom", seed: h.seed, to: f.id });
           getSfx()?.play.coins?.();
           toast?.(`${D2.name}: in`);
-          say10(`${f.name}'s own, then. Cast off when you're ready: lines in ${Math.round((CFG.tourney?.runoutS ?? 480) / 60)} minutes after the first of you goes out.`);
+          say10(`${f.name}'s own, then. Cast off when you're ready: lines in ${Math.round(runoutOf(D2.fishS) / 60)} minutes after the first of you goes out.`);
           today();
         };
         c.append(b);
@@ -64027,7 +64053,7 @@ ${POINT_CSS}`;
         );
         const mine2 = signed && t.id === def.id, hrs = el14("select");
         hrs.style.cssText = "font:inherit;font-size:14px;padding:2px 4px;background:#F2EBDA;border:1px solid #241A10;color:#241A10";
-        for (const [v, w] of [[3600, "1 hour"], [7200, "2 hours"]]) {
+        for (const [v, w] of [[1800, "30 minutes"], [3600, "1 hour"], [7200, "2 hours"]]) {
           const o = el14("option", null, w);
           o.value = v;
           if (v === (mine2 ? t.fishS ?? CFG.tourney?.fishS ?? 7200 : CFG.tourney?.fishS ?? 7200)) o.selected = true;
@@ -64047,7 +64073,7 @@ ${POINT_CSS}`;
           save2();
           getSfx()?.play.coins?.();
           toast?.(`${def.name}: signed up`);
-          say10(`You're in the ${def.name}. Cast off from the dock when you're ready. Lines in ${Math.round((CFG.tourney?.runoutS ?? 480) / 60)} minutes after you leave, ${SPAN(+hrs.value)} of fishing, then ${Math.round((CFG.tourney?.returnS ?? 900) / 60)} minutes to be back here. Late is out.`);
+          say10(`You're in the ${def.name}. Cast off from the dock when you're ready. Lines in ${Math.round(runoutOf(+hrs.value) / 60)} minutes after you leave, ${SPAN(+hrs.value)} of fishing, then ${Math.round((CFG.tourney?.returnS ?? 900) / 60)} minutes to be back here. Late is out.`);
           today();
         };
         card2.append(b);
@@ -64146,7 +64172,7 @@ ${POINT_CSS}`;
         g2.sendPair({ type: "host", def: D2, seed: seed4 });
         getSfx()?.play.coins?.();
         toast?.(`${D2.name}: on`);
-        say10(`Your own: ${D2.name}. Your friends will see it here and can join. Cast off when you're ready; lines in ${Math.round((CFG.tourney?.runoutS ?? 480) / 60)} minutes after the first of you goes out.`);
+        say10(`Your own: ${D2.name}. Your friends will see it here and can join. Cast off when you're ready; lines in ${Math.round(runoutOf(D2.fishS) / 60)} minutes after the first of you goes out.`);
         today();
       };
       c.append(go);
@@ -64156,7 +64182,7 @@ ${POINT_CSS}`;
       main.innerHTML = "";
       mark2("how");
       main.append(el14("h3", null, "How it works"));
-      const c1 = el14("div", "tc-card", `<b>The fishing</b><ul><li>Cast off from the dock. Lines in ${Math.round((CFG.tourney?.runoutS ?? 480) / 60)} minutes later, when Control calls it: no line goes out before.</li><li>One hour or two of fishing, you pick when you sign up. A fish hooked in them counts, even if you are still fighting her at lines out.</li><li>Lines out, then ${Math.round((CFG.tourney?.returnS ?? 900) / 60)} minutes to be back in the marina. With a fish still on at lines out, ${Math.round((CFG.tourney?.afterFightS ?? 600) / 60)} minutes after she comes in. Late is out of it.</li><li>Leave in the middle of it and you are out, and the fee stays here.</li></ul>`);
+      const c1 = el14("div", "tc-card", `<b>The fishing</b><ul><li>Cast off from the dock. Lines in ${Math.round((CFG.tourney?.runoutS ?? 480) / 60)} minutes later (${Math.round(runoutOf(1800) / 60)} for a half-hour one), when Control calls it: no line goes out before.</li><li>Half an hour, one hour or two of fishing, you pick when you sign up. A fish hooked in them counts, even if you are still fighting her at lines out.</li><li>Lines out, then ${Math.round((CFG.tourney?.returnS ?? 900) / 60)} minutes to be back in the marina. With a fish still on at lines out, ${Math.round((CFG.tourney?.afterFightS ?? 600) / 60)} minutes after she comes in. Late is out of it.</li><li>Leave in the middle of it and you are out, and the fee stays here.</li></ul>`);
       const c2 = el14("div", "tc-card", `<b>Points</b><ul>${Object.entries(POINTS).map(([k, v]) => `<li>${KIND_NAME[k]} released: ${v}</li>`).join("")}<li>Meat fish: a point a pound over the minimum, ${Object.entries(MIN_LB).map(([k, v]) => `${v} lb for ${KIND_NAME[k]}`).join(", ")}; a yellowfin half a point a pound. Two of a kind count.</li><li>No live bait in any tournament.</li></ul>`);
       const c3 = el14("div", "tc-card", "<b>Rules</b><ul><li>A line class: every rod you fish must carry that line or lighter.</li><li>No bait: lures only. A fish on bait does not count.</li><li>Your fish still go to Do\xF1a Rosa after. Billfish go back, always.</li></ul>");
       const c4 = el14("div", "tc-card", "<b>As a pair</b><ul><li>Fishing together with a friend, either of you can ask the other to fish a tournament as a team of two. The other one joins here at the club; each pays the fee.</li><li>The other boats fish in pairs too. Your team scores both boats together: points and pounds added up, the most fish added up, and in a biggest-fish event the bigger of your two.</li><li>Each boat keeps its own clock and the rules. One back too late scores nothing; the team is out only if both are. A prize is split between you.</li></ul>");
@@ -75114,6 +75140,15 @@ void main() {
       const now3 = performance.now();
       const fdt = Math.min(0.1, Math.max(0, (now3 - lastDraw) / 1e3));
       lastDraw = now3;
+      try {
+        sounds(state, fdt);
+      } catch (e) {
+        api.soundError = e;
+        if (!api.soundSaid) {
+          api.soundSaid = true;
+          console.error("sound:", e);
+        }
+      }
       const b = state.boat;
       const view3 = {
         x: prev.x + (b.x - prev.x) * alpha,
@@ -75129,13 +75164,11 @@ void main() {
       Object.assign(boatM, boatMetres(b.kind));
       const covered = !!state.day && (CFG.world.fullMap && CHART.side > 0 || CFG.world.fullSonar && !!sonarUnit());
       if (state.boxOpen) {
-        sounds(state, fdt);
         sonarTick(state);
         perf.end({ boxed: 1, tourney: state.tourney ? state.tourney.phase : 0 });
         return;
       }
       if (covered) {
-        sounds(state, fdt);
         g.clearRect(0, 0, W6, H9);
         g.fillStyle = "#05090B";
         g.fillRect(0, 0, W6, H9);
@@ -75173,7 +75206,6 @@ void main() {
         perf.lap("d.coast");
         if (!off3("fish")) drawFishes(g, cam, state, sea, school);
         perf.lap("d.fish");
-        sounds(state, fdt);
         jigHaptics(state);
         perf.lap("d.sound");
         if (!off3("frenzy")) drawFrenzies(g, cam, state);
@@ -76721,7 +76753,7 @@ void main() {
         "<li>Your fish still go to Do\xF1a Rosa after. Billfish go back, always.</li>"
       ];
       const times = [
-        `<li>Lines in ${mins(T2.runoutS ?? 480)} after you cast off, when Control calls it. No line goes out before.</li>`,
+        `<li>Lines in ${mins(runoutOf(D2.fishS ?? T2.fishS))} after you cast off, when Control calls it. No line goes out before.</li>`,
         `<li>${mins(D2.fishS ?? T2.fishS ?? 3600)} of fishing. A fish hooked before lines out counts, even if you are still fighting her then.</li>`,
         `<li>Back inside the marina ${mins(T2.returnS ?? 900)} after lines out; with a fish still on at lines out, ${mins(T2.afterFightS ?? 600)} after she comes in.</li>`,
         "<li>Late is out of it. Leave in the middle of it, or never go out, and the fee stays with the club.</li>"
