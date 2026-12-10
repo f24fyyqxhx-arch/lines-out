@@ -3048,7 +3048,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("5004b3c") : "dev";
+  var BUILD = true ? String("139e427") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -41150,8 +41150,8 @@ A cup face: more marlin and dorado.`,
     // and of the rod's own stroke on a tight line rodPullK goes to the lure (the rest the line and the rod give)
     reelK: 0.85,
     rodPullK: 0.72,
-    lagS: 0.08,
-    // (his notes, 9 Dec: 'a little lag to the popper from the line and the rod, not instant' — 'not just the popper, all lures'): the tip as the lure feels it, this far behind   // (reelK, not windK: that one is the wind's on the cast)
+    lagS: 0.1,
+    // (0.08 → 0.1, his note 10 Dec: 'a tiny little more lag to the lure moving from the rod')   // (his notes, 9 Dec: 'a little lag to the popper from the line and the rod, not instant' — 'not just the popper, all lures'): the tip as the lure feels it, this far behind   // (reelK, not windK: that one is the wind's on the cast)
     ringAt: [0.33, 0.66],
     ringPace: [0.2, 0.6, 1],
     // (the inner ring 0.3 -> 0.2, his note 9 Dec: "make the slowest circle a little slower")
