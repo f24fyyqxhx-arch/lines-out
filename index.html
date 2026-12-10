@@ -486,9 +486,11 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       // (his note, 9 Dec: 'the zoom out while fighting is a bit extreme'): her 40 px and 3 m inside the frame (was 8 m, and abeam 6 m); back in
       // once the camera could come 1.3x closer, to 1.1x short of it (was 1.5x, to 1.22x); out in 0.9 s so she stays on the screen
       fightEdgePx: 40,
+      fightEdgeK: 0.12,
       fightEdgeM: 3,
       fightInRoom: 1.1,
-      fightOutTau: 0.9,
+      fightOutTau: 0.35,
+      // (his note 10 Dec: the edge further in, fightEdgeK, and out faster, 0.9 → 0.35 s)
       fightBoatYFar: 0.76,
       fightYTau: 1.6,
       // (and with her far astern the boat slides down to here, short of the controls, the room hers)
@@ -3046,7 +3048,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("bd3b45c") : "dev";
+  var BUILD = true ? String("5004b3c") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -25339,17 +25341,21 @@ A cup face: more marlin and dorado.`,
     }
     const f = ch.f, H9 = ch.how ?? "boil", under = (C8.depth ?? 0) > 0.3;
     C8.fx.push({ kind: "strike", t: state.t, x: C8.at.x, y: C8.at.y, size: f.sizeM ?? 1, under, how: H9, dir: f.hdg ?? 0, seed: rand() });
+    const carry = (J) => {
+      J.spd = clamp6(f.spd ?? 3, B2.jumpCarryMin ?? 2.4, ch.train ? 13 : 7) * (B2.jumpCarry ?? 0.9);
+      J.fwd = true;
+      return J;
+    };
     if (!under && !f.jump) {
       if (H9 === "boil") {
         const J = makeJump("skip", f, 0.8, state.t, rand);
         J.h *= 0.8;
-        J.spd = Math.min(J.spd, 3);
-        f.jump = J;
+        f.jump = B2.jumpCarry === 0 ? (J.spd = Math.min(J.spd, 3), J) : carry(J);
       } else if (H9 === "twist") {
         const J = makeJump("twist", f, 0.7, state.t, rand);
         J.rollTurn = 0.5 * (rand() < 0.5 ? -1 : 1);
         J.h *= 0.55;
-        f.jump = J;
+        f.jump = B2.jumpCarry === 0 ? J : carry(J);
       }
     }
     if (H9 === "slash") ch.slashT = state.t;
@@ -72327,7 +72333,7 @@ ${POINT_CSS}`;
         const phone = frame3.H < 500 && smallTouch(), topPx = phone ? CFG.view.fightPhoneTopPx ?? 80 : 195, footPx = phone ? CFG.view.fightPhoneFootPx ?? 40 : 150;
         const aft = aft0 - (fight ? aftView ? topPx : footPx : 0), fwd = fwd0 - (fight ? aftView ? footPx : topPx : 0);
         const room = along2 >= 0 ? aft : fwd;
-        const E = CFG.view.fightEdgePx ?? 40, EM = CFG.view.fightEdgeM ?? 3;
+        const E = Math.max(CFG.view.fightEdgePx ?? 40, (CFG.view.fightEdgeK ?? 0) * frame3.H), EM = CFG.view.fightEdgeM ?? 3;
         const fitH = (room - E) / Math.max(Math.abs(along2) + EM, 4);
         const fitW = (frame3.W / 2 - (phone ? CFG.view.fightPhoneSidePx ?? 220 : E)) / Math.max(abeam - 6 + EM, 3);
         const floor = phone ? CFG.view.phoneFightMinZoom ?? 0.9 : CFG.view.fightMinZoom;
