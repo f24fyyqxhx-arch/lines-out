@@ -3045,7 +3045,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("f127ad4") : "dev";
+  var BUILD = true ? String("680ce2e") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -33557,10 +33557,10 @@ A cup face: more marlin and dorado.`,
     g.lineJoin = "round";
     const alOf = (k2) => base2 * vis(0.5 * (pts[k2].d + pts[k2 + 1].d));
     const kLead = Math.max(0, Math.min(N2, Math.round((1 - leaderM() / len) * N2)));
-    const rgbOf = (k2) => k2 >= kLead ? LEADER_RGB : rgb3;
+    const rgbOf2 = (k2) => k2 >= kLead ? LEADER_RGB : rgb3;
     let k = 0;
     while (k < N2) {
-      const al = alOf(k), c = rgbOf(k);
+      const al = alOf(k), c = rgbOf2(k);
       if (al < 0.02) {
         k++;
         continue;
@@ -33568,7 +33568,7 @@ A cup face: more marlin and dorado.`,
       g.strokeStyle = `rgba(${c},${Math.min(1, al).toFixed(2)})`;
       g.beginPath();
       g.moveTo(pts[k].sx, pts[k].sy);
-      while (k < N2 && Math.abs(alOf(k) - al) < 0.05 && rgbOf(k) === c) {
+      while (k < N2 && Math.abs(alOf(k) - al) < 0.05 && rgbOf2(k) === c) {
         k++;
         g.lineTo(pts[k].sx, pts[k].sy);
       }
@@ -35659,7 +35659,7 @@ A cup face: more marlin and dorado.`,
       for (let i = 0; i < W6 * H9; i++) m[i] = md[i * 4 + 3] > 127;
       return m;
     })();
-    const rgbOf = (k) => {
+    const rgbOf2 = (k) => {
       const h = C8[k] ?? k;
       return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
     };
@@ -35707,9 +35707,9 @@ A cup face: more marlin and dorado.`,
     const lineW = (P6) => Math.max(1, Math.round(P6.w ? P6.w < 1 ? P6.w * S5 : P6.w : px1));
     const drawPart = (P6, pts) => {
       const clip = !P6.out && !(open5 && (P6.jaw || P6.gape));
-      if (P6.fill) fillCrisp(pts, rgbOf(P6.fill), clip);
+      if (P6.fill) fillCrisp(pts, rgbOf2(P6.fill), clip);
       else if (P6.line) {
-        const c2 = rgbOf(P6.line);
+        const c2 = rgbOf2(P6.line);
         lineCrisp(pts, c2, lineW(P6), clip);
         if (P6.serr && detail) for (let i = 1; i < pts.length; i++) {
           const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy) || 1;
@@ -35718,7 +35718,7 @@ A cup face: more marlin and dorado.`,
             lineCrisp([[x, y], [x + dy / l * 6e-3, y - dx / l * 6e-3]], c2, 1, clip);
           }
         }
-      } else if (P6.dot) discCrisp(P6.x, P6.y, Math.max(0.8, P6.r * S5), rgbOf(P6.dot), true);
+      } else if (P6.dot) discCrisp(P6.x, P6.y, Math.max(0.8, P6.r * S5), rgbOf2(P6.dot), true);
     };
     const art4 = artOf(species);
     if (art4) {
@@ -35742,9 +35742,9 @@ A cup face: more marlin and dorado.`,
         const gl = parts.find((P6) => P6.gape)?.pts ?? [[Mo.upperX ?? 0, Mo.jawY ?? cy], [cx, cy]];
         const glAt = (x) => profileAt(gl, Math.max(gl[0][0], Math.min(gl[gl.length - 1][0], x)));
         const src = new Uint8ClampedArray(d);
-        fillCrisp([...gl, ...gl.slice().reverse().map(rot)], rgbOf("mouth"), false);
+        fillCrisp([...gl, ...gl.slice().reverse().map(rot)], rgbOf2("mouth"), false);
         const tip = rot(gl[0]);
-        fillCrisp([[cx, cy], [cx - (cx - gl[0][0]) * 0.4, cy + (gl[0][1] - cy) * 0.4], [cx - (cx - tip[0]) * 0.4, cy + (tip[1] - cy) * 0.4]], rgbOf("throat"), false);
+        fillCrisp([[cx, cy], [cx - (cx - gl[0][0]) * 0.4, cy + (gl[0][1] - cy) * 0.4], [cx - (cx - tip[0]) * 0.4, cy + (tip[1] - cy) * 0.4]], rgbOf2("throat"), false);
         const ci = Math.cos(-ja), si = Math.sin(-ja);
         for (let py = Math.floor(Y(cy + 0.02)); py <= Math.ceil(Y(botAt2(0) - cx * 1.2)); py++) for (let px = Math.floor(X(-0.03)); px <= Math.ceil(X(cx + 0.01)); px++) {
           const x = (px + 0.5 - ox) / S5, y = (oy - (py + 0.5)) / S5, xs = cx + (x - cx) * ci - (y - cy) * si, ys = cy + (x - cx) * si + (y - cy) * ci;
@@ -35763,29 +35763,29 @@ A cup face: more marlin and dorado.`,
       }
       if (open5) {
         const gl = parts.find((P6) => P6.gape)?.pts ?? [[Mo.upperX ?? 0, Mo.jawY ?? cy], [cx, cy]];
-        fillCrisp([...gl, ...gl.slice().reverse().map(rot)], rgbOf("mouth"), false);
+        fillCrisp([...gl, ...gl.slice().reverse().map(rot)], rgbOf2("mouth"), false);
         const tip = rot(gl[0]);
-        fillCrisp([[cx, cy], [cx - (cx - gl[0][0]) * 0.4, cy + (gl[0][1] - cy) * 0.4], [cx - (cx - tip[0]) * 0.4, cy + (tip[1] - cy) * 0.4]], rgbOf("throat"), false);
+        fillCrisp([[cx, cy], [cx - (cx - gl[0][0]) * 0.4, cy + (gl[0][1] - cy) * 0.4], [cx - (cx - tip[0]) * 0.4, cy + (tip[1] - cy) * 0.4]], rgbOf2("throat"), false);
         const chin = M4.jawUnder ?? [[0, (Mo.jawY ?? cy) - 0.01], [cx, cy - 0.012]];
-        fillCrisp([...gl.map(rot), ...chin.slice().reverse().map(rot)], rgbOf(M4.jawFill ?? "silver"), false);
+        fillCrisp([...gl.map(rot), ...chin.slice().reverse().map(rot)], rgbOf2(M4.jawFill ?? "silver"), false);
         for (const P6 of parts) if (P6.jaw || P6.gape) drawPart(P6, P6.pts ? P6.pts.map(rot) : []);
       }
     } else {
-      lineCrisp([[Mo.upperX ?? 4e-3, Mo.jawY ?? cy], [cx * 0.5, (cy + (Mo.jawY ?? cy)) / 2 - 2e-3], [cx, cy]], rgbOf("outline"), 1, true);
+      lineCrisp([[Mo.upperX ?? 4e-3, Mo.jawY ?? cy], [cx * 0.5, (cy + (Mo.jawY ?? cy)) / 2 - 2e-3], [cx, cy]], rgbOf2("outline"), 1, true);
     }
     const Ey = M4.eyeAt, ES = M4.eyeStyle ?? {}, er = Ey.r * S5;
     if (!art4) {
-      if (ES.skin) discCrisp(Ey.x, Ey.y, er * (ES.skinK ?? 1.3) + 0.5, rgbOf(ES.skin));
-      discCrisp(Ey.x, Ey.y, er + 0.5, rgbOf("eyeRing"));
+      if (ES.skin) discCrisp(Ey.x, Ey.y, er * (ES.skinK ?? 1.3) + 0.5, rgbOf2(ES.skin));
+      discCrisp(Ey.x, Ey.y, er + 0.5, rgbOf2("eyeRing"));
       if (ES.ring && er > 3) {
-        const c2 = rgbOf(ES.ring), px0 = X(Ey.x), py0 = Y(Ey.y);
+        const c2 = rgbOf2(ES.ring), px0 = X(Ey.x), py0 = Y(Ey.y);
         for (let py = Math.floor(py0 - er - 1); py <= Math.ceil(py0 + er + 1); py++) for (let px = Math.floor(px0 - er - 1); px <= Math.ceil(px0 + er + 1); px++) {
           const q = Math.hypot(px + 0.5 - px0, py + 0.5 - py0);
           if (q <= er + 0.5 && q > er - Math.max(1, er * 0.22)) put2(px, py, c2, false);
         }
       }
       if ((ES.irisLo || ES.irisHi) && er > 2.5) {
-        const px0 = X(Ey.x), py0 = Y(Ey.y), pr = er * (ES.pupilK ?? 0.6), lo = ES.irisLo && rgbOf(ES.irisLo), hi = ES.irisHi && rgbOf(ES.irisHi);
+        const px0 = X(Ey.x), py0 = Y(Ey.y), pr = er * (ES.pupilK ?? 0.6), lo = ES.irisLo && rgbOf2(ES.irisLo), hi = ES.irisHi && rgbOf2(ES.irisHi);
         for (let py = Math.floor(py0 - er); py <= Math.ceil(py0 + er); py++) for (let px = Math.floor(px0 - er); px <= Math.ceil(px0 + er); px++) {
           const dx = px + 0.5 - px0, dy = py + 0.5 - py0, q = Math.hypot(dx, dy);
           if (q > pr && q < er - 0.6) {
@@ -35794,8 +35794,8 @@ A cup face: more marlin and dorado.`,
           }
         }
       }
-      discCrisp(Ey.x, Ey.y, Math.max(0.8, er * (ES.pupilK ?? 0.6)), rgbOf("eye"));
-      if (detail || er > 3) put2(Math.floor(X(Ey.x - Ey.r * 0.3)), Math.floor(Y(Ey.y + Ey.r * 0.3)), rgbOf("glint"), false);
+      discCrisp(Ey.x, Ey.y, Math.max(0.8, er * (ES.pupilK ?? 0.6)), rgbOf2("eye"));
+      if (detail || er > 3) put2(Math.floor(X(Ey.x - Ey.r * 0.3)), Math.floor(Y(Ey.y + Ey.r * 0.3)), rgbOf2("glint"), false);
     }
     g.putImageData(img2, 0, 0);
     const Pc = M4.pectoralFin, a = Pc.angleDeg * Math.PI / 180, ux = Math.cos(a), uy = Math.sin(a), nx = -uy, ny = ux;
@@ -53368,13 +53368,13 @@ ${POINT_CSS}`;
   function createGameSounds() {
     const seen = { clip: [], drag: [], len: [], gear: null, moving: false, fight: null, wire: null, end: null, card: null, kept: null, frenzies: /* @__PURE__ */ new Set(), creakT: 0, birdT: 0 };
     const captain = createCaptain();
-    let started = false;
+    let started2 = false;
     return function step2(state, dt) {
       const S5 = SFX;
       if (!S5 || !state?.boat) return;
       const b = state.boat, lines = state.spread?.lines ?? [], F2 = state.fight, bite = state.bite ?? {};
-      if (!started) {
-        started = true;
+      if (!started2) {
+        started2 = true;
         S5.voice.engine.start();
         S5.voice.sea.start();
         S5.voice.drag.start();
@@ -54403,7 +54403,7 @@ ${POINT_CSS}`;
       return { button: button2 };
     }
     const onKey = (e) => {
-      if (!root.isConnected && started) {
+      if (!root.isConnected && started2) {
         removeEventListener("keydown", onKey);
         return;
       }
@@ -54416,7 +54416,7 @@ ${POINT_CSS}`;
       }
     };
     addEventListener("keydown", onKey);
-    let started = false, last = performance.now() / 1e3, T2 = 0, nextZap = 2.5 + rand() * 3, zapUntil = 0;
+    let started2 = false, last = performance.now() / 1e3, T2 = 0, nextZap = 2.5 + rand() * 3, zapUntil = 0;
     const ag = arcs.getContext("2d");
     function arc(sx, sy, ex, ey, c) {
       const n = 6;
@@ -54432,12 +54432,12 @@ ${POINT_CSS}`;
     }
     let nextArc = 0, wasZap = false;
     function frame3() {
-      if (started && !root.isConnected) {
+      if (started2 && !root.isConnected) {
         removeEventListener("keydown", onKey);
         ro?.disconnect();
         return;
       }
-      if (root.isConnected) started = true;
+      if (root.isConnected) started2 = true;
       const now3 = performance.now() / 1e3, dt = Math.min(0.1, now3 - last);
       last = now3;
       T2 += dt;
@@ -58977,7 +58977,7 @@ ${POINT_CSS}`;
     const full = visits === 0 ? `Eh, come in, come in. Mind the hooks, they find you. I'm Gordo, and I've sold every lure on that wall to somebody who swore it was the one. You've got $${wallet.cash.toLocaleString("en-US")} on you. What'll it be?` : [`Back already? Either you caught something or you lost my best lure. $${wallet.cash.toLocaleString("en-US")} in your pocket. What'll it be?`, "Ah, my favourite customer. Don't tell the others. Shop, or do you want to look through that box of yours?", "Sit down, not on that, it has hooks in it. What do you need?"][Math.floor(rand() * 3)];
     town.shopVisits = visits + 1;
     save2();
-    let shown = 0, since = 0, done = false, last = performance.now() / 1e3, T2 = 0, started = false, menu = null;
+    let shown = 0, since = 0, done = false, last = performance.now() / 1e3, T2 = 0, started2 = false, menu = null;
     const paint = () => {
       bubble.innerHTML = `<b>Gordo</b>${full.slice(0, shown)}`;
     };
@@ -59036,12 +59036,12 @@ ${POINT_CSS}`;
       root._wallet = wallet;
     }
     function frame3() {
-      if (started && !root.isConnected) {
+      if (started2 && !root.isConnected) {
         removeEventListener("keydown", onKey);
         menu?.destroy();
         return;
       }
-      if (root.isConnected) started = true;
+      if (root.isConnected) started2 = true;
       const now3 = performance.now() / 1e3, dt = Math.min(0.1, now3 - last);
       last = now3;
       T2 += dt;
@@ -60032,7 +60032,7 @@ ${POINT_CSS}`;
     root.append(bg, main, side2);
     bg.src = soda_room_default;
     bg.alt = "";
-    let full = "", shown = 0, since = 0, after = null, started = false, last = performance.now() / 1e3;
+    let full = "", shown = 0, since = 0, after = null, started2 = false, last = performance.now() / 1e3;
     const paint = () => {
       bubble.innerHTML = `<b>${NAME3}</b>${full.slice(0, shown)}`;
     };
@@ -60335,11 +60335,11 @@ ${POINT_CSS}`;
     menu.seen = false;
     const firstToday = town.sodaBoardDay !== day?.n;
     function frame3() {
-      if (started && !root.isConnected) {
+      if (started2 && !root.isConnected) {
         removeEventListener("keydown", onKey);
         return;
       }
-      if (root.isConnected) started = true;
+      if (root.isConnected) started2 = true;
       const now3 = performance.now() / 1e3, dt = Math.min(0.1, now3 - last);
       last = now3;
       if (shown < full.length) {
@@ -60367,6 +60367,631 @@ ${POINT_CSS}`;
     return root;
   }
 
+  // src/data/harbour-art.js
+  var HARBOUR_ART = {};
+
+  // src/render/port.js
+  var PORT = { U0: -140, V0: -150, RES: 0.25, W: 1240, H: 900 };
+  var SUN = (() => {
+    const x = -0.55, y = -0.83, l = Math.hypot(x, y);
+    return [x / l, y / l];
+  })();
+  var FQ = -MARINA.frontD;
+  var LIGHT = { u: 122, v: 12 };
+  var ROW = [
+    { id: "house1", u0: -58.6, w: 11.5, d: 12.5, back: 6, floors: 2, wall: "#E8968A", roof: "#C8583A", kind: "hip", mat: "tile", win: "#3E7A4A" },
+    { id: "tackle", u0: -44.2, w: 14, d: 12, back: -3, floors: 2, wall: "#3E9AA6", roof: "#8E7A66", kind: "gable", mat: "tin", ridgeU: true },
+    { id: "soda", u0: -29.4, w: 21.5, d: 10.5, back: 4.5, floors: 1, wall: "#E8E4D0", roof: "#9A8494", kind: "gable", mat: "tin", ridgeU: true, trim: "#6FA048" },
+    { id: "cantina", cu: 5, cv: -19.8, r: 9 },
+    { id: "weather", u0: 16.9, w: 6, d: 6, back: -1.5, floors: 3.2, wall: "#F0EEE6", roof: "#D9D6CC", kind: "flat", mat: "flat", win: "#3E6E9A" },
+    { id: "shed", u0: 24.2, w: 24.5, d: 18.5, back: -4, floors: 2, wall: "#7A5638", roof: "#6E4A32", kind: "gable", mat: "shingle", ridgeU: false, open: true },
+    { id: "book", u0: 51.1, w: 27.5, d: 17.5, back: 2.6, floors: 2, wall: "#E3AA3E", roof: "#C24E32", kind: "hip", mat: "tile" },
+    { id: "dock", u0: 80.9, w: 21.5, d: 11, back: -2.2, floors: 1, wall: "#4F7DB8", roof: "#7E8C96", kind: "gable", mat: "tin", ridgeU: true }
+  ];
+  var footOf = (b) => [b.u0, FQ - 0.5 - (b.back ?? 0) - b.d, b.u0 + b.w, FQ - 0.5 - (b.back ?? 0)];
+  var PLACES = [
+    { id: "tackle", name: "Tackle" },
+    { id: "cantina", name: "La Cantina" },
+    { id: "weather", name: "Weather Station" },
+    { id: "shed", name: "The Shipyard" },
+    // the boat shed with its slipway (his note, 5 Nov: the Shipyard)
+    { id: "book", name: "The Book" },
+    { id: "dock", name: "The Dock" }
+  ].map((p) => {
+    const b = ROW.find((x) => x.id === p.id);
+    return b.cu != null ? { ...p, u: b.cu, v: b.cv } : { ...p, u: b.u0 + b.w / 2, v: FQ - 0.5 - (b.back ?? 0) - b.d / 2 };
+  });
+  function rng5(seed4) {
+    let s = seed4 >>> 0;
+    return () => {
+      s = s + 1831565813 >>> 0;
+      let t = s;
+      t = Math.imul(t ^ t >>> 15, t | 1);
+      t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  var hex4 = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  var col = (c) => typeof c === "string" ? hex4(c) : c;
+  var mul2 = (c, k) => c.map((x) => Math.max(0, Math.min(255, Math.round(x * k))));
+  var mix4 = (a, b, t) => a.map((x, k) => Math.round(x + (b[k] - x) * t));
+  var ihash = (i, j) => {
+    let h = Math.imul(i, 374761393) + Math.imul(j, 668265263);
+    h = Math.imul(h ^ h >>> 13, 1274126177);
+    return ((h ^ h >>> 16) >>> 0) / 4294967296;
+  };
+  var vnoiseT = (i, j, s) => {
+    const x = i / s, y = j / s, xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+    const a = ihash(xi, yi), b = ihash(xi + 1, yi), c = ihash(xi, yi + 1), d = ihash(xi + 1, yi + 1);
+    return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
+  };
+  var P5 = {
+    wood: hex4("#A07A52"),
+    woodL: hex4("#B89068"),
+    woodD: hex4("#6E4E32"),
+    woodG: hex4("#8E8A70"),
+    pile: hex4("#3E2E22"),
+    earth: hex4("#B48C62"),
+    earthL: hex4("#C49C70"),
+    earthD: hex4("#97714C"),
+    grass: hex4("#7DA848"),
+    grassD: hex4("#5F8C38"),
+    sand: hex4("#E8D2A0"),
+    sandM: hex4("#D8BE88"),
+    sandD: hex4("#C2A472"),
+    rock: hex4("#8E8A80"),
+    rockL: hex4("#B6B0A4"),
+    rockD: hex4("#5C5952"),
+    leaf: hex4("#3E8E3A"),
+    leafL: hex4("#6CBB4C"),
+    leafD: hex4("#24602C"),
+    palmD: hex4("#2E7A34"),
+    palmL: hex4("#5FAE45"),
+    trunk: hex4("#7A5232"),
+    straw: hex4("#C89A55"),
+    strawD: hex4("#A27838"),
+    rust: hex4("#9A5A34"),
+    rustD: hex4("#6E3E24"),
+    white: hex4("#F2EEE4"),
+    black: hex4("#1C1D20"),
+    glass: hex4("#22303C"),
+    door: hex4("#5A3B26"),
+    iron: hex4("#2A2A2E"),
+    lamp: hex4("#FFE7A0"),
+    red: hex4("#C8402E"),
+    blue: hex4("#2F5FB8"),
+    green: hex4("#3E7A4A"),
+    orange: hex4("#E07A3A")
+  };
+  var b64 = (s) => {
+    const t = atob(s), a = new Uint8Array(t.length);
+    for (let k = 0; k < t.length; k++) a[k] = t.charCodeAt(k);
+    return a;
+  };
+  var ART5 = {};
+  for (const [k, a] of Object.entries(HARBOUR_ART)) ART5[k] = { w: a.w, h: a.h, pal: b64(a.pal), px: b64(a.px) };
+  var colOf = (sp, k) => [sp.pal[3 * k - 3], sp.pal[3 * k - 2], sp.pal[3 * k - 1]];
+  var bodyOf = (sp) => {
+    if (sp.body) return sp.body;
+    const { w, h, px } = sp, s = (x, y) => x >= 0 && y >= 0 && x < w && y < h && px[y * w + x] > 0;
+    const er = new Uint8Array(w * h), out = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      let all = 1;
+      for (let dy = -1; dy <= 1 && all; dy++) for (let dx = -1; dx <= 1; dx++) if (!s(x + dx, y + dy)) {
+        all = 0;
+        break;
+      }
+      er[y * w + x] = all;
+    }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      let any = 0;
+      for (let dy = -1; dy <= 1 && !any; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const xx = x + dx, yy = y + dy;
+        if (xx >= 0 && yy >= 0 && xx < w && yy < h && er[yy * w + xx]) {
+          any = 1;
+          break;
+        }
+      }
+      out[y * w + x] = any;
+    }
+    if (!out.some((q) => q)) for (let k = 0; k < w * h; k++) out[k] = px[k] > 0 ? 1 : 0;
+    return sp.body = out;
+  };
+  function paintPort() {
+    const it = paintPortSteps();
+    let r;
+    while (!(r = it.next()).done) ;
+    return r.value;
+  }
+  function* paintPortSteps() {
+    const { U0, V0, RES: RES2, W: W6, H: H9 } = PORT;
+    const NS2 = 0.5 / RES2, vnoise3 = (i, j, sc) => vnoiseT(i, j, sc * NS2);
+    const px = new Uint8Array(W6 * H9 * 4), occ = new Uint8Array(W6 * H9);
+    let base2 = false;
+    const I = (u) => Math.floor((u - U0) / RES2), J = (v) => Math.floor((v - V0) / RES2);
+    const U2 = (i) => U0 + (i + 0.5) * RES2, V = (j) => V0 + (j + 0.5) * RES2;
+    const set = (i, j, c, a = 255) => {
+      if (i < 0 || j < 0 || i >= W6 || j >= H9) return;
+      const k = (j * W6 + i) * 4;
+      px[k] = c[0];
+      px[k + 1] = c[1];
+      px[k + 2] = c[2];
+      px[k + 3] = a;
+      if (!base2) occ[j * W6 + i] = 1;
+    };
+    const takenRect = (u0, v0, u1, v1) => {
+      for (let j = J(v0); j <= J(v1); j++) for (let i = I(u0); i <= I(u1); i++) if (i < 0 || j < 0 || i >= W6 || j >= H9 || occ[j * W6 + i]) return true;
+      return false;
+    };
+    const fill = (u0, v0, u1, v1, c, a = 255) => {
+      const ua = Math.min(u0, u1), ub = Math.max(u0, u1), va = Math.min(v0, v1), vb = Math.max(v0, v1);
+      for (let j = Math.max(0, J(va)); j <= Math.min(H9 - 1, J(vb)); j++) for (let i = Math.max(0, I(ua)); i <= Math.min(W6 - 1, I(ub)); i++) {
+        const u = U2(i), v = V(j);
+        if (u < ua || u > ub || v < va || v > vb) continue;
+        const cc = typeof c === "function" ? c(u, v, i, j) : c;
+        if (cc) set(i, j, cc, a);
+      }
+    };
+    const disc = (cu, cv, r, c) => fill(cu - r, cv - r, cu + r, cv + r, (u, v, i, j) => (u - cu) ** 2 + (v - cv) ** 2 <= r * r ? typeof c === "function" ? c(u, v, i, j) : c : null);
+    const shadeT = (i, j) => {
+      if (i < 0 || j < 0 || i >= W6 || j >= H9) return;
+      const k = (j * W6 + i) * 4;
+      if (px[k + 3] === 0) px[k + 3] = 128;
+      else if (px[k + 3] === 255) {
+        px[k] *= 0.7;
+        px[k + 1] *= 0.72;
+        px[k + 2] *= 0.8;
+      }
+    };
+    const castShadow = (i0, j0, i1, j1, solid, dM) => {
+      const d = dM / RES2, du = -SUN[0] * d, dv = -SUN[1] * d, n = Math.max(2, Math.ceil(d * 1.5)), seen = /* @__PURE__ */ new Set();
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (solid(i, j))
+        for (let s = 1; s <= n; s++) {
+          const ti = Math.round(i + du * s / n), tj = Math.round(j + dv * s / n);
+          if (solid(ti, tj)) continue;
+          const key = tj * 8192 + ti;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          shadeT(ti, tj);
+        }
+    };
+    const shadow2 = (u0, v0, u1, v1, f, d) => castShadow(I(Math.min(u0, u1)) - 1, J(Math.min(v0, v1)) - 1, I(Math.max(u0, u1)) + 1, J(Math.max(v0, v1)) + 1, (i, j) => f(U2(i), V(j)), d);
+    const lit = (nu, nv) => nu * SUN[0] + nv * SUN[1];
+    const along2 = (u, v) => u * SUN[1] - v * SUN[0];
+    const Mw = WORLD.marina;
+    const sdfAt = (u, v) => shoreAt(Mw.ox + Mw.tx * u + Mw.nx * v, Mw.oy + Mw.ty * u + Mw.ny * v);
+    const lamp = (u, v) => {
+      disc(u, v, 0.35, P5.iron);
+      set(I(u), J(v), P5.lamp);
+    };
+    const barrel = (u, v) => {
+      shadow2(u - 1, v - 1, u + 1, v + 1, (a, b) => Math.hypot(a - u, b - v) < 0.55, 0.8);
+      disc(u, v, 0.55, (a, b) => Math.hypot(a - u, b - v) > 0.38 ? P5.woodD : lit(a - u, b - v) > 0 ? P5.woodL : P5.wood);
+    };
+    const crate = (u, v) => {
+      const r = 0.55;
+      shadow2(u - 1, v - 1, u + 1, v + 1, (a, b) => Math.abs(a - u) < r && Math.abs(b - v) < r, 0.8);
+      fill(u - r, v - r, u + r, v + r, (a, b) => Math.abs(a - u) > r - 0.2 || Math.abs(b - v) > r - 0.2 || Math.abs(a - u - (b - v)) < 0.15 ? P5.woodD : P5.woodL);
+    };
+    const nets = (u, v) => disc(u, v, 1.1, (a, b, i, j) => ihash(i, j) > 0.8 ? P5.orange : ihash(j, i) > 0.5 ? hex4("#4E7A4A") : hex4("#3A6038"));
+    const palm = (cu, cv, r) => {
+      const rot = (cu * 7.13 + cv * 3.7) % 6.28;
+      const frond = (u, v) => {
+        const du = u - cu, dv = v - cv, rr2 = Math.hypot(du, dv), a = Math.atan2(dv, du) + rot;
+        return rr2 < r * (0.38 + 0.62 * Math.pow(Math.abs(Math.cos(a * 3.5)), 0.5));
+      };
+      shadow2(cu - r, cv - r, cu + r, cv + r, frond, r * 0.9);
+      fill(cu - r, cv - r, cu + r, cv + r, (u, v) => frond(u, v) ? Math.hypot(u - cu, v - cv) < r * 0.14 ? P5.trunk : lit(u - cu, v - cv) > 0 ? P5.palmL : P5.palmD : null);
+    };
+    const tree = (cu, cv, r, flower) => {
+      shadow2(cu - r, cv - r, cu + r, cv + r, (u, v) => Math.hypot(u - cu, v - cv) < r, r * 1.2);
+      const fc = flower === 1 ? hex4("#E8508A") : flower === 2 ? hex4("#F28A2E") : null;
+      disc(cu, cv, r, (u, v) => {
+        const d = lit(u - cu, v - cv) / r, h = (Math.floor(u * 2) * 73856093 ^ Math.floor(v * 2) * 19349663) >>> 0;
+        if (fc && h % 4 === 0) return d > 0 ? mul2(fc, 1.12) : fc;
+        return d > 0.3 ? P5.leafL : d < -0.35 ? P5.leafD : h % 9 === 0 ? P5.leafL : P5.leaf;
+      });
+    };
+    const roofAt = (u, v, i, j, f, c, kind, mat, ridgeAlongU, trim) => {
+      const [u0, v0, u1, v1] = f, cu = (u0 + u1) / 2, cv = (v0 + v1) / 2, hw = (u1 - u0) / 2, hh4 = (v1 - v0) / 2;
+      const edge = Math.min(u - u0, u1 - u, v - v0, v1 - v);
+      if (edge < 0.45) return trim ? col(trim) : mul2(c, 0.62);
+      if (kind === "flat") return edge < 0.9 ? mul2(c, 0.86) : c;
+      let face;
+      if (kind === "gable") face = ridgeAlongU ? [0, Math.sign(v - cv)] : [Math.sign(u - cu), 0];
+      else face = Math.abs(u - cu) / hw > Math.abs(v - cv) / hh4 ? [Math.sign(u - cu), 0] : [0, Math.sign(v - cv)];
+      if (kind === "gable" && (ridgeAlongU ? Math.abs(v - cv) : Math.abs(u - cu)) < 0.4 || kind !== "gable" && Math.abs(Math.abs(u - cu) * hh4 - Math.abs(v - cv) * hw) < 0.4 * Math.min(hw, hh4)) return mul2(c, 0.68);
+      const l = lit(face[0], face[1]);
+      let cc = l > 0.1 ? mul2(c, 1.12) : l < -0.1 ? mul2(c, 0.8) : c;
+      const across = face[0] ? v : u, down2 = face[0] ? u : v;
+      if (mat === "tile") {
+        if (Math.floor(down2 / 0.5) & 1) cc = mul2(cc, 0.9);
+        if (Math.abs((across % 0.5 + 0.5) % 0.5 - 0.25) > 0.22) cc = mul2(cc, 0.94);
+      } else if (mat === "tin") {
+        if (Math.floor(across / 0.5) & 1) cc = mul2(cc, 0.9);
+        const rs = vnoise3(i, j, 7);
+        if (rs > 0.74) cc = mix4(cc, P5.rust, 0.45);
+        else if (rs > 0.68) cc = mix4(cc, P5.rust, 0.2);
+      } else if (mat === "shingle") {
+        const row = Math.floor(down2 / 0.5);
+        if (row & 1) cc = mul2(cc, 0.88);
+        if (Math.floor(across / 0.5 + (row & 1) * 0.5) % 3 === 0) cc = mul2(cc, 0.82);
+      }
+      return cc;
+    };
+    const wallTexel = (u, v, hUp, floors, wall, mid, o) => {
+      const a = along2(u, v), storey = hUp * floors, inStorey = storey - Math.floor(storey);
+      if (o.open) return (a % 3 + 3) % 3 < 0.6 ? P5.woodD : mul2(wall, 0.3);
+      if (o.bands) return Math.floor(storey * 1.5) & 1 ? P5.black : P5.white;
+      const base3 = mul2(wall, 0.82);
+      if (hUp > 0.86) return mul2(base3, 0.72);
+      if (storey < 0.8 && Math.abs(a - mid) < 0.7) return P5.door;
+      const win = (a % 2.6 + 2.6) % 2.6;
+      if (inStorey > 0.3 && inStorey < 0.8 && win > 0.7 && win < 2) return win < 0.95 || win > 1.75 ? o.win ? col(o.win) : mul2(base3, 0.7) : P5.glass;
+      if (hUp < 0.1) return mul2(base3, 0.85);
+      return base3;
+    };
+    const building = (u0, v0, u1, v1, o) => {
+      const floors = o.floors ?? 1, wall = col(o.wall), roof = col(o.roof ?? "#888888"), hgt = floors * 1.4;
+      const sp = CFG.view?.portArt === true && o.art && ART5[o.art], ou = SUN[0] * hgt, ov = SUN[1] * hgt;
+      const shape = o.shape ?? (() => true);
+      let inFoot = (u, v) => u >= u0 && u <= u1 && v >= v0 && v <= v1 && shape(u, v);
+      if (sp) {
+        const body2 = bodyOf(sp), fw = u1 - u0, fh = v1 - v0;
+        inFoot = (u, v) => {
+          const x = Math.floor((u - u0) / fw * sp.w), y = Math.floor((v - v0) / fh * sp.h);
+          return x >= 0 && y >= 0 && x < sp.w && y < sp.h && body2[y * sp.w + x] === 1;
+        };
+      }
+      const hUpOf = (u, v) => {
+        for (let t = 1; t >= -1e-4; t -= 0.0625) if (inFoot(u - ou * t, v - ov * t)) return t;
+        return -1;
+      };
+      const ba = [Math.min(u0, u0 + ou) - 1, Math.min(v0, v0 + ov) - 1, Math.max(u1, u1 + ou) + 1, Math.max(v1, v1 + ov) + 1];
+      shadow2(ba[0], ba[1], ba[2], ba[3], (u, v) => hUpOf(u, v) >= 0, hgt * 1.3);
+      const R4 = [u0 + ou, v0 + ov, u1 + ou, v1 + ov], mid = along2((u0 + u1) / 2, (v0 + v1) / 2);
+      fill(ba[0], ba[1], ba[2], ba[3], (u, v, i, j) => {
+        if (u >= R4[0] && u <= R4[2] && v >= R4[1] && v <= R4[3]) {
+          if (sp) {
+            const x = Math.floor((u - R4[0]) / (R4[2] - R4[0]) * sp.w), y = Math.floor((v - R4[1]) / (R4[3] - R4[1]) * sp.h), k = x >= 0 && y >= 0 && x < sp.w && y < sp.h ? sp.px[y * sp.w + x] : 0;
+            if (k) return colOf(sp, k);
+          } else if (shape(u - ou, v - ov)) return o.roofFn ? o.roofFn(u, v, i, j, R4) : roofAt(u, v, i, j, R4, roof, o.kind ?? "hip", o.mat ?? "tile", o.ridgeU ?? u1 - u0 >= v1 - v0, o.trim);
+        }
+        const t = hUpOf(u, v);
+        return t < 0 ? null : wallTexel(u, v, t, floors, wall, mid, o);
+      });
+    };
+    const town = (u, v) => u > -84 - 14 * vnoise3(I(u), J(v), 18) && u < 120 + 12 * vnoise3(I(u) + 50, J(v), 18) && v > -116 + 22 * vnoise3(I(u), J(v) + 70, 16);
+    base2 = true;
+    const BAND2 = 60, ground = (u, v, i, j) => {
+      const s = sdfAt(u, v);
+      if (s < 0.3) return null;
+      const westBeach = u < MARINA.front[0] + 2 && u > -104, point = u > MARINA.front[1] - 2;
+      if (westBeach && s < 16 + 6 * vnoise3(i, j, 40)) return s < 1.6 ? mul2(P5.sand, 0.82) : vnoise3(i, j, 9) > 0.6 ? P5.sandM : P5.sand;
+      if (point && s < 5 + 3 * vnoise3(i, j, 8)) {
+        const h = vnoise3(i, j, 3);
+        return h > 0.62 ? P5.rockL : h > 0.4 ? P5.rock : P5.rockD;
+      }
+      if (!town(u, v)) return null;
+      const n = vnoise3(i, j, 14);
+      if (n > 0.66 || v < -80 + 20 * vnoise3(i + 9, j, 20)) return vnoise3(i + 31, j + 17, 5) > 0.6 ? P5.grassD : P5.grass;
+      return n > 0.5 ? P5.earthL : P5.earth;
+    };
+    for (let j0 = 0; j0 < H9; j0 += BAND2) {
+      fill(U0, V0 + j0 * RES2, U0 + W6 * RES2, V0 + Math.min(H9, j0 + BAND2) * RES2, ground);
+      yield;
+    }
+    base2 = false;
+    yield;
+    {
+      const [fu0, fu1] = MARINA.front, DK = MARINA.deck;
+      fill(fu0 - 1.2, DK, fu1 + 1.2, DK + 1.4, [0, 0, 0], 128);
+      fill(fu0 - 1.2, FQ, fu0, DK, [0, 0, 0], 128);
+      fill(fu1, FQ, fu1 + 1.2, DK, [0, 0, 0], 128);
+      fill(fu0, FQ, fu1, DK, (u, v, i, j) => {
+        const row = Math.floor(v / 0.5), x = u + row * 1.7, h = ihash(row, Math.floor(x / 4.2));
+        if (v > DK - 0.45 || u < fu0 + 0.45 || u > fu1 - 0.45) return P5.woodD;
+        if ((x % 4.2 + 4.2) % 4.2 < 0.12 || (v % 0.5 + 0.5) % 0.5 < 0.06) return mul2(P5.woodD, 0.85);
+        return h < 0.12 ? P5.woodG : h < 0.2 ? P5.woodD : row & 1 ? P5.wood : P5.woodL;
+      });
+      for (let u = fu0 + 1; u < fu1; u += 2.1 + 0.8 * ihash(I(u), 3)) fill(u - 0.3, DK - 0.1, u + 0.3, DK + 0.45, P5.pile);
+      for (const e of [fu0 - 0.45, fu1 + 0.45]) for (let v = FQ + 1.5; v < DK; v += 2.2 + 0.7 * ihash(J(v), 4)) fill(e - 0.35, v - 0.3, e + 0.35, v + 0.3, P5.pile);
+      for (let u = fu0 + 5; u < fu1 - 2; u += 9 + 6 * ihash(I(u), 5)) disc(u, DK - 1.1 - 0.4 * ihash(I(u), 6), 0.4, P5.iron);
+      for (let u = fu0 + 8; u < fu1 - 2; u += 12 + 7 * ihash(I(u), 7)) lamp(u, DK - 1.6 - 0.6 * ihash(I(u), 8));
+      const sh = ROW.find((b) => b.id === "shed"), su = sh.u0 + sh.w / 2;
+      shadow2(su - 3, DK, su + 3, DK + 9, (u, v) => Math.abs(u - su) <= 3 && v >= DK && v <= DK + 9, 0.8);
+      fill(su - 3, FQ, su + 3, DK + 9, (u, v) => Math.abs(Math.abs(u - su) - 1.6) < 0.25 ? P5.iron : v > DK ? Math.floor(v / 0.5) & 1 ? P5.woodD : P5.wood : null);
+      const r = rng5(31);
+      for (let k = 0; k < 26; k++) {
+        const u = fu0 + 3 + r() * (fu1 - fu0 - 6), v = FQ + 1.2 + r() * 3.5;
+        if (takenRect(u - 0.8, v - 0.8, u + 0.8, v + 0.8) && r() < 0.8) continue;
+        const t = r();
+        if (t < 0.4) barrel(u, v);
+        else if (t < 0.75) crate(u, v);
+        else nets(u, v);
+      }
+    }
+    yield;
+    {
+      const p = MARINA.pier, pu0 = p.u - p.w / 2, pu1 = p.u + p.w / 2, hu0 = p.u - p.headW / 2, hu1 = p.u + p.headW / 2, hv0 = p.len - p.headD;
+      const inP = (u, v) => u >= pu0 && u <= pu1 && v >= MARINA.deck - 0.5 && v <= p.len || u >= hu0 && u <= hu1 && v >= hv0 && v <= p.len;
+      shadow2(hu0, MARINA.deck, hu1, p.len, inP, 1);
+      fill(hu0, 0, hu1, p.len, (u, v) => {
+        if (!inP(u, v)) return null;
+        const row = Math.floor(v / 0.5), h = ihash(row, Math.floor(u / 3));
+        const e = v >= hv0 ? Math.min(u - hu0, hu1 - u, v - hv0, p.len - v) : Math.min(u - pu0, pu1 - u);
+        if (e < 0.4) return P5.woodD;
+        return h < 0.1 ? P5.woodG : h < 0.17 ? P5.woodD : row & 1 ? P5.wood : P5.woodL;
+      });
+      for (const s of [-1, 1]) for (let v = MARINA.deck + 1.5 + s * 0.4; v < p.len; v += 2.6 + 0.8 * ihash(J(v), s + 9)) disc(p.u + s * (p.w / 2 + 0.15), v, 0.32, P5.pile);
+      for (let u = hu0 + 1; u < hu1; u += 2.6 + 0.8 * ihash(I(u), 4)) {
+        disc(u, p.len + 0.15, 0.32, P5.pile);
+        disc(u + 0.5, hv0 - 0.15, 0.32, P5.pile);
+      }
+      for (const s of [-1, 1]) for (let v = 9 + s; v < p.len - 4; v += 6.5 + 3 * ihash(J(v), s + 12)) disc(p.u + s * (p.w / 2 - 0.5), v, 0.3, P5.iron);
+      lamp(hu0 + 1, p.len - 1);
+      lamp(hu1 - 1, p.len - 1);
+      lamp(p.u - 1.4, p.len * 0.5);
+      barrel(hu1 - 2.5, hv0 + 1.6);
+      crate(hu1 - 4, hv0 + 1.6);
+      nets(hu0 + 2.5, hv0 + 2);
+    }
+    yield;
+    for (const b of ROW) {
+      if (b.id === "cantina") {
+        const { cu, cv, r } = b;
+        fill(cu - r - 1.5, cv - r - 1, cu + r + 1.5, FQ - 0.3, (u, v) => Math.floor(v / 0.5) & 1 ? P5.wood : P5.woodL);
+        building(cu - r, cv - r, cu + r, cv + r, {
+          art: "cantina",
+          floors: 1.4,
+          wall: P5.wood,
+          open: true,
+          shape: (u, v) => Math.hypot(u - cu, v - cv) <= r,
+          roofFn: (u, v, i, j, R4) => {
+            const ccu = (R4[0] + R4[2]) / 2, ccv = (R4[1] + R4[3]) / 2, d = Math.hypot(u - ccu, v - ccv), a = Math.atan2(v - ccv, u - ccu), l = lit(u - ccu, v - ccv) / r;
+            const ray = Math.floor(a * 22 / Math.PI) & 1 ? P5.straw : mul2(P5.straw, 0.9), ring2 = Math.floor(d / 1.2) & 1 ? 1 : 0.94;
+            if (d < 0.9) return P5.strawD;
+            if (d > r - 0.6) return ihash(i, j) > 0.5 ? P5.strawD : mul2(P5.straw, 0.8);
+            return mul2(l > 0.25 ? mul2(ray, 1.1) : l < -0.3 ? mul2(ray, 0.78) : ray, ring2);
+          }
+        });
+        continue;
+      }
+      const [u0, v0, u1, v1] = footOf(b);
+      building(u0, v0, u1, v1, { art: b.id, ...b });
+      if (b.id === "weather") {
+        const hg = b.floors * 1.4, ru = (u0 + u1) / 2 + SUN[0] * hg, rv = (v0 + v1) / 2 + SUN[1] * hg;
+        disc(ru, rv, 0.5, P5.iron);
+        fill(ru - 1.6, rv - 0.12, ru + 1.6, rv + 0.12, P5.iron);
+        fill(ru - 0.12, rv - 1.6, ru + 0.12, rv + 1.6, P5.iron);
+        fill(ru + 0.5, rv - 0.3, ru + 3.2, rv + 0.3, (u) => Math.floor((u - ru) / 0.6) & 1 ? P5.white : P5.orange);
+      }
+      if (b.id === "tackle") fill(u0 + 0.5, v1, u1 - 0.5, v1 + 1.5, (u) => Math.floor(u / 0.5) & 1 ? P5.rust : mul2(P5.rust, 1.15));
+      if (b.id === "soda") fill(u0 + 3, v1, u0 + 12, v1 + 1.3, (u) => Math.floor(u / 0.5) & 1 ? hex4("#8A6A5A") : hex4("#A07E6C"));
+      if (b.id === "book") {
+        shadow2(u0, v1, u1, v1 + 2.5, (u, v) => u > u0 && u < u1 && v > v1 - 0.1 && v < v1 + 2.2, 1.6);
+        fill(u0, v1 - 0.1, u1, v1 + 2.2, (u, v) => v > v1 + 1.8 ? mul2(col(b.roof), 0.62) : Math.floor(v / 0.5) & 1 ? mul2(col(b.roof), 0.92) : mul2(col(b.roof), 1.06));
+      }
+      if ((b.back ?? 0) > 2) {
+        const fv = FQ - 0.7, gu = (u0 + u1) / 2;
+        fill(u0 - 0.5, fv - 0.25, u1 + 0.5, fv + 0.25, (u, v, i) => Math.abs(u - gu) < 1 ? null : i & 1 ? P5.woodL : P5.woodD);
+        if (b.id === "house1") {
+          palm(u0 + 2.5, v1 + 2.6, 2.6);
+          fill(u1 - 3.5, v1 + 2, u1 - 1.5, v1 + 2.5, P5.woodD);
+        }
+        if (b.id === "soda") {
+          for (const [a, c] of [[u0 + 4, v1 + 2], [u0 + 9, v1 + 2.4], [u1 - 5, v1 + 2]]) disc(a, c, 0.6, P5.woodL);
+          crate(u1 - 1.5, v1 + 1.5);
+          barrel(u1 - 2.8, v1 + 1.2);
+        }
+        if (b.id === "book") {
+          fill(u0 + 2, v1 + 2.3, u1 - 2, FQ - 1.2, (u, v, i, j) => Math.floor(u / 1.5) + Math.floor(v / 1.5) & 1 ? hex4("#D8C8A8") : hex4("#C8B898"));
+          lamp(u0 + 3, FQ - 1.6);
+          lamp(u1 - 3, FQ - 1.6);
+        }
+      }
+      if (b.id === "dock") {
+        const fu = u0 + 3, fv = v1 + 2.4;
+        disc(fu, fv, 0.3, P5.iron);
+        fill(fu + 0.3, fv - 0.9, fu + 2.6, fv + 0.9, (u, v) => {
+          const t = (v - (fv - 0.9)) / 1.8;
+          return t < 0.17 || t > 0.83 ? P5.blue : t < 0.33 || t > 0.67 ? P5.white : P5.red;
+        });
+        disc(u1 - 2, v1 + 0.6, 0.55, (u, v) => Math.hypot(u - (u1 - 2), v - (v1 + 0.6)) < 0.25 ? null : P5.orange);
+      }
+    }
+    yield;
+    {
+      const { u: lu, v: lv } = LIGHT, rr2 = 2.6;
+      building(lu - rr2, lv - rr2, lu + rr2, lv + rr2, {
+        art: "lighthouse",
+        floors: 6,
+        wall: P5.white,
+        bands: true,
+        shape: (u, v) => Math.hypot(u - lu, v - lv) <= rr2,
+        roofFn: (u, v, i, j, R4) => {
+          const cu = (R4[0] + R4[2]) / 2, cv = (R4[1] + R4[3]) / 2, d = Math.hypot(u - cu, v - cv);
+          return d > rr2 - 0.5 ? P5.iron : d > 1.5 ? lit(u - cu, v - cv) > 0 ? P5.white : mul2(P5.white, 0.85) : d > 0.6 ? P5.red : P5.lamp;
+        }
+      });
+    }
+    yield;
+    fill(-78, -42, 116, -30, (u, v, i, j) => {
+      const c = -36 + 1.4 * Math.sin(u * 0.045) + 0.6 * Math.sin(u * 0.13 + 1), hw = 2.8 + 0.6 * vnoise3(i, 0, 12);
+      return Math.abs(v - c) > hw || takenRect(u, v, u, v) ? null : vnoise3(i, j, 6) > 0.55 ? mul2(P5.earth, 0.94) : mul2(P5.earth, 0.9);
+    });
+    {
+      const cu = 6, cross2 = (u, v) => Math.abs(u - cu) <= 7 && v >= -80 && v <= -48 || Math.abs(u - cu) <= 13 && v >= -70 && v <= -61, red = hex4("#B8402E");
+      building(cu - 13, -80, cu + 13, -48, {
+        art: "church",
+        floors: 3,
+        wall: "#F2EEE4",
+        shape: cross2,
+        roofFn: (u, v, i, j, R4) => {
+          const x = u - (R4[0] - (cu - 13)) - cu, y = v - (R4[1] + 80), nave = Math.abs(x) <= 7, ty = y + 65.5;
+          if (nave ? Math.abs(x) < 0.4 : Math.abs(ty) < 0.4) return P5.white;
+          const edge = nave ? Math.min(7 - Math.abs(x), y + 80, -48 - y) : Math.min(13 - Math.abs(x), 4.5 - Math.abs(ty));
+          if (edge < 0.4) return mul2(red, 0.62);
+          const l = nave ? lit(Math.sign(x), 0) : lit(0, Math.sign(ty));
+          let cc = l > 0.1 ? mul2(red, 1.1) : l < -0.1 ? mul2(red, 0.8) : red;
+          if (Math.floor((nave ? x : y) / 0.5) & 1) cc = mul2(cc, 0.92);
+          return cc;
+        }
+      });
+      building(cu - 3.5, -47.5, cu + 3.5, -40.5, { floors: 5, wall: "#F2EEE4", roof: red, kind: "hip", mat: "tin" });
+      const hg = 5 * 1.4;
+      fill(cu - 0.15 + SUN[0] * hg, -44.6 + SUN[1] * hg, cu + 0.15 + SUN[0] * hg, -43.4 + SUN[1] * hg, P5.white);
+    }
+    building(55.2, -61.4, 83.6, -44.2, { floors: 2, wall: "#A8443A", roof: "#6A4A3A", kind: "gable", mat: "tin", ridgeU: true });
+    building(91, -64, 113.2, -46.8, { floors: 2, wall: "#B24C3E", roof: "#5E5048", kind: "gable", mat: "tin", ridgeU: true });
+    building(25.4, -57.2, 43, -43.6, { floors: 2, wall: "#D9887A", roof: "#C8583A", kind: "hip", mat: "tile", win: "#3E7A4A" });
+    {
+      const r = rng5(5), kinds = [
+        { wall: "#F2EEE4", roof: "#C8583A", kind: "hip", mat: "tile" },
+        { wall: "#8FC8B8", roof: "#8E7A66", kind: "gable", mat: "tin" },
+        { wall: "#E8C060", roof: "#9A6A4A", kind: "gable", mat: "tin" },
+        { wall: "#B88A5C", roof: "#C89A55", kind: "hip", mat: "shingle" },
+        { wall: "#D8A0B8", roof: "#B85A3A", kind: "hip", mat: "tile" },
+        { wall: "#9AB0C8", roof: "#7A7A72", kind: "gable", mat: "tin" }
+      ];
+      const spots = [
+        [-62, -56, 12, 11],
+        [-44, -58, 14, 12],
+        [-24, -55, 11, 10],
+        [-66, -78, 11, 10],
+        [-46, -84, 13, 11],
+        [-26, -76, 10, 10],
+        [24, -82, 12, 11],
+        [44, -80, 13, 10],
+        [64, -84, 12, 11],
+        [86, -82, 14, 12],
+        [104, -80, 10, 9],
+        [-14, -96, 11, 10],
+        [34, -100, 12, 10],
+        [74, -102, 11, 10]
+      ];
+      for (let [u, v, w, d] of spots) {
+        u += (r() - 0.5) * 5;
+        v += (r() - 0.5) * 5;
+        w += (r() - 0.5) * 3;
+        d += (r() - 0.5) * 2.5;
+        if (!town(u, v) || !town(u + w, v + d) || takenRect(u, v, u + w, v + d)) continue;
+        building(u, v, u + w, v + d, { floors: r() < 0.3 ? 2 : 1, ...kinds[Math.floor(r() * kinds.length)], ridgeU: w >= d });
+      }
+      for (const lu of [-31, 19, 49, 116]) fill(lu - 5, -110, lu + 5, -37, (u, v, i, j) => {
+        const c = lu + 2.2 * Math.sin(v * 0.05 + lu) + 0.8 * Math.sin(v * 0.17);
+        return Math.abs(u - c) > 1.8 + 0.5 * vnoise3(0, j, 10) || takenRect(u, v, u, v) || !town(u, v) ? null : mul2(P5.earth, 0.92);
+      });
+      for (let k = 0; k < 260; k++) {
+        const u = -100 + r() * 260, v = -118 + r() * 140, s = shoreMaskAt(Mw.ox + Mw.tx * u + Mw.nx * v, Mw.oy + Mw.ty * u + Mw.ny * v);
+        if (s < 3 || takenRect(u - 2.2, v - 2.2, u + 2.2, v + 2.2)) continue;
+        if (u > MARINA.front[0] && u < MARINA.front[1] && v > FQ - 22) continue;
+        if (r() < (town(u, v) ? 0.45 : 0.75)) palm(u, v, 2.8 + r() * 0.8);
+        else tree(u, v, 2.6 + r() * 1.4, r() < 0.2 ? 1 + Math.floor(r() * 2) : 0);
+      }
+    }
+    return { data: px, w: W6, h: H9 };
+  }
+  var PORT_CANVAS = null;
+  var WARM = { it: null, out: null };
+  function portCanvas() {
+    if (PORT_CANVAS || typeof document === "undefined") return PORT_CANVAS;
+    let p = WARM.out;
+    if (!p && WARM.it) {
+      let r;
+      while (!(r = WARM.it.next()).done) ;
+      p = r.value;
+    }
+    p ?? (p = paintPort());
+    WARM.it = null;
+    WARM.out = null;
+    const d = p.data;
+    for (let k = 0; k < d.length; k += 4) {
+      const a = d[k + 3];
+      if (a === 0 || a === 255) continue;
+      if (d[k] + d[k + 1] + d[k + 2] < 30) {
+        d[k] = 6;
+        d[k + 1] = 14;
+        d[k + 2] = 26;
+        d[k + 3] = 80;
+      }
+    }
+    const c = document.createElement("canvas");
+    c.width = p.w;
+    c.height = p.h;
+    c.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(d.buffer, d.byteOffset, d.length), p.w, p.h), 0, 0);
+    return PORT_CANVAS = c;
+  }
+  function warmPortSteps() {
+    const M4 = WORLD.marina;
+    if (!M4 || PORT_CANVAS) return [];
+    const { U0, V0, RES: RES2, W: W6, H: H9 } = PORT, steps = [];
+    for (const fu of [0, 0.25, 0.5, 0.75, 1]) for (const fv of [0, 0.5, 1]) {
+      const u = U0 + W6 * RES2 * fu, v = V0 + H9 * RES2 * fv;
+      steps.push(() => shoreAt(M4.ox + M4.tx * u + M4.nx * v, M4.oy + M4.ty * u + M4.ny * v));
+    }
+    const step2 = () => {
+      if (PORT_CANVAS) return true;
+      WARM.it ?? (WARM.it = paintPortSteps());
+      const r = WARM.it.next();
+      if (r.done) {
+        WARM.out = r.value;
+        WARM.it = null;
+        return true;
+      }
+      return false;
+    };
+    steps.push({ repeat: step2 }, () => {
+      portCanvas();
+    });
+    return steps;
+  }
+  function drawPortLayer(g, cam, t = 0) {
+    const M4 = WORLD.marina;
+    if (!M4 || CFG.view?.portCrisp === false) return;
+    const { U0, V0, RES: RES2, W: W6, H: H9 } = PORT, at3 = (u, v) => cam.toScreen(M4.ox + M4.tx * u + M4.nx * v, M4.oy + M4.ty * u + M4.ny * v);
+    const p0 = at3(U0, V0), pu = at3(U0 + RES2, V0), pv = at3(U0, V0 + RES2);
+    const ux = pu.x - p0.x, uy = pu.y - p0.y, vx = pv.x - p0.x, vy = pv.y - p0.y;
+    const xs = [p0.x, p0.x + ux * W6, p0.x + vx * H9, p0.x + ux * W6 + vx * H9], ys = [p0.y, p0.y + uy * W6, p0.y + vy * H9, p0.y + uy * W6 + vy * H9];
+    const cw = g.canvas.clientWidth || g.canvas.width, ch = g.canvas.clientHeight || g.canvas.height;
+    if (Math.max(...xs) < 0 || Math.min(...xs) > cw || Math.max(...ys) < 0 || Math.min(...ys) > ch) return;
+    const c = portCanvas();
+    if (!c) return;
+    g.save();
+    g.transform(ux, uy, vx, vy, p0.x, p0.y);
+    g.imageSmoothingEnabled = Math.hypot(ux, uy) < 2;
+    g.imageSmoothingQuality = "high";
+    g.drawImage(c, 0, 0);
+    g.restore();
+    if (Math.sin(t * 2.4) > 0.3) {
+      const l = at3(LIGHT.u, LIGHT.v), r = Math.max(1.5, 0.9 * Math.hypot(ux, uy) / RES2);
+      g.fillStyle = "rgb(255,242,153)";
+      g.beginPath();
+      g.arc(l.x, l.y, r, 0, 6.2832);
+      g.fill();
+    }
+  }
+
+  // src/core/warm.js
+  var started = false;
+  function warmSea() {
+    if (started || typeof setTimeout !== "function") return;
+    started = true;
+    const jobs2 = [...warmPortSteps(), shallows];
+    const next = () => {
+      const j = jobs2[0];
+      if (!j) return;
+      let done = true;
+      try {
+        done = typeof j === "function" ? (j(), true) : !!j.repeat();
+      } catch {
+      }
+      if (done) jobs2.shift();
+      setTimeout(next, 16);
+    };
+    setTimeout(next, 120);
+  }
+
   // assets/town/rooms/dock-room.png
   var dock_room_default = "data:image/png;base64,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";
 
@@ -60389,7 +61014,7 @@ ${POINT_CSS}`;
     root.append(bg, main, side2);
     bg.src = dock_room_default;
     bg.alt = "";
-    let full = "", shown = 0, since = 0, after = null, started = false, last = performance.now() / 1e3;
+    let full = "", shown = 0, since = 0, after = null, started2 = false, last = performance.now() / 1e3;
     const paint = () => {
       bubble.innerHTML = `<b>${NAME4}</b>${full.slice(0, shown)}`;
     };
@@ -60422,6 +61047,7 @@ ${POINT_CSS}`;
       return b;
     };
     const goBoat = () => option("Go to my boat", "she is at her berth", () => ctx.onCastOff());
+    warmSea();
     let opens = 0;
     const mark2 = (key) => {
       main.dataset.view = key;
@@ -60479,11 +61105,11 @@ ${POINT_CSS}`;
       say10(`Three of them will take her out for you. ${cur.name} has her now. Skip only works for an owner with a proper boat, the express or bigger. Don Abel wants to see a sportfisher bought. After that they will take out anything you own. The wage is for a day at sea, paid as you cast off. If you can't pay it, Tico goes: he is free, and he is learning.`);
     }
     function frame3() {
-      if (started && !root.isConnected) {
+      if (started2 && !root.isConnected) {
         removeEventListener("keydown", onKey);
         return;
       }
-      if (root.isConnected) started = true;
+      if (root.isConnected) started2 = true;
       const now3 = performance.now() / 1e3, dt = Math.min(0.1, now3 - last);
       last = now3;
       if (shown < full.length) {
@@ -60596,14 +61222,14 @@ ${POINT_CSS}`;
     can2.height = H8;
     wrap4.append(can2, acts);
     const g = can2.getContext("2d");
-    let alive = true, started = false;
+    let alive = true, started2 = false;
     const tick2 = (t) => {
       if (!alive) return;
-      if (started && !can2.isConnected) {
+      if (started2 && !can2.isConnected) {
         alive = false;
         return;
       }
-      if (can2.isConnected) started = true;
+      if (can2.isConnected) started2 = true;
       paint(g, t / 1e3);
       purse.textContent = `purse $${hooks.purse()}`;
       requestAnimationFrame(tick2);
@@ -62955,13 +63581,13 @@ ${POINT_CSS}`;
 
   // src/ui/tourney-winners.js
   var SKIPPER = Object.fromEntries(BOATS.map(([boat, skipper]) => [boat, skipper]));
-  var ART5 = { w: 480, h: 270 };
+  var ART6 = { w: 480, h: 270 };
   var BOARDS = [[222, 170, 280, 196], [149, 174, 208, 196], [295, 179, 352, 198]];
   var CSS9 = `
 .tw-back{position:absolute;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;background:rgba(6,10,14,.78)}
 .tw-box{background:#2A1E14;border:3px solid #E0A63A;box-shadow:0 0 0 3px #241A10,6px 6px 0 rgba(0,0,0,.5);padding:10px 12px 12px;max-width:min(96vw,980px);display:flex;flex-direction:column;gap:8px;align-items:center}
 .tw-back .tw-title{font:italic 400 26px Fondamento,Georgia,serif;color:#E0A63A !important;text-shadow:2px 2px 0 #120C08;margin:0}
-.tw-stage{position:relative;width:min(92vw,960px,calc((100vh - 190px) * 16 / 9));aspect-ratio:${ART5.w}/${ART5.h};max-width:100%}
+.tw-stage{position:relative;width:min(92vw,960px,calc((100vh - 190px) * 16 / 9));aspect-ratio:${ART6.w}/${ART6.h};max-width:100%}
 .tw-stage img{width:100%;height:100%;display:block;image-rendering:pixelated;border:2px solid #120C08}
 .tw-board{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#241A10;font-family:Fondamento,Georgia,serif;font-style:italic;line-height:1.05;overflow:hidden;padding:0 2%}
 .tw-board b{font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -62987,12 +63613,12 @@ ${POINT_CSS}`;
       d.innerHTML = `<b></b><small></small>`;
       d.querySelector("b").textContent = name;
       d.querySelector("small").textContent = `${sk}${fmt5(b.score)}`;
-      Object.assign(d.style, { left: `${x0 / ART5.w * 100}%`, top: `${y0 / ART5.h * 100}%`, width: `${(x1 - x0) / ART5.w * 100}%`, height: `${(y1 - y0) / ART5.h * 100}%` });
+      Object.assign(d.style, { left: `${x0 / ART6.w * 100}%`, top: `${y0 / ART6.h * 100}%`, width: `${(x1 - x0) / ART6.w * 100}%`, height: `${(y1 - y0) / ART6.h * 100}%` });
       stage2.append(d);
       return d;
     });
     const fit2 = () => {
-      const k = stage2.clientWidth / ART5.w;
+      const k = stage2.clientWidth / ART6.w;
       for (const d of boards) d.style.fontSize = `${Math.max(9, 7.2 * k)}px`;
     };
     const ro = new ResizeObserver(fit2);
@@ -63687,7 +64313,7 @@ ${POINT_CSS}`;
     side2.append(bubble, pic2);
     root.append(main, side2);
     root.style.background = "linear-gradient(#2A1E14,#3A2A1C)";
-    let full = "", shown = 0, since = 0, after = null, started = false, last = performance.now() / 1e3;
+    let full = "", shown = 0, since = 0, after = null, started2 = false, last = performance.now() / 1e3;
     const paint = () => {
       bubble.innerHTML = `<b>${NAME6}</b>${full.slice(0, shown)}`;
     };
@@ -64025,8 +64651,8 @@ ${POINT_CSS}`;
     }
     menu.seen = false;
     function frame3() {
-      if (started && !root.isConnected) return;
-      if (root.isConnected) started = true;
+      if (started2 && !root.isConnected) return;
+      if (root.isConnected) started2 = true;
       const now3 = performance.now() / 1e3, dt = Math.min(0.1, now3 - last);
       last = now3;
       if (shown < full.length) {
@@ -64994,7 +65620,7 @@ ${POINT_CSS}`;
   var BOAT_FISHERY = ["mahi", "tuna", "sail", "marlin", "wahoo", "sail", "mahi", "tuna", "mahi", "marlin", "tuna", "mahi", "sail", "tuna", "wahoo", "marlin"];
   var fisheryOf = (kind) => Object.keys(FISHERY).find((k) => FISHERY[k].includes(kind));
   var SPECIES_OF3 = Object.fromEntries(Object.entries(MODEL_KEY).map(([id, k]) => [k, id]));
-  var rng5 = (seed4) => {
+  var rng6 = (seed4) => {
     let a = seed4 >>> 0;
     return () => {
       a = a + 1831565813 >>> 0;
@@ -65011,7 +65637,7 @@ ${POINT_CSS}`;
   function catchLog(day) {
     const n = day?.n ?? 0;
     if (MEMO.has(n)) return MEMO.get(n);
-    const o = oceanOf({ n }), rates = gameRates(o), r = rng5(n * 7919 + 4201), rows = [];
+    const o = oceanOf({ n }), rates = gameRates(o), r = rng6(n * 7919 + 4201), rows = [];
     const sumRaw = LOG_KINDS.reduce((a, K8) => a + (rates[K8.kind]?.raw ?? 0), 0), sumMean = LOG_KINDS.reduce((a, K8) => a + (rates[K8.kind]?.mean ?? 0), 0);
     for (const K8 of LOG_KINDS) {
       const share = sumRaw > 0 ? (1 - LOG.spreadK) * (rates[K8.kind]?.raw ?? 0) / sumRaw + LOG.spreadK * (sumMean > 0 ? (rates[K8.kind]?.mean ?? 0) / sumMean : (rates[K8.kind]?.raw ?? 0) / sumRaw) : 0;
@@ -65200,7 +65826,7 @@ ${POINT_CSS}`;
   var lookOf = (i) => ({ slug: LOOKS2[i % LOOKS2.length][0], words: LOOKS2[i % LOOKS2.length][1] });
   var lookWords = (L2) => L2.words;
   var CAP2 = { pow: 10, edgeM: 700, off: { m: [250, 800], keep: 0.8 }, lureTop: 10, keepBest: 0.2 };
-  var rng6 = (seed4) => {
+  var rng7 = (seed4) => {
     let a = seed4 >>> 0;
     return () => {
       a = a + 1831565813 >>> 0;
@@ -65217,7 +65843,7 @@ ${POINT_CSS}`;
   function captainsToday(day) {
     const n = day?.n ?? 0;
     if (MEMO2.has(n)) return MEMO2.get(n);
-    const o = oceanOf({ n }), L2 = catchLog(day ?? { n }), r = rng6(n * 104729 + 77), boats = [...new Set(L2.rows.map((q) => q.boat))];
+    const o = oceanOf({ n }), L2 = catchLog(day ?? { n }), r = rng7(n * 104729 + 77), boats = [...new Set(L2.rows.map((q) => q.boat))];
     const out = boats.map((boat) => {
       const i = Math.max(0, BOATS3.indexOf(boat)), rows = L2.rows.filter((q) => q.boat === boat), by = /* @__PURE__ */ new Map();
       for (const q of rows) by.set(q.name, (by.get(q.name) ?? 0) + 1);
@@ -65377,7 +66003,7 @@ ${POINT_CSS}`;
     none2: ["We tried around {p}, but they weren't there.", "We worked around {p} all morning for nothing.", "Don't bother around {p}.", "Around {p} was dead.", "We were around {p}: nothing.", "I wouldn't go around {p} today."]
   };
   function captainWords(c) {
-    const r = rng6(c.seed ?? c.i * 7 + 1), pick3 = (a) => a[Math.floor(r() * a.length)];
+    const r = rng7(c.seed ?? c.i * 7 + 1), pick3 = (a) => a[Math.floor(r() * a.length)];
     const NUM3 = ["no", "one", "two", "three", "four", "five", "six"], list = (a) => a.length < 2 ? a[0] : `${a.slice(0, -1).join(", ")} and ${a.at(-1)}`;
     const n = c.fish.reduce((t, f) => t + f.n, 0), one = n === 1;
     const fish = n ? list(c.fish.map((f) => `${NUM3[f.n] ?? f.n} ${f.n === 1 ? f.name.toLowerCase() : plural(f.name)}`)) : "";
@@ -67221,6 +67847,22 @@ ${POINT_CSS}`;
     return !!im && im.complete && im.naturalWidth > 0;
   };
   var townImages = () => IMG;
+  var RGB = /* @__PURE__ */ new Map();
+  var rgbOf = (c) => {
+    let v = RGB.get(c);
+    if (!v) {
+      v = [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
+      RGB.set(c, v);
+    }
+    return v;
+  };
+  var putPx = (img2, x, y, c) => {
+    const v = rgbOf(c), o = (y * img2.width + x) * 4, d = img2.data;
+    d[o] = v[0];
+    d[o + 1] = v[1];
+    d[o + 2] = v[2];
+    d[o + 3] = 255;
+  };
   var FAR2 = ["far-pink", "far-shed", "far-church", "far-soda", "far-hut", "far-store"];
   var WALK_FRAMES = [1, 2, 3, 2];
   var LANE_W = 130;
@@ -67303,7 +67945,7 @@ ${POINT_CSS}`;
   var HOUSES = FRONT.houses;
   var BACK_AT = [];
   var STREET = FRONT;
-  var PLACES = [];
+  var PLACES2 = [];
   function backOf(st) {
     const raw = new Array(st.W + 1).fill(0);
     for (const h of st.houses) for (let x = h.x; x < h.x + h.w && x <= st.W; x++) raw[x] = h.back ?? 0;
@@ -67331,9 +67973,9 @@ ${POINT_CSS}`;
     LIGHTHOUSE = STREET.lighthouse;
     HOUSES = STREET.houses;
     BACK_AT = STREET.back ?? (STREET.back = backOf(STREET));
-    PLACES.length = 0;
-    PLACES.push({ id: "lane", name: STREET.lane.sign, x0: STREET.lane.x - 26, x1: STREET.lane.x + 26, door: STREET.lane.x, top: 0, lane: STREET.lane.to });
-    for (const h of HOUSES) PLACES.push({ id: h.id, name: STREET.names[h.id] ?? h.id.toUpperCase(), x0: h.x, x1: h.x + h.w - 1, door: h.x + h.door, top: 0 });
+    PLACES2.length = 0;
+    PLACES2.push({ id: "lane", name: STREET.lane.sign, x0: STREET.lane.x - 26, x1: STREET.lane.x + 26, door: STREET.lane.x, top: 0, lane: STREET.lane.to });
+    for (const h of HOUSES) PLACES2.push({ id: h.id, name: STREET.names[h.id] ?? h.id.toUpperCase(), x0: h.x, x1: h.x + h.w - 1, door: h.x + h.door, top: 0 });
   }
   setStreet("front");
   var backAt = (x) => BACK_AT[Math.max(0, Math.min(WORLD_W, Math.round(x)))];
@@ -67503,7 +68145,7 @@ ${POINT_CSS}`;
         cam.follow = true;
         return;
       }
-      const pl = PLACES.find((p) => wx2 >= p.x0 && wx2 <= p.x1 && wy >= p.top - 10 && wy <= quayTop + 16);
+      const pl = PLACES2.find((p) => wx2 >= p.x0 && wx2 <= p.x1 && wy >= p.top - 10 && wy <= quayTop + 16);
       if (pl) {
         goTo(pl.id);
         return;
@@ -67517,14 +68159,14 @@ ${POINT_CSS}`;
       }
     }
     function goTo(id) {
-      const pl = PLACES.find((p) => p.id === id);
+      const pl = PLACES2.find((p) => p.id === id);
       if (!pl) return;
       hero.tx = pl.door;
       hero.ty = floorY(pl.door);
       hero.pending = pl.id;
       cam.follow = true;
     }
-    const nearDoor = () => PLACES.find((p) => Math.abs(hero.x - p.door) < 22 && hero.y < floorY(p.door) + 14);
+    const nearDoor = () => PLACES2.find((p) => Math.abs(hero.x - p.door) < 22 && hero.y < floorY(p.door) + 14);
     const dogAt = () => {
       const im = IMG.dog, f = dogFat(town), w = Math.round((im?.naturalWidth || 40) * (1 + f * 0.22)), h = Math.round((im?.naturalHeight || 14) * (1 + f));
       if ((STREET.id ?? "front") === "front") return { x: 250 + LANE_W, y: quayTop + 28, w, h };
@@ -67564,7 +68206,7 @@ ${POINT_CSS}`;
     }
     function openPanel(id) {
       if (id === "lane") {
-        const L2 = PLACES.find((p) => p.id === "lane");
+        const L2 = PLACES2.find((p) => p.id === "lane");
         if (L2) goStreet(L2.lane);
         return;
       }
@@ -67766,6 +68408,7 @@ ${POINT_CSS}`;
     }
     function quay(o) {
       const top = quayTop - DECK_DEEP;
+      const img2 = CFG.view.light?.townPix !== false && o.createImageData && quayBot - 3 > top ? o.createImageData(WORLD_W, quayBot - 3 - top) : null;
       for (let yy = top; yy < quayBot - 3; yy++) {
         const row = Math.floor((yy - quayTop + 500) / 5), joint = (yy - quayTop + 500) % 5 === 4;
         for (let xx = 0; xx < WORLD_W; xx++) {
@@ -67773,9 +68416,17 @@ ${POINT_CSS}`;
           let col2 = joint ? C.plankX : h < 0.3 ? C.plankL : h > 0.75 ? C.plankD : C.plank;
           if (!joint && (xx + row * 17) % 36 === 0) col2 = C.plankX;
           if (!joint && hash3(xx, yy) > 0.985) col2 = C.plankD;
-          P2(o, xx, yy, col2);
+          if (img2) putPx(img2, xx, yy - top, col2);
+          else P2(o, xx, yy, col2);
         }
-        if (yy < quayTop) {
+        if (!img2 && yy < quayTop) {
+          o.fillStyle = `rgba(14,18,44,${0.36 * (quayTop - yy) / DECK_DEEP})`;
+          o.fillRect(0, yy, WORLD_W, 1);
+        }
+      }
+      if (img2) {
+        o.putImageData(img2, 0, top);
+        for (let yy = top; yy < Math.min(quayTop, quayBot - 3); yy++) {
           o.fillStyle = `rgba(14,18,44,${0.36 * (quayTop - yy) / DECK_DEEP})`;
           o.fillRect(0, yy, WORLD_W, 1);
         }
@@ -67821,7 +68472,7 @@ ${POINT_CSS}`;
       quay(o);
       HOUSES.forEach((Hs) => forecourt(o, Hs));
       [...HOUSES].sort((a, b2) => (b2.back ?? 0) - (a.back ?? 0)).forEach((Hs) => house2(o, Hs, quayTop + 6));
-      for (const p of PLACES) p.top = HOUSES.find((h) => h.id === p.id)?.top ?? quayTop - 44 - (p.lane ? (STREET.lane.back ?? 0) + 26 : 0);
+      for (const p of PLACES2) p.top = HOUSES.find((h) => h.id === p.id)?.top ?? quayTop - 44 - (p.lane ? (STREET.lane.back ?? 0) + 26 : 0);
       laneSign(o, STREET.lane.x, quayTop + 4, STREET.lane);
       lighthouse(o, quayTop + 6);
       for (const l of lights) if (l.kind === "post") {
@@ -67836,9 +68487,22 @@ ${POINT_CSS}`;
       ob2.clearRect(0, 0, b.width, VH);
       ob2.imageSmoothingEnabled = false;
       const hillAt = (xx) => Math.round(quayTop - 72 - 14 * Math.sin(xx * 0.013 + 1) - 7 * Math.sin(xx * 0.041));
-      for (let xx = 0; xx < b.width; xx++) {
-        const top = hillAt(xx);
-        for (let yy = top; yy < quayTop + 8; yy += 2) R2(ob2, xx, yy, 1, 2, hash3(Math.floor(xx / 4), Math.floor(yy / 4)) > 0.72 ? "#2C5A36" : hash3(Math.floor(xx / 3), Math.floor(yy / 3)) > 0.5 ? "#234A2E" : "#1C3C28");
+      {
+        const hill2 = (xx, yy) => hash3(Math.floor(xx / 4), Math.floor(yy / 4)) > 0.72 ? "#2C5A36" : hash3(Math.floor(xx / 3), Math.floor(yy / 3)) > 0.5 ? "#234A2E" : "#1C3C28";
+        let hy0 = Infinity;
+        for (let xx = 0; xx < b.width; xx++) hy0 = Math.min(hy0, hillAt(xx));
+        const hy1 = Math.min(VH, quayTop + 9), img2 = CFG.view.light?.townPix !== false && ob2.createImageData && hy1 > hy0 && hy0 >= 0 ? ob2.createImageData(b.width, hy1 - hy0) : null;
+        for (let xx = 0; xx < b.width; xx++) {
+          const top = hillAt(xx);
+          for (let yy = top; yy < quayTop + 8; yy += 2) {
+            const col2 = hill2(xx, yy);
+            if (img2) {
+              if (yy < hy1) putPx(img2, xx, yy - hy0, col2);
+              if (yy + 1 < hy1) putPx(img2, xx, yy + 1 - hy0, col2);
+            } else R2(ob2, xx, yy, 1, 2, col2);
+          }
+        }
+        if (img2) ob2.putImageData(img2, 0, hy0);
       }
       const bs = rng2(7);
       if (FAR2.every(ready3)) for (const [tier, yk] of [[0, 34], [1, 4]]) {
@@ -68243,7 +68907,7 @@ ${POINT_CSS}`;
       cam,
       town,
       day: game.day,
-      PLACES,
+      PLACES: PLACES2,
       canvas: canvas2,
       carrying,
       CFG,
@@ -68259,11 +68923,11 @@ ${POINT_CSS}`;
       },
       goTo,
       open: (id) => {
-        if (!PLACES.some((p) => p.id === id)) {
+        if (!PLACES2.some((p) => p.id === id)) {
           const k = Object.keys(STREETS).find((k2) => STREETS[k2].houses.some((h) => h.id === id));
           if (k) goStreet(k);
         }
-        const pl = PLACES.find((p) => p.id === id);
+        const pl = PLACES2.find((p) => p.id === id);
         if (pl) {
           hero.x = pl.door;
           hero.y = floorY(pl.door);
@@ -68286,7 +68950,7 @@ ${POINT_CSS}`;
       /** A house's front on the screen now, in the canvas's CSS px (off the screen to one side when it is far): the
        *  guided run points at its door (lessons/point.js door:<id>). */
       placeRect: (id) => {
-        const p = PLACES.find((q) => q.id === id);
+        const p = PLACES2.find((q) => q.id === id);
         if (!p) return null;
         const h = Math.round(quayTop * 0.42);
         return { x: (p.x0 - cam.x) * SC, y: (quayTop - h) * SC, w: (p.x1 - p.x0) * SC, h: h * SC, door: (p.door - cam.x) * SC, hero: (hero.x - cam.x) * SC };
@@ -69526,7 +70190,7 @@ ${POINT_CSS}`;
     S: "#000000"
     // (the shadow, coloured by its alpha)
   };
-  var ART6 = {
+  var ART7 = {
     egret: {
       mid: [".....Y.....", ".....W.....", "....WWW....", ".wWWWWWWWw.", "wWWWWWWWWWw", "w...WWW...w", "....WWW....", ".....W.....", "....K.K...."],
       up: [".....Y.....", ".....W.....", "....WWW....", "..wWWWWWw..", ".wWWWWWWWw.", ".w..WWW..w.", "....WWW....", ".....W.....", "....K.K...."],
@@ -69564,7 +70228,7 @@ ${POINT_CSS}`;
     const key = `${name}|${frame3}|${shade5 ? 1 : 0}`;
     let c = BASE5.get(key);
     if (c) return c;
-    const rows = ART6[name]?.[frame3] ?? ART6[name]?.mid ?? Object.values(ART6[name] ?? ART6.booby)[0], w = Math.max(...rows.map((r) => r.length)), h = rows.length;
+    const rows = ART7[name]?.[frame3] ?? ART7[name]?.mid ?? Object.values(ART7[name] ?? ART7.booby)[0], w = Math.max(...rows.map((r) => r.length)), h = rows.length;
     c = document.createElement("canvas");
     c.width = w;
     c.height = h;
@@ -69598,7 +70262,7 @@ ${POINT_CSS}`;
     return c;
   }
   var spriteSize = (name, frame3 = "mid") => {
-    const r = ART6[name]?.[frame3] ?? ART6[name]?.mid ?? Object.values(ART6[name])[0];
+    const r = ART7[name]?.[frame3] ?? ART7[name]?.mid ?? Object.values(ART7[name])[0];
     return { w: Math.max(...r.map((q) => q.length)), h: r.length };
   };
   function drawSprite(g, name, frame3, x, y, rot, wantPx = 0, alpha = 1, shade5 = false) {
@@ -71528,7 +72192,7 @@ ${POINT_CSS}`;
   // src/render/fish/mill.js
   var S4 = /* @__PURE__ */ new WeakMap();
   var PHASE = { hold: 1, tired: 1, sound: 0.8, cross: 0.45, run: 0.15, jump: 0.1, charge: 0.1 };
-  function rng7(m) {
+  function rng8(m) {
     m.seed = m.seed * 1664525 + 1013904223 >>> 0;
     return m.seed / 4294967296;
   }
@@ -71552,10 +72216,10 @@ ${POINT_CSS}`;
     m.k += (want - m.k) * (1 - Math.exp(-dt / 1));
     const R4 = (C8.reach ?? 0.55) * f.sizeM * heroFish(f) * m.k;
     if (state.t >= m.nextT || Math.hypot(m.tx - m.ox, m.ty - m.oy) < 0.15 * R4 + 0.2) {
-      const a = rng7(m) * 6.2832, r = R4 * Math.sqrt(rng7(m));
+      const a = rng8(m) * 6.2832, r = R4 * Math.sqrt(rng8(m));
       m.tx = Math.cos(a) * r;
       m.ty = Math.sin(a) * r;
-      m.nextT = state.t + 2 + rng7(m) * 3.5;
+      m.nextT = state.t + 2 + rng8(m) * 3.5;
     }
     if (R4 < 0.05) {
       m.tx = 0;
@@ -72891,562 +73555,6 @@ void main() {
 }
 `
   );
-
-  // src/data/harbour-art.js
-  var HARBOUR_ART = {};
-
-  // src/render/port.js
-  var PORT = { U0: -140, V0: -150, RES: 0.25, W: 1240, H: 900 };
-  var SUN = (() => {
-    const x = -0.55, y = -0.83, l = Math.hypot(x, y);
-    return [x / l, y / l];
-  })();
-  var FQ = -MARINA.frontD;
-  var LIGHT = { u: 122, v: 12 };
-  var ROW = [
-    { id: "house1", u0: -58.6, w: 11.5, d: 12.5, back: 6, floors: 2, wall: "#E8968A", roof: "#C8583A", kind: "hip", mat: "tile", win: "#3E7A4A" },
-    { id: "tackle", u0: -44.2, w: 14, d: 12, back: -3, floors: 2, wall: "#3E9AA6", roof: "#8E7A66", kind: "gable", mat: "tin", ridgeU: true },
-    { id: "soda", u0: -29.4, w: 21.5, d: 10.5, back: 4.5, floors: 1, wall: "#E8E4D0", roof: "#9A8494", kind: "gable", mat: "tin", ridgeU: true, trim: "#6FA048" },
-    { id: "cantina", cu: 5, cv: -19.8, r: 9 },
-    { id: "weather", u0: 16.9, w: 6, d: 6, back: -1.5, floors: 3.2, wall: "#F0EEE6", roof: "#D9D6CC", kind: "flat", mat: "flat", win: "#3E6E9A" },
-    { id: "shed", u0: 24.2, w: 24.5, d: 18.5, back: -4, floors: 2, wall: "#7A5638", roof: "#6E4A32", kind: "gable", mat: "shingle", ridgeU: false, open: true },
-    { id: "book", u0: 51.1, w: 27.5, d: 17.5, back: 2.6, floors: 2, wall: "#E3AA3E", roof: "#C24E32", kind: "hip", mat: "tile" },
-    { id: "dock", u0: 80.9, w: 21.5, d: 11, back: -2.2, floors: 1, wall: "#4F7DB8", roof: "#7E8C96", kind: "gable", mat: "tin", ridgeU: true }
-  ];
-  var footOf = (b) => [b.u0, FQ - 0.5 - (b.back ?? 0) - b.d, b.u0 + b.w, FQ - 0.5 - (b.back ?? 0)];
-  var PLACES2 = [
-    { id: "tackle", name: "Tackle" },
-    { id: "cantina", name: "La Cantina" },
-    { id: "weather", name: "Weather Station" },
-    { id: "shed", name: "The Shipyard" },
-    // the boat shed with its slipway (his note, 5 Nov: the Shipyard)
-    { id: "book", name: "The Book" },
-    { id: "dock", name: "The Dock" }
-  ].map((p) => {
-    const b = ROW.find((x) => x.id === p.id);
-    return b.cu != null ? { ...p, u: b.cu, v: b.cv } : { ...p, u: b.u0 + b.w / 2, v: FQ - 0.5 - (b.back ?? 0) - b.d / 2 };
-  });
-  function rng8(seed4) {
-    let s = seed4 >>> 0;
-    return () => {
-      s = s + 1831565813 >>> 0;
-      let t = s;
-      t = Math.imul(t ^ t >>> 15, t | 1);
-      t ^= t + Math.imul(t ^ t >>> 7, t | 61);
-      return ((t ^ t >>> 14) >>> 0) / 4294967296;
-    };
-  }
-  var hex4 = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-  var col = (c) => typeof c === "string" ? hex4(c) : c;
-  var mul2 = (c, k) => c.map((x) => Math.max(0, Math.min(255, Math.round(x * k))));
-  var mix4 = (a, b, t) => a.map((x, k) => Math.round(x + (b[k] - x) * t));
-  var ihash = (i, j) => {
-    let h = Math.imul(i, 374761393) + Math.imul(j, 668265263);
-    h = Math.imul(h ^ h >>> 13, 1274126177);
-    return ((h ^ h >>> 16) >>> 0) / 4294967296;
-  };
-  var vnoiseT = (i, j, s) => {
-    const x = i / s, y = j / s, xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
-    const a = ihash(xi, yi), b = ihash(xi + 1, yi), c = ihash(xi, yi + 1), d = ihash(xi + 1, yi + 1);
-    return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
-  };
-  var P5 = {
-    wood: hex4("#A07A52"),
-    woodL: hex4("#B89068"),
-    woodD: hex4("#6E4E32"),
-    woodG: hex4("#8E8A70"),
-    pile: hex4("#3E2E22"),
-    earth: hex4("#B48C62"),
-    earthL: hex4("#C49C70"),
-    earthD: hex4("#97714C"),
-    grass: hex4("#7DA848"),
-    grassD: hex4("#5F8C38"),
-    sand: hex4("#E8D2A0"),
-    sandM: hex4("#D8BE88"),
-    sandD: hex4("#C2A472"),
-    rock: hex4("#8E8A80"),
-    rockL: hex4("#B6B0A4"),
-    rockD: hex4("#5C5952"),
-    leaf: hex4("#3E8E3A"),
-    leafL: hex4("#6CBB4C"),
-    leafD: hex4("#24602C"),
-    palmD: hex4("#2E7A34"),
-    palmL: hex4("#5FAE45"),
-    trunk: hex4("#7A5232"),
-    straw: hex4("#C89A55"),
-    strawD: hex4("#A27838"),
-    rust: hex4("#9A5A34"),
-    rustD: hex4("#6E3E24"),
-    white: hex4("#F2EEE4"),
-    black: hex4("#1C1D20"),
-    glass: hex4("#22303C"),
-    door: hex4("#5A3B26"),
-    iron: hex4("#2A2A2E"),
-    lamp: hex4("#FFE7A0"),
-    red: hex4("#C8402E"),
-    blue: hex4("#2F5FB8"),
-    green: hex4("#3E7A4A"),
-    orange: hex4("#E07A3A")
-  };
-  var b64 = (s) => {
-    const t = atob(s), a = new Uint8Array(t.length);
-    for (let k = 0; k < t.length; k++) a[k] = t.charCodeAt(k);
-    return a;
-  };
-  var ART7 = {};
-  for (const [k, a] of Object.entries(HARBOUR_ART)) ART7[k] = { w: a.w, h: a.h, pal: b64(a.pal), px: b64(a.px) };
-  var colOf = (sp, k) => [sp.pal[3 * k - 3], sp.pal[3 * k - 2], sp.pal[3 * k - 1]];
-  var bodyOf = (sp) => {
-    if (sp.body) return sp.body;
-    const { w, h, px } = sp, s = (x, y) => x >= 0 && y >= 0 && x < w && y < h && px[y * w + x] > 0;
-    const er = new Uint8Array(w * h), out = new Uint8Array(w * h);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      let all = 1;
-      for (let dy = -1; dy <= 1 && all; dy++) for (let dx = -1; dx <= 1; dx++) if (!s(x + dx, y + dy)) {
-        all = 0;
-        break;
-      }
-      er[y * w + x] = all;
-    }
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      let any = 0;
-      for (let dy = -1; dy <= 1 && !any; dy++) for (let dx = -1; dx <= 1; dx++) {
-        const xx = x + dx, yy = y + dy;
-        if (xx >= 0 && yy >= 0 && xx < w && yy < h && er[yy * w + xx]) {
-          any = 1;
-          break;
-        }
-      }
-      out[y * w + x] = any;
-    }
-    if (!out.some((q) => q)) for (let k = 0; k < w * h; k++) out[k] = px[k] > 0 ? 1 : 0;
-    return sp.body = out;
-  };
-  function paintPort() {
-    const { U0, V0, RES: RES2, W: W6, H: H9 } = PORT;
-    const NS2 = 0.5 / RES2, vnoise3 = (i, j, sc) => vnoiseT(i, j, sc * NS2);
-    const px = new Uint8Array(W6 * H9 * 4), occ = new Uint8Array(W6 * H9);
-    let base2 = false;
-    const I = (u) => Math.floor((u - U0) / RES2), J = (v) => Math.floor((v - V0) / RES2);
-    const U2 = (i) => U0 + (i + 0.5) * RES2, V = (j) => V0 + (j + 0.5) * RES2;
-    const set = (i, j, c, a = 255) => {
-      if (i < 0 || j < 0 || i >= W6 || j >= H9) return;
-      const k = (j * W6 + i) * 4;
-      px[k] = c[0];
-      px[k + 1] = c[1];
-      px[k + 2] = c[2];
-      px[k + 3] = a;
-      if (!base2) occ[j * W6 + i] = 1;
-    };
-    const takenRect = (u0, v0, u1, v1) => {
-      for (let j = J(v0); j <= J(v1); j++) for (let i = I(u0); i <= I(u1); i++) if (i < 0 || j < 0 || i >= W6 || j >= H9 || occ[j * W6 + i]) return true;
-      return false;
-    };
-    const fill = (u0, v0, u1, v1, c, a = 255) => {
-      const ua = Math.min(u0, u1), ub = Math.max(u0, u1), va = Math.min(v0, v1), vb = Math.max(v0, v1);
-      for (let j = Math.max(0, J(va)); j <= Math.min(H9 - 1, J(vb)); j++) for (let i = Math.max(0, I(ua)); i <= Math.min(W6 - 1, I(ub)); i++) {
-        const u = U2(i), v = V(j);
-        if (u < ua || u > ub || v < va || v > vb) continue;
-        const cc = typeof c === "function" ? c(u, v, i, j) : c;
-        if (cc) set(i, j, cc, a);
-      }
-    };
-    const disc = (cu, cv, r, c) => fill(cu - r, cv - r, cu + r, cv + r, (u, v, i, j) => (u - cu) ** 2 + (v - cv) ** 2 <= r * r ? typeof c === "function" ? c(u, v, i, j) : c : null);
-    const shadeT = (i, j) => {
-      if (i < 0 || j < 0 || i >= W6 || j >= H9) return;
-      const k = (j * W6 + i) * 4;
-      if (px[k + 3] === 0) px[k + 3] = 128;
-      else if (px[k + 3] === 255) {
-        px[k] *= 0.7;
-        px[k + 1] *= 0.72;
-        px[k + 2] *= 0.8;
-      }
-    };
-    const castShadow = (i0, j0, i1, j1, solid, dM) => {
-      const d = dM / RES2, du = -SUN[0] * d, dv = -SUN[1] * d, n = Math.max(2, Math.ceil(d * 1.5)), seen = /* @__PURE__ */ new Set();
-      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (solid(i, j))
-        for (let s = 1; s <= n; s++) {
-          const ti = Math.round(i + du * s / n), tj = Math.round(j + dv * s / n);
-          if (solid(ti, tj)) continue;
-          const key = tj * 8192 + ti;
-          if (seen.has(key)) continue;
-          seen.add(key);
-          shadeT(ti, tj);
-        }
-    };
-    const shadow2 = (u0, v0, u1, v1, f, d) => castShadow(I(Math.min(u0, u1)) - 1, J(Math.min(v0, v1)) - 1, I(Math.max(u0, u1)) + 1, J(Math.max(v0, v1)) + 1, (i, j) => f(U2(i), V(j)), d);
-    const lit = (nu, nv) => nu * SUN[0] + nv * SUN[1];
-    const along2 = (u, v) => u * SUN[1] - v * SUN[0];
-    const Mw = WORLD.marina;
-    const sdfAt = (u, v) => shoreAt(Mw.ox + Mw.tx * u + Mw.nx * v, Mw.oy + Mw.ty * u + Mw.ny * v);
-    const lamp = (u, v) => {
-      disc(u, v, 0.35, P5.iron);
-      set(I(u), J(v), P5.lamp);
-    };
-    const barrel = (u, v) => {
-      shadow2(u - 1, v - 1, u + 1, v + 1, (a, b) => Math.hypot(a - u, b - v) < 0.55, 0.8);
-      disc(u, v, 0.55, (a, b) => Math.hypot(a - u, b - v) > 0.38 ? P5.woodD : lit(a - u, b - v) > 0 ? P5.woodL : P5.wood);
-    };
-    const crate = (u, v) => {
-      const r = 0.55;
-      shadow2(u - 1, v - 1, u + 1, v + 1, (a, b) => Math.abs(a - u) < r && Math.abs(b - v) < r, 0.8);
-      fill(u - r, v - r, u + r, v + r, (a, b) => Math.abs(a - u) > r - 0.2 || Math.abs(b - v) > r - 0.2 || Math.abs(a - u - (b - v)) < 0.15 ? P5.woodD : P5.woodL);
-    };
-    const nets = (u, v) => disc(u, v, 1.1, (a, b, i, j) => ihash(i, j) > 0.8 ? P5.orange : ihash(j, i) > 0.5 ? hex4("#4E7A4A") : hex4("#3A6038"));
-    const palm = (cu, cv, r) => {
-      const rot = (cu * 7.13 + cv * 3.7) % 6.28;
-      const frond = (u, v) => {
-        const du = u - cu, dv = v - cv, rr2 = Math.hypot(du, dv), a = Math.atan2(dv, du) + rot;
-        return rr2 < r * (0.38 + 0.62 * Math.pow(Math.abs(Math.cos(a * 3.5)), 0.5));
-      };
-      shadow2(cu - r, cv - r, cu + r, cv + r, frond, r * 0.9);
-      fill(cu - r, cv - r, cu + r, cv + r, (u, v) => frond(u, v) ? Math.hypot(u - cu, v - cv) < r * 0.14 ? P5.trunk : lit(u - cu, v - cv) > 0 ? P5.palmL : P5.palmD : null);
-    };
-    const tree = (cu, cv, r, flower) => {
-      shadow2(cu - r, cv - r, cu + r, cv + r, (u, v) => Math.hypot(u - cu, v - cv) < r, r * 1.2);
-      const fc = flower === 1 ? hex4("#E8508A") : flower === 2 ? hex4("#F28A2E") : null;
-      disc(cu, cv, r, (u, v) => {
-        const d = lit(u - cu, v - cv) / r, h = (Math.floor(u * 2) * 73856093 ^ Math.floor(v * 2) * 19349663) >>> 0;
-        if (fc && h % 4 === 0) return d > 0 ? mul2(fc, 1.12) : fc;
-        return d > 0.3 ? P5.leafL : d < -0.35 ? P5.leafD : h % 9 === 0 ? P5.leafL : P5.leaf;
-      });
-    };
-    const roofAt = (u, v, i, j, f, c, kind, mat, ridgeAlongU, trim) => {
-      const [u0, v0, u1, v1] = f, cu = (u0 + u1) / 2, cv = (v0 + v1) / 2, hw = (u1 - u0) / 2, hh4 = (v1 - v0) / 2;
-      const edge = Math.min(u - u0, u1 - u, v - v0, v1 - v);
-      if (edge < 0.45) return trim ? col(trim) : mul2(c, 0.62);
-      if (kind === "flat") return edge < 0.9 ? mul2(c, 0.86) : c;
-      let face;
-      if (kind === "gable") face = ridgeAlongU ? [0, Math.sign(v - cv)] : [Math.sign(u - cu), 0];
-      else face = Math.abs(u - cu) / hw > Math.abs(v - cv) / hh4 ? [Math.sign(u - cu), 0] : [0, Math.sign(v - cv)];
-      if (kind === "gable" && (ridgeAlongU ? Math.abs(v - cv) : Math.abs(u - cu)) < 0.4 || kind !== "gable" && Math.abs(Math.abs(u - cu) * hh4 - Math.abs(v - cv) * hw) < 0.4 * Math.min(hw, hh4)) return mul2(c, 0.68);
-      const l = lit(face[0], face[1]);
-      let cc = l > 0.1 ? mul2(c, 1.12) : l < -0.1 ? mul2(c, 0.8) : c;
-      const across = face[0] ? v : u, down2 = face[0] ? u : v;
-      if (mat === "tile") {
-        if (Math.floor(down2 / 0.5) & 1) cc = mul2(cc, 0.9);
-        if (Math.abs((across % 0.5 + 0.5) % 0.5 - 0.25) > 0.22) cc = mul2(cc, 0.94);
-      } else if (mat === "tin") {
-        if (Math.floor(across / 0.5) & 1) cc = mul2(cc, 0.9);
-        const rs = vnoise3(i, j, 7);
-        if (rs > 0.74) cc = mix4(cc, P5.rust, 0.45);
-        else if (rs > 0.68) cc = mix4(cc, P5.rust, 0.2);
-      } else if (mat === "shingle") {
-        const row = Math.floor(down2 / 0.5);
-        if (row & 1) cc = mul2(cc, 0.88);
-        if (Math.floor(across / 0.5 + (row & 1) * 0.5) % 3 === 0) cc = mul2(cc, 0.82);
-      }
-      return cc;
-    };
-    const wallTexel = (u, v, hUp, floors, wall, mid, o) => {
-      const a = along2(u, v), storey = hUp * floors, inStorey = storey - Math.floor(storey);
-      if (o.open) return (a % 3 + 3) % 3 < 0.6 ? P5.woodD : mul2(wall, 0.3);
-      if (o.bands) return Math.floor(storey * 1.5) & 1 ? P5.black : P5.white;
-      const base3 = mul2(wall, 0.82);
-      if (hUp > 0.86) return mul2(base3, 0.72);
-      if (storey < 0.8 && Math.abs(a - mid) < 0.7) return P5.door;
-      const win = (a % 2.6 + 2.6) % 2.6;
-      if (inStorey > 0.3 && inStorey < 0.8 && win > 0.7 && win < 2) return win < 0.95 || win > 1.75 ? o.win ? col(o.win) : mul2(base3, 0.7) : P5.glass;
-      if (hUp < 0.1) return mul2(base3, 0.85);
-      return base3;
-    };
-    const building = (u0, v0, u1, v1, o) => {
-      const floors = o.floors ?? 1, wall = col(o.wall), roof = col(o.roof ?? "#888888"), hgt = floors * 1.4;
-      const sp = CFG.view?.portArt === true && o.art && ART7[o.art], ou = SUN[0] * hgt, ov = SUN[1] * hgt;
-      const shape = o.shape ?? (() => true);
-      let inFoot = (u, v) => u >= u0 && u <= u1 && v >= v0 && v <= v1 && shape(u, v);
-      if (sp) {
-        const body2 = bodyOf(sp), fw = u1 - u0, fh = v1 - v0;
-        inFoot = (u, v) => {
-          const x = Math.floor((u - u0) / fw * sp.w), y = Math.floor((v - v0) / fh * sp.h);
-          return x >= 0 && y >= 0 && x < sp.w && y < sp.h && body2[y * sp.w + x] === 1;
-        };
-      }
-      const hUpOf = (u, v) => {
-        for (let t = 1; t >= -1e-4; t -= 0.0625) if (inFoot(u - ou * t, v - ov * t)) return t;
-        return -1;
-      };
-      const ba = [Math.min(u0, u0 + ou) - 1, Math.min(v0, v0 + ov) - 1, Math.max(u1, u1 + ou) + 1, Math.max(v1, v1 + ov) + 1];
-      shadow2(ba[0], ba[1], ba[2], ba[3], (u, v) => hUpOf(u, v) >= 0, hgt * 1.3);
-      const R4 = [u0 + ou, v0 + ov, u1 + ou, v1 + ov], mid = along2((u0 + u1) / 2, (v0 + v1) / 2);
-      fill(ba[0], ba[1], ba[2], ba[3], (u, v, i, j) => {
-        if (u >= R4[0] && u <= R4[2] && v >= R4[1] && v <= R4[3]) {
-          if (sp) {
-            const x = Math.floor((u - R4[0]) / (R4[2] - R4[0]) * sp.w), y = Math.floor((v - R4[1]) / (R4[3] - R4[1]) * sp.h), k = x >= 0 && y >= 0 && x < sp.w && y < sp.h ? sp.px[y * sp.w + x] : 0;
-            if (k) return colOf(sp, k);
-          } else if (shape(u - ou, v - ov)) return o.roofFn ? o.roofFn(u, v, i, j, R4) : roofAt(u, v, i, j, R4, roof, o.kind ?? "hip", o.mat ?? "tile", o.ridgeU ?? u1 - u0 >= v1 - v0, o.trim);
-        }
-        const t = hUpOf(u, v);
-        return t < 0 ? null : wallTexel(u, v, t, floors, wall, mid, o);
-      });
-    };
-    const town = (u, v) => u > -84 - 14 * vnoise3(I(u), J(v), 18) && u < 120 + 12 * vnoise3(I(u) + 50, J(v), 18) && v > -116 + 22 * vnoise3(I(u), J(v) + 70, 16);
-    base2 = true;
-    fill(U0, V0, U0 + W6 * RES2, V0 + H9 * RES2, (u, v, i, j) => {
-      const s = sdfAt(u, v);
-      if (s < 0.3) return null;
-      const westBeach = u < MARINA.front[0] + 2 && u > -104, point = u > MARINA.front[1] - 2;
-      if (westBeach && s < 16 + 6 * vnoise3(i, j, 40)) return s < 1.6 ? mul2(P5.sand, 0.82) : vnoise3(i, j, 9) > 0.6 ? P5.sandM : P5.sand;
-      if (point && s < 5 + 3 * vnoise3(i, j, 8)) {
-        const h = vnoise3(i, j, 3);
-        return h > 0.62 ? P5.rockL : h > 0.4 ? P5.rock : P5.rockD;
-      }
-      if (!town(u, v)) return null;
-      const n = vnoise3(i, j, 14);
-      if (n > 0.66 || v < -80 + 20 * vnoise3(i + 9, j, 20)) return vnoise3(i + 31, j + 17, 5) > 0.6 ? P5.grassD : P5.grass;
-      return n > 0.5 ? P5.earthL : P5.earth;
-    });
-    base2 = false;
-    {
-      const [fu0, fu1] = MARINA.front, DK = MARINA.deck;
-      fill(fu0 - 1.2, DK, fu1 + 1.2, DK + 1.4, [0, 0, 0], 128);
-      fill(fu0 - 1.2, FQ, fu0, DK, [0, 0, 0], 128);
-      fill(fu1, FQ, fu1 + 1.2, DK, [0, 0, 0], 128);
-      fill(fu0, FQ, fu1, DK, (u, v, i, j) => {
-        const row = Math.floor(v / 0.5), x = u + row * 1.7, h = ihash(row, Math.floor(x / 4.2));
-        if (v > DK - 0.45 || u < fu0 + 0.45 || u > fu1 - 0.45) return P5.woodD;
-        if ((x % 4.2 + 4.2) % 4.2 < 0.12 || (v % 0.5 + 0.5) % 0.5 < 0.06) return mul2(P5.woodD, 0.85);
-        return h < 0.12 ? P5.woodG : h < 0.2 ? P5.woodD : row & 1 ? P5.wood : P5.woodL;
-      });
-      for (let u = fu0 + 1; u < fu1; u += 2.1 + 0.8 * ihash(I(u), 3)) fill(u - 0.3, DK - 0.1, u + 0.3, DK + 0.45, P5.pile);
-      for (const e of [fu0 - 0.45, fu1 + 0.45]) for (let v = FQ + 1.5; v < DK; v += 2.2 + 0.7 * ihash(J(v), 4)) fill(e - 0.35, v - 0.3, e + 0.35, v + 0.3, P5.pile);
-      for (let u = fu0 + 5; u < fu1 - 2; u += 9 + 6 * ihash(I(u), 5)) disc(u, DK - 1.1 - 0.4 * ihash(I(u), 6), 0.4, P5.iron);
-      for (let u = fu0 + 8; u < fu1 - 2; u += 12 + 7 * ihash(I(u), 7)) lamp(u, DK - 1.6 - 0.6 * ihash(I(u), 8));
-      const sh = ROW.find((b) => b.id === "shed"), su = sh.u0 + sh.w / 2;
-      shadow2(su - 3, DK, su + 3, DK + 9, (u, v) => Math.abs(u - su) <= 3 && v >= DK && v <= DK + 9, 0.8);
-      fill(su - 3, FQ, su + 3, DK + 9, (u, v) => Math.abs(Math.abs(u - su) - 1.6) < 0.25 ? P5.iron : v > DK ? Math.floor(v / 0.5) & 1 ? P5.woodD : P5.wood : null);
-      const r = rng8(31);
-      for (let k = 0; k < 26; k++) {
-        const u = fu0 + 3 + r() * (fu1 - fu0 - 6), v = FQ + 1.2 + r() * 3.5;
-        if (takenRect(u - 0.8, v - 0.8, u + 0.8, v + 0.8) && r() < 0.8) continue;
-        const t = r();
-        if (t < 0.4) barrel(u, v);
-        else if (t < 0.75) crate(u, v);
-        else nets(u, v);
-      }
-    }
-    {
-      const p = MARINA.pier, pu0 = p.u - p.w / 2, pu1 = p.u + p.w / 2, hu0 = p.u - p.headW / 2, hu1 = p.u + p.headW / 2, hv0 = p.len - p.headD;
-      const inP = (u, v) => u >= pu0 && u <= pu1 && v >= MARINA.deck - 0.5 && v <= p.len || u >= hu0 && u <= hu1 && v >= hv0 && v <= p.len;
-      shadow2(hu0, MARINA.deck, hu1, p.len, inP, 1);
-      fill(hu0, 0, hu1, p.len, (u, v) => {
-        if (!inP(u, v)) return null;
-        const row = Math.floor(v / 0.5), h = ihash(row, Math.floor(u / 3));
-        const e = v >= hv0 ? Math.min(u - hu0, hu1 - u, v - hv0, p.len - v) : Math.min(u - pu0, pu1 - u);
-        if (e < 0.4) return P5.woodD;
-        return h < 0.1 ? P5.woodG : h < 0.17 ? P5.woodD : row & 1 ? P5.wood : P5.woodL;
-      });
-      for (const s of [-1, 1]) for (let v = MARINA.deck + 1.5 + s * 0.4; v < p.len; v += 2.6 + 0.8 * ihash(J(v), s + 9)) disc(p.u + s * (p.w / 2 + 0.15), v, 0.32, P5.pile);
-      for (let u = hu0 + 1; u < hu1; u += 2.6 + 0.8 * ihash(I(u), 4)) {
-        disc(u, p.len + 0.15, 0.32, P5.pile);
-        disc(u + 0.5, hv0 - 0.15, 0.32, P5.pile);
-      }
-      for (const s of [-1, 1]) for (let v = 9 + s; v < p.len - 4; v += 6.5 + 3 * ihash(J(v), s + 12)) disc(p.u + s * (p.w / 2 - 0.5), v, 0.3, P5.iron);
-      lamp(hu0 + 1, p.len - 1);
-      lamp(hu1 - 1, p.len - 1);
-      lamp(p.u - 1.4, p.len * 0.5);
-      barrel(hu1 - 2.5, hv0 + 1.6);
-      crate(hu1 - 4, hv0 + 1.6);
-      nets(hu0 + 2.5, hv0 + 2);
-    }
-    for (const b of ROW) {
-      if (b.id === "cantina") {
-        const { cu, cv, r } = b;
-        fill(cu - r - 1.5, cv - r - 1, cu + r + 1.5, FQ - 0.3, (u, v) => Math.floor(v / 0.5) & 1 ? P5.wood : P5.woodL);
-        building(cu - r, cv - r, cu + r, cv + r, {
-          art: "cantina",
-          floors: 1.4,
-          wall: P5.wood,
-          open: true,
-          shape: (u, v) => Math.hypot(u - cu, v - cv) <= r,
-          roofFn: (u, v, i, j, R4) => {
-            const ccu = (R4[0] + R4[2]) / 2, ccv = (R4[1] + R4[3]) / 2, d = Math.hypot(u - ccu, v - ccv), a = Math.atan2(v - ccv, u - ccu), l = lit(u - ccu, v - ccv) / r;
-            const ray = Math.floor(a * 22 / Math.PI) & 1 ? P5.straw : mul2(P5.straw, 0.9), ring2 = Math.floor(d / 1.2) & 1 ? 1 : 0.94;
-            if (d < 0.9) return P5.strawD;
-            if (d > r - 0.6) return ihash(i, j) > 0.5 ? P5.strawD : mul2(P5.straw, 0.8);
-            return mul2(l > 0.25 ? mul2(ray, 1.1) : l < -0.3 ? mul2(ray, 0.78) : ray, ring2);
-          }
-        });
-        continue;
-      }
-      const [u0, v0, u1, v1] = footOf(b);
-      building(u0, v0, u1, v1, { art: b.id, ...b });
-      if (b.id === "weather") {
-        const hg = b.floors * 1.4, ru = (u0 + u1) / 2 + SUN[0] * hg, rv = (v0 + v1) / 2 + SUN[1] * hg;
-        disc(ru, rv, 0.5, P5.iron);
-        fill(ru - 1.6, rv - 0.12, ru + 1.6, rv + 0.12, P5.iron);
-        fill(ru - 0.12, rv - 1.6, ru + 0.12, rv + 1.6, P5.iron);
-        fill(ru + 0.5, rv - 0.3, ru + 3.2, rv + 0.3, (u) => Math.floor((u - ru) / 0.6) & 1 ? P5.white : P5.orange);
-      }
-      if (b.id === "tackle") fill(u0 + 0.5, v1, u1 - 0.5, v1 + 1.5, (u) => Math.floor(u / 0.5) & 1 ? P5.rust : mul2(P5.rust, 1.15));
-      if (b.id === "soda") fill(u0 + 3, v1, u0 + 12, v1 + 1.3, (u) => Math.floor(u / 0.5) & 1 ? hex4("#8A6A5A") : hex4("#A07E6C"));
-      if (b.id === "book") {
-        shadow2(u0, v1, u1, v1 + 2.5, (u, v) => u > u0 && u < u1 && v > v1 - 0.1 && v < v1 + 2.2, 1.6);
-        fill(u0, v1 - 0.1, u1, v1 + 2.2, (u, v) => v > v1 + 1.8 ? mul2(col(b.roof), 0.62) : Math.floor(v / 0.5) & 1 ? mul2(col(b.roof), 0.92) : mul2(col(b.roof), 1.06));
-      }
-      if ((b.back ?? 0) > 2) {
-        const fv = FQ - 0.7, gu = (u0 + u1) / 2;
-        fill(u0 - 0.5, fv - 0.25, u1 + 0.5, fv + 0.25, (u, v, i) => Math.abs(u - gu) < 1 ? null : i & 1 ? P5.woodL : P5.woodD);
-        if (b.id === "house1") {
-          palm(u0 + 2.5, v1 + 2.6, 2.6);
-          fill(u1 - 3.5, v1 + 2, u1 - 1.5, v1 + 2.5, P5.woodD);
-        }
-        if (b.id === "soda") {
-          for (const [a, c] of [[u0 + 4, v1 + 2], [u0 + 9, v1 + 2.4], [u1 - 5, v1 + 2]]) disc(a, c, 0.6, P5.woodL);
-          crate(u1 - 1.5, v1 + 1.5);
-          barrel(u1 - 2.8, v1 + 1.2);
-        }
-        if (b.id === "book") {
-          fill(u0 + 2, v1 + 2.3, u1 - 2, FQ - 1.2, (u, v, i, j) => Math.floor(u / 1.5) + Math.floor(v / 1.5) & 1 ? hex4("#D8C8A8") : hex4("#C8B898"));
-          lamp(u0 + 3, FQ - 1.6);
-          lamp(u1 - 3, FQ - 1.6);
-        }
-      }
-      if (b.id === "dock") {
-        const fu = u0 + 3, fv = v1 + 2.4;
-        disc(fu, fv, 0.3, P5.iron);
-        fill(fu + 0.3, fv - 0.9, fu + 2.6, fv + 0.9, (u, v) => {
-          const t = (v - (fv - 0.9)) / 1.8;
-          return t < 0.17 || t > 0.83 ? P5.blue : t < 0.33 || t > 0.67 ? P5.white : P5.red;
-        });
-        disc(u1 - 2, v1 + 0.6, 0.55, (u, v) => Math.hypot(u - (u1 - 2), v - (v1 + 0.6)) < 0.25 ? null : P5.orange);
-      }
-    }
-    {
-      const { u: lu, v: lv } = LIGHT, rr2 = 2.6;
-      building(lu - rr2, lv - rr2, lu + rr2, lv + rr2, {
-        art: "lighthouse",
-        floors: 6,
-        wall: P5.white,
-        bands: true,
-        shape: (u, v) => Math.hypot(u - lu, v - lv) <= rr2,
-        roofFn: (u, v, i, j, R4) => {
-          const cu = (R4[0] + R4[2]) / 2, cv = (R4[1] + R4[3]) / 2, d = Math.hypot(u - cu, v - cv);
-          return d > rr2 - 0.5 ? P5.iron : d > 1.5 ? lit(u - cu, v - cv) > 0 ? P5.white : mul2(P5.white, 0.85) : d > 0.6 ? P5.red : P5.lamp;
-        }
-      });
-    }
-    fill(-78, -42, 116, -30, (u, v, i, j) => {
-      const c = -36 + 1.4 * Math.sin(u * 0.045) + 0.6 * Math.sin(u * 0.13 + 1), hw = 2.8 + 0.6 * vnoise3(i, 0, 12);
-      return Math.abs(v - c) > hw || takenRect(u, v, u, v) ? null : vnoise3(i, j, 6) > 0.55 ? mul2(P5.earth, 0.94) : mul2(P5.earth, 0.9);
-    });
-    {
-      const cu = 6, cross2 = (u, v) => Math.abs(u - cu) <= 7 && v >= -80 && v <= -48 || Math.abs(u - cu) <= 13 && v >= -70 && v <= -61, red = hex4("#B8402E");
-      building(cu - 13, -80, cu + 13, -48, {
-        art: "church",
-        floors: 3,
-        wall: "#F2EEE4",
-        shape: cross2,
-        roofFn: (u, v, i, j, R4) => {
-          const x = u - (R4[0] - (cu - 13)) - cu, y = v - (R4[1] + 80), nave = Math.abs(x) <= 7, ty = y + 65.5;
-          if (nave ? Math.abs(x) < 0.4 : Math.abs(ty) < 0.4) return P5.white;
-          const edge = nave ? Math.min(7 - Math.abs(x), y + 80, -48 - y) : Math.min(13 - Math.abs(x), 4.5 - Math.abs(ty));
-          if (edge < 0.4) return mul2(red, 0.62);
-          const l = nave ? lit(Math.sign(x), 0) : lit(0, Math.sign(ty));
-          let cc = l > 0.1 ? mul2(red, 1.1) : l < -0.1 ? mul2(red, 0.8) : red;
-          if (Math.floor((nave ? x : y) / 0.5) & 1) cc = mul2(cc, 0.92);
-          return cc;
-        }
-      });
-      building(cu - 3.5, -47.5, cu + 3.5, -40.5, { floors: 5, wall: "#F2EEE4", roof: red, kind: "hip", mat: "tin" });
-      const hg = 5 * 1.4;
-      fill(cu - 0.15 + SUN[0] * hg, -44.6 + SUN[1] * hg, cu + 0.15 + SUN[0] * hg, -43.4 + SUN[1] * hg, P5.white);
-    }
-    building(55.2, -61.4, 83.6, -44.2, { floors: 2, wall: "#A8443A", roof: "#6A4A3A", kind: "gable", mat: "tin", ridgeU: true });
-    building(91, -64, 113.2, -46.8, { floors: 2, wall: "#B24C3E", roof: "#5E5048", kind: "gable", mat: "tin", ridgeU: true });
-    building(25.4, -57.2, 43, -43.6, { floors: 2, wall: "#D9887A", roof: "#C8583A", kind: "hip", mat: "tile", win: "#3E7A4A" });
-    {
-      const r = rng8(5), kinds = [
-        { wall: "#F2EEE4", roof: "#C8583A", kind: "hip", mat: "tile" },
-        { wall: "#8FC8B8", roof: "#8E7A66", kind: "gable", mat: "tin" },
-        { wall: "#E8C060", roof: "#9A6A4A", kind: "gable", mat: "tin" },
-        { wall: "#B88A5C", roof: "#C89A55", kind: "hip", mat: "shingle" },
-        { wall: "#D8A0B8", roof: "#B85A3A", kind: "hip", mat: "tile" },
-        { wall: "#9AB0C8", roof: "#7A7A72", kind: "gable", mat: "tin" }
-      ];
-      const spots = [
-        [-62, -56, 12, 11],
-        [-44, -58, 14, 12],
-        [-24, -55, 11, 10],
-        [-66, -78, 11, 10],
-        [-46, -84, 13, 11],
-        [-26, -76, 10, 10],
-        [24, -82, 12, 11],
-        [44, -80, 13, 10],
-        [64, -84, 12, 11],
-        [86, -82, 14, 12],
-        [104, -80, 10, 9],
-        [-14, -96, 11, 10],
-        [34, -100, 12, 10],
-        [74, -102, 11, 10]
-      ];
-      for (let [u, v, w, d] of spots) {
-        u += (r() - 0.5) * 5;
-        v += (r() - 0.5) * 5;
-        w += (r() - 0.5) * 3;
-        d += (r() - 0.5) * 2.5;
-        if (!town(u, v) || !town(u + w, v + d) || takenRect(u, v, u + w, v + d)) continue;
-        building(u, v, u + w, v + d, { floors: r() < 0.3 ? 2 : 1, ...kinds[Math.floor(r() * kinds.length)], ridgeU: w >= d });
-      }
-      for (const lu of [-31, 19, 49, 116]) fill(lu - 5, -110, lu + 5, -37, (u, v, i, j) => {
-        const c = lu + 2.2 * Math.sin(v * 0.05 + lu) + 0.8 * Math.sin(v * 0.17);
-        return Math.abs(u - c) > 1.8 + 0.5 * vnoise3(0, j, 10) || takenRect(u, v, u, v) || !town(u, v) ? null : mul2(P5.earth, 0.92);
-      });
-      for (let k = 0; k < 260; k++) {
-        const u = -100 + r() * 260, v = -118 + r() * 140, s = shoreMaskAt(Mw.ox + Mw.tx * u + Mw.nx * v, Mw.oy + Mw.ty * u + Mw.ny * v);
-        if (s < 3 || takenRect(u - 2.2, v - 2.2, u + 2.2, v + 2.2)) continue;
-        if (u > MARINA.front[0] && u < MARINA.front[1] && v > FQ - 22) continue;
-        if (r() < (town(u, v) ? 0.45 : 0.75)) palm(u, v, 2.8 + r() * 0.8);
-        else tree(u, v, 2.6 + r() * 1.4, r() < 0.2 ? 1 + Math.floor(r() * 2) : 0);
-      }
-    }
-    return { data: px, w: W6, h: H9 };
-  }
-  var PORT_CANVAS = null;
-  function portCanvas() {
-    if (PORT_CANVAS || typeof document === "undefined") return PORT_CANVAS;
-    const p = paintPort(), d = p.data;
-    for (let k = 0; k < d.length; k += 4) {
-      const a = d[k + 3];
-      if (a === 0 || a === 255) continue;
-      if (d[k] + d[k + 1] + d[k + 2] < 30) {
-        d[k] = 6;
-        d[k + 1] = 14;
-        d[k + 2] = 26;
-        d[k + 3] = 80;
-      }
-    }
-    const c = document.createElement("canvas");
-    c.width = p.w;
-    c.height = p.h;
-    c.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(d.buffer, d.byteOffset, d.length), p.w, p.h), 0, 0);
-    return PORT_CANVAS = c;
-  }
-  function drawPortLayer(g, cam, t = 0) {
-    const M4 = WORLD.marina;
-    if (!M4 || CFG.view?.portCrisp === false) return;
-    const { U0, V0, RES: RES2, W: W6, H: H9 } = PORT, at3 = (u, v) => cam.toScreen(M4.ox + M4.tx * u + M4.nx * v, M4.oy + M4.ty * u + M4.ny * v);
-    const p0 = at3(U0, V0), pu = at3(U0 + RES2, V0), pv = at3(U0, V0 + RES2);
-    const ux = pu.x - p0.x, uy = pu.y - p0.y, vx = pv.x - p0.x, vy = pv.y - p0.y;
-    const xs = [p0.x, p0.x + ux * W6, p0.x + vx * H9, p0.x + ux * W6 + vx * H9], ys = [p0.y, p0.y + uy * W6, p0.y + vy * H9, p0.y + uy * W6 + vy * H9];
-    const cw = g.canvas.clientWidth || g.canvas.width, ch = g.canvas.clientHeight || g.canvas.height;
-    if (Math.max(...xs) < 0 || Math.min(...xs) > cw || Math.max(...ys) < 0 || Math.min(...ys) > ch) return;
-    const c = portCanvas();
-    if (!c) return;
-    g.save();
-    g.transform(ux, uy, vx, vy, p0.x, p0.y);
-    g.imageSmoothingEnabled = Math.hypot(ux, uy) < 2;
-    g.imageSmoothingQuality = "high";
-    g.drawImage(c, 0, 0);
-    g.restore();
-    if (Math.sin(t * 2.4) > 0.3) {
-      const l = at3(LIGHT.u, LIGHT.v), r = Math.max(1.5, 0.9 * Math.hypot(ux, uy) / RES2);
-      g.fillStyle = "rgb(255,242,153)";
-      g.beginPath();
-      g.arc(l.x, l.y, r, 0, 6.2832);
-      g.fill();
-    }
-  }
 
   // src/render/gl/water-gl.js
   var U = [
