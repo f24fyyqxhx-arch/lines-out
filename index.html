@@ -3046,7 +3046,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("50343cf") : "dev";
+  var BUILD = true ? String("bd3b45c") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -8256,7 +8256,10 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     peduncle: { x0: 0.85, x1: 0.9, top: 0.05, bot: 0.044, keel: 0 },
     dorsal1: { x0: 0.37, apexX: 0.5, h: 0.06, backX: 0.52, backH: 0.03, dropX: 0.59, lowH: 0.02, x1: 0.75, endH: 0.012 },
     tail: { base: 0.9, fork: 1, tip: 1.05, upper: 0.135, lower: 0.148 },
-    width: { billTip: 0.01, billBase: 0.045, shoulder: 0.064, maxHalf: 0.066, peduncle: 0.02, widestX: 0.38 },
+    // (his note, 10 Dec: from above 'more uniform throughout, not so thin on the back or front, a bit straighter': a blunter, rounder head
+    // (billTip .01 → .02, billBase .045 → .052, noseRound), full width sooner (widestX .38 → .3) and kept far back (backPow), a thicker
+    // wrist (peduncle .02 → .026))
+    width: { billTip: 0.02, billBase: 0.052, shoulder: 0.063, maxHalf: 0.066, peduncle: 0.026, widestX: 0.3, noseRound: 0.6, backPow: 3.6 },
     pectoralTop: { x: 0.29, yRoot: 0.058, sweepDeg: 26, len: 0.12, base: 0.026 },
     backH: 0.1,
     tailW: 1.1,
@@ -33713,7 +33716,7 @@ A cup face: more marlin and dorado.`,
     if (s < wx2) return W6.billBase + (W6.shoulder - W6.billBase) * Math.pow(sm4((s - B2.len) / (wx2 - B2.len)), 0.55);
     if (s < 0.88) {
       const u2 = (s - wx2) / (0.88 - wx2);
-      return W6.peduncle + (W6.shoulder - W6.peduncle) * (1 - Math.pow(u2, 2.3));
+      return W6.peduncle + (W6.shoulder - W6.peduncle) * (1 - Math.pow(u2, W6.backPow ?? 2.3));
     }
     const u = Math.min(1, (s - 0.88) / 0.06);
     return W6.peduncle - 2e-3 * u + 4e-3 * Math.sin(u * Math.PI);
