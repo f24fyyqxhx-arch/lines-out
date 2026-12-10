@@ -533,7 +533,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       // his boat's height of eye (CFG.boat.classes[*].sight, set at cast-off): a fish under the water this plain; 1 from her tower
       noGlasses: { vis: 0.22, shadow: 0.3, flicker: 0.6, tint: 0.55, pix: 1.5, drift: 0.7, driftS: 3.2, eatClear: 0.5 },
       // (his note: "make it very big difference, almost everyone will own them")   // (shadow: her dark shape in the water, the share of it)
-      strikeLook: { size: 0.35, rise: 0.75, clear: 0.55, tint: 0.5, lit: 0.4, beat: 0.35, bend: 0.25, splash: 1, look: 0.65, hooked: 0.5, tau: 0.35 },
+      // (splash 1 -> 0.75, his note 9 Dec: the cast lure's smaller hit, 'see the fish eating', a bit for the trolled ones too)
+      strikeLook: { size: 0.35, rise: 0.75, clear: 0.55, tint: 0.5, lit: 0.4, beat: 0.35, bend: 0.25, splash: 0.75, look: 0.65, hooked: 0.5, tau: 0.35 },
       // (his note, 21 Nov: 'the tuna are all a bit too small: increase the size of them a bit on all sizes — not the weight, just how they
       // look, it will make the game more tense and cooler'): the tuna drawn fishLook times bigger again (heroOf, below)
       fishLook: { yellowfin: 1.25, bigeye: 1.25, skipjack: 1.2, bonito: 1.2 },
@@ -2467,6 +2468,18 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     tangle: { rateDps: 3.8, crossDps: 2.8, minKn: 4, holdS: 2, warnS: 4, easeK: 0.7, lockS: 120, deepM: 4, shallowM: 1.5, marinaM: 400 },
     // sim/tangle.js (his note, 11 Nov)
     bite: {
+      // (his note, 9 Dec: the cast lure's ways to the trolled fish too) — where she comes up from, by kind (x the way's own depth: the snappers,
+      // the snook and the corvina deeper, the jacks and the mackerel a little higher, the roosterfish and the tarpon near the top)
+      raiseDepthK: { cubera: 1.4, mangrove: 1.4, corvina: 1.4, snook: 1.3, jack: 0.85, sierra: 0.85, roosterfish: 0.55, tarpon: 0.6 },
+      turnR: { roosterfish: 2.4 },
+      // m: never a tighter turn than this while she looks a lure over (sim/fish.js)
+      roosterFollow: { weaveS: 5, swayM: 1.6, backM: [0.5, 2.5], finD: 0.24 },
+      // her slow weave behind it, the comb out
+      whiff: { tarpon: 0.45, roosterfish: 0.2 },
+      whiffBack: 0.55,
+      // her first try shuts on nothing; how often she comes round again
+      keepGoing: true,
+      // a fish with no bill takes it and goes on with it, no stopping to shake it
       setting: { k: 0.4, stillS: 2 },
       // (setting the spread out: fish come up 60% less until every rod it can fish is out and still 2 s — his note, 3 Dec; sim/strike.js settingK)
       wahooPack: 0.15,
@@ -3013,7 +3026,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("1af26c2") : "dev";
+  var BUILD = true ? String("884d422") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -25538,7 +25551,8 @@ A cup face: more marlin and dorado.`,
       tarpon: { roller: 1.4, follower: 1, freightTrain: 0.8, windowShopper: 0.8, tickler: 0.6 },
       roosterfish: { follower: 1.3, sideCrasher: 1, freightTrain: 1, tickler: 0.8, tbone: 0.6 },
       // the cubera (his notes, 15 Nov): up out of the rocks and onto it, hard — little looking
-      cubera: { freightTrain: 1.6, tbone: 1.2, follower: 0.6, tickler: 0.4 },
+      cubera: { freightTrain: 1.6, tbone: 1.2, follower: 0.6, tickler: 0.4, windowShopper: 0.6 },
+      // (and now and then stops behind it and looks: his note, 9 Dec, as on a cast lure)
       // the coastal four (his notes, 15 Nov): the jacks in fast, slashing, a school at it; the amberjack and the grouper up out of
       // the rocks; the Spanish mackerel a small wahoo, flat out at it
       jack: { freightTrain: 1.4, sideCrasher: 1.3, tbone: 0.9, follower: 0.6, tickler: 0.5 },
@@ -25788,7 +25802,7 @@ A cup face: more marlin and dorado.`,
       x: L2.x - fx * SPAWN.far + sx * SPAWN.side * hand,
       y: L2.y - fy * SPAWN.far + sy * SPAWN.side * hand,
       hdg: b.hdg - SPAWN.hdg * hand,
-      depth: SPAWN.depth,
+      depth: SPAWN.depth * (CFG.bite.raiseDepthK?.[mood.species] ?? 1),
       spd: b.spd * 0.5144 + SPAWN.extra
     });
     if (arch === "greyhound") f.lit = 1;
@@ -26079,6 +26093,7 @@ A cup face: more marlin and dorado.`,
     const fx = Math.sin(b.hdg), fy = -Math.cos(b.hdg), sx = Math.cos(b.hdg), sy = Math.sin(b.hdg);
     const Lm = f.sizeM * heroFish(f);
     const w = f.want;
+    w.turnR = 0;
     const mahi = isMahi(f.species), wahoo = isWahoo(f.species), tuna = isTuna(f.species);
     const noBill = !BILLFISH_IDS.includes(f.species);
     const mouthFwd = (noBill ? 0.5 : 0.28) * Lm, hx = Math.sin(f.hdg), hy = -Math.cos(f.hdg);
@@ -26101,6 +26116,7 @@ A cup face: more marlin and dorado.`,
       w.agile = o.agile ?? 0;
       w.vzMax = o.vzMax;
       w.vMax = Math.max((o.vMax ?? 0) * (st.spdK ?? 1), topV);
+      w.turnR = LOOKING2.includes(st.stage) ? CFG.bite.turnR?.[f.species] ?? 0 : 0;
     };
     const tipX = f.x + Math.sin(f.hdg) * 0.5 * Lm, tipY = f.y - Math.cos(f.hdg) * 0.5 * Lm;
     const billToLure = Math.hypot(tipX - lure7.x, tipY - lure7.y);
@@ -26305,6 +26321,17 @@ A cup face: more marlin and dorado.`,
         }
         return;
       }
+      const WF = CFG.bite.whiff?.[f.species];
+      if (WF && !st.whiffed && chance(WF)) {
+        st.whiffed = true;
+        struck();
+        seenCall(state, st.line, "She missed it!");
+        if (chance(CFG.bite.whiffBack ?? 0.55)) {
+          st.cb = { away: 1.2 + rand() * 2, back: 5 + rand() * 5, side: 2.5 + rand() * 3, called: false };
+          go("comeback");
+        } else leave(null);
+        return;
+      }
       state.log.eats++;
       const cutP = (CFG.fight.profiles?.[f.species]?.cut?.atBite ?? 0) * teethK(rodOutfit(state, st.line), CFG.tackle);
       if (cutP > 0 && chance(cutP)) {
@@ -26367,6 +26394,12 @@ A cup face: more marlin and dorado.`,
       st.shakeEvery = 0.18 + rand() * 0.14;
       st.anchor = { x: f.x, y: f.y };
       newRun();
+      if (noBill && !tuna && !wahoo && CFG.bite.keepGoing !== false) {
+        st.after = "run";
+        st.runHdg = f.hdg + (rand() - 0.5) * 0.5;
+        st.runV0 = clamp(f.spd, 3, 7);
+        st.holdRun = 1.5 + rand() * 1.5;
+      }
     }
     function newRun() {
       const away2 = Math.atan2(f.x - b.x, -(f.y - b.y));
@@ -26382,10 +26415,11 @@ A cup face: more marlin and dorado.`,
       }
       if (st.after === "run") {
         const dx = Math.sin(st.runHdg), dy = -Math.cos(st.runHdg);
+        const rs = st.runV0 != null ? Math.max(2.4, st.runV0 * Math.exp(-st.stageT / 0.9)) : st.runSpd;
         w.x = f.x + dx * 8;
         w.y = f.y + dy * 8;
-        w.vx = dx * st.runSpd;
-        w.vy = dy * st.runSpd;
+        w.vx = dx * rs;
+        w.vy = dy * rs;
         w.depth = 0.5 + 0.4 * Math.sin(st.stageT * 0.9);
         w.lit = 1;
         w.closeMax = 2.5;
@@ -27320,14 +27354,10 @@ A cup face: more marlin and dorado.`,
         st.followFor ?? (st.followFor = T2.follow);
         if (mahi) want(1.5 + Math.sin(state.t * 0.5) * 1, (5 + Math.sin(state.t * 0.35) * 1.2) * st.hand, 2.4 + Math.sin(state.t * 0.3) * 0.5, { closeMax: 4.5, accel: 5 });
         else if (f.species === "roosterfish") {
-          const kn = Math.max(0.5, state.boat?.spd ?? 6), pace = clamp(kn / 6, 0.35, 1.3), Lb = f.sizeM;
-          const WV = st.weave ?? (st.weave = { side: 0.3 * st.hand * Lb, until: 0, dir: st.hand });
-          if (st.stageT >= WV.until) {
-            WV.dir = rand() < 0.8 ? -WV.dir : WV.dir;
-            WV.side = WV.dir * Lb * (0.25 + 0.55 * rand());
-            WV.until = st.stageT + (0.3 + 0.9 * rand()) / pace;
-          }
-          want(0.15, WV.side, 0.3, { closeMax: 1.5 + 2.5 * pace, accel: 6 + 6 * pace, agile: 0.8, lit: 1 });
+          const kn = Math.max(0.5, state.boat?.spd ?? 6), pace = clamp(kn / 6, 0.5, 1.3), Lb = f.sizeM, RF = CFG.bite.roosterFollow ?? {};
+          st.wPh = (st.wPh ?? rand() * 6.28) + dt * 6.2832 / ((RF.weaveS ?? 5) * (0.8 + 0.4 * Math.abs(Math.sin(state.t * 0.13 + st.hand))) / pace);
+          const back = (RF.backM?.[0] ?? 0.5) + ((RF.backM?.[1] ?? 2.5) - (RF.backM?.[0] ?? 0.5)) * (0.5 + 0.5 * Math.sin(state.t * 0.35 + st.hand));
+          want(back, st.hand * (RF.swayM ?? 1.6) * Math.sin(st.wPh), (RF.finD ?? 0.24) * Lb * (1 + 0.08 * Math.sin(state.t * 1.3)), { closeMax: 2 + 2 * pace, accel: 5 + 4 * pace, agile: 0.5, lit: 1 });
         } else if (f.species === "snook" || f.species === "tarpon" || f.species === "cubera" || f.species === "amberjack" || f.species === "broomtail" || f.species === "corvina" || f.species === "mangrove") want(4.5 + Math.sin(state.t * 0.4) * 1.5, 0.8 * st.hand + Math.sin(state.t * 0.3) * 0.6, 3 + Math.sin(state.t * 0.25) * 0.6, { closeMax: 3.5, accel: 4 });
         else want(6 + Math.sin(state.t * 0.5) * 1.5, 1.5 * st.hand + Math.sin(state.t * 0.35) * 1, 2.6 + Math.sin(state.t * 0.3) * 0.6, { closeMax: 4.5, accel: 5 });
         if (freeEdge) {
@@ -36681,7 +36711,8 @@ A cup face: more marlin and dorado.`,
       }, oa.colours);
       return;
     }
-    const SK2 = CFG.view.strikeLook, heat = strikeHeat(f, state, SK2), D2 = f.depth * (1 - (SK2?.rise ?? 0) * heat);
+    const SK2 = CFG.view.strikeLook, heat = strikeHeat(f, state, SK2), UW = CFG.view.underWet?.[f.species];
+    const D2 = Math.max(f.depth * (1 - (SK2?.rise ?? 0) * heat), UW ? Math.min(f.depth, 0.2 * f.sizeM) : -1e9);
     const L2 = f.sizeM * hp * perspective(D2) * (1 + (SK2?.size ?? 0) * heat);
     const w = waterOn(D2, sea, L2);
     if (f.frz && CFG.view.frenzyBlur) {
