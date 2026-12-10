@@ -120,8 +120,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       dt: 1 / 120
     },
     boat: {
-      maxKn: 28,
-      // top speed, knots — a sportfisher runs
+      maxKn: 34,
+      // top speed, knots — a sportfisher runs (28 -> 34, his note 10 Dec: 'about 20% faster, a bit too slow now compared to the cat')
       // the turbo Lena fits in her shed (his note, 5 Nov): kn more flat out, for price; it comes in over the top of the throttle,
       // from fromThrottle up, so every speed below that (trolling, the captain's chase, towing a fish) is as it was
       turbo: { kn: 5, price: 1e4, fromThrottle: 0.85 },
@@ -315,10 +315,12 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         sport: {
           wake: { wideK: 1.8, reachM: 34 },
           // (a yacht's wash much wider, gone sooner than the 20 ft's: his note 5 Dec)
+          // (his note, 10 Dec: 'about 20% faster'): her top CFG.boat.maxKn 34; her lever's bottom half as it was (14 kn at the middle)
           name: "50 ft sportfisher",
           short: "the sportfisher",
           ft: 50,
           price: 95e3,
+          lever: { at: 0.5, kn: 14 },
           rangeM: 0,
           rods: 5,
           riggers: true,
@@ -3093,7 +3095,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("aec6498") : "dev";
+  var BUILD = true ? String("86ef09c") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
