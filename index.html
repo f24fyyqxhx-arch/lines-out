@@ -3101,7 +3101,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("4454f64") : "dev";
+  var BUILD = true ? String("4713d05") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -17545,7 +17545,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
 .sc-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
 .sc-btns button{font:italic 600 15px Fondamento,Georgia,serif;background:#CDBF9F;border:2px solid #241A10;padding:4px 16px;cursor:pointer;color:#241A10}
 .sc-btns button:hover{background:#C89A4A}
-.sc-tab{position:absolute;left:50%;top:calc(64px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:39;max-width:calc(100% - 340px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+/* (his notes, 11 Dec: 'move the mission text out of the way, it's over the skipjack' \u2014 'all missions should store down like the one in the top-right box, not stay in the middle'): top right, under Options (ui/missions-at-sea.js places it) */
+.sc-tab{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));top:calc(64px + env(safe-area-inset-top,0px));z-index:39;max-width:min(300px,40%);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   font:italic 600 14px Fondamento,Georgia,serif;color:#241A10;background:#E6DCC2;border:2px solid #241A10;box-shadow:2px 2px 0 rgba(10,8,14,.4);padding:3px 14px;cursor:pointer}
 .sc-tab b{color:#7A2E14;font-style:normal;letter-spacing:.06em;font-size:12px;margin-right:6px}
 .sc-shut{flex:0 0 auto;align-self:center;height:fit-content;box-sizing:border-box;display:flex;gap:16px;align-items:flex-start;max-width:640px;margin:24px auto;padding:16px 18px;background:#E6DCC2;border:3px solid #241A10;box-shadow:4px 4px 0 rgba(10,8,14,.4);
@@ -48705,6 +48706,13 @@ ${POINT_CSS}`;
         if (n.x < W6 - right && n.x + n.w > x0 && n.y < top + hh4 && n.y + n.h > top) top = n.y + n.h + 8;
       }
       if (game?.state?.fight) top = Math.max(top, 72);
+      {
+        const mt = stage2.querySelector(".sc-tab");
+        if (mt && !mt.hidden) {
+          const a = mt.getBoundingClientRect();
+          top = Math.max(top, (a.bottom - sb.top) / kq + 6);
+        }
+      }
       if (top + hh4 > H9 - 8) {
         lastEl.hidden = true;
         return;
@@ -77927,7 +77935,15 @@ void main() {
         else if (!lessons.runDone("offshore") && ["express", "cat", "sport"].includes(boat()) && !S5.cast && !S5.jig) lessons.startRun("offshore");
         else if (!lessons.runDone("liveBait") && (m3?.id === "snook" && !blocked(town, m3, boat()) || (S5.spread?.lines ?? []).some((l) => l?.lure === "liveSardine" && l.inWater !== false))) lessons.startRun("liveBait");
       }
-      tab.set(cardUp() || document.querySelector(".ls-box") ? null : tabText());
+      tab.set(cardUp() || document.querySelector(".ls-box:not(.ls-min)") ? null : tabText());
+      {
+        const C8 = game.controls, r = C8?.optRect, cv = C8?.canvas;
+        if (r && cv && r.w > 0 && !tab.el.hidden) {
+          const cr = cv.getBoundingClientRect(), sr = stage2.getBoundingClientRect(), kq = sr.width / (stage2.clientWidth || sr.width), kc = cr.width / (C8._W || cr.width);
+          tab.el.style.top = `${Math.round((cr.top - sr.top + (r.y + r.h) * kc) / kq + 8)}px`;
+          tab.el.style.right = `${Math.round(Math.max(8, (sr.right - (cr.left + (r.x + r.w) * kc)) / kq))}px`;
+        }
+      }
       if (lessons && !lessons.busy) lessons.hold = queue.length > 0 || cardUp();
       while (queue.length && queue[0].id && !queue[0].mark && current(town)?.id !== queue[0].id) queue.shift();
       while (queue.length && queue[0].mark && seenMap()[queue[0].mark]) queue.shift();
