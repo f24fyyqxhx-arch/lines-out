@@ -2295,7 +2295,9 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       // up a second, freeV with nothing on, over 1 + lineK a hundred metres down + fishK by her kg^(2/3); spanM the jigging rod's lift
       // (the trolling rod's 6 m swing gave back 6 m a pump); deadT what she, the jig and the water on the line put on it at the least
       // (lineT a hundred metres + fishT by kg^(2/3)), so the gauge shows her weight
-      reel: { freeV: 2.6, lineK: 0.1, fishK: 0.06, deadK: 0.35, deadPow: 0.45, dragRef: 0.66, heavy: ["cubera"], heavyFromM: 15, slackFree: 2, spanM: 2, lineT: 0.03, fishT: 0.02, heldK: 1, hangV: 1, weightPow: 0.1, pumpK: 0.8 },
+      // (his note, 11 Dec: 'skipjacks are a bit too hard to pull out, jigging rods too weak': freeV 2.6 -> 3.6, fishK .06 -> .04, spanM 2 -> 3.5,
+      // the rods' lift +40% in data/jigging.js — tools/jig-fight-sim.mjs skilled: skipjack 3:07 -> 1:47, bonito 3:09 -> 1:42)
+      reel: { freeV: 3.6, lineK: 0.1, fishK: 0.04, deadK: 0.35, deadPow: 0.45, dragRef: 0.66, heavy: ["cubera"], heavyFromM: 15, slackFree: 2, spanM: 3.5, lineT: 0.03, fishT: 0.02, heldK: 1, hangV: 1, weightPow: 0.1, pumpK: 0.8 },
       // (28 Nov, his notes — an antenita from deep 5 min, a blown-up cubera 4 min for the last 20 m: freeV 1.8, lineK .3, deadK .92, deadPow .6, hangV 3 till then)   // all of it only for a fish that is weight, not fight: jigWeight (sim/fight.js)   // heldK: held, she hangs at the end of this much of the line (sim/jig-fight.js jigWant); hangV: loose line sinks out under her this fast, m/s
       // the slant of a jig's line in the drift (his note, 20 Nov; his yes: a heavier jig stays upright; 'hard': far off straight down it
       // barely works — sim/jig.js; windK: how much of its slant a turn of the handle takes back, the line bellied): it settles at tan k x (her way through the water / half a knot)^2 x (line in the water / 40 m)^lPow x
@@ -3101,7 +3103,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("4713d05") : "dev";
+  var BUILD = true ? String("14d9736") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -4161,8 +4163,10 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   var FAST_LOOK = { kind: "jigRod", action: "fast", blank: "#15181C", wrap: "#2A8FD8", grip: "#1C1F23", seat: "#23272C", trim: "#2A8FD8" };
   var JIG_ROD_FIGHT = {
     // (the 500 g rods, his note 24 Nov: 'a strong rod on both, fast and slow — about a 25 or a bit more': the 25 class's stand-up holds 33 lb)
-    slow: { 100: { lift: 0.5, absorb: 1.65, maxLb: 9 }, 300: { lift: 0.62, absorb: 1.5, maxLb: 15 }, 500: { lift: 0.85, absorb: 1.25, maxLb: 32 } },
-    fast: { 100: { lift: 0.62, absorb: 1.35, maxLb: 13 }, 300: { lift: 0.82, absorb: 1.15, maxLb: 22 }, 500: { lift: 0.94, absorb: 1.05, maxLb: 35 } }
+    // (his note, 11 Dec: 'skipjacks are a bit too hard to pull out, I think jigging rods are too weak': each rod lifts about 40% more — was
+    // slow .5/.62/.85, fast .62/.82/.94 — with the reel's quicker wind and longer lift, CFG.jig.reel)
+    slow: { 100: { lift: 0.7, absorb: 1.65, maxLb: 9 }, 300: { lift: 0.87, absorb: 1.5, maxLb: 15 }, 500: { lift: 1.1, absorb: 1.25, maxLb: 32 } },
+    fast: { 100: { lift: 0.87, absorb: 1.35, maxLb: 13 }, 300: { lift: 1.1, absorb: 1.15, maxLb: 22 }, 500: { lift: 1.25, absorb: 1.05, maxLb: 35 } }
   };
   var rod = (action, grams, cls, reels, price, lenM, lenFt, pe) => ({
     family: "jigRod",
@@ -18486,10 +18490,10 @@ ${P6} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     JH.hold = hold;
     if (hold) JH.quiet = !!(hold.slack || hold.both);
     const bang = J?.bangT ?? null;
-    if (bang != null && bang !== JH.bang && !JH.quiet) knock();
+    if (bang != null && bang !== JH.bang && !JH.quiet) thud();
     JH.bang = bang;
     const fight = F2 && F2.jig ? F2 : null;
-    if (fight && fight !== JH.fight && !JH.quiet) thud();
+    if (fight && fight !== JH.fight && !JH.quiet) tick();
     JH.fight = fight;
     if (fight && (fight.shakeNow ?? 0) > 0.12 && state.t - JH.shakeT > 0.35) {
       JH.shakeT = state.t;
@@ -18498,7 +18502,7 @@ ${P6} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     if (!F2 || F2.jig) JH.tight = F2 ?? null;
     else if (JH.tight !== F2 && (F2.slack ?? 0) <= 0.3) {
       JH.tight = F2;
-      knock();
+      thud();
     }
   }
 
