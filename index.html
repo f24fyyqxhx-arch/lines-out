@@ -2298,8 +2298,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       // (his note, 11 Dec: 'skipjacks are a bit too hard to pull out, jigging rods too weak': freeV 2.6 -> 3.6, fishK .06 -> .04, spanM 2 -> 3.5,
       // the rods' lift +40% in data/jigging.js — tools/jig-fight-sim.mjs skilled: skipjack 3:07 -> 1:47, bonito 3:09 -> 1:42; then 'a little too easy now':
       // about halfway — freeV 3.4, fishK .045, spanM 3.3, the lift +20%: skipjack about 2:00, bonito 2:27)
-      // (his note, 11 Dec: holding REEL in a jig fight 'the player has to get tired faster, it's way too slow now'): tireK x his arm's drain, jig fights only
-      reel: { tireK: 2.5, freeV: 3.4, lineK: 0.1, fishK: 0.045, deadK: 0.35, deadPow: 0.45, dragRef: 0.66, heavy: ["cubera"], heavyFromM: 15, slackFree: 2, spanM: 3.3, lineT: 0.03, fishT: 0.02, heldK: 1, hangV: 1, weightPow: 0.1, pumpK: 0.8 },
+      reel: { freeV: 3.4, lineK: 0.1, fishK: 0.045, deadK: 0.35, deadPow: 0.45, dragRef: 0.66, heavy: ["cubera"], heavyFromM: 15, slackFree: 2, spanM: 3.3, lineT: 0.03, fishT: 0.02, heldK: 1, hangV: 1, weightPow: 0.1, pumpK: 0.8 },
       // (28 Nov, his notes — an antenita from deep 5 min, a blown-up cubera 4 min for the last 20 m: freeV 1.8, lineK .3, deadK .92, deadPow .6, hangV 3 till then)   // all of it only for a fish that is weight, not fight: jigWeight (sim/fight.js)   // heldK: held, she hangs at the end of this much of the line (sim/jig-fight.js jigWant); hangV: loose line sinks out under her this fast, m/s
       // the slant of a jig's line in the drift (his note, 20 Nov; his yes: a heavier jig stays upright; 'hard': far off straight down it
       // barely works — sim/jig.js; windK: how much of its slant a turn of the handle takes back, the line bellied): it settles at tan k x (her way through the water / half a knot)^2 x (line in the water / 40 m)^lPow x
@@ -3105,7 +3104,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("5f40df5") : "dev";
+  var BUILD = true ? String("a130c77") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -30833,7 +30832,7 @@ ${P6} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     F2.holdMul = holdMul;
     if (F2.reeling) {
       const rel3 = clamp(T3 / Math.max(drag, 0.05), 0, 1.5), lowK = gearOf(bite).label === "LOW" ? C8.tireLowK ?? 0.6 : 1;
-      F2.stamina = clamp(F2.stamina - ((C8.tireBase ?? 0.012) + (C8.tireRate ?? 0.14) * rel3 * rel3) * holdMul * lowK * (F2.jig ? CFG.jig?.reel?.tireK ?? 1 : 1) * dt, 0, 1);
+      F2.stamina = clamp(F2.stamina - ((C8.tireBase ?? 0.012) + (C8.tireRate ?? 0.14) * rel3 * rel3) * holdMul * lowK * dt, 0, 1);
     } else F2.stamina = clamp(F2.stamina + (C8.anglerRecover ?? 0.06) * dt, 0, 1);
     F2.outRate += ((F2.L - L0) / Math.max(dt, 1e-3) - F2.outRate) * (1 - Math.exp(-dt / (F2.jig || F2.cast ? 0.12 : 0.5)));
     const topK = 1 + (C8.topRisk ?? 2) * Math.pow(clamp((drag - (C8.topFrom ?? 0.75)) / (C8.topSpan ?? 0.3), 0, 1), 2);
@@ -34674,7 +34673,14 @@ ${P6} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     // a fast lift throws the jig on up after the rod stops: its speed dies away in about this long, then it flutters
     // holding REEL (his note, 4 Nov: the fight's penalty for holding space, here too): past holdGrace s of winding without a
     // break his arm tires faster and faster (× 1 + holdTire × over²); a tired arm winds slowly; off the handle he gets it back
-    tireBase: 0.035,
+    // (his note, 11 Dec: 'while jigging, not in a fight, holding REEL the player has to get tired faster, it's way too slow now'): the jig on
+    // its own no longer all but spares him — lightCut of the tiring and lightHold of the held clock it takes off (0.85 and all of it till
+    // then: a light jig wound nonstop tired him in about 190 s; now about 10, a loaded line 5-8); a tired arm slows even a light jig a little
+    // (lightArm of the lightness kept, about two-thirds the pace at the worst)
+    tireBase: 0.05,
+    lightCut: 0.4,
+    lightHold: 0.6,
+    lightArm: 0.6,
     holdGrace: 1.5,
     holdTire: 1.5,
     holdClear: 2.5,
@@ -35136,7 +35142,7 @@ ${P6} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       }
       J.L = Math.max(J.L, tip + (J.anchor ? Math.hypot(J.anchor.z, J.anchor.d) : Math.hypot(J.z, J.h)));
     } else {
-      const arm = Math.max(JIG.armMin, J.stamina) + (1 - Math.max(JIG.armMin, J.stamina)) * (J.lightK ?? 0);
+      const arm = Math.max(JIG.armMin, J.stamina) + (1 - Math.max(JIG.armMin, J.stamina)) * (J.lightK ?? 0) * (JIG.lightArm ?? 1);
       const rPrev = J.rPrev ?? Math.max(0, L0 - tip);
       if (bite.reel && J.L > tip + 0.4) {
         const base2 = (bite.gear === "low" ? JIG.reelLow : JIG.reelHigh) * (J.reelK ?? 1) * P6.upK * arm * Math.max(JIG.windFloor, 0.55 + 0.65 * Math.min(1.6, J.strokeRate ?? 0)) * (J.rodSpec?.action === "slow" ? JIG.slowReelK : 1) * Math.pow(J.heavyK ?? 1, 0.6) * Math.pow(clamp7((J.rig?.outfit?.reel?.power ?? 0.8) / 0.8, 0.5, 1.2), 0.7);
@@ -35332,11 +35338,11 @@ ${P6} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       J.slackVis = (J.slackVis ?? 0) + (want - (J.slackVis ?? 0)) * (1 - Math.exp(-dt / (want > (J.slackVis ?? 0) ? 0.3 : 0.12)));
     }
     J.lightK = lightOf(J.T ?? 0, J.dragNow);
-    if (J.reeling && J.slack < 0.5) J.reelHoldT += dt * (1 - J.lightK);
+    if (J.reeling && J.slack < 0.5) J.reelHoldT += dt * (1 - (JIG.lightHold ?? 1) * J.lightK);
     else if (!J.reeling) J.reelHoldT = Math.max(0, J.reelHoldT - JIG.holdClear * dt);
     const over2 = Math.max(0, J.reelHoldT - JIG.holdGrace);
     J.holdMul = 1 + JIG.holdTire * over2 * over2;
-    if (J.reeling) J.stamina = clamp7(J.stamina - JIG.tireBase * J.holdMul * (1 - 0.85 * J.lightK) * dt, 0, 1);
+    if (J.reeling) J.stamina = clamp7(J.stamina - JIG.tireBase * J.holdMul * (1 - (JIG.lightCut ?? 0.85) * J.lightK) * dt, 0, 1);
     else J.stamina = clamp7(J.stamina + JIG.recover * dt, 0, 1);
     if (J.stamina < 0.3 && J.reeling && !J.tiredSaid) {
       J.tiredSaid = true;
