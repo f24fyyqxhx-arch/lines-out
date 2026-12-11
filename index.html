@@ -3103,7 +3103,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("14d9736") : "dev";
+  var BUILD = true ? String("4238750") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -6505,7 +6505,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     // (spinRod: the Ocea Pluggers for casting — missing from the tab until 21 Nov, his note: 'I don't see them in the shop')
     { key: "reels", label: "REELS", families: ["spinReel", "baitcaster", "jigReel", "leverDrag", "teaserReel"] },
     // (spinReel: the Stella SWs for casting, likewise)   // (jigReel: the jigging reels, his photos and sheet 18 Nov)
-    { key: "line", label: "LINE", families: ["braid"] },
+    { key: "line", label: "LINE", families: ["braid", "multi"] },
+    // (multi: the multicolour braids in their own section at the foot — his note, 11 Dec)
     { key: "leader", label: "LEADER", families: ["monoLeader", "wireLeader"] },
     { key: "kit", label: "KIT", families: ["glasses", "chart"] }
     // (the sunglasses: his notes, 16 Nov; the charts, 30 Nov)
@@ -56418,7 +56419,7 @@ ${POINT_CSS}`;
     else if (G3.look?.kind === "teaserReel") drawTeaserReel(g);
     else if (G3.look?.kind === "sunglasses") drawSunglasses(g);
     else if (G3.look?.kind === "chart") drawChartSheet(g, G3.look.tier);
-    else ({ spinRod: drawSpinRod, spinReel: drawSpinReel, casting: drawCasting, baitcaster: drawBaitcaster, jigReel: drawJigReel, standUp: drawStandUp, bentButt: drawRod, leverDrag: drawReel2, mono: drawSpool2, braid: drawSpool2, monoLeader: drawCoil, wireLeader: drawCoil })[G3.family]?.(g, G3);
+    else ({ spinRod: drawSpinRod, spinReel: drawSpinReel, casting: drawCasting, baitcaster: drawBaitcaster, jigReel: drawJigReel, standUp: drawStandUp, bentButt: drawRod, leverDrag: drawReel2, mono: drawSpool2, braid: drawSpool2, multi: drawSpool2, monoLeader: drawCoil, wireLeader: drawCoil })[G3.family]?.(g, G3);
     cache5.set(G3.id, c);
     return c;
   }
@@ -57413,19 +57414,23 @@ ${POINT_CSS}`;
   }
   function drawSpool2(g, G3) {
     const { W: W6, H: H9 } = PORTRAIT, col2 = G3.look.line, x0 = 40, x1 = 88;
+    const cols = G3.multi?.length ? G3.multi : [col2], bw = (x1 - x0) / cols.length;
     g.fillStyle = BLACK;
     g.fillRect(x0 - 5, 3, 5, 38);
     g.fillRect(x1, 3, 5, 38);
-    g.fillStyle = col2;
-    g.fillRect(x0, 7, x1 - x0, 30);
-    g.fillStyle = shade4(col2, 0.78);
-    for (let x = x0; x < x1; x += 3) for (let y = 7; y < 37; y += 4) g.fillRect(x + (y / 4 % 2 ? 1 : 0), y, 2, 1);
+    cols.forEach((c, i) => {
+      const a = Math.round(x0 + i * bw), b = Math.round(x0 + (i + 1) * bw);
+      g.fillStyle = c;
+      g.fillRect(a, 7, b - a, 30);
+      g.fillStyle = shade4(c, 0.78);
+      for (let x = a; x < b; x += 3) for (let y = 7; y < 37; y += 4) g.fillRect(x + (y / 4 % 2 ? 1 : 0), y, Math.min(2, b - x), 1);
+    });
     g.fillStyle = "#F4F7F9";
     g.fillRect(x0 + 12, 16, 24, 12);
     g.fillStyle = BLACK;
     g.fillRect(x0 + 15, 19, 18, 2);
     g.fillRect(x0 + 15, 23, 12, 2);
-    posterise(g, W6, H9, [BLACK, col2, shade4(col2, 0.78), "#F4F7F9"], OUT);
+    posterise(g, W6, H9, [BLACK, ...cols.flatMap((c) => [c, shade4(c, 0.78)]), "#F4F7F9"], OUT);
   }
   function drawCoil(g, G3) {
     const { W: W6, H: H9 } = PORTRAIT, col2 = G3.look.line;
@@ -57666,7 +57671,7 @@ ${POINT_CSS}`;
     { key: "hard", label: "HARD-BODIED", families: ["divingMinnow", "highSpeedMinnow", "twitchbait", "cedarPlug"] },
     { key: "teasers", label: "TEASERS", families: ["big", "daisyChain", "birdChain", "spreaderBar"] }
   ];
-  var secOf = (L2) => LURE_SHAPES.has(L2.family) && !["daisyChain", "birdChain", "spreaderBar"].includes(L2.family) && isTeaser(L2) ? "big" : L2.family;
+  var secOf = (L2) => L2.multi ? "multi" : LURE_SHAPES.has(L2.family) && !["daisyChain", "birdChain", "spreaderBar"].includes(L2.family) && isTeaser(L2) ? "big" : L2.family;
   var LURE_FAMILIES = KINDS3.flatMap((k) => k.families);
   var FAM_ORDER = new Map(LURE_FAMILIES.map((f, i) => [f, i]));
   var LURE_SHAPES = new Set(LURE_FAMILIES);
@@ -57683,6 +57688,7 @@ ${POINT_CSS}`;
     divingMinnow: "Diving minnows",
     highSpeedMinnow: "High-speed minnows",
     twitchbait: "Twitchbaits",
+    multi: "Multicolour braid",
     daisyChain: "Daisy chains",
     birdChain: "Bird chains",
     spreaderBar: "Spreader bars",
@@ -57721,6 +57727,7 @@ ${POINT_CSS}`;
     jigRod: "jigging",
     mono: "mono",
     braid: "braid",
+    multi: "multicolour",
     spinRod: "spinning rod",
     spinReel: "spinning reel",
     casting: "casting",
@@ -57733,7 +57740,7 @@ ${POINT_CSS}`;
     birdChain: "bird chain",
     spreaderBar: "spreader bar"
   };
-  var NOTE = { big: "teaser-sized: run them as teasers to raise fish, or rig one with a hook" };
+  var NOTE = { big: "teaser-sized: run them as teasers to raise fish, or rig one with a hook", multi: "a new colour every 10 m, five in the same order: count them going out and you know how deep the jig is" };
   var kindOf2 = (family) => KINDS3.find((t) => t.families.includes(family))?.key ?? "skirted";
   var money = (n) => "$" + n.toLocaleString("en-US");
   var PLATE_CM = 46;
