@@ -3101,7 +3101,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("a87ab03") : "dev";
+  var BUILD = true ? String("bf827ed") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -46573,8 +46573,29 @@ A cup face: more marlin and dorado.`,
     if (kind === "dom") {
       const el23 = stage2.querySelector(arg);
       if (!el23) return null;
-      const a = el23.getBoundingClientRect(), b = stage2.getBoundingClientRect(), k = kIn(stage2, b);
-      return ok({ x: (a.left - b.left) / k, y: (a.top - b.top) / k, w: a.width / k, h: a.height / k });
+      let a = el23.getBoundingClientRect();
+      const b = stage2.getBoundingClientRect(), k = kIn(stage2, b);
+      let L2 = a.left, T3 = a.top, R4 = a.right, B2 = a.bottom;
+      for (let p = el23.parentElement; p && p !== stage2; p = p.parentElement) {
+        const cs = getComputedStyle(p);
+        if (!/(auto|scroll|hidden)/.test(cs.overflow + cs.overflowX + cs.overflowY)) continue;
+        const q = p.getBoundingClientRect();
+        if ((R4 < q.left || L2 > q.right || B2 < q.top || T3 > q.bottom) && !el23.__inView && (p.scrollHeight > p.clientHeight + 1 || p.scrollWidth > p.clientWidth + 1)) {
+          el23.__inView = true;
+          el23.scrollIntoView({ block: "center", inline: "center" });
+          a = el23.getBoundingClientRect();
+          L2 = a.left;
+          T3 = a.top;
+          R4 = a.right;
+          B2 = a.bottom;
+        }
+        L2 = Math.max(L2, q.left);
+        T3 = Math.max(T3, q.top);
+        R4 = Math.min(R4, q.right);
+        B2 = Math.min(B2, q.bottom);
+      }
+      if (R4 - L2 < 2 || B2 - T3 < 2) return null;
+      return ok({ x: (L2 - b.left) / k, y: (T3 - b.top) / k, w: (R4 - L2) / k, h: (B2 - T3) / k });
     }
     if (kind === "box") {
       if (!menu?.regions || !menu.canvas?.isConnected) return null;
@@ -58140,6 +58161,22 @@ ${POINT_CSS}`;
       g.drawImage(img2, Math.round(x), Math.round(y), Math.round(img2.width * s), Math.round(img2.height * s));
       g.imageSmoothingEnabled = false;
     }
+    const bpLocked = (L2) => st.mode === "shop" && !L2.gear && /^blueprint/.test(locked?.(L2.id) ?? "");
+    const SHADOWS = /* @__PURE__ */ new WeakMap();
+    function shadowOf(img2) {
+      let c = SHADOWS.get(img2);
+      if (c) return c;
+      c = document.createElement("canvas");
+      c.width = img2.width;
+      c.height = img2.height;
+      const q = c.getContext("2d");
+      q.drawImage(img2, 0, 0);
+      q.globalCompositeOperation = "source-in";
+      q.fillStyle = "#2A2230";
+      q.fillRect(0, 0, c.width, c.height);
+      SHADOWS.set(img2, c);
+      return c;
+    }
     function toScale(L2, img2, bx, by, bw, bh, noseX = null) {
       const e = extentOf(L2, lurePortrait(L2, 0)), span = e.x1 - e.x0 + 1, mid = (e.y0 + e.y1 + 1) / 2;
       let k = lengthCm(L2) * bw / PLATE_CM / span;
@@ -58394,18 +58431,21 @@ ${POINT_CSS}`;
           g.beginPath();
           g.rect(cx + 4, cy + 4, cw - 8, ch - 40);
           g.clip();
-          toScale(L2, lurePortrait(L2, on2 ? st.frame % PFRAMES : 0), cx + (cw - piW) / 2, cy + 6, piW, piW * PORTRAIT.H / PORTRAIT.W);
+          const hid = bpLocked(L2);
+          toScale(L2, hid ? shadowOf(lurePortrait(L2, 0)) : lurePortrait(L2, on2 ? st.frame % PFRAMES : 0), cx + (cw - piW) / 2, cy + 6, piW, piW * PORTRAIT.H / PORTRAIT.W);
           g.restore();
+          if (hid) textMid("?", cx + cw / 2, cy + 6, piW * PORTRAIT.H / PORTRAIT.W, 22, "#E8DCC0", 800, "center");
         }
         g.save();
         g.beginPath();
         g.rect(cx + 6, cy, cw - 12, ch);
         g.clip();
-        text3(fit2(L2.name, cw - 18, 11, 700), short3 ? cx + cw / 2 : cx + 9, cy + ch - 34, 11, on2 ? C5.ink : C5.note, 700, short3 ? "center" : "left");
-        const price = L2.notForSale ? L2.sodaPrice ? `Rosa ${money(L2.sodaPrice)}` : "" : money(priceOf(L2));
+        const hidden = bpLocked(L2);
+        text3(hidden ? "Unknown lure" : fit2(L2.name, cw - 18, 11, 700), short3 ? cx + cw / 2 : cx + 9, cy + ch - 34, 11, on2 ? C5.ink : C5.note, 700, short3 ? "center" : "left");
+        const price = hidden ? "" : L2.notForSale ? L2.sodaPrice ? `Rosa ${money(L2.sodaPrice)}` : "" : money(priceOf(L2));
         g.font = font(11);
         const pw = measure(price).width;
-        if (!short3) text3(fit2(L2.maker || L2.familyLabel || "", cw - 26 - pw, 10, 500), cx + 9, cy + ch - 18, 10, C5.dim, 500);
+        if (!short3 && !hidden) text3(fit2(L2.maker || L2.familyLabel || "", cw - 26 - pw, 10, 500), cx + 9, cy + ch - 18, 10, C5.dim, 500);
         text3(price, short3 ? cx + cw / 2 : cx + cw - 9, cy + ch - 19, 11, C5.amber, 800, short3 ? "center" : "right");
         g.restore();
         const lk = st.mode === "shop" ? locked?.(L2.id) : null;
@@ -59096,8 +59136,20 @@ ${POINT_CSS}`;
       g.beginPath();
       g.rect(inX + 3, yy + 3, pW - 6, plateH - 6);
       g.clip();
-      toScale(L2, lurePortrait(L2, st.frame % PFRAMES), rx, yy + 6, rw, plateH - 30, rx);
+      const hid = bpLocked(L2);
+      toScale(L2, hid ? shadowOf(lurePortrait(L2, 0)) : lurePortrait(L2, st.frame % PFRAMES), rx, yy + 6, rw, plateH - 30, rx);
       g.restore();
+      if (hid) {
+        textMid("?", inX + pW / 2, yy + 6, plateH - 30, 30, "#E8DCC0", 800, "center");
+        yy += plateH + 14;
+        text3("Unknown lure", inX, yy, 18, C5.ink, 800);
+        yy += 30;
+        yy = shopBlock(L2, inX, yy, inW);
+        g.restore();
+        st.detMax = Math.max(0, yy + st.detY - (y + dh));
+        st.detY = Math.min(st.detY, st.detMax);
+        return;
+      }
       g.fillStyle = "#6E5230";
       const ry = yy + plateH - 14;
       g.fillRect(rx, ry, Math.round(rw), 1);
@@ -63216,17 +63268,8 @@ ${POINT_CSS}`;
       };
       const say10 = (t) => {
         full = t;
-        shown = 0;
+        shown = full.length;
         clearInterval(timer);
-        timer = setInterval(() => {
-          if (!bubble.isConnected) {
-            clearInterval(timer);
-            return;
-          }
-          shown = Math.min(full.length, shown + 2);
-          paint();
-          if (shown >= full.length) clearInterval(timer);
-        }, 20);
         paint();
       };
       bubble.onclick = () => {
