@@ -3099,7 +3099,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("75f3b17") : "dev";
+  var BUILD = true ? String("b2bf491") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -46046,7 +46046,8 @@ A cup face: more marlin and dorado.`,
   }
   function drawReadout(g, state, W6, pad) {
     const one = !!ROOM.corners, b = state.boat, w = 168, h = one ? 29 : 58, x = ROOM.corners?.readout.x ?? W6 - pad - w, y = ROOM.corners?.readout.y ?? pad - 4;
-    Object.assign(HUD, {
+    if (one) Object.assign(HUD, { readout: { x, y, w, h }, "readout:knots": { x, y, w: w / 2, h }, "readout:water": { x: x + w / 2, y, w: w / 2, h }, "readout:heading": null, "readout:depth": null });
+    else Object.assign(HUD, {
       readout: { x, y, w, h },
       "readout:knots": { x, y, w: w / 2, h: h / 2 },
       "readout:heading": { x: x + w / 2, y, w: w / 2, h: h / 2 },
@@ -47950,12 +47951,14 @@ A cup face: more marlin and dorado.`,
     const { spots, hard, soft, maxH, maxH2 } = noteSpots(env, size, targets2);
     const SW = env.stage.clientWidth, SH = env.stage.clientHeight;
     const T3 = targets2.map((t) => grow(t, 8));
-    const fit2 = (p) => ({ x: Math.max(6, Math.min(SW - size.w - 6, p.x)), y: Math.max(6, Math.min(SH - size.h - 6, p.y)), w: size.w, h: size.h });
+    const I = safeInsets(), eL = Math.max(6, (I.l ?? 0) + 6), eR = Math.max(6, (I.r ?? 0) + 6), eT = Math.max(6, (I.t ?? 0) + 6), eB = Math.max(6, (I.b ?? 0) + 6);
+    const fit2 = (p) => ({ x: Math.max(eL, Math.min(SW - size.w - eR, p.x)), y: Math.max(eT, Math.min(SH - size.h - eB, p.y)), w: size.w, h: size.h });
     const cands = spots.map(fit2);
     const hits = (r, list) => list.reduce((a, q) => a + area(r, q), 0);
     const clear2 = cands.filter((r) => !hits(r, hard) && !hits(r, T3));
     let best2 = clear2.reduce((a, r) => !a || hits(r, soft) < hits(a, soft) ? r : a, null);
     if (!best2) best2 = cands.map((r) => ({ r, s: 10 * hits(r, hard) + 5 * hits(r, T3) + hits(r, soft) })).sort((a, b) => a.s - b.s)[0]?.r ?? fit2({ x: 12, y: 12 });
+    if (!clear2.length) best2 = fit2(best2);
     return { x: best2.x, y: best2.y, maxH: Math.max(90, maxH), maxH2: Math.max(90, maxH2 ?? maxH) };
   }
   function shoutSpot(env, size, targets2, phase) {
@@ -77893,7 +77896,7 @@ void main() {
         if (T3.inviteDue && T3.prologue === "invited") {
           delete T3.inviteDue;
           saveTown();
-          setTimeout(() => storyCard(stage2, { who: "Skip", title: "The Golfo Grand", words: "Your skiff can wait a day. The Golfo Grand starts today and my charter is a hand short. Come out on the big boat and see what is out there. Meet me at The Dock.", buttons: [{ label: "On my way" }] }), 600);
+          setTimeout(() => storyCard(stage2, { who: "Skip", title: "The Golfo Grand", words: "Your skiff can wait a day. The Golfo Grand starts today and my charter is a hand short. Come out on the big boat and see what is out there. Meet me at The Dock.", buttons: [{ label: "Walk to The Dock", act: () => town.goTo("dock") }] }), 600);
         }
       },
       onTogether: TOGETHER ? () => openTogetherPanel(stage2, town.town, { onChange: () => togetherTown?.refresh() }) : void 0
@@ -77994,6 +77997,29 @@ void main() {
       soundBtn.append(opt, menu);
     }
     stage2.append(soundBtn);
+    {
+      const go = document.createElement("button");
+      go.className = "dock-go";
+      go.textContent = "Skip is waiting at The Dock  \u2192";
+      go.style.display = "none";
+      const st = document.createElement("style");
+      st.textContent = "@keyframes dockGo{0%,100%{box-shadow:0 0 0 2px #F2C94C,0 0 10px 3px rgba(242,201,76,.75)}50%{box-shadow:0 0 0 3px #FFE38A,0 0 18px 7px rgba(255,227,138,.95)}}.dock-go{position:absolute;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top, 0px));z-index:6;font:italic 600 16px Fondamento,Georgia,serif;color:#241A10;background:#F2D27A;border:3px solid #2A1E14;padding:4px 16px;cursor:pointer;animation:dockGo 1.1s ease-in-out infinite;touch-action:manipulation}";
+      document.head.append(st);
+      stage2.append(go);
+      go.onclick = (e) => {
+        e.stopPropagation();
+        town.goTo("dock");
+      };
+      const tick2 = setInterval(() => {
+        if (!soundBtn.isConnected) {
+          go.remove();
+          clearInterval(tick2);
+          return;
+        }
+        const T3 = town.town;
+        go.style.display = T3.prologue === "invited" && !T3.inviteDue && !inChapter0(T3) && !cardUp() && !document.querySelector(".tp-back") ? "" : "none";
+      }, 400);
+    }
     const tools = document.createElement("div");
     tools.style.cssText = "position:absolute;right:calc(84px + env(safe-area-inset-right, 0px));top:44px;z-index:7;display:none;flex-direction:column;gap:4px;padding:8px;background:#061822;border:1px solid #E0A63A;border-radius:4px";
     const toolsBtn = document.createElement("button");
