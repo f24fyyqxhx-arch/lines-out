@@ -3099,7 +3099,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("ea4604d") : "dev";
+  var BUILD = true ? String("da65b08") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -3320,6 +3320,214 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     const out = lines.filter((l, k) => k !== i && l.kind !== "teaser" && l.id !== "teaser" && (l.inWater !== false || l.hooked != null)).length;
     if (out >= (B2.rods ?? 5)) return `${B2.short[0].toUpperCase()}${B2.short.slice(1)} takes ${ROD_WORDS[B2.rods] ?? B2.rods + " rods"} at most. Bring one in first.`;
     return null;
+  }
+
+  // src/sim/jumps.js
+  function jumpWeights(f) {
+    const sp = f.species ?? "blackMarlin", [b0, bs] = CFG.fight.jumpBig?.[sp] ?? [2.6, 1.6], big = Math.max(0, Math.min(1, (f.sizeM - b0) / bs));
+    const base2 = CFG.fight.jumpWeights?.[sp] ?? CFG.fight.jumpWeights?.blackMarlin ?? { shake: 0.4, launch: 0.25, greyhound: 0.15, tailwalk: 0.1, twist: 0.1 };
+    return {
+      shake: base2.shake,
+      launch: base2.launch * (0.6 + 0.8 * big),
+      // the big ones clear out
+      greyhound: base2.greyhound * (1.5 - 1.1 * big),
+      // the small ones greyhound
+      tailwalk: base2.tailwalk * (1.4 - 0.9 * big),
+      twist: base2.twist,
+      thrash: (base2.thrash ?? 0.15) * (0.7 + 0.7 * big),
+      // the big ones throw their heads more than they fly
+      skip: (base2.skip ?? 0.12) * (1.2 - 0.4 * big),
+      // low and fast across the top: every size, the smaller more
+      backflip: (base2.backflip ?? 0) * Math.max(0, 1.6 - 2.2 * big)
+      // the small ones go right over; a big one never (his note, 10 Dec)
+    };
+  }
+  function pickJumpType(f, r) {
+    const w = jumpWeights(f);
+    let x = r() * Object.values(w).reduce((a, b) => a + b, 0);
+    for (const [k, v] of Object.entries(w)) {
+      x -= v;
+      if (x <= 0) return k;
+    }
+    return "shake";
+  }
+  function jumpSeries(type2, energy, r, sizeM = 3.4) {
+    const ser = jumpSeriesRaw(type2, energy, r);
+    ser.gap *= Math.pow(Math.max(0.6, sizeM) / 3.4, CFG.fight?.sizePace ?? 0.45);
+    return ser;
+  }
+  function jumpSeriesRaw(type2, energy, r) {
+    switch (type2) {
+      case "shake":
+        return { count: 2 + Math.floor(r() * (2 + 4 * energy)), gap: 0.5 + r() * 0.8 };
+      case "greyhound":
+        return { count: 3 + Math.floor(r() * (2 + 5 * energy)), gap: 0.25 + r() * 0.3 };
+      case "tailwalk":
+        return { count: 1 + Math.floor(r() * 2), gap: 0.6 + r() * 0.6 };
+      case "launch":
+        return { count: 1 + Math.floor(r() * (1 + 1.5 * energy)), gap: 0.8 + r() * 1.2 };
+      case "thrash":
+        return { count: 1 + Math.floor(r() * 2), gap: 0.4 + r() * 0.5 };
+      case "skip":
+        return { count: 4 + Math.floor(r() * (3 + 6 * energy)), gap: 0.1 + r() * 0.15 };
+      case "backflip":
+        return { count: r() < 0.15 ? 2 : 1, gap: 1.2 + r() * 1 };
+      default:
+        return { count: 1 + Math.floor(r() * 2), gap: 0.8 + r() * 1 };
+    }
+  }
+  function makeJump(type2, f, energy, t02, r) {
+    const J = makeJumpRaw(type2, f, energy, t02, r);
+    const G3 = CFG.fight?.jumpGape?.[f.species];
+    if (G3) J.gape = G3[J.type] ?? 0;
+    const BP = CFG.fight?.bigPartial?.[f.species];
+    if (BP && f.sizeM >= BP.from && ["launch", "twist", "backflip"].includes(J.type) && r() < BP.p) {
+      J.h *= 0.42;
+      J.tailOut = 0.3;
+      J.partial = true;
+      if (J.type === "backflip") {
+        J.type = "twist";
+        J.rollTurn = 0.5 * (r() < 0.5 ? -1 : 1);
+        J.flipTo = void 0;
+      }
+    }
+    const slow = Math.pow(Math.max(0.6, f.sizeM) / 3.4, CFG.fight?.sizePace ?? 0.45);
+    J.dur *= slow;
+    if (J.spd != null && J.fwd) J.spd /= slow;
+    return J;
+  }
+  function makeJumpRaw(type2, f, energy, t02, r) {
+    const L2 = f.sizeM, e = 0.5 + 0.5 * energy;
+    switch (type2) {
+      case "shake":
+        return { type: type2, t0: t02, dur: 0.68 + r() * 0.3, h: L2 * (0.32 + 0.16 * e), tailOut: 0.2 + r() * 0.3, pitchDeg: 55 + r() * 15, shakeHz: 2 + r() * 0.8, shakeAmp: 0.13 + r() * 0.07, seed: r() * 100, spd: 2.2 };
+      case "greyhound":
+        return { type: type2, t0: t02, dur: 0.55 + r() * 0.2, h: L2 * (0.35 + 0.2 * e), tailOut: 0.5 + r() * 0.4, pitchDeg: 22 + r() * 10, shakeHz: 0, shakeAmp: 0, seed: r() * 100, spd: 6 };
+      // (closer to the water and her head going faster: his note, 14 Nov, "bit too far in the air… shake a bit faster"; was h 0.5-0.7 L, 1.8-2.6 Hz)
+      case "tailwalk":
+        return { type: type2, t0: t02, dur: 1.3 + r() * 0.6, h: L2 * (0.33 + 0.13 * e), tailOut: 0.1 + r() * 0.15, pitchDeg: 74 + r() * 10, shakeHz: 2.6 + r() * 1, shakeAmp: 0.08 + r() * 0.06, seed: r() * 100, spd: 1.6 };
+      // the thrash: only the head and bill out, the body under, hardly any way on — the head thrown side
+      // to side hard and a lot of white water round it; she pivots on her middle, not her tail
+      case "thrash":
+        return { type: type2, t0: t02, dur: 1.6 + r() * 1, h: L2 * (0.1 + 0.06 * e), tailOut: 0, pivotS: 0.56, pitchDeg: 30 + r() * 14, shakeHz: 1.3 + r() * 0.5, shakeAmp: 0.28 + r() * 0.1, sweep: true, seed: r() * 100, spd: 0.6 };
+      // the twist: up and over — a corkscrew through a full turn, or half of one that lands her on her
+      // side; a little higher and less far than the clear-out
+      case "twist":
+        return {
+          type: type2,
+          t0: t02,
+          rise: 0.6,
+          dur: 0.9 + r() * 0.3,
+          h: L2 * (0.6 + 0.3 * e),
+          tailOut: 1,
+          pitchDeg: 38 + r() * 12,
+          shakeHz: 0,
+          shakeAmp: 0,
+          seed: r() * 100,
+          spd: L2 * (1 + 0.4 * e),
+          fwd: true,
+          rollTurn: (r() < 0.65 ? 1 : 0.5) * (r() < 0.5 ? -1 : 1)
+        };
+      // the skip: greyhounding's little sister — low, quick hops, hardly clear of the water, the tail still in it
+      // as often as not, flat and fast, and white water thrown everywhere
+      case "skip":
+        return { type: type2, t0: t02, dur: 0.32 + r() * 0.12, h: L2 * (0.1 + 0.08 * e), tailOut: 0.3 + r() * 0.35, pitchDeg: 14 + r() * 8, shakeHz: 0, shakeAmp: 0, seed: r() * 100, spd: 6.5, splash: true };
+      // the backflip: up high, nose first, and right over backwards — upside down at the top, her belly to the
+      // sky — and back in head down behind where she came out; she turns about her middle
+      case "backflip":
+        return {
+          type: type2,
+          t0: t02,
+          rise: 0.55,
+          dur: 1.15 + r() * 0.3,
+          h: L2 * (0.75 + 0.3 * e),
+          tailOut: 1,
+          pivotS: 0.5,
+          pitchDeg: 45 + r() * 15,
+          flipTo: 330 + r() * 30,
+          shakeHz: 0,
+          shakeAmp: 0,
+          seed: r() * 100,
+          spd: L2 * (0.4 + 0.2 * e),
+          fwd: true
+        };
+      // the dart: a tuna's leap feeding at the top — out low and flat at full speed, a few of her lengths forward and
+      // straight back in; quick, never high, never hanging (not one of the fight's jumps: tuna don't jump on the line)
+      case "dart":
+        return {
+          type: type2,
+          t0: t02,
+          rise: 0.45,
+          dur: 0.42 + r() * 0.12,
+          h: L2 * (0.2 + 0.14 * e),
+          tailOut: 1,
+          pitchDeg: 14 + r() * 8,
+          shakeHz: 0,
+          shakeAmp: 0,
+          seed: r() * 100,
+          spd: L2 * (5 + 2 * e),
+          fwd: true
+        };
+      case "launch":
+      // the clear-out is a leap forward, low and long — about two of her lengths — not a tall arc
+      default:
+        return { type: type2 === "twist" ? "twist" : "launch", t0: t02, rise: 0.62, dur: 0.77 + r() * 0.28, h: L2 * (0.4 + 0.3 * e), tailOut: 1, pitchDeg: 26 + r() * 12, shakeHz: 0, shakeAmp: 0, seed: r() * 100, spd: L2 * (1.5 + 0.6 * e), fwd: true };
+    }
+  }
+  var arcClock = (J, u) => {
+    const r = J.rise ?? 0.5;
+    return u < r ? 0.5 * u / r : 0.5 + 0.5 * (u - r) / (1 - r);
+  };
+  function jumpHeight(J, u) {
+    const v = arcClock(J, u);
+    if (v <= 0.5) return J.h * Math.sin(Math.PI * v);
+    const x = (v - 0.5) * 2;
+    return J.h * (1 - x * x);
+  }
+  function jumpPitch(J, u) {
+    u = arcClock(J, u);
+    const p = (J.pitchDeg ?? 50) * Math.PI / 180;
+    const ss = (a, b, x) => {
+      const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+      return t * t * (3 - 2 * t);
+    };
+    switch (J.type) {
+      case "shake":
+        return p * ss(0, 0.22, u) * (1 - 0.45 * ss(0.72, 1, u));
+      // up fast, held, settling as she falls back
+      case "tailwalk":
+        return p * ss(0, 0.15, u) * (1 - 0.3 * ss(0.85, 1, u));
+      case "thrash":
+        return p * ss(0, 0.18, u) * (1 - ss(0.78, 1, u));
+      case "greyhound":
+      case "skip":
+        return p * Math.cos(Math.PI * u);
+      // nose up out, flat, nose down in
+      case "backflip": {
+        const e = u * u * (3 - 2 * u);
+        return p + ((J.flipTo ?? 340) * Math.PI / 180 - p) * e;
+      }
+      default: {
+        const c = Math.cos(Math.PI * u);
+        return p * (c >= 0 ? c : 0.3 * c);
+      }
+    }
+  }
+  function jumpRoll(J, u) {
+    if (J.type === "backflip") return Math.PI * (1 - Math.cos(jumpPitch(J, u))) / 2;
+    if (!J.rollTurn) return 0;
+    const x = Math.max(0, Math.min(1, (u - 0.08) / 0.84)), e = x * x * (3 - 2 * x);
+    return J.rollTurn * 6.2832 * e;
+  }
+  function jumpShake(J, t, sizeM = 3.4) {
+    if (!J.shakeHz) return 0;
+    const s = t - J.t0, u = Math.max(0, Math.min(1, s / J.dur));
+    const hz = J.shakeHz * Math.pow(3.4 / Math.max(0.6, sizeM), 0.75);
+    const wob = J.sweep ? 0.3 : 0.9, mod = J.sweep ? 0.1 : 0.25;
+    const phase = 6.2832 * hz * s + wob * Math.sin(6.2832 * 0.55 * s + J.seed) + J.seed;
+    const swing = Math.sin(phase) * (1 - mod + mod * Math.sin(6.2832 * 0.8 * s + 2 * J.seed));
+    const env = Math.min(1, u / 0.18) * (1 - Math.max(0, (u - 0.8) / 0.2));
+    return J.shakeAmp * swing * env;
   }
 
   // src/data/missions.js
@@ -14179,214 +14387,6 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       if (Math.abs(d) > 2) state.clock0 += d;
     }
     return ((state.clock0 + t) % DAY_S + DAY_S) % DAY_S;
-  }
-
-  // src/sim/jumps.js
-  function jumpWeights(f) {
-    const sp = f.species ?? "blackMarlin", [b0, bs] = CFG.fight.jumpBig?.[sp] ?? [2.6, 1.6], big = Math.max(0, Math.min(1, (f.sizeM - b0) / bs));
-    const base2 = CFG.fight.jumpWeights?.[sp] ?? CFG.fight.jumpWeights?.blackMarlin ?? { shake: 0.4, launch: 0.25, greyhound: 0.15, tailwalk: 0.1, twist: 0.1 };
-    return {
-      shake: base2.shake,
-      launch: base2.launch * (0.6 + 0.8 * big),
-      // the big ones clear out
-      greyhound: base2.greyhound * (1.5 - 1.1 * big),
-      // the small ones greyhound
-      tailwalk: base2.tailwalk * (1.4 - 0.9 * big),
-      twist: base2.twist,
-      thrash: (base2.thrash ?? 0.15) * (0.7 + 0.7 * big),
-      // the big ones throw their heads more than they fly
-      skip: (base2.skip ?? 0.12) * (1.2 - 0.4 * big),
-      // low and fast across the top: every size, the smaller more
-      backflip: (base2.backflip ?? 0) * Math.max(0, 1.6 - 2.2 * big)
-      // the small ones go right over; a big one never (his note, 10 Dec)
-    };
-  }
-  function pickJumpType(f, r) {
-    const w = jumpWeights(f);
-    let x = r() * Object.values(w).reduce((a, b) => a + b, 0);
-    for (const [k, v] of Object.entries(w)) {
-      x -= v;
-      if (x <= 0) return k;
-    }
-    return "shake";
-  }
-  function jumpSeries(type2, energy, r, sizeM = 3.4) {
-    const ser = jumpSeriesRaw(type2, energy, r);
-    ser.gap *= Math.pow(Math.max(0.6, sizeM) / 3.4, CFG.fight?.sizePace ?? 0.45);
-    return ser;
-  }
-  function jumpSeriesRaw(type2, energy, r) {
-    switch (type2) {
-      case "shake":
-        return { count: 2 + Math.floor(r() * (2 + 4 * energy)), gap: 0.5 + r() * 0.8 };
-      case "greyhound":
-        return { count: 3 + Math.floor(r() * (2 + 5 * energy)), gap: 0.25 + r() * 0.3 };
-      case "tailwalk":
-        return { count: 1 + Math.floor(r() * 2), gap: 0.6 + r() * 0.6 };
-      case "launch":
-        return { count: 1 + Math.floor(r() * (1 + 1.5 * energy)), gap: 0.8 + r() * 1.2 };
-      case "thrash":
-        return { count: 1 + Math.floor(r() * 2), gap: 0.4 + r() * 0.5 };
-      case "skip":
-        return { count: 4 + Math.floor(r() * (3 + 6 * energy)), gap: 0.1 + r() * 0.15 };
-      case "backflip":
-        return { count: r() < 0.15 ? 2 : 1, gap: 1.2 + r() * 1 };
-      default:
-        return { count: 1 + Math.floor(r() * 2), gap: 0.8 + r() * 1 };
-    }
-  }
-  function makeJump(type2, f, energy, t02, r) {
-    const J = makeJumpRaw(type2, f, energy, t02, r);
-    const G3 = CFG.fight?.jumpGape?.[f.species];
-    if (G3) J.gape = G3[J.type] ?? 0;
-    const BP = CFG.fight?.bigPartial?.[f.species];
-    if (BP && f.sizeM >= BP.from && ["launch", "twist", "backflip"].includes(J.type) && r() < BP.p) {
-      J.h *= 0.42;
-      J.tailOut = 0.3;
-      J.partial = true;
-      if (J.type === "backflip") {
-        J.type = "twist";
-        J.rollTurn = 0.5 * (r() < 0.5 ? -1 : 1);
-        J.flipTo = void 0;
-      }
-    }
-    const slow = Math.pow(Math.max(0.6, f.sizeM) / 3.4, CFG.fight?.sizePace ?? 0.45);
-    J.dur *= slow;
-    if (J.spd != null && J.fwd) J.spd /= slow;
-    return J;
-  }
-  function makeJumpRaw(type2, f, energy, t02, r) {
-    const L2 = f.sizeM, e = 0.5 + 0.5 * energy;
-    switch (type2) {
-      case "shake":
-        return { type: type2, t0: t02, dur: 0.68 + r() * 0.3, h: L2 * (0.32 + 0.16 * e), tailOut: 0.2 + r() * 0.3, pitchDeg: 55 + r() * 15, shakeHz: 2 + r() * 0.8, shakeAmp: 0.13 + r() * 0.07, seed: r() * 100, spd: 2.2 };
-      case "greyhound":
-        return { type: type2, t0: t02, dur: 0.55 + r() * 0.2, h: L2 * (0.35 + 0.2 * e), tailOut: 0.5 + r() * 0.4, pitchDeg: 22 + r() * 10, shakeHz: 0, shakeAmp: 0, seed: r() * 100, spd: 6 };
-      // (closer to the water and her head going faster: his note, 14 Nov, "bit too far in the air… shake a bit faster"; was h 0.5-0.7 L, 1.8-2.6 Hz)
-      case "tailwalk":
-        return { type: type2, t0: t02, dur: 1.3 + r() * 0.6, h: L2 * (0.33 + 0.13 * e), tailOut: 0.1 + r() * 0.15, pitchDeg: 74 + r() * 10, shakeHz: 2.6 + r() * 1, shakeAmp: 0.08 + r() * 0.06, seed: r() * 100, spd: 1.6 };
-      // the thrash: only the head and bill out, the body under, hardly any way on — the head thrown side
-      // to side hard and a lot of white water round it; she pivots on her middle, not her tail
-      case "thrash":
-        return { type: type2, t0: t02, dur: 1.6 + r() * 1, h: L2 * (0.1 + 0.06 * e), tailOut: 0, pivotS: 0.56, pitchDeg: 30 + r() * 14, shakeHz: 1.3 + r() * 0.5, shakeAmp: 0.28 + r() * 0.1, sweep: true, seed: r() * 100, spd: 0.6 };
-      // the twist: up and over — a corkscrew through a full turn, or half of one that lands her on her
-      // side; a little higher and less far than the clear-out
-      case "twist":
-        return {
-          type: type2,
-          t0: t02,
-          rise: 0.6,
-          dur: 0.9 + r() * 0.3,
-          h: L2 * (0.6 + 0.3 * e),
-          tailOut: 1,
-          pitchDeg: 38 + r() * 12,
-          shakeHz: 0,
-          shakeAmp: 0,
-          seed: r() * 100,
-          spd: L2 * (1 + 0.4 * e),
-          fwd: true,
-          rollTurn: (r() < 0.65 ? 1 : 0.5) * (r() < 0.5 ? -1 : 1)
-        };
-      // the skip: greyhounding's little sister — low, quick hops, hardly clear of the water, the tail still in it
-      // as often as not, flat and fast, and white water thrown everywhere
-      case "skip":
-        return { type: type2, t0: t02, dur: 0.32 + r() * 0.12, h: L2 * (0.1 + 0.08 * e), tailOut: 0.3 + r() * 0.35, pitchDeg: 14 + r() * 8, shakeHz: 0, shakeAmp: 0, seed: r() * 100, spd: 6.5, splash: true };
-      // the backflip: up high, nose first, and right over backwards — upside down at the top, her belly to the
-      // sky — and back in head down behind where she came out; she turns about her middle
-      case "backflip":
-        return {
-          type: type2,
-          t0: t02,
-          rise: 0.55,
-          dur: 1.15 + r() * 0.3,
-          h: L2 * (0.75 + 0.3 * e),
-          tailOut: 1,
-          pivotS: 0.5,
-          pitchDeg: 45 + r() * 15,
-          flipTo: 330 + r() * 30,
-          shakeHz: 0,
-          shakeAmp: 0,
-          seed: r() * 100,
-          spd: L2 * (0.4 + 0.2 * e),
-          fwd: true
-        };
-      // the dart: a tuna's leap feeding at the top — out low and flat at full speed, a few of her lengths forward and
-      // straight back in; quick, never high, never hanging (not one of the fight's jumps: tuna don't jump on the line)
-      case "dart":
-        return {
-          type: type2,
-          t0: t02,
-          rise: 0.45,
-          dur: 0.42 + r() * 0.12,
-          h: L2 * (0.2 + 0.14 * e),
-          tailOut: 1,
-          pitchDeg: 14 + r() * 8,
-          shakeHz: 0,
-          shakeAmp: 0,
-          seed: r() * 100,
-          spd: L2 * (5 + 2 * e),
-          fwd: true
-        };
-      case "launch":
-      // the clear-out is a leap forward, low and long — about two of her lengths — not a tall arc
-      default:
-        return { type: type2 === "twist" ? "twist" : "launch", t0: t02, rise: 0.62, dur: 0.77 + r() * 0.28, h: L2 * (0.4 + 0.3 * e), tailOut: 1, pitchDeg: 26 + r() * 12, shakeHz: 0, shakeAmp: 0, seed: r() * 100, spd: L2 * (1.5 + 0.6 * e), fwd: true };
-    }
-  }
-  var arcClock = (J, u) => {
-    const r = J.rise ?? 0.5;
-    return u < r ? 0.5 * u / r : 0.5 + 0.5 * (u - r) / (1 - r);
-  };
-  function jumpHeight(J, u) {
-    const v = arcClock(J, u);
-    if (v <= 0.5) return J.h * Math.sin(Math.PI * v);
-    const x = (v - 0.5) * 2;
-    return J.h * (1 - x * x);
-  }
-  function jumpPitch(J, u) {
-    u = arcClock(J, u);
-    const p = (J.pitchDeg ?? 50) * Math.PI / 180;
-    const ss = (a, b, x) => {
-      const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
-      return t * t * (3 - 2 * t);
-    };
-    switch (J.type) {
-      case "shake":
-        return p * ss(0, 0.22, u) * (1 - 0.45 * ss(0.72, 1, u));
-      // up fast, held, settling as she falls back
-      case "tailwalk":
-        return p * ss(0, 0.15, u) * (1 - 0.3 * ss(0.85, 1, u));
-      case "thrash":
-        return p * ss(0, 0.18, u) * (1 - ss(0.78, 1, u));
-      case "greyhound":
-      case "skip":
-        return p * Math.cos(Math.PI * u);
-      // nose up out, flat, nose down in
-      case "backflip": {
-        const e = u * u * (3 - 2 * u);
-        return p + ((J.flipTo ?? 340) * Math.PI / 180 - p) * e;
-      }
-      default: {
-        const c = Math.cos(Math.PI * u);
-        return p * (c >= 0 ? c : 0.3 * c);
-      }
-    }
-  }
-  function jumpRoll(J, u) {
-    if (J.type === "backflip") return Math.PI * (1 - Math.cos(jumpPitch(J, u))) / 2;
-    if (!J.rollTurn) return 0;
-    const x = Math.max(0, Math.min(1, (u - 0.08) / 0.84)), e = x * x * (3 - 2 * x);
-    return J.rollTurn * 6.2832 * e;
-  }
-  function jumpShake(J, t, sizeM = 3.4) {
-    if (!J.shakeHz) return 0;
-    const s = t - J.t0, u = Math.max(0, Math.min(1, s / J.dur));
-    const hz = J.shakeHz * Math.pow(3.4 / Math.max(0.6, sizeM), 0.75);
-    const wob = J.sweep ? 0.3 : 0.9, mod = J.sweep ? 0.1 : 0.25;
-    const phase = 6.2832 * hz * s + wob * Math.sin(6.2832 * 0.55 * s + J.seed) + J.seed;
-    const swing = Math.sin(phase) * (1 - mod + mod * Math.sin(6.2832 * 0.8 * s + 2 * J.seed));
-    const env = Math.min(1, u / 0.18) * (1 - Math.max(0, (u - 0.8) / 0.2));
-    return J.shakeAmp * swing * env;
   }
 
   // src/sim/shallows.js
@@ -60668,6 +60668,11 @@ ${POINT_CSS}`;
           if (filleted(town) === "skiff") {
             say10(ROSA_STORY.done);
             toast?.("The skiff is ready at The Dock");
+            if (!town.prologue) {
+              town.prologue = "invited";
+              save2();
+              setTimeout(() => storyCard(document.querySelector("#stage") ?? document.body, { who: "Skip", title: "The Golfo Grand", words: "Your skiff can wait a day. The Golfo Grand starts today and my charter is a hand short. Come out on the big boat and see what is out there. Meet me at The Dock.", buttons: [{ label: "On my way" }] }), 2500);
+            }
             return true;
           }
           const line3 = ROSA_STORY.at[storyOf(town).filleted];
@@ -77714,7 +77719,7 @@ void main() {
     addEventListener("resize", () => fitStage(stage2));
     armSfx();
     const q = new URLSearchParams(location.search);
-    const withTitle = ![...q.keys()].some((k) => ["ashore", "x", "t", "at", "castoff", "style", "notitle", "lesson"].includes(k));
+    const withTitle = ![...q.keys()].some((k) => ["ashore", "x", "t", "at", "castoff", "style", "notitle", "lesson", "fainted"].includes(k));
     const previewId = q.get("lesson");
     const TOGETHER = FRIENDS || q.has("mp");
     let togetherTown = null;
@@ -77779,7 +77784,7 @@ void main() {
     syncChart();
     setInterval(syncChart, 2e3);
     const sodaHint = () => {
-      if (inChapter0(town.town) && !town.town.sodaVisits && !previewId) storyCard(stage2, { who: "Skip", title: "Work first", words: "Do\xF1a Rosa's soda is up the street. Walk there and ask her for work. Thirty fish filleted and Lena can fix the skiff." });
+      if (inChapter0(town.town) && !town.town.sodaVisits && !previewId) storyCard(stage2, { who: "Skip", title: "Work first", words: "Do\xF1a Rosa's soda is up the street. Walk there and ask her for work. Ten fish filleted and Lena can fix the skiff." });
     };
     if (TOGETHER && !previewId) togetherTown = attachTogetherTown(stage2, town.town);
     if (TOGETHER) {
@@ -77787,7 +77792,7 @@ void main() {
       window.openTogether = () => openTogetherPanel(stage2, town.town, { onChange: () => togetherTown?.refresh() });
     }
     if (q.get("x")) town.jump(Number(q.get("x")));
-    if (q.get("ashore")) {
+    if (q.get("ashore") || q.get("fainted")) {
       const d = town.PLACES.find((p) => p.id === "dock");
       if (d) town.jump(d.door);
     }
@@ -77876,7 +77881,6 @@ void main() {
     let title = null;
     if (withTitle) {
       title = createTitle(stage2, {
-        // (a new story game: the opening trip once after the intro — prologue below; his note, 10 Dec)
         onPlay: () => {
           if (town.town.introSeen) {
             toVillage();
@@ -77885,15 +77889,6 @@ void main() {
           }
           window.intro = createIntro(stage2, { story: !!storyOf(town.town), onDone: () => {
             seen();
-            if (storyOf(town.town) && inChapter0(town.town) && !town.town.prologue) {
-              storyCard(stage2, { who: "Skip", title: "Before the knife", words: "Before you pick up a knife, though: the Golfo Grand starts today, and my charter is a hand short. Come out on the big boat and see what is out there. Then Do\xF1a Rosa.", buttons: [{ label: "Come along", act: prologue }, { label: "Not now", act: () => {
-                town.town.prologue = 1;
-                saveTown();
-                toVillage();
-                sodaHint();
-              } }] });
-              return;
-            }
             toVillage();
             if (!inChapter0(town.town)) lessons.begin();
             else sodaHint();
@@ -77921,6 +77916,10 @@ void main() {
     }
     function castOff() {
       if (inChapter0(town.town)) return;
+      if (town.town.prologue === "invited") {
+        prologue();
+        return;
+      }
       town.stop();
       soundBtn.remove();
       bar.innerHTML = "";
@@ -78019,92 +78018,160 @@ void main() {
       C8.view.glasses = true;
       C8.view.sight = 1;
       C8.fight.breakT = 9;
-      B2.x = 15600;
-      B2.y = 9e3;
-      B2.hdg = 3.6;
-      B2.spd = 7.5;
-      const bite = g.controls._bite;
-      S5.rigShort = () => null;
+      C8.view.skip = ["controls", "hud", "sonar"];
+      C8.view.lookAft = true;
       S5.nextRaiseT = 1e9;
-      for (let k = 0; k < 5; k++) {
-        bite.putOut = k;
-        for (let i = 0; i < 60 * 2; i++) {
-          B2.spd = 7.5;
-          g.step(1 / 60);
-        }
-      }
-      S5.spread.lines.forEach((l) => {
-        l.bare = false;
-        if (l.inWater) l.out = 1;
-      });
-      B2.throttle = leverFor(B2, 7.5);
-      const say10 = (text3, at3) => setTimeout(() => {
-        if (S5.prologueDone) return;
-        (S5.calls ?? (S5.calls = [])).push({ t: S5.t ?? 0, show: true, text: text3 });
-      }, at3 * 1e3);
-      say10("Golfo Grand, day one. Control to all boats: lines in!", 1.5);
-      say10("Skip: Welcome aboard. Four lines out, 7 knots. Watch the lures: they come up behind them.", 6);
-      say10("Skip: Big boats, big water. This is what the drop-off holds.", 13);
-      let f = null, hooked = false, t02 = null, ended = false;
-      setTimeout(() => {
-        if (S5.prologueDone) return;
-        f = g.raise({ line: 1, species: "blackMarlin" });
-        if (f) {
-          f.sizeM = 3.7;
-          S5.tutorFish = f.id;
-          (S5.calls ?? (S5.calls = [])).push({ t: S5.t, show: true, text: "Marlin! Marlin! Long left, she is up on it!" });
-        }
-      }, 2e4);
-      setTimeout(() => {
-        if (!S5.fight && f && !S5.prologueDone) g.hookNow(f.strike.line);
-      }, 28e3);
-      const crew2 = [[2, "Skip: Clear the lines! The crew has her: you watch this one."], [10, "Skip: Look at her go. Five hundred kilos if she is one."], [20, "Control, this is Skip: black marlin hooked up!"], [32, "Skip: Easy on her, easy\u2026 keep the line tight on the jumps!"]];
+      S5.rigShort = () => null;
+      const skip = document.createElement("button");
+      skip.textContent = "Skip the trip";
+      skip.style.cssText = "position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:40;font:italic 600 15px Georgia,serif;color:#241A10;background:#B9AC92;border:3px solid #1C1410;padding:3px 12px;cursor:pointer";
+      const block = (e) => {
+        if (e.target === skip) return;
+        e.stopImmediatePropagation();
+        if (e.cancelable) e.preventDefault();
+      };
+      const EVS = ["keydown", "keyup", "pointerdown", "pointermove", "pointerup", "mousedown", "mouseup", "touchstart", "touchmove", "touchend", "wheel", "click"];
+      for (const k of EVS) addEventListener(k, block, { capture: true, passive: false });
+      const cap2 = document.createElement("div");
+      cap2.style.cssText = "position:absolute;left:50%;bottom:max(64px,calc(env(safe-area-inset-bottom) + 52px));transform:translateX(-50%);z-index:35;font:italic 600 clamp(15px,2.4vh,22px) Georgia,serif;color:#F4EBD6;text-shadow:0 2px 0 #0A0806,0 0 8px #0A0806;pointer-events:none;opacity:0;transition:opacity .4s;text-align:center;max-width:80vw";
+      stage2.append(cap2, skip);
+      let capT = null;
+      const caption2 = (t, ms = 2600) => {
+        cap2.textContent = t;
+        cap2.style.opacity = "1";
+        clearTimeout(capT);
+        capT = setTimeout(() => {
+          cap2.style.opacity = "0";
+        }, ms);
+      };
+      const blk = document.createElement("div");
+      blk.style.cssText = "position:absolute;inset:0;background:#000;z-index:37;opacity:0;transition:opacity .45s;pointer-events:none";
+      stage2.append(blk);
+      const TGT = { x: 13315, y: 14047 }, hdg = Math.atan2(TGT.x - B2.x, -(TGT.y - B2.y));
+      let phase = "run", ph0 = performance.now(), f = null, hooked = false, t02 = null, gone = false, jumps = 0, nextJ = 0;
+      B2.hdg = hdg;
+      caption2("The Golfo Grand, day one. Skip takes the big boat out.", 3400);
       const tick2 = setInterval(() => {
-        const F2 = S5.fight;
-        if (F2 && !hooked) {
-          hooked = true;
-          t02 = S5.t;
-          F2.jumpy = 3;
-          (S5.calls ?? (S5.calls = [])).push({ t: S5.t, show: true, text: "Hook up! A big black on the long corner!" });
-        }
-        if (!ended) document.querySelectorAll(".sc-box").forEach((x) => x.remove());
-        if (F2 && t02 != null) {
-          const el23 = S5.t - t02;
-          S5.bite.rodHeld = true;
-          F2.idleT = 0;
-          S5.calls = S5.calls.filter((c) => !/That would have lost her/.test(c.text ?? ""));
-          for (const [at3, text3] of crew2) if (el23 >= at3 && !(F2.saidCrew ?? (F2.saidCrew = /* @__PURE__ */ new Set())).has(at3)) {
-            F2.saidCrew.add(at3);
-            S5.calls.push({ t: S5.t, show: true, text: text3 });
+        const now3 = performance.now(), u = (now3 - ph0) / 1e3;
+        document.querySelectorAll(".sc-box").forEach((x) => x.remove());
+        if (phase === "run") {
+          B2.hdg = hdg;
+          B2.throttle = leverFor(B2, 16);
+          B2.rudderCmd = 0;
+          if (u > 4.5) {
+            phase = "cut";
+            ph0 = now3;
+            blk.style.opacity = "1";
           }
-          if (f && !f.jump && ((F2.jumped ?? 0) >= 3 && el23 >= 30 || el23 > 60)) {
+        } else if (phase === "cut") {
+          if (u > 0.6 && !S5.prologueCut) {
+            S5.prologueCut = true;
+            B2.x = TGT.x;
+            B2.y = TGT.y;
+            B2.hdg = hdg + 0.6;
+            B2.spd = 7.5;
+            B2.throttle = leverFor(B2, 7.5);
+            const bite = g.controls._bite;
+            for (let k = 0; k < 5; k++) {
+              bite.putOut = k;
+              for (let i2 = 0; i2 < 60 * 2; i2++) {
+                B2.spd = 7.5;
+                g.step(1 / 60);
+              }
+            }
+            S5.spread.lines.forEach((l) => {
+              l.bare = false;
+              if (l.inWater) l.out = 1;
+            });
+            blk.style.opacity = "0";
+            caption2("An hour out, over the drop-off. Lines in.", 3e3);
+          }
+          if (u > 1.4) {
+            phase = "troll";
+            ph0 = now3;
+          }
+        } else if (phase === "troll") {
+          if (!f && u > 5) {
+            f = g.raise({ line: 1, species: "blackMarlin" });
+            if (f) {
+              f.sizeM = 3.7;
+              S5.tutorFish = f.id;
+              caption2("Marlin! Long corner!");
+            }
+          }
+          if (f && !S5.fight && u > 12) g.hookNow(f.strike.line);
+          if (S5.fight) {
+            phase = "fight";
+            ph0 = now3;
+            hooked = true;
+            t02 = S5.t;
+            S5.fight.jumpy = 0;
+            nextJ = 1.5;
+            caption2("Hook up! A big black!");
+          }
+        } else if (phase === "fight") {
+          const F2 = S5.fight, el23 = S5.t - t02;
+          if (F2) {
+            S5.bite.rodHeld = true;
+            F2.idleT = 0;
+            S5.calls = (S5.calls ?? []).filter((c) => !/That would have lost her/.test(c.text ?? ""));
+          }
+          if (F2 && f && !f.jump && jumps < 4 && el23 >= nextJ) {
+            f.jump = makeJump(["launch", "twist", "shake", "launch"][jumps], f, 0.95, f.t ?? S5.t, Math.random);
+            jumps++;
+            nextJ = el23 + 3 + Math.random();
+          }
+          if (F2 && f && !f.jump && jumps >= 4) {
             S5.tutorFish = null;
             f.gone = true;
           }
+          if (!S5.fight && !gone) {
+            gone = true;
+            phase = "faint";
+            ph0 = now3;
+            caption2("She's gone\u2026", 2e3);
+          }
+        } else if (phase === "faint" && u > 1.4 && !S5.fainting) {
+          S5.fainting = true;
+          faint();
         }
-        if (hooked && !S5.fight && !ended) {
-          ended = true;
+      }, 33);
+      function faint() {
+        const lid = (top) => {
+          const d = document.createElement("div");
+          d.style.cssText = `position:absolute;left:0;right:0;${top ? "top" : "bottom"}:0;height:0;background:#000;z-index:38;transition:height 1.1s ease-in`;
+          stage2.append(d);
+          return d;
+        };
+        const a = lid(true), b = lid(false);
+        const to = (h, ms) => setTimeout(() => {
+          a.style.height = b.style.height = h;
+        }, ms);
+        to("34%", 60);
+        to("14%", 1300);
+        to("44%", 2300);
+        to("30%", 3500);
+        to("51%", 4300);
+        setTimeout(() => {
+          S5.prologueDone = true;
           clearInterval(tick2);
-          S5.calls.push({ t: S5.t, show: true, text: "Skip: Gone! She threw it on the jump. That's marlin fishing." });
-          setTimeout(() => storyCard(stage2, { who: "Skip", title: "That was the Golfo Grand", words: "She got away this time. They do, more often than not. A black marlin like that one wins tournaments, and the boats that catch them are the big ones. Yours is the old skiff, in pieces on the dock. Ten fish at Do\xF1a Rosa's and Lena puts her together. Then it's up to you how far out you go.", buttons: [{ label: "Back to the village", act: done }] }), 3500);
-        }
-      }, 250);
-      const skip = document.createElement("button");
-      skip.textContent = "Skip the trip";
-      skip.style.cssText = "position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:30;font:italic 600 15px Georgia,serif;color:#241A10;background:#B9AC92;border:3px solid #1C1410;padding:3px 12px;cursor:pointer";
-      skip.onclick = () => done();
-      stage2.append(skip);
-      function done() {
+          town.town.prologue = 1;
+          saveTown();
+          location.assign(`${location.pathname}?fainted=1`);
+        }, 6200);
+      }
+      skip.onclick = () => {
         S5.prologueDone = true;
         clearInterval(tick2);
         town.town.prologue = 1;
         saveTown();
         location.assign(location.pathname);
-      }
+      };
       dispatchEvent(new Event("resize"));
       c2d.focus();
     }
     window.prologue = prologue;
+    if (q.get("fainted")) setTimeout(() => storyCard(stage2, { who: "Skip", title: "Out cold", words: "There you are. You went down like a sack of ice the moment she jumped the fourth time. Fainted, the doc says, nothing broken. No shame in it: the big leagues take practice, and you are not ready for them yet. The skiff is waiting at The Dock. Start small, close to the coast, and work your way out.", buttons: [{ label: "Got it" }] }), 900);
     if (q.get("prologue")) setTimeout(prologue, 50);
     if (q.get("castoff")) setTimeout(castOff, 50);
     if (previewId) {
