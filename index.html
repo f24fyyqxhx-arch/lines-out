@@ -3099,7 +3099,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("953bd75") : "dev";
+  var BUILD = true ? String("75f3b17") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -9657,7 +9657,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       who: "Skip",
       fish: ["skipjack"],
       title: "A skipjack",
-      card: "Skipjack are everywhere from the beach out, in schools that boil at the top. Troll the Rapala at about 6 knots: 5 to 7, never slower than 4 or nothing comes up. Watch for birds diving: the fish are under them. The skiff has no plotter and no sounder yet: keep the coast in sight, and M shows the paper chart.",
+      card: "Skipjack are everywhere from the beach out, in schools that boil at the top. Troll the Rapala at about 6 knots: 5 to 7, never slower than 4 or nothing comes up. Watch for birds diving: the fish are under them. The skiff has an old plotter with a rough chart, top left, and no sounder yet: keep the coast in sight.",
       tips: { strike: "Fish on! Reel when she stops pulling, let her run when she pulls hard.", boat: "She's tired. Keep reeling, she comes to the boat." },
       pay: 150,
       gives: { owned: { xRapOrange: 1 } },
@@ -9673,8 +9673,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       tips: { strike: "Bonito pull hard for their size. Let the drag work." },
       pay: 200,
       unlock: ["cast"],
-      gives: { owned: { braid20: 1 }, rigs: { [CAST_SLOT]: { rod: "oceaPlugger70", reel: "stellaSw4000xg", line: "braid20", leader: "leader30", lure: "xRap10BlueSardine" } }, fit: { skiff: { plotter: true } } },
-      done: "Gordo has a spinning rod for you: casting. Stop the boat near fish or rocks and press C. And Lena found an old chartplotter in her shed and fitted it on the skiff: your boat is on the chart now, top left."
+      gives: { owned: { braid20: 1 }, rigs: { [CAST_SLOT]: { rod: "oceaPlugger70", reel: "stellaSw4000xg", line: "braid20", leader: "leader30", lure: "xRap10BlueSardine" } } },
+      done: "Gordo has a spinning rod for you: casting. Stop the boat near fish or rocks and press C."
     },
     {
       id: "castJack",
@@ -9924,8 +9924,10 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   })();
   var freshStory = () => ({ v: 1, filleted: 0, cur: 0, done: {}, side: {}, bp: {}, seen: {} });
   var storyOf = (town = townStore()) => {
+    var _a3, _b;
     const S5 = town?.story && !town.story.free ? town.story : null;
     if (S5?.skiff && !S5.box) starterBox(town, S5);
+    if (S5?.skiff && !town.boat?.fit?.skiff?.plotter) ((_b = (_a3 = town.boat ?? (town.boat = {})).fit ?? (_a3.fit = {})).skiff ?? (_b.skiff = {})).plotter = true;
     return S5;
   };
   function starterBox(town, S5) {
@@ -10005,7 +10007,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     return null;
   }
   function handover(town = townStore()) {
-    var _a3, _b;
+    var _a3, _b, _c, _d;
     const S5 = storyOf(town);
     if (!S5 || S5.skiff) return;
     S5.skiff = true;
@@ -10016,6 +10018,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     (_b = town.shop).rigs ?? (_b.rigs = []);
     town.shop.rigs[0] = { ...STARTER };
     S5.bp[modelOf(STARTER.lure)] = 1;
+    ((_d = (_c = town.boat).fit ?? (_c.fit = {})).skiff ?? (_d.skiff = {})).plotter = true;
     if (!S5.box) starterBox(town, S5);
   }
   function onCatch(town, c, trip = [c], boat = town?.boat?.kind) {
@@ -48131,6 +48134,8 @@ A cup face: more marlin and dorado.`,
 .ls-note{position:relative;width:400px;box-sizing:border-box;padding:11px 15px 12px;background:#B9AC92;color:#241A10;border:3px solid #2A1E14;
   box-shadow:inset 0 0 0 2px #5A4630,3px 3px 0 rgba(10,8,14,.55);font:italic 600 16px/1.32 Fondamento,Georgia,serif;pointer-events:auto;cursor:default;animation:ls-in .2s ease-out both}   /* (a bit bigger on a desktop, his note 3 Nov; the phone sizes below) */
 .ls-top{display:flex;align-items:center;gap:6px;min-height:22px;margin-bottom:2px}
+.ls-min-btn{margin-left:auto;font:700 15px/1 Georgia,serif;color:#241A10;background:#CDBF9F;border:2px solid #2A1E14;min-width:30px;min-height:26px;padding:0 6px;cursor:pointer;touch-action:manipulation}
+.ls-box.ls-min .ls-say,.ls-box.ls-min .ls-quip,.ls-box.ls-min .ls-pic,.ls-box.ls-min .ls-caret{display:none!important}.ls-box.ls-min .ls-top{margin-bottom:0}
 .ls-head{width:56px;height:56px;flex:none;margin:-6px 0 -6px -6px;object-fit:cover;object-position:50% 4%;image-rendering:pixelated}
 .ls-top span{font-size:18px}.ls-top b{font-size:14px;color:#7A2E14;font-weight:600}
 .ls-note p{max-width:none}
@@ -48398,6 +48403,19 @@ ${POINT_CSS}`;
       const span = note.querySelector(".ls-top span");
       span.querySelector("b").textContent = `${spec.who} \xB7 `;
       span.append(spec.title);
+      {
+        const mb = document.createElement("button");
+        mb.className = "ls-min-btn";
+        mb.textContent = "\u25BE";
+        mb.title = "Fold away";
+        mb.onclick = (e) => {
+          e.stopPropagation();
+          const on2 = box2.classList.toggle("ls-min");
+          mb.textContent = on2 ? "\u25B4" : "\u25BE";
+          mb.title = on2 ? "Open" : "Fold away";
+        };
+        note.querySelector(".ls-top").append(mb);
+      }
       const sayEl = note.querySelector(".ls-say"), typed = sayEl.querySelector(".ls-typed"), rest = sayEl.querySelector(".ls-rest"), quipEl = note.querySelector(".ls-quip");
       const caret = document.createElement("i");
       caret.className = "ls-caret";
@@ -48600,13 +48618,9 @@ ${POINT_CSS}`;
     function noteFor(L2, c, { counted = true } = {}) {
       const n0 = ORDER2[L2.id], forced2 = !!L2.force;
       const buttons2 = [];
-      if (forced2) buttons2.push({ label: "Skip lesson", quiet: true, act: () => skip(L2) });
-      else if (L2.arm) {
-        buttons2.push({ label: "Next fish", act: () => arm(L2) });
-        buttons2.push({ label: "Skip", quiet: true, act: () => skip(L2) });
-      } else if (L2.info || SEQUENTIAL && !placeOk(L2, c)) buttons2.push({ label: "Got it", act: () => finish3(L2) });
-      else buttons2.push({ label: "Skip lesson", quiet: true, act: () => skip(L2) });
-      buttons2.push(skipAllBtn());
+      if (forced2) {
+      } else if (L2.arm) buttons2.push({ label: "Next fish", act: () => arm(L2) });
+      else if (L2.info || SEQUENTIAL && !placeOk(L2, c)) buttons2.push({ label: "Got it", act: () => finish3(L2) });
       const u = showNote({
         L: L2,
         who: L2.who,
@@ -49038,8 +49052,6 @@ ${POINT_CSS}`;
         } catch {
         }
       } }] : [];
-      if (task || mode === "lead") buttons2.push({ label: "Skip step", quiet: true, act: () => tourSkip(T3) });
-      buttons2.push(skipAllBtn());
       const u = showNote({ L: null, who, title, words, quips: [], buttons: buttons2, must: mode === "step" ? P6.run ? `${RUNS[P6.run].title}: step ${n} of ${runSteps().length}` : isFree() ? `Step ${n} of ${TOUR.length}` : `Step ${n - STORY_TOUR[0]} of ${STORY_TOUR[1] - STORY_TOUR[0] + 1}: your first fish` : "Next step" }, c, "tour");
       u.T = T3;
       u.mode = mode;
@@ -59720,24 +59732,42 @@ ${POINT_CSS}`;
       return [T3[T3.length >> 1] ?? 0, B2[B2.length >> 1] ?? pic2.height];
     };
     const [top, bot] = mid(0.2, 0.7), h = bot - top, P6 = (x, y) => ({ x: ox + x * k, y: oy + y * k });
-    const gx = x0 + 0.24 * span, ex = x0 + 0.76 * span;
+    const gx = x0 + 0.24 * span, ex = x0 + 0.8 * span;
+    const gc = Math.round(gx), lt = tops[gc] ?? top, lb2 = bots[gc] ?? bot, lh = lb2 - lt;
+    const arc = [];
+    for (let i = 0; i <= 10; i++) {
+      const u = i / 10, x = gx - 0.035 * span + 0.07 * span * Math.sin(u * Math.PI * 0.62), y = lt + 0.1 * lh + lh * 0.8 * u;
+      arc.push(P6(x, y));
+    }
     const cuts = [
-      { name: "behind the head", a: P6(gx, top + 0.08 * h), b: P6(gx, bot - 0.08 * h) },
-      { name: "along the back", a: P6(gx, top + 0.32 * h), b: P6(ex, top + 0.42 * h) },
-      { name: "along the belly", a: P6(gx, bot - 0.3 * h), b: P6(ex, top + 0.6 * h) }
+      { name: "around the gill", pts: arc },
+      { name: "straight down the middle", pts: [P6(gx + 0.035 * span, top + 0.5 * h), P6(ex, top + 0.5 * h)] }
     ];
     return { sp, pic: pic2, ox, oy, fw, fh, cuts, done: 0, q: [], t0: performance.now() / 1e3, off: null };
   }
   function fit(path, c) {
-    const ax = c.b.x - c.a.x, ay = c.b.y - c.a.y, L2 = ax * ax + ay * ay || 1;
+    const P6 = c.pts, seg2 = [];
+    let len = 0;
+    for (let i = 0; i < P6.length - 1; i++) {
+      const l = Math.hypot(P6[i + 1].x - P6[i].x, P6[i + 1].y - P6[i].y) || 1e-6;
+      seg2.push({ a: P6[i], b: P6[i + 1], l, s0: len });
+      len += l;
+    }
     let lo = 1, hi = 0, sum = 0, n = 0;
     for (const p of path) {
-      const t = Math.max(0, Math.min(1, ((p.x - c.a.x) * ax + (p.y - c.a.y) * ay) / L2)), dx = c.a.x + ax * t - p.x, dy = c.a.y + ay * t - p.y, dd = Math.hypot(dx, dy);
-      if (dd < TOL * 1.6) {
-        lo = Math.min(lo, t);
-        hi = Math.max(hi, t);
+      let best2 = Infinity, bt = 0;
+      for (const S5 of seg2) {
+        const ax = S5.b.x - S5.a.x, ay = S5.b.y - S5.a.y, t = Math.max(0, Math.min(1, ((p.x - S5.a.x) * ax + (p.y - S5.a.y) * ay) / (S5.l * S5.l))), dd = Math.hypot(S5.a.x + ax * t - p.x, S5.a.y + ay * t - p.y);
+        if (dd < best2) {
+          best2 = dd;
+          bt = (S5.s0 + t * S5.l) / len;
+        }
       }
-      sum += Math.min(dd, TOL * 2);
+      if (best2 < TOL * 1.6) {
+        lo = Math.min(lo, bt);
+        hi = Math.max(hi, bt);
+      }
+      sum += Math.min(best2, TOL * 2);
       n++;
     }
     return { cover: Math.max(0, hi - lo), acc: Math.max(0, 1 - sum / Math.max(1, n) / (TOL * 2)) };
@@ -59752,7 +59782,7 @@ ${POINT_CSS}`;
 .fl-board{width:100%;max-width:${W4}px;aspect-ratio:${W4}/${H7};image-rendering:pixelated;touch-action:none;cursor:crosshair;border:3px solid #2A1E14;box-shadow:3px 3px 0 rgba(10,8,14,.45)}
 .fl-row{display:flex;gap:8px}.fl-row button{font:italic 600 15px Fondamento,Georgia,serif;color:#241A10;background:#CDBF9F;border:2px solid #2A1E14;min-height:34px;padding:4px 14px;cursor:pointer}`);
     root.append(css10, stats, cv, row);
-    let fish = newFish(rand), path = null, earned = 0, rest = 0, count = 0, startT2 = performance.now() / 1e3, alive = true, flash = null, last = null;
+    let fish = newFish(rand), path = null, earned = 0, rest = 0, count = 0, startT2 = performance.now() / 1e3, alive = true, flash = null, last = null, finished = false;
     const stop = el7("button", null, "Hang up the apron");
     stop.onclick = () => {
       alive = false;
@@ -59811,6 +59841,10 @@ ${POINT_CSS}`;
           }
           JOBS.on?.("fillet", 1);
           const said = onFish2?.({ q, value });
+          if (said === "done") {
+            alive = false;
+            finished = true;
+          }
           fish.off = { t: performance.now() / 1e3, q };
           const paid3 = ` ${money3(value)} for that one.`;
           if (!said) say10((q > 0.8 ? ["Clean. Next.", "That is a fillet, mijo.", "Bueno. My mother would not complain, and she complained about everything."][Math.floor(rand() * 3)] : q > 0.55 ? ["It will do. Next.", "Some of it is a fillet.", "Closer to the line pays more."][Math.floor(rand() * 3)] : ["Ay, you are making ceviche.", "That one goes in the soup.", "Slower. Along the line, not near it."][Math.floor(rand() * 3)]) + paid3);
@@ -59819,15 +59853,15 @@ ${POINT_CSS}`;
     };
     cv.addEventListener("pointerup", up2);
     cv.addEventListener("pointercancel", up2);
-    say10("Grab a knife. Three cuts: behind the head, along the back, along the belly, each along its line. I pay a dollar for a ragged fish and up to four for a clean one, cash.");
-    const dash = (a, b, col2) => {
+    say10("Grab a knife. Two cuts: around the gill, then straight down the middle, each along its line. I pay a dollar for a ragged fish and up to four for a clean one, cash.");
+    const dash = (pts, col2) => {
       g.save();
       g.strokeStyle = col2;
       g.lineWidth = 3;
       g.setLineDash([8, 6]);
       g.beginPath();
-      g.moveTo(a.x, a.y);
-      g.lineTo(b.x, b.y);
+      g.moveTo(pts[0].x, pts[0].y);
+      for (const q of pts.slice(1)) g.lineTo(q.x, q.y);
       g.stroke();
       g.restore();
     };
@@ -59854,7 +59888,7 @@ ${POINT_CSS}`;
         g.drawImage(fish.pic, fish.ox, fish.oy - u * 20, fish.fw, fish.fh);
         g.globalAlpha = 1;
         const fx = fish.ox + fish.fw * 0.3 + u * fish.fw * 0.5, fy = fish.oy + fish.fh * 0.35, fwid = fish.fw * 0.42, fht = fish.fh * 0.2;
-        for (const k of [0, 1]) {
+        if (!finished) for (const k of [0, 1]) {
           g.fillStyle = FLESH[fish.sp];
           g.fillRect(Math.round(fx), Math.round(fy + k * (fht + 6)), Math.round(fwid), Math.round(fht));
           g.fillStyle = "rgba(255,255,255,0.18)";
@@ -59870,11 +59904,11 @@ ${POINT_CSS}`;
         for (const c of fish.cuts) {
           if (c.done) {
             stroke(c.path, "rgba(120,20,24,0.9)", 4);
-          } else dash(c.a, c.b, "rgba(242,235,218,0.85)");
+          } else dash(c.pts, "rgba(242,235,218,0.85)");
         }
         if (flash && now3 - flash.t < 0.7) {
           stroke(flash.p, `rgba(230,80,60,${0.8 * (1 - (now3 - flash.t) / 0.7)})`, 4);
-          dash(flash.c.a, flash.c.b, "rgba(230,80,60,0.9)");
+          dash(flash.c.pts, "rgba(230,80,60,0.9)");
         }
         stroke(path, "rgba(242,235,218,0.6)", 3);
         g.fillStyle = "rgba(20,14,10,0.6)";
@@ -59882,7 +59916,7 @@ ${POINT_CSS}`;
         g.fillStyle = "#F2EBDA";
         g.font = "italic 14px Georgia, serif";
         const next = fish.cuts.find((c) => !c.done);
-        g.fillText(next ? `Cut ${fish.done + 1} of 3: ${next.name}` : "", 14, H7 - 11);
+        g.fillText(next ? `Cut ${fish.done + 1} of ${fish.cuts.length}: ${next.name}` : "", 14, H7 - 11);
       }
       if (!alive) {
         g.fillStyle = "rgba(20,14,10,0.55)";
@@ -59890,7 +59924,11 @@ ${POINT_CSS}`;
         g.fillStyle = "#F2EBDA";
         g.font = "italic 22px Georgia, serif";
         g.textAlign = "center";
-        g.fillText("The apron is back on the hook.", W4 / 2, H7 / 2);
+        g.fillText(finished ? "Ten! The skiff is ready." : "The apron is back on the hook.", W4 / 2, H7 / 2);
+        if (finished) {
+          g.font = "italic 16px Georgia, serif";
+          g.fillText("Leave the soda: the \xD7 at the top", W4 / 2, H7 / 2 + 26);
+        }
         g.textAlign = "left";
       }
       paintStats();
@@ -60699,7 +60737,19 @@ ${POINT_CSS}`;
               town.inviteDue = true;
               save2();
             }
-            return true;
+            setTimeout(() => {
+              const x = document.querySelector('.tp-back[data-id="soda"] .tp-x');
+              if (x) {
+                x.classList.add("tp-glow");
+                if (!document.getElementById("tp-glow-css")) {
+                  const st = document.createElement("style");
+                  st.id = "tp-glow-css";
+                  st.textContent = "@keyframes tpGlow{0%,100%{box-shadow:0 0 0 2px #F2C94C,0 0 10px 3px rgba(242,201,76,.8)}50%{box-shadow:0 0 0 3px #FFE38A,0 0 18px 7px rgba(255,227,138,.95)}}.tp-x.tp-glow{animation:tpGlow 1.1s ease-in-out infinite;background:#F2D27A!important}";
+                  document.head.append(st);
+                }
+              }
+            }, 300);
+            return "done";
           }
           const line3 = ROSA_STORY.at[storyOf(town).filleted];
           if (line3) {
@@ -68666,6 +68716,7 @@ ${POINT_CSS}`;
       opts.onStreet?.(to);
     }
     function openPanel(id) {
+      if (opts.beforeRoom?.(id)) return;
       if (id === "lane") {
         const L2 = PLACES2.find((p) => p.id === "lane");
         if (L2) goStreet(L2.lane);
@@ -77828,6 +77879,14 @@ void main() {
       style: { ...STYLES3[q.get("style")] ?? {}, name: q.get("style") ?? "morning" },
       onCastOff: () => castOff(),
       onRoom: (id) => lessons?.room(id),
+      // (his note, 11 Dec: 'make the animation start as soon as you interact with the dock house, not pressing the my boat button'): Skip's trip at The Dock's door
+      beforeRoom: (id) => {
+        if (id === "dock" && town.town.prologue === "invited" && !inChapter0(town.town)) {
+          prologue();
+          return true;
+        }
+        return false;
+      },
       // (his notes, 11 Dec: after the filleting, out of Doña Rosa's first, then the next mission): Skip's invitation to the Golfo Grand
       onRoomClosed: () => {
         const T3 = town.town;
