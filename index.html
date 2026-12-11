@@ -3101,7 +3101,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("bf827ed") : "dev";
+  var BUILD = true ? String("4454f64") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -9671,7 +9671,9 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       who: "Skip",
       fish: ["bonito"],
       title: "A bonito",
-      card: "Before you go, see Chispa at the Weather Station: he teaches you to read the water. Bonito are on the shelf, in forty to sixty metres of water, a little way off the beach. Same Rapala, same 5 to 7 knots. Where there is one, there are more: go back over the same water.",
+      // (his note, 11 Dec: 'just after the skipjack make the bonito one directly also forced and 100% guaranteed: the player has no sonar there
+      // and can't see where 40-60 m is'): sure like the skipjack (ui/missions-at-sea.js), no depth to find; Chispa for after
+      card: "Bonito are about here too. Keep trolling: same Rapala, same 5 to 7 knots. Where there is one, there are more. Back ashore, see Chispa at the Weather Station: he teaches you to read the water.",
       tips: { strike: "Bonito pull hard for their size. Let the drag work." },
       pay: 200,
       unlock: ["cast"],
@@ -77944,9 +77946,10 @@ void main() {
         return;
       }
       const m = current(town);
-      if (m?.id === "skipjack") S5.sureFish ?? (S5.sureFish = { species: "skipjack", forS: 180 });
-      else if (S5.sureFish) delete S5.sureFish;
-      S5.calmDay = m?.id === "skipjack" || lessons?.phase === "tour";
+      if (m?.id === "skipjack" || m?.id === "bonito") {
+        if (S5.sureFish?.species !== m.id) S5.sureFish = { species: m.id, forS: 180 };
+      } else if (S5.sureFish) delete S5.sureFish;
+      S5.calmDay = m?.id === "skipjack" || m?.id === "bonito" || lessons?.phase === "tour";
       if (S5.calmDay && (S5.sea !== "glass" || (S5.weather?.rough ?? 1) > 0.03)) {
         S5.sea = "glass";
         S5.weather = { ...S5.weather ?? {}, rough: 0.02 };
