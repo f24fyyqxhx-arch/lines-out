@@ -3104,7 +3104,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("77f6ba6") : "dev";
+  var BUILD = true ? String("195042e") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -24424,6 +24424,27 @@ ${P6} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     }
     return out;
   }
+  var COMB_WEB = 0.55;
+  function spine(g, pts, w0, tipK = 0.16, floor = 0.35) {
+    const n = pts.length;
+    if (n < 2) return;
+    const wAt = (i) => Math.max(floor, w0 * (tipK + (1 - tipK) * Math.pow(1 - i / (n - 1), 1.7)) / 2);
+    const nrm = (i) => {
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1;
+      return { x: -dy / l, y: dx / l };
+    };
+    g.beginPath();
+    for (let i = 0; i < n; i++) {
+      const q = pts[i], m = nrm(i), w = wAt(i);
+      i ? g.lineTo(q.x + m.x * w, q.y + m.y * w) : g.moveTo(q.x + m.x * w, q.y + m.y * w);
+    }
+    for (let i = n - 1; i >= 0; i--) {
+      const q = pts[i], m = nrm(i), w = wAt(i);
+      g.lineTo(q.x - m.x * w, q.y - m.y * w);
+    }
+    g.closePath();
+    g.fill();
+  }
   function dorsal(g, o, F2, C8, L2, roll) {
     const D2 = M3.dorsal1, lean = -Math.sin(roll);
     const under = Math.max(0, Math.min(1, (Math.abs(Math.sin(roll / 2)) - 0.45) / 0.4));
@@ -24489,7 +24510,7 @@ ${P6} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         g.globalAlpha = (1 - under) * 0.4;
         g.fillStyle = C8.combSpine ?? C8.finDark;
         {
-          const base2 = sp.map((q) => q[0]), tips = sp.map((q) => q[q.length - 1]);
+          const base2 = sp.map((q) => q[0]), tips = sp.map((q) => q[Math.round((q.length - 1) * COMB_WEB)]);
           g.beginPath();
           base2.forEach((q, i) => i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y));
           for (let i = tips.length - 1; i >= 0; i--) g.lineTo(tips[i].x, tips[i].y);
@@ -24498,14 +24519,8 @@ ${P6} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         }
         g.globalAlpha = 1 - under;
       }
-      g.strokeStyle = C8.combSpine ?? C8.finDark;
-      g.lineWidth = Math.max(MINW, M3.comb.w * L2 * 1.2);
-      g.lineCap = "round";
-      for (const pts of sp) {
-        g.beginPath();
-        pts.forEach((q, i) => i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y));
-        g.stroke();
-      }
+      g.fillStyle = C8.combSpine ?? C8.finDark;
+      for (const pts of sp) spine(g, pts, Math.max(MINW, M3.comb.w * L2 * 1.3), 0.16, MINW * 0.35);
       g.globalAlpha = 1;
     }
     g.globalAlpha = 1;
@@ -24597,7 +24612,7 @@ ${P6} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         g.fillStyle = C8.wetFin;
         g.globalAlpha = 0.55;
         {
-          const base2 = sp.map((q) => q[0]), tips = sp.map((q) => q[q.length - 1]);
+          const base2 = sp.map((q) => q[0]), tips = sp.map((q) => q[Math.round((q.length - 1) * COMB_WEB)]);
           g.beginPath();
           base2.forEach((q, i) => i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y));
           for (let i = tips.length - 1; i >= 0; i--) g.lineTo(tips[i].x, tips[i].y);
@@ -24606,14 +24621,8 @@ ${P6} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         }
         g.globalAlpha = 1;
       }
-      g.strokeStyle = C8.wetFin;
-      g.lineWidth = Math.max(MINW, M3.comb.w * L2 * 1.4);
-      g.lineCap = "round";
-      for (const pts of sp) {
-        g.beginPath();
-        pts.forEach((q, i) => i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y));
-        g.stroke();
-      }
+      g.fillStyle = C8.wetFin;
+      for (const pts of sp) spine(g, pts, Math.max(MINW, M3.comb.w * L2 * 1.5), 0.16, MINW * 0.35);
     }
     if (tailOut > 0) {
       const k = Math.min(1, tailOut / (M3.tail.upper * L2)), tl = (o.finLift ?? 0) * 0.55, tup = o.up ?? { x: 0, y: -1 };
