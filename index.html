@@ -3099,7 +3099,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("d5a2e7f") : "dev";
+  var BUILD = true ? String("1e797a3") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -43415,7 +43415,11 @@ A cup face: more marlin and dorado.`,
         } else if (kind === "tmag") {
           const M4 = this._tmag, b2 = this._state;
           if (!M4 || !b2) return;
-          const d = M4.y0 - p.y, v = clamp(M4.v0 + (d > 0 ? d * (1 - M4.v0) / M4.up : d * (M4.v0 + 1) / M4.down), -1, 1);
+          const d = M4.y0 - p.y, ease3 = (x) => {
+            const u = clamp(x, 0, 1);
+            return (CFG.view.throttleEase ?? 0.3) * u + (1 - (CFG.view.throttleEase ?? 0.3)) * u * u;
+          };
+          const v = clamp(M4.v0 + (d > 0 ? ease3(d / M4.up) * (1 - M4.v0) : -ease3(-d / M4.down) * (M4.v0 + 1)), -1, 1);
           b2.throttle = Math.abs(v) < 0.04 ? 0 : Math.round(v * 50) / 50;
         } else if (kind === "mag") {
           const ln = this._full?.spread?.lines?.[this._bite?.selected ?? 0], N2 = CFG.fight.dragSteps ?? 40, M4 = this._mag;
@@ -53967,7 +53971,7 @@ ${POINT_CSS}`;
         if (seen.fight !== F2) {
           seen.fight = F2;
           const f = state.fish?.find((q) => q.id === F2.fishId);
-          if (f && f.sizeM >= MONSTER * recordOf(f.species).m) captain.say(S5, "monster", { pri: 3, delay: 0.7 });
+          if (f && (f.monster || f.sizeM >= MONSTER * recordOf(f.species).m)) captain.say(S5, "monster", { pri: 3, delay: 0.7 });
         }
         if (F2.wire && seen.wire !== F2.wire) {
           seen.wire = F2.wire;
@@ -78386,16 +78390,30 @@ void main() {
             if (f.hit3T != null && u > f.hit3T + 2.2 || u > 32) g.hookNow(st.line);
           }
           if (S5.fight) {
+            const F2 = S5.fight;
             phase = "fight";
             ph0 = now3;
             hooked = true;
             t02 = S5.t;
-            S5.fight.jumpy = 0;
-            nextJ = 1.5;
+            F2.jumpy = 0;
+            nextJ = 4.5;
+            f.monster = true;
             caption2("Hook up! A big black!");
+            F2.phase = "run";
+            F2.phaseT = 0;
+            F2.phaseDur = 5;
+            F2.runs = Math.max(1, F2.runs ?? 0);
+            F2.hdg = B2.hdg + Math.PI + 0.35;
+            F2.spd = 15;
+            F2.depthWant = 1;
           }
         } else if (phase === "fight") {
           const F2 = S5.fight, el23 = S5.t - t02;
+          if (F2 && el23 < 5) {
+            F2.phase = "run";
+            F2.hdg = B2.hdg + Math.PI + 0.35;
+            F2.spd = 15;
+          }
           if (F2) {
             S5.bite.rodHeld = true;
             F2.idleT = 0;
