@@ -3099,7 +3099,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("61b75ee") : "dev";
+  var BUILD = true ? String("ea4604d") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -9432,7 +9432,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   }
 
   // src/data/missions.js
-  var FILLET_N = 30;
+  var FILLET_N = 10;
   var CONSOLE_UP = ["console", "express", "cat", "sport"];
   var EXPRESS_UP = ["express", "cat", "sport"];
   var MARLIN4 = ["blue", "black", "striped"];
@@ -17615,12 +17615,12 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   }
   var SHUT = {
     tackle: ["Gordo", "Every rod in here is greased and waiting. But a rod with no boat is a walking stick. Lena has your skiff in pieces. Go and earn her parts at the soda, and I'll find you something to fish with."],
-    dock: ["Lena", "She's in pieces, the old skiff: the engine in a bucket, the hull on blocks. Every part costs money and I have none. Do\xF1a Rosa pays for filleting. Thirty fish, and I can put her back together."],
+    dock: ["Lena", "She's in pieces, the old skiff: the engine in a bucket, the hull on blocks. Every part costs money and I have none. Do\xF1a Rosa pays for filleting. Ten fish, and I can put her back together."],
     weather: ["Chispa", "Z-z-zt! The weather is wonderful today, and it is wasted on a man with no boat. Come back when you can go out in it!"],
     cantina: ["Barlow", "No boat, no fish, no stories, no money. Come back with all four and the first beer is on me."],
     book: ["Hank", "The Book is for fish caught. Your page is empty. Fillet first, fish later. That's how it goes."],
     tourney: ["", "The Fishing Club is for people with boats. Don Teo will have work for you once you have one: the missions start with the skiff."],
-    shipyard: ["Lena", "The skiff is all you need for now, and she's in pieces. Thirty fish at Do\xF1a Rosa's, then we talk boats."]
+    shipyard: ["Lena", "The skiff is all you need for now, and she's in pieces. Ten fish at Do\xF1a Rosa's, then we talk boats."]
   };
   function closedRoom(id, town) {
     css();
@@ -23114,6 +23114,10 @@ A cup face: more marlin and dorado.`,
       }
     }
     R4.no = all.length + 1;
+    if (state.prologue) {
+      R4.prologue = true;
+      return;
+    }
     book.push(R4);
     if (Array.isArray(kept2)) kept2.push(R4);
     try {
@@ -38527,7 +38531,7 @@ A cup face: more marlin and dorado.`,
     g.fillStyle = ON_PAPER.hi;
     g.font = type(10);
     g.letterSpacing = "0px";
-    g.fillText(`In the book \xB7 no. ${R4.no ?? 1}${R4.townRecord ? " \xB7 a town record!" : R4.lineRecord ? ` \xB7 a ${R4.lineRecord.cls} lb line record!` : R4.biggest ? " \xB7 biggest yet" : ""}`, tx, by);
+    g.fillText(R4.prologue ? "The Golfo Grand, day one \xB7 Skip's charter" : `In the book \xB7 no. ${R4.no ?? 1}${R4.townRecord ? " \xB7 a town record!" : R4.lineRecord ? ` \xB7 a ${R4.lineRecord.cls} lb line record!` : R4.biggest ? " \xB7 biggest yet" : ""}`, tx, by);
     g.textAlign = "right";
     g.fillStyle = ON_PAPER.dim;
     g.font = type(9);
@@ -60352,10 +60356,11 @@ ${POINT_CSS}`;
 
   // src/ui/soda-room.js
   var ROSA_STORY = {
-    first: "Pase, pase. You are the one from the raffle? Skip told me. Lena has that old skiff in pieces on the dock, and parts cost money. I have fish and no hands. Fillet for me: thirty fish, and I pay a little for each one. Then she can put your boat together.",
+    first: "Pase, pase. You are the one from the raffle? Skip told me. Lena has that old skiff in pieces on the dock, and parts cost money. I have fish and no hands. Fillet for me: ten fish, and I pay a little for each one. Then she can put your boat together.",
     again: ["Back for the apron? Good. The fish are waiting.", "Sit, eat something first. Then the knife.", "Lena came by. She says she needs a few more parts. Keep cutting."],
-    at: { 1: "Your first fish! Ragged, but your first. Twenty-nine to go.", 10: "Ten. Your hands are learning. Lena bought a new pull-cord with your money.", 20: "Twenty! Lena says the engine turns over now. Ten more.", 25: "Five more, mijo. I can hear her hammering from here." },
-    done: "Thirty! Listen... that is Lena's horn. The skiff is together, mi amor! She is at the dock, and Gordo left you a rod on her and a box of lures: two little skirts, a cedar plug, a popper and two jigs for later. Go, go. And bring me fish, real ones, with skin."
+    at: { 1: "Your first fish! Ragged, but your first. Nine to go.", 4: "Four. Your hands are learning. Lena bought a new pull-cord with your money.", 7: "Seven! Lena says the engine turns over now. Three more.", 9: "One more, mijo. I can hear her hammering from here." },
+    // (on the way to ten since 10 Dec)
+    done: "Ten! Listen... that is Lena's horn. The skiff is together, mi amor! She is at the dock, and Gordo left you a rod on her and a box of lures: two little skirts, a cedar plug, a popper and two jigs for later. Go, go. And bring me fish, real ones, with skin."
   };
   var ORD_CSS = `
 .wr-ord{display:flex;flex-direction:column;gap:2px;padding:7px 0 8px;border-bottom:1px dashed #6E5A3C}
@@ -69867,7 +69872,7 @@ ${POINT_CSS}`;
     [4, "skip", "Fish? Oh. Well, first you need a boat. There's the old skiff. Lena has her in pieces on the dock: the engine in a bucket, the hull on blocks."],
     [4, "skip", "And parts cost money. You don't have any. Nobody does. But Do\xF1a Rosa at the soda always needs hands: she has more fish than knives."],
     [3, "flat", "So the first fish I touch will be a dead one. On a chopping board."],
-    [4, "skip", "Thirty of them, and Lena can put the skiff back together. Then we'll work out the rest. How hard can it be?"]
+    [4, "skip", "Ten of them, and Lena can put the skiff back together. Then we'll work out the rest. How hard can it be?"]
   ];
   var PANEL_ART = [intro_1_default, intro_2_default, intro_3_default, intro_4_default, intro_5_default, tackle_room_default, weather_room_default];
   var LW2 = 480;
@@ -77871,6 +77876,7 @@ void main() {
     let title = null;
     if (withTitle) {
       title = createTitle(stage2, {
+        // (a new story game: the opening trip once after the intro — prologue below; his note, 10 Dec)
         onPlay: () => {
           if (town.town.introSeen) {
             toVillage();
@@ -77879,6 +77885,15 @@ void main() {
           }
           window.intro = createIntro(stage2, { story: !!storyOf(town.town), onDone: () => {
             seen();
+            if (storyOf(town.town) && inChapter0(town.town) && !town.town.prologue) {
+              storyCard(stage2, { who: "Skip", title: "Before the knife", words: "Before you pick up a knife, though: the Golfo Grand starts today, and my charter is a hand short. Come out on the big boat and see what is out there. Then Do\xF1a Rosa.", buttons: [{ label: "Come along", act: prologue }, { label: "Not now", act: () => {
+                town.town.prologue = 1;
+                saveTown();
+                toVillage();
+                sodaHint();
+              } }] });
+              return;
+            }
             toVillage();
             if (!inChapter0(town.town)) lessons.begin();
             else sodaHint();
@@ -77977,6 +77992,120 @@ void main() {
       });
       c2d.focus();
     }
+    function prologue() {
+      town.stop();
+      soundBtn.remove();
+      bar.innerHTML = "";
+      bar.style.display = "none";
+      lessons.hold = true;
+      {
+        const st = document.createElement("style");
+        st.textContent = ".ls-box,.ls-note{display:none!important}";
+        document.head.append(st);
+        document.querySelector(".sc-box")?.remove();
+      }
+      const glc = document.createElement("canvas"), c2d = document.createElement("canvas");
+      glc.className = "layer";
+      c2d.className = "layer top";
+      c2d.tabIndex = 0;
+      stage2.append(glc, c2d);
+      const g = window.game = boot(c2d, glc), S5 = g.state, B2 = S5.boat, C8 = g.CFG;
+      S5.prologue = true;
+      B2.kind = "sport";
+      B2.paint = "white";
+      B2.radar = true;
+      B2.turboKn = 0;
+      g.controls.glassesOwned = true;
+      C8.view.glasses = true;
+      C8.view.sight = 1;
+      C8.fight.breakT = 9;
+      B2.x = 15600;
+      B2.y = 9e3;
+      B2.hdg = 3.6;
+      B2.spd = 7.5;
+      const bite = g.controls._bite;
+      S5.rigShort = () => null;
+      S5.nextRaiseT = 1e9;
+      for (let k = 0; k < 5; k++) {
+        bite.putOut = k;
+        for (let i = 0; i < 60 * 2; i++) {
+          B2.spd = 7.5;
+          g.step(1 / 60);
+        }
+      }
+      S5.spread.lines.forEach((l) => {
+        l.bare = false;
+        if (l.inWater) l.out = 1;
+      });
+      B2.throttle = leverFor(B2, 7.5);
+      const say10 = (text3, at3) => setTimeout(() => {
+        if (S5.prologueDone) return;
+        (S5.calls ?? (S5.calls = [])).push({ t: S5.t ?? 0, show: true, text: text3 });
+      }, at3 * 1e3);
+      say10("Golfo Grand, day one. Control to all boats: lines in!", 1.5);
+      say10("Skip: Welcome aboard. Four lines out, 7 knots. Watch the lures: they come up behind them.", 6);
+      say10("Skip: Big boats, big water. This is what the drop-off holds.", 13);
+      let f = null, hooked = false, t02 = null, ended = false;
+      setTimeout(() => {
+        if (S5.prologueDone) return;
+        f = g.raise({ line: 1, species: "blackMarlin" });
+        if (f) {
+          f.sizeM = 3.7;
+          S5.tutorFish = f.id;
+          (S5.calls ?? (S5.calls = [])).push({ t: S5.t, show: true, text: "Marlin! Marlin! Long left, she is up on it!" });
+        }
+      }, 2e4);
+      setTimeout(() => {
+        if (!S5.fight && f && !S5.prologueDone) g.hookNow(f.strike.line);
+      }, 28e3);
+      const crew2 = [[2, "Skip: Clear the lines! The crew has her: you watch this one."], [10, "Skip: Look at her go. Five hundred kilos if she is one."], [20, "Control, this is Skip: black marlin hooked up!"], [32, "Skip: Easy on her, easy\u2026 keep the line tight on the jumps!"]];
+      const tick2 = setInterval(() => {
+        const F2 = S5.fight;
+        if (F2 && !hooked) {
+          hooked = true;
+          t02 = S5.t;
+          F2.jumpy = 3;
+          (S5.calls ?? (S5.calls = [])).push({ t: S5.t, show: true, text: "Hook up! A big black on the long corner!" });
+        }
+        if (!ended) document.querySelectorAll(".sc-box").forEach((x) => x.remove());
+        if (F2 && t02 != null) {
+          const el23 = S5.t - t02;
+          S5.bite.rodHeld = true;
+          F2.idleT = 0;
+          S5.calls = S5.calls.filter((c) => !/That would have lost her/.test(c.text ?? ""));
+          for (const [at3, text3] of crew2) if (el23 >= at3 && !(F2.saidCrew ?? (F2.saidCrew = /* @__PURE__ */ new Set())).has(at3)) {
+            F2.saidCrew.add(at3);
+            S5.calls.push({ t: S5.t, show: true, text: text3 });
+          }
+          if (f && !f.jump && ((F2.jumped ?? 0) >= 3 && el23 >= 30 || el23 > 60)) {
+            S5.tutorFish = null;
+            f.gone = true;
+          }
+        }
+        if (hooked && !S5.fight && !ended) {
+          ended = true;
+          clearInterval(tick2);
+          S5.calls.push({ t: S5.t, show: true, text: "Skip: Gone! She threw it on the jump. That's marlin fishing." });
+          setTimeout(() => storyCard(stage2, { who: "Skip", title: "That was the Golfo Grand", words: "She got away this time. They do, more often than not. A black marlin like that one wins tournaments, and the boats that catch them are the big ones. Yours is the old skiff, in pieces on the dock. Ten fish at Do\xF1a Rosa's and Lena puts her together. Then it's up to you how far out you go.", buttons: [{ label: "Back to the village", act: done }] }), 3500);
+        }
+      }, 250);
+      const skip = document.createElement("button");
+      skip.textContent = "Skip the trip";
+      skip.style.cssText = "position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:30;font:italic 600 15px Georgia,serif;color:#241A10;background:#B9AC92;border:3px solid #1C1410;padding:3px 12px;cursor:pointer";
+      skip.onclick = () => done();
+      stage2.append(skip);
+      function done() {
+        S5.prologueDone = true;
+        clearInterval(tick2);
+        town.town.prologue = 1;
+        saveTown();
+        location.assign(location.pathname);
+      }
+      dispatchEvent(new Event("resize"));
+      c2d.focus();
+    }
+    window.prologue = prologue;
+    if (q.get("prologue")) setTimeout(prologue, 50);
     if (q.get("castoff")) setTimeout(castOff, 50);
     if (previewId) {
       if (!q.has("bare")) previewBar(stage2, previewId);
