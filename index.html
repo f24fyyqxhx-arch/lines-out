@@ -3099,7 +3099,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("e5ef084") : "dev";
+  var BUILD = true ? String("953bd75") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -42050,6 +42050,7 @@ A cup face: more marlin and dorado.`,
       this.fpsRect = { x: 0, y: 0, w: 0, h: 0 };
       this.sharpRect = { x: 0, y: 0, w: 0, h: 0 };
       this.gfxRect = { x: 0, y: 0, w: 0, h: 0 };
+      this.lessonBookRect = { x: 0, y: 0, w: 0, h: 0 };
       this.biteRect = { x: 0, y: 0, w: 0, h: 0 };
       this.splitRect = { x: 0, y: 0, w: 0, h: 0 };
       this.jigRect = { x: 0, y: 0, w: 0, h: 0 };
@@ -43185,6 +43186,10 @@ A cup face: more marlin and dorado.`,
         this.menuOpen = false;
         this.onSound();
       } });
+      if (this.onLessonBook) out.push({ id: "lessonBook", r: this.lessonBookRect, label: "Lesson book", act: () => {
+        this.menuOpen = false;
+        this.onLessonBook();
+      } });
       if (this.onLook) out.push({ id: "look", r: this.lookRect, label: "Look", act: () => {
         this.menuOpen = false;
         this.onLook();
@@ -43217,7 +43222,7 @@ A cup face: more marlin and dorado.`,
      */
     _placeMenu() {
       const o = this.optRect;
-      for (const r of [this.viewRect, this.castRect, this.jigRect, this.boxRect, this.tripRect, this.boardRect, this.tourneyRect, this.togetherRect, this.soundRect, this.lookRect, this.glassesRect, this.splitRect, this.biteRect, this.fpsRect, this.sharpRect, this.gfxRect]) Object.assign(r, { x: o.x, y: o.y, w: o.w, h: o.h });
+      for (const r of [this.viewRect, this.castRect, this.jigRect, this.boxRect, this.tripRect, this.boardRect, this.tourneyRect, this.togetherRect, this.soundRect, this.lookRect, this.glassesRect, this.splitRect, this.biteRect, this.fpsRect, this.sharpRect, this.gfxRect, this.lessonBookRect]) Object.assign(r, { x: o.x, y: o.y, w: o.w, h: o.h });
       const its = this._menuItems(), go = its.filter((i) => !i.set), st = its.filter((i) => i.set), I = ROOM.inset ?? {};
       const H9 = this._H || 800, W6 = this._W || 1280, R4 = o.x + o.w, T3 = o.y + o.h + 6, room = H9 - T3 - (I.b || 0) - 8;
       const pad = 10, gap = 6, bh = 32, rh = 30, head = 22, top = 30;
@@ -48532,6 +48537,7 @@ ${POINT_CSS}`;
       const L2 = u.L, words = u.words ?? u.spec?.words;
       if (!words) return;
       P6.last = { id: u.T?.id ?? L2?.id ?? u.kind, who: u.spec?.who ?? L2?.who ?? "Skip", title: u.spec?.title ?? L2?.title ?? "", words };
+      if (L2?.id) (P6.book ?? (P6.book = {}))[L2.id] = { who: P6.last.who, title: P6.last.title, words, at: Date.now() };
       store();
     }
     function syncLast(now3) {
@@ -49524,6 +49530,25 @@ ${POINT_CSS}`;
         return true;
       },
       /** What the Lessons page lists: every lesson and how far he is with it. */
+      /** The lesson book (ui/lesson-book.js): every lesson in order, with its words as he heard them (or as written, for one heard before the
+       *  book kept them), and whether he has had it. */
+      book() {
+        return LESSONS.map((L2) => {
+          const had = !!P6.done[L2.id] || !!P6.skipped[L2.id] || !!P6.shown[L2.id] || !!P6.book?.[L2.id];
+          let words = P6.book?.[L2.id]?.words;
+          if (!words && had) {
+            const w = typeof L2.say === "function" ? (() => {
+              try {
+                return L2.say({ S: null, F: null, mem: {}, shop: null, town: null, outfitOf: () => null, reelName: () => "" });
+              } catch {
+                return null;
+              }
+            })() : L2.say;
+            words = typeof w === "string" ? w : null;
+          }
+          return { id: L2.id, who: L2.who, title: L2.title, place: placesOf2(L2)[0] ?? "", force: !!L2.force, shout: !!L2.shout, had, words };
+        });
+      },
       status() {
         return LESSONS.map((L2) => ({
           id: L2.id,
@@ -69643,7 +69668,7 @@ ${POINT_CSS}`;
     im.src = src;
     return im;
   };
-  function createTitle(host, { onPlay, onStory, onLessons, onSkipLessons, lessonsLeft, onUnlockAll = null }) {
+  function createTitle(host, { onPlay, onStory, onLessons, onLessonBook = null, onSkipLessons, lessonsLeft, onUnlockAll = null }) {
     const root = document.createElement("div");
     root.style.cssText = `position:absolute;inset:0;z-index:20;overflow:hidden;background:#2A1E38;font-family:${FONT};font-style:italic`;
     const c = document.createElement("canvas");
@@ -69674,32 +69699,41 @@ ${POINT_CSS}`;
       onPlay();
     };
     const opts = document.createElement("div");
-    opts.style.cssText = "display:none;pointer-events:auto;max-width:clamp(220px,34vw,360px);padding:10px 14px;color:#241A10;background:#B9AB8E;border:4px solid #1C1410;box-shadow:inset 0 0 0 2px #5A4630,3px 3px 0 #120C0A;font-size:clamp(14px,2.6vh,18px);line-height:1.25";
+    opts.style.cssText = "display:none;grid-template-columns:1fr 1fr;gap:6px;pointer-events:auto;width:min(92vw,420px);max-height:min(46vh,340px);overflow:auto;padding:8px 10px;color:#241A10;background:#B9AB8E;border:4px solid #1C1410;box-shadow:inset 0 0 0 2px #5A4630,3px 3px 0 #120C0A;font-size:clamp(13px,2.4vh,16px);line-height:1.2";
+    const small2 = (b) => {
+      b.style.font = `italic 600 clamp(13px,2.5vh,17px) ${FONT}`;
+      b.style.padding = "clamp(2px,0.8vh,6px) 8px";
+      b.style.borderWidth = "3px";
+      b.style.width = "100%";
+      b.style.marginTop = "0";
+      b.style.display = "block";
+      b.style.minWidth = "0";
+      return b;
+    };
     {
-      const snd = btn2("Sound", () => openSoundSettings(), false);
-      snd.style.display = "block";
+      const snd = small2(btn2("Sound", () => openSoundSettings(), false));
       opts.append(snd);
     }
     {
-      const kb3 = btn2("Keys", () => openKeySettings(), false);
-      kb3.style.display = "block";
-      kb3.style.marginTop = "8px";
+      const kb3 = small2(btn2("Keys", () => openKeySettings(), false));
       opts.append(kb3);
     }
     if (onStory) {
-      const w = btn2("Watch the story", () => {
+      const w = small2(btn2("Watch the story", () => {
         onStory();
-      }, false);
-      w.style.display = "block";
-      w.style.marginTop = "8px";
+      }, false));
+      opts.append(w);
+    }
+    if (onLessonBook) {
+      const w = small2(btn2("Lesson book", () => {
+        onLessonBook();
+      }, false));
       opts.append(w);
     }
     if (onLessons) {
-      const w = btn2("Lessons", () => {
+      const w = small2(btn2("Lessons", () => {
         onLessons();
-      }, false);
-      w.style.display = "block";
-      w.style.marginTop = "8px";
+      }, false));
       opts.append(w);
     }
     {
@@ -69719,8 +69753,8 @@ ${POINT_CSS}`;
         }
         location.replace(location.pathname);
       }, false);
-      ng.style.display = "block";
-      ng.style.marginTop = "8px";
+      small2(ng);
+      ng.style.gridColumn = "1 / -1";
       opts.append(ng);
     }
     const skip = onSkipLessons && (lessonsLeft?.() ?? true) ? btn2("Skip all tutorials", () => {
@@ -69759,7 +69793,7 @@ ${POINT_CSS}`;
     const row = document.createElement("div");
     row.className = "tt-row";
     row.append(btn2("Play", play, true), ...skip ? [skip] : [], ...unl ? [unl] : [], btn2("Options", () => {
-      opts.style.display = opts.style.display === "none" ? "block" : "none";
+      opts.style.display = opts.style.display === "none" ? "grid" : "none";
     }, false));
     box2.append(name, row, opts);
     root.append(box2);
@@ -77563,6 +77597,64 @@ void main() {
     return back;
   }
 
+  // src/ui/lesson-book.js
+  var SECTION3 = (s) => s.force ? "The boat" : /^(room:tackle|box)/.test(s.place) ? "Tackle" : /^sea:(fight|leader|landing)/.test(s.place) ? "At sea: the fight" : s.shout ? "At sea: the bite" : s.place.startsWith("sea") ? "At sea" : /^weather/.test(s.place) ? "The weather station" : /^cantina/.test(s.place) ? "La Cantina" : /^soda/.test(s.place) ? "The soda" : /^book/.test(s.place) ? "The Book" : /^tourney/.test(s.place) ? "The Fishing Club" : "Around the town";
+  function openLessonBook(host, lessons) {
+    host.querySelector(".lb-back")?.remove();
+    const back = document.createElement("div");
+    back.className = "lb-back";
+    back.style.cssText = `position:absolute;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;background:rgba(10,8,14,.55);font:italic 600 15px/1.35 ${FONT}`;
+    const box2 = document.createElement("div");
+    box2.style.cssText = "width:min(720px,94vw);max-height:min(88vh,760px);display:flex;flex-direction:column;background:#E9DFC6;color:#241A10;border:4px solid #1C1410;box-shadow:inset 0 0 0 2px #5A4630,4px 4px 0 #120C0A";
+    const all = lessons.book?.() ?? [], had = all.filter((x) => x.had);
+    const head = document.createElement("div");
+    head.style.cssText = "display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:2px solid #2A1E14;background:#B9AC92";
+    const title = document.createElement("b");
+    title.textContent = "Skip's lesson book";
+    title.style.cssText = "font-size:clamp(17px,3vh,22px);color:#5E2414;margin-right:auto";
+    const count = document.createElement("span");
+    count.textContent = `${had.length} of ${all.length} lessons`;
+    count.style.cssText = "font-size:13px;color:#54442E";
+    const close = document.createElement("button");
+    close.textContent = "Close";
+    close.style.cssText = "font:inherit;color:#241A10;background:#CDBF9F;border:2px solid #2A1E14;padding:1px 12px;cursor:pointer";
+    close.onclick = () => back.remove();
+    head.append(title, count, close);
+    const body2 = document.createElement("div");
+    body2.style.cssText = "overflow:auto;padding:6px 14px 14px";
+    if (!had.length) body2.append(Object.assign(document.createElement("p"), { textContent: "Nothing in it yet. Skip writes each lesson down here as he teaches it.", style: "color:#54442E" }));
+    let sec = null;
+    for (const L2 of had) {
+      const s = SECTION3(L2);
+      if (s !== sec) {
+        sec = s;
+        const h = document.createElement("h4");
+        h.textContent = s;
+        h.style.cssText = "margin:12px 0 4px;font-size:15px;color:#5E2414;border-bottom:1px dashed #6E5A3C";
+        body2.append(h);
+      }
+      const e = document.createElement("div");
+      e.style.cssText = "margin:6px 0 10px";
+      const t = document.createElement("div");
+      t.innerHTML = `<b style="color:#241A10">${L2.title}</b> <span style="font-size:12px;color:#6A5838">\xB7 ${L2.who}</span>`;
+      const w = document.createElement("div");
+      w.textContent = L2.words ?? "Read it again when it comes up.";
+      w.style.cssText = "font-weight:500;font-size:14px;color:#33281C;margin-top:2px";
+      e.append(t, w);
+      body2.append(e);
+    }
+    const left = all.length - had.length;
+    if (left > 0 && had.length) body2.append(Object.assign(document.createElement("p"), { textContent: `${left} more to come, as you get to them.`, style: "color:#6A5838;font-size:13px;margin-top:10px" }));
+    box2.append(head, body2);
+    back.append(box2);
+    back.addEventListener("pointerdown", (e) => {
+      if (e.target === back) back.remove();
+    });
+    box2.addEventListener("pointerdown", (e) => e.stopPropagation());
+    host.append(back);
+    return back;
+  }
+
   // src/ui/missions-at-sea.js
   var money8 = (n) => `$${Math.round(n).toLocaleString("en-US")}`;
   function attachMissions(game, { stage: stage2, town, lessons = null }) {
@@ -77815,13 +77907,33 @@ void main() {
     if (q.get("t")) town.tick(Number(q.get("t")));
     if (q.get("at")) setTimeout(() => town.open(q.get("at")), 50);
     landscapeOnly();
-    const soundBtn = document.createElement("button");
-    soundBtn.textContent = "Sound";
+    const soundBtn = document.createElement("div");
     soundBtn.className = "town-corner";
-    soundBtn.style.cssText = "position:absolute;right:calc(12px + env(safe-area-inset-right, 0px));top:12px;z-index:6;font:italic 600 14px Fondamento,Georgia,serif;color:#241A10;background:#B9AC92;border:3px solid #2A1E14;box-shadow:inset 0 0 0 1px #5A4630;padding:3px 12px;cursor:pointer";
-    soundBtn.onclick = () => {
-      openSoundSettings();
-    };
+    soundBtn.style.cssText = "position:absolute;right:calc(12px + env(safe-area-inset-right, 0px));top:12px;z-index:6;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font:italic 600 14px Fondamento,Georgia,serif";
+    {
+      const cb = (t) => {
+        const b = document.createElement("button");
+        b.textContent = t;
+        b.style.cssText = "font:inherit;color:#241A10;background:#B9AC92;border:3px solid #2A1E14;box-shadow:inset 0 0 0 1px #5A4630;padding:3px 12px;cursor:pointer;white-space:nowrap";
+        return b;
+      };
+      const opt = cb("Options \u25BE"), menu = document.createElement("div");
+      menu.style.cssText = "display:none;flex-direction:column;align-items:stretch;gap:4px";
+      const snd = cb("Sound"), book = cb("Lesson book");
+      snd.onclick = () => {
+        menu.style.display = "none";
+        openSoundSettings();
+      };
+      book.onclick = () => {
+        menu.style.display = "none";
+        openLessonBook(stage2, lessons);
+      };
+      menu.append(snd, book);
+      opt.onclick = () => {
+        menu.style.display = menu.style.display === "none" ? "flex" : "none";
+      };
+      soundBtn.append(opt, menu);
+    }
     stage2.append(soundBtn);
     const tools = document.createElement("div");
     tools.style.cssText = "position:absolute;right:calc(84px + env(safe-area-inset-right, 0px));top:44px;z-index:7;display:none;flex-direction:column;gap:4px;padding:8px;background:#061822;border:1px solid #E0A63A;border-radius:4px";
@@ -77918,6 +78030,7 @@ void main() {
           } });
         },
         onLessons: () => openLessonsList(stage2, lessons),
+        onLessonBook: () => openLessonBook(stage2, lessons),
         onSkipLessons: () => lessons.skipAll(),
         lessonsLeft: () => lessons.left,
         // (the test copies, his note 30 Nov: everything open from the start, the save kept — only while the story is still on)
@@ -77957,6 +78070,7 @@ void main() {
       window.game.controls.onBox = () => {
         window.seaTackle.isOpen ? window.seaTackle.close() : window.seaTackle.open();
       };
+      window.game.controls.onLessonBook = () => openLessonBook(stage2, lessons);
       window.game.controls.onCast = () => window.game.tryCast();
       window.game.controls.onJig = () => window.game.tryJig();
       window.game.controls.featureOk = (k) => unlocked(town.town, k);
