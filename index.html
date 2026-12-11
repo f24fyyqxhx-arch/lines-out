@@ -3099,7 +3099,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("da65b08") : "dev";
+  var BUILD = true ? String("e5ef084") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -33186,9 +33186,10 @@ A cup face: more marlin and dorado.`,
     entry: { hz: 2.6, yaw: 0.08, side: 0.05 }
   };
   var floorK = () => smallTouch() ? CFG.view.lookAft ? CFG.view.phoneLureK?.aft ?? 1 : CFG.view.phoneLureK?.fore ?? 1 : 1;
+  var zoomK = (cam) => CFG.view.lookAft ? Math.min(1, cam.pxPerM / ((CFG.view.aftPxPerM ?? 7.5) * (smallTouch() ? CFG.view.phoneAftK ?? 1 : 1))) : 1;
   var lureScale = (cam, teaser = false) => Math.max(
     CFG.view.lureM * cam.pxPerM * CFG.view.fishHero / GLYPH_PX,
-    floorK() * (teaser ? CFG.view.lookAft ? CFG.view.teaserAftMinPx ?? 26 : CFG.view.teaserMinPx ?? 11 : CFG.view.lookAft ? CFG.view.aftLureMinPx : CFG.view.lureMinPx) / GLYPH_PX
+    floorK() * zoomK(cam) * (teaser ? CFG.view.lookAft ? CFG.view.teaserAftMinPx ?? 26 : CFG.view.teaserMinPx ?? 11 : CFG.view.lookAft ? CFG.view.aftLureMinPx : CFG.view.lureMinPx) / GLYPH_PX
   );
   var grainCache = /* @__PURE__ */ new Map();
   var palCache = /* @__PURE__ */ new WeakMap();
@@ -60670,8 +60671,8 @@ ${POINT_CSS}`;
             toast?.("The skiff is ready at The Dock");
             if (!town.prologue) {
               town.prologue = "invited";
+              town.inviteDue = true;
               save2();
-              setTimeout(() => storyCard(document.querySelector("#stage") ?? document.body, { who: "Skip", title: "The Golfo Grand", words: "Your skiff can wait a day. The Golfo Grand starts today and my charter is a hand short. Come out on the big boat and see what is out there. Meet me at The Dock.", buttons: [{ label: "On my way" }] }), 2500);
             }
             return true;
           }
@@ -68598,7 +68599,10 @@ ${POINT_CSS}`;
       hero.pending = pl.id;
       cam.follow = true;
     }
-    const nearDoor = () => PLACES2.find((p) => Math.abs(hero.x - p.door) < 22 && hero.y < floorY(p.door) + 14);
+    const nearDoor = () => {
+      if (hero.y >= floorY(hero.x) + 14) return void 0;
+      return PLACES2.find((p) => hero.x >= p.x0 && hero.x <= p.x1) ?? PLACES2.filter((p) => hero.x >= p.x0 - 6 && hero.x <= p.x1 + 6).sort((a, b) => Math.min(Math.abs(hero.x - a.x0), Math.abs(hero.x - a.x1)) - Math.min(Math.abs(hero.x - b.x0), Math.abs(hero.x - b.x1)))[0];
+    };
     const dogAt = () => {
       const im = IMG.dog, f = dogFat(town), w = Math.round((im?.naturalWidth || 40) * (1 + f * 0.22)), h = Math.round((im?.naturalHeight || 14) * (1 + f));
       if ((STREET.id ?? "front") === "front") return { x: 250 + LANE_W, y: quayTop + 28, w, h };
@@ -68678,12 +68682,14 @@ ${POINT_CSS}`;
       hero.pending = null;
     }
     function closePanel() {
+      const was = panel;
       if (panel) {
         panel.remove();
         panel = null;
         canvas2.focus();
       }
       for (const w of walkers) w.wait = false;
+      if (was) opts.onRoomClosed?.();
     }
     function step2(dt) {
       T3 += dt;
@@ -77730,6 +77736,15 @@ void main() {
       style: { ...STYLES3[q.get("style")] ?? {}, name: q.get("style") ?? "morning" },
       onCastOff: () => castOff(),
       onRoom: (id) => lessons?.room(id),
+      // (his notes, 11 Dec: after the filleting, out of Doña Rosa's first, then the next mission): Skip's invitation to the Golfo Grand
+      onRoomClosed: () => {
+        const T3 = town.town;
+        if (T3.inviteDue && T3.prologue === "invited") {
+          delete T3.inviteDue;
+          saveTown();
+          setTimeout(() => storyCard(stage2, { who: "Skip", title: "The Golfo Grand", words: "Your skiff can wait a day. The Golfo Grand starts today and my charter is a hand short. Come out on the big boat and see what is out there. Meet me at The Dock.", buttons: [{ label: "On my way" }] }), 600);
+        }
+      },
       onTogether: TOGETHER ? () => openTogetherPanel(stage2, town.town, { onChange: () => togetherTown?.refresh() }) : void 0
     });
     {
@@ -77752,10 +77767,11 @@ void main() {
     window.lessons = lessons;
     window.townView = town;
     window.story = missions_exports;
-    if (town.town.introSeen && !inChapter0(town.town) || previewId) lessons.begin();
+    const lessonsWait = () => inChapter0(town.town) || town.town.prologue === "invited";
+    if (town.town.introSeen && !lessonsWait() || previewId) lessons.begin();
     {
       const t02 = setInterval(() => {
-        if (!inChapter0(town.town)) {
+        if (!lessonsWait()) {
           clearInterval(t02);
           if (town.town.introSeen) lessons.begin();
         }
@@ -77890,8 +77906,8 @@ void main() {
           window.intro = createIntro(stage2, { story: !!storyOf(town.town), onDone: () => {
             seen();
             toVillage();
-            if (!inChapter0(town.town)) lessons.begin();
-            else sodaHint();
+            if (!lessonsWait()) lessons.begin();
+            else if (inChapter0(town.town)) sodaHint();
           } });
         },
         onStory: () => {
@@ -78083,6 +78099,10 @@ void main() {
               l.bare = false;
               if (l.inWater) l.out = 1;
             });
+            for (let i2 = 0; i2 < 60 * 20; i2++) {
+              B2.spd = 7.5;
+              g.step(1 / 60);
+            }
             blk.style.opacity = "0";
             caption2("An hour out, over the drop-off. Lines in.", 3e3);
           }
@@ -78091,7 +78111,7 @@ void main() {
             ph0 = now3;
           }
         } else if (phase === "troll") {
-          if (!f && u > 5) {
+          if (!f && u > 7) {
             f = g.raise({ line: 1, species: "blackMarlin" });
             if (f) {
               f.sizeM = 3.7;
@@ -78099,7 +78119,7 @@ void main() {
               caption2("Marlin! Long corner!");
             }
           }
-          if (f && !S5.fight && u > 12) g.hookNow(f.strike.line);
+          if (f && !S5.fight && u > 11) g.hookNow(f.strike.line);
           if (S5.fight) {
             phase = "fight";
             ph0 = now3;
