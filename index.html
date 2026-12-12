@@ -3104,7 +3104,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("bd9549d") : "dev";
+  var BUILD = true ? String("9d33b5d") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -73589,7 +73589,13 @@ vec3 mangroveLook2(vec2 p, float sdf, vec2 sunD, vec2 gS0) {
   float rootW = 1.8 + 2.2 * noise(p * 0.16);
   float fw = 5.0 + 7.0 * noise(p * 0.07 + 3.0);                          // how deep the tall fringe stands
   bool fringe = sdf < rootW + fw, back = sdf > rootW + fw + 3.0;
-  float e = back ? swampWater(p) : 1.0;                                  // (the fringe along the river always stands: none of it opens on the river)
+  // (his note, 12 Dec: 'very important on the mangroves: the lagoons and smaller lakes can connect with the main rivers, don't block them
+  // out'): the fringe along the river opens where a lagoon reaches it, and creeks wind through the swamp \u2014 thin, joining pond to pond,
+  // some out to the river \u2014 so the water back in it is one with the river's
+  float creek = abs(noise(p * 0.011 + 140.0) - 0.5) - (0.010 + 0.012 * noise(p * 0.05 + 3.0));
+  creek = max(creek, 0.38 - noise(p * 0.004 + 61.0));                    // (not everywhere: in some reaches of the swamp, none in others)
+  float e = back ? min(swampWater(p), creek * 9.0) : 1.0;
+  if (!back) { float lag = swampBig(p); if (lag < -0.04 || creek < 0.0) e = min(lag + 0.04, creek * 9.0); }   // (a lagoon or a creek reaching the river: open)
   vec3 col; float shade = 0.0;
   // a tall tree over the rest, here and there back in the swamp: its crown, and its shadow beside it
   { vec2 c = floor(p / 13.0), hh = hash22(c + 41.0); float th = hash(c + 19.0);
