@@ -3104,7 +3104,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("195042e") : "dev";
+  var BUILD = true ? String("0f71d74") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -72982,13 +72982,24 @@ ${POINT_CSS}`;
     cam.landK = (cam.landK ?? 0) + ((close ? 1 : 0) - (cam.landK ?? 0)) * (1 - Math.exp(-dt / 0.8));
     if (close) cam.focus = { x: V.focus.x + (target.x - state.boat.x), y: V.focus.y + (target.y - state.boat.y) };
     const lk = cam.focus ? cam.landK : 0;
-    const tx = target.x + ((cam.focus?.x ?? target.x) - target.x) * lk, ty = target.y + ((cam.focus?.y ?? target.y) - target.y) * lk;
+    let tx = target.x + ((cam.focus?.x ?? target.x) - target.x) * lk, ty = target.y + ((cam.focus?.y ?? target.y) - target.y) * lk;
+    const Ff = fight ? state?.fight : null, fFol = Ff && !Ff.jig ? state.fish?.find((q) => q.id === Ff.fishId && !q.gone) : null;
+    const folWant = fFol && !fFol.strike?.cast && !close && CFG.view.followFishS !== 0 && state.t - (Ff.t0 ?? state.t) < (CFG.view.followFishS ?? 10) ? 1 : 0;
+    cam.followK = (cam.followK ?? 0) + (folWant - (cam.followK ?? 0)) * (1 - Math.exp(-dt / (folWant ? 0.5 : 1.4)));
+    if (cam.followK > 2e-3 && fFol) {
+      tx += (fFol.x - tx) * cam.followK;
+      ty += (fFol.y - ty) * cam.followK;
+    }
     cam.x += (tx - cam.x) * kp;
     cam.y += (ty - cam.y) * kp;
     const landY = V?.stage === "cast" ? CFG.view.castY ?? 0.74 : V?.stage === "jig" ? CFG.view.jigY ?? 0.5 : V?.stage === "card" ? frame3 && frame3.H < 480 ? 0.3 : 0.34 : 0.44;
     cam.landY = (cam.landY ?? landY) + (landY - (cam.landY ?? landY)) * (1 - Math.exp(-dt / 0.6));
     const fightY = fight && cam.fightY != null ? cam.fightY : anchorY(cam.look ?? 1, fight);
     cam.anchor = lk > 2e-3 ? fightY + (cam.landY - fightY) * lk : fight && cam.fightY != null ? cam.fightY : null;
+    if (cam.followK > 2e-3) {
+      const a0 = cam.anchor ?? anchorY(cam.look ?? 1, fight);
+      cam.anchor = a0 + (0.5 - a0) * cam.followK;
+    }
     if (!close && lk <= 2e-3) cam.focus = null;
     if (state) {
       const want = fight || jig || cast ? 0 : 1 - (state.boat.rigOut ?? 0);
@@ -73016,7 +73027,7 @@ ${POINT_CSS}`;
         const aft = aft0 - (fight ? aftView ? topPx : footPx : 0), fwd = fwd0 - (fight ? aftView ? footPx : topPx : 0);
         const room = along2 >= 0 ? aft : fwd;
         const E = Math.max(CFG.view.fightEdgePx ?? 40, (CFG.view.fightEdgeK ?? 0) * frame3.H), EM = CFG.view.fightEdgeM ?? 3;
-        const fitH = (room - E) / Math.max(Math.abs(along2) + EM, 4);
+        const fitH = Math.max(room - E, frame3.H * (CFG.view.fightRoomMinK ?? 0.2)) / Math.max(Math.abs(along2) + EM, 4);
         const fitW = (frame3.W / 2 - (phone ? CFG.view.fightPhoneSidePx ?? 220 : E)) / Math.max(abeam - 6 + EM, 3);
         const floor = phone ? CFG.view.phoneFightMinZoom ?? 0.9 : CFG.view.fightMinZoom;
         const need = Math.max(floor, Math.min(cap2 * bz, base2 * bz * (CFG.view.fightInK ?? 1.5), fitH, fitW));
@@ -73025,13 +73036,15 @@ ${POINT_CSS}`;
         if (need < cam.fightZ) cam.fightZ = need;
         else if (need > cam.fightZ * band3) cam.fightZ = need / (CFG.view.fightInRoom ?? Math.sqrt(band3));
         zoom = cam.fightZ;
+        if (cam.followK > 2e-3) zoom += (base2 * bz * (CFG.view.followFishZoomK ?? 1.8) - zoom) * cam.followK;
       }
       if (!(f && frame3 && fight) || close || jig || cast) {
         cam.fightZ = null;
         cam.fightY = null;
         cam.fightYWant = null;
       } else if (cam.fightYWant != null) cam.fightY += (cam.fightYWant - cam.fightY) * (1 - Math.exp(-dt / (CFG.view.fightYTau ?? 1.6)));
-      const zt = fight && !close && !jig && !cast ? zoom < (cam.zoom ?? zoom) ? CFG.view.fightOutTau ?? 0.9 : CFG.view.fightZoomTau ?? 2.4 : zoomTau;
+      let zt = fight && !close && !jig && !cast ? zoom < (cam.zoom ?? zoom) ? CFG.view.fightOutTau ?? 0.9 : CFG.view.fightZoomTau ?? 2.4 : zoomTau;
+      if (fight && (cam.followK ?? 0) > 0.02 && (cam.followK ?? 0) < 0.98) zt = Math.max(zt, 1);
       cam.zoom = (cam.zoom ?? pxPerM) + (zoom - (cam.zoom ?? pxPerM)) * (1 - Math.exp(-dt / zt));
     }
   }
