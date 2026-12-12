@@ -3104,7 +3104,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("6ec5e7a") : "dev";
+  var BUILD = true ? String("bd9549d") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -48672,7 +48672,7 @@ ${POINT_CSS}`;
       lastSync = now3;
       if (!preview && game && up2?.el?.isConnected) {
         const S0 = game.state, fishNow = !!fishUp(S0);
-        if (fishNow && !up2.folded) {
+        if (fishNow && !up2.folded && !up2.pause && !(up2.spec?.buttons ?? []).length) {
           const a = up2.el.getBoundingClientRect(), sb = stage2.getBoundingClientRect(), mid0 = sb.left + sb.width * 0.36, mid1 = sb.left + sb.width * 0.64;
           if (a.width && a.left < mid1 && a.right > mid0) {
             foldNote(true);
