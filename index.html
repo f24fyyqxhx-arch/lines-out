@@ -3104,7 +3104,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("a5d5a54") : "dev";
+  var BUILD = true ? String("82696af") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -73016,7 +73016,8 @@ ${POINT_CSS}`;
         const px = f;
         const dx = px.x - target.x, dy = px.y - target.y;
         const fx = Math.sin(target.hdg), fy = -Math.cos(target.hdg), sx = Math.cos(target.hdg), sy = Math.sin(target.hdg);
-        const along2 = (atBow ? 1 : -1) * (dx * fx + dy * fy), abeam = Math.abs(dx * sx + dy * sy) + 6;
+        const capM = CFG.view.fightZoomMaxM ?? 250, d0 = Math.hypot(dx, dy), capK2 = d0 > capM ? capM / d0 : 1;
+        const along2 = (atBow ? 1 : -1) * (dx * fx + dy * fy) * capK2, abeam = Math.abs(dx * sx + dy * sy) * capK2 + 6;
         const y0 = anchorY(cam.look ?? 1, fight), farK = !atBow && aftView ? clamp10((along2 - 30) / 60, 0, 1) : 0;
         const yMax = Math.max(y0, (frame3.H - (frame3.H < 500 && smallTouch() ? CFG.view.fightPhoneFootPx ?? 40 : 150) - 16 * (cam.zoom ?? base2) - 20) / frame3.H);
         cam.fightYWant = y0 + (Math.min(CFG.view.fightBoatYFar ?? 0.76, yMax) - y0) * farK;
