@@ -3104,7 +3104,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("82696af") : "dev";
+  var BUILD = true ? String("01cb6b9") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -72984,7 +72984,7 @@ ${POINT_CSS}`;
     const lk = cam.focus ? cam.landK : 0;
     let tx = target.x + ((cam.focus?.x ?? target.x) - target.x) * lk, ty = target.y + ((cam.focus?.y ?? target.y) - target.y) * lk;
     const Ff = fight ? state?.fight : null, fFol = Ff && !Ff.jig ? state.fish?.find((q) => q.id === Ff.fishId && !q.gone) : null;
-    const folWant = fFol && !fFol.strike?.cast && !close && CFG.view.followFishS !== 0 && state.t - (Ff.t0 ?? state.t) < (CFG.view.followFishS ?? 7) ? 1 : 0;
+    const folWant = fFol && !fFol.strike?.cast && !close && CFG.view.followFishS !== 0 && state.t - (Ff.t0 ?? state.t) < (CFG.view.followFishS ?? 3.5) ? 1 : 0;
     cam.followK = (cam.followK ?? 0) + (folWant - (cam.followK ?? 0)) * (1 - Math.exp(-dt / (folWant ? 0.5 : 1.4)));
     if (cam.followK > 2e-3 && fFol) {
       tx += (fFol.x - tx) * cam.followK;
