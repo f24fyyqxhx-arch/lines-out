@@ -3108,7 +3108,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("8ce0785") : "dev";
+  var BUILD = true ? String("061ba88") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -75031,21 +75031,32 @@ vec3 mangroveAny(vec2 p, float sdf, vec2 sunD, vec2 gS, vec3 lagC, float Mp, vec
 // (his pins, 14 Dec: 'too simple texture looks bad', 'horrible section') the boulders of a rocky shore: lobed, each its own size and grey,
 // lit on the sun's side, dark at its foot, the odd crack; their shadows on what is between (keep: the share of cells holding one)
 vec4 boulders(vec2 p, float cell, float keep, vec2 sunD, out float shadow) {
+  // (his note, 14 Dec: 'rocks are much browner and pointier in Costa Rica, not boulders'): each an angular pinnacle seen from above \u2014 an
+  // outline of 5 to 7 straight sides, its faces running up to a point off its middle, each face lit by how it turns to the sun, brown
+  // volcanic rock, the odd one darker and wetter; its shadow long on the side away from the sun
   vec2 c = floor(p / cell); vec4 o = vec4(0.0); shadow = 0.0;
   for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
     vec2 id = c + vec2(float(i), float(j)), h = hash22(id * 1.7 + 3.0);
     if (h.x > keep) continue;
     vec2 ctr = (id + 0.2 + 0.6 * hash22(id + 9.0)) * cell;
-    float R = cell * (0.36 + 0.32 * h.y);
-    vec2 d = p - ctr; float r = length(d), a = atan(d.y, d.x);
-    float lob = R * (0.82 + 0.12 * sin(a * 3.0 + h.y * 20.0) + 0.06 * sin(a * 5.0 + h.x * 31.0));
-    if (length(d + sunD * R * 0.45) < lob) shadow = 1.0;
+    float R = cell * (0.34 + 0.34 * h.y), N = 5.0 + floor(hash(id + 2.0) * 3.0), rot = hash(id + 6.0) * 6.2832;
+    vec2 d = p - ctr; float r = length(d), a = atan(d.y, d.x) - rot;
+    float sector = floor(a / 6.2832 * N), a0 = (sector + 0.5) / N * 6.2832;
+    // the side's straight edge: its own distance out, a corner sharper than a curve
+    float sideR = R * (0.72 + 0.4 * hash(id + sector * 1.3 + 11.0));
+    float lob = sideR / max(cos(a - a0), 0.35);
+    vec2 apex = ctr + (hash22(id + 5.0) - 0.5) * R * 0.5;
+    if (length(d + sunD * R * 0.8) < lob * 0.95) shadow = 1.0;
     if (r < lob && o.a < 0.5) {
-      float rr = r / lob; vec2 nd = d / max(r, 1e-3);
-      vec3 base = mix(vec3(0.46, 0.43, 0.39), vec3(0.57, 0.52, 0.44), hash(id + 4.0));
-      vec3 col = base * (0.70 + 0.55 * smoothstep(-0.5, 0.7, dot(nd, sunD) * rr));
-      if (rr > 0.86) col *= 0.72;
-      float ca = h.y * 6.28; if (h.x < keep * 0.35 && rr < 0.75 && abs(dot(d, vec2(cos(ca), sin(ca)))) < 0.05 * cell) col *= 0.74;
+      float rr = r / lob;
+      // the face: the side it falls to, its slope turned to the sun or away
+      vec2 fn = vec2(cos(a0 + rot), sin(a0 + rot)), dp = p - apex;
+      float face = dot(normalize(dp + 1e-3), sunD);
+      vec3 base = mix(vec3(0.40, 0.30, 0.21), vec3(0.56, 0.43, 0.30), hash(id + 4.0));
+      vec3 col = base * (0.62 + 0.62 * smoothstep(-0.6, 0.8, face * 0.6 + dot(fn, sunD) * 0.6));
+      if (length(dp) < R * 0.12) col = base * 1.25;                                 // the point catching the light
+      if (rr > 0.9) col *= 0.7;                                                     // its foot
+      if (abs(fract(a / 6.2832 * N) - 0.5) > 0.46 && rr > 0.25) col *= 0.82;        // a ridge between two faces
       o = vec4(col, 1.0);
     }
   }
@@ -75145,10 +75156,10 @@ vec3 landLook(vec2 world, float sdf, float quay, float noSand, float rv, vec2 gS
   // the grass over the back of the beach in patches, closing up behind it
   bool grassy = sdf > 2.0 && fbm(world * 0.11 + 17.0) < mix(0.08, 0.95, max(smoothstep(edge - 8.0 * (1.0 - 0.75 * kb), edge + 2.0, sdf), smoothstep(0.05, 0.7, cov)));
   vec3 ground;
-  if (rocky > 0.5 && sdf < edge) {
+  if (rS > 0.3 + 0.4 * noise(world * 0.12 + 5.0) && sdf < edge) {
     // boulders big and small over dark gravel, their shadows on it, wet near the water
     float bs1, bs2; vec4 b1 = boulders(world, 4.6, 0.55, sunD, bs1), b2 = boulders(world + 1.3, 1.9, 0.62, sunD, bs2);
-    ground = mix(rockD, rockM, 0.45 * fbm(world * 0.8 + 3.0));
+    ground = mix(vec3(0.27, 0.21, 0.16), vec3(0.38, 0.30, 0.22), 0.45 * fbm(world * 0.8 + 3.0));   // (dark brown gravel between)
     if (bs1 + bs2 > 0.0) ground *= 0.72;
     if (b2.a > 0.5) ground = b2.rgb;
     if (b1.a > 0.5) ground = b1.rgb;
@@ -75592,7 +75603,7 @@ void main() {
         float rag = 0.25 + 0.5 * noise(world * 0.8 + vec2(uTime * 0.21, -uTime * 0.13));   // the white's ragged edges
         if (d < 60.0 && size > 0.02) for (int k = 0; k < 2; k++) {
           vec4 w = surfTrain(foot, d, size, float(k));
-          w.z += 6.0 * rocky;   // (14 \u2192 6, his pin 14 Dec: 'the breaking wave here a bit alone and out of place')   // (a rocky stretch: the cliffs and boulders stand out in the water, and the sea breaks at their feet, further off the map's shore line)
+          w.z += 6.0 * rS;   // (14 \u2192 6, his pin 14 Dec: 'the breaking wave here a bit alone and out of place')   // (a rocky stretch: the cliffs and boulders stand out in the water, and the sea breaks at their feet, further off the map's shore line)
           float db = w.x * w.w, da = (1.0 - w.x) * w.w, amp = size * w.y * (k == 0 ? 1.0 : 0.75);
           float reach = w.z + 10.0 + 16.0 * size;
           if (d > w.z) {
@@ -75660,7 +75671,7 @@ void main() {
     if (sdf >= 0.0) {
       // what lies here: sand, rock, grass or jungle
       vec3 ground;
-      if (rocky > 0.5 && sdf < edge) {
+      if (rS > 0.3 + 0.4 * noise(world * 0.12 + 5.0) && sdf < edge) {
         float cr = fbm(world * 0.6 + 11.0);
         ground = cr > 0.58 ? rockL : cr > 0.42 ? rockM : rockD;
       } else if (sdf < edge) {
