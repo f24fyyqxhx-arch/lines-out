@@ -3108,7 +3108,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("92d638c") : "dev";
+  var BUILD = true ? String("d2640ee") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -32474,7 +32474,12 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       const T3 = C8.take, f = T3.ch.f;
       const mo = mouthOff(f), hx = Math.sin(f.hdg), hy = -Math.cos(f.hdg), sh = Math.sin(t * 9 + (T3.dir > 0 ? 0 : 1.6)) * 1.2, age = t - T3.t;
       T3.v0 ?? (T3.v0 = clamp6(f.spd ?? 3, 3, T3.ch.train ? 13 : 7));
-      const v = Math.max(2.4, T3.v0 * Math.exp(-age / 0.9)), turn = T3.dir * 0.35 * Math.min(1, age);
+      const v = Math.max(2.4, T3.v0 * Math.exp(-age / 0.45));
+      if (T3.away == null) {
+        const bx2 = state.boat.x - f.x, by2 = state.boat.y - f.y, toBoat2 = Math.atan2(bx2, -by2);
+        T3.away = toBoat2 + Math.PI + T3.dir * 0.6;
+      }
+      const dh = Math.atan2(Math.sin(T3.away - f.hdg), Math.cos(T3.away - f.hdg)), turn = clamp6(dh, -5 * dt, 5 * dt) / Math.max(dt, 1e-3) / 3;
       const ux = Math.sin(f.hdg + turn * dt * 3), uy = -Math.cos(f.hdg + turn * dt * 3);
       Object.assign(f.want, {
         x: f.x + ux * 4,
@@ -41687,6 +41692,11 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   function backToCast(state, dt) {
     const O = state.castOn;
     if (!O?.hooked) return;
+    if (state.fight) {
+      const f = state.fish?.find((q) => q.id === state.fight.fishId);
+      if (f) O.lostAt = { x: f.x, y: f.y };
+    }
+    if (state.fightEnd?.result) O.result = state.fightEnd.result;
     if (state.fight || state.landing || state.hooked) {
       O.backT = null;
       return;
@@ -41709,6 +41719,39 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     }
     startCast(state, { line: O.line });
     if (state.cast) state.cast.keep = keep5;
+    const C8 = state.cast, at3 = O.lostAt;
+    if (C8 && at3 && O.result === "pulled") {
+      const F2 = castFrame(state), hx = F2.tip.x - at3.x, hy = F2.tip.y - at3.y, hd = Math.hypot(hx, hy) || 1, back = Math.min(4, hd * 0.2);
+      let x = at3.x + hx / hd * back, y = at3.y + hy / hd * back;
+      if (snagAt(state, x, y)) {
+        x = at3.x;
+        y = at3.y;
+      }
+      if (hd > castCfg().readyM + 3) {
+        C8.stage = "water";
+        C8.at = { x, y, z: 0 };
+        C8.depth = 0;
+        C8.vx = 0;
+        C8.vy = 0;
+        C8.lat = 0;
+        C8.stillT = 9;
+        C8.strokeT0 = -9;
+        C8.mode = "rest";
+        C8.roll = 0;
+        C8.awayT = 0;
+        C8.latOff = 0;
+        C8.walkTo = 0;
+        C8.chug = 0;
+        C8.trail = [];
+        C8.heading = hdgOf(F2.O.x - x, F2.O.y - y);
+        const straight = Math.hypot(x - F2.tip.x, y - F2.tip.y, F2.tip.z);
+        C8.L = straight + 2;
+        C8.slack = 2;
+        C8.fx.push({ kind: "pop", t: state.t, x, y, size: 0.6 });
+        call3(state, "She threw it \u2014 wind the lure in");
+        return;
+      }
+    }
     call3(state, "Back on the casting rod: cast again");
   }
   function snagAt(state, x, y) {
