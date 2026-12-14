@@ -3108,7 +3108,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("245b8ad") : "dev";
+  var BUILD = true ? String("2159550") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -74229,6 +74229,7 @@ uniform vec4 uRivD[4];        // each mouth's sand today (sim/mouth-bars.js mout
 uniform vec4 uRivE[4];        //   the side the sand comes from, the mouth's width, the channel's depth, its seed
 uniform vec4 uMouthSurf;       // the mouths' sea (render/gl/water-gl.js setMouths): swell height m, its angle, the river's colour, the fresh water's push
 uniform vec4 uMouthClock;      // four wave clocks, cycles (CPU-wrapped): swell A, swell B, sets, the plume's front
+uniform float uZoom;          // the camera's own px a metre (CSS), whatever the pass: under 0.5 (only the map page goes so far out) the land one plain look
 uniform float uEmptyM;        // (his note, 14 Dec: 'anything further from any water body than the sportfisher's max view + 20 m is just empty'): this far inland, plain
 uniform float uBeachK;        // the beach's width against what it was (his note, 11 Nov: "the whole beach part longer")          // the land pass: only the land, at full resolution (his note, 11 Nov: the coast as clean as the town)
 
@@ -75266,7 +75267,7 @@ void main() {
   float c = cos(-uHdg), s = sin(-uHdg);
   vec2 world = uBoat + vec2(d.x * c + d.y * s, -d.x * s + d.y * c) / uPxPerM;
   if (uLand > 0.5) {   // the land pass: the land only, crisp, over the sea's pass
-    if (uGroundOn < 0.5 || uWorldOn < 0.5) discard;
+    if (uGroundOn < 0.5 || uWorldOn < 0.5 || uZoom < 0.5) discard;
     vec2 luv = world / uWorldSize;
     if (luv.x < 0.0 || luv.x > 1.0 || luv.y < 0.0 || luv.y > 1.0) discard;
     vec4 lsh = landShore(world);
@@ -75677,6 +75678,19 @@ void main() {
     if (length(dl) < 0.9 && sin(uTime * 2.4) > 0.3) col = vec3(1.0, 0.95, 0.6);
   }
   if (uPoster > 0.0) col = floor(col * uPoster + 0.5) / uPoster;   // the pixel-art look
+  // (his note, 14 Dec, the map page far out: 'the page still renders weird' \u2014 a square of the land pass in a field of the sea pass's own):
+  // under 0.5 px a metre one plain chart-like land everywhere \u2014 the beach a rim, the canopy by how far inland (never in the game)
+  if (uZoom < 0.5 && uWorldOn > 0.5) {
+    vec2 su2 = (world - uShoreW.xy) / uShoreW.zw;
+    float inW2 = step(0.0, su2.x) * step(su2.x, 1.0) * step(0.0, su2.y) * step(su2.y, 1.0);
+    float sd2 = mix((texture2D(uShoreC, world / uWorldSize).r * 255.0 - 128.0) * 0.5, (texture2D(uShore, clamp(su2, 0.0, 1.0)).r * 255.0 - 128.0) * 0.5, inW2);
+    if (sd2 > 0.0) {
+      float fm = max(sd2, farM(world)), t = noise(world * 0.004 + 11.0) * 0.6 + noise(world * 0.02 + 5.0) * 0.4;
+      vec3 cano = mix(vec3(0.13, 0.27, 0.11), vec3(0.19, 0.35, 0.14), t) * mix(1.12, 1.0, smoothstep(40.0, 300.0, fm));
+      float rv2 = inW2 * (1.0 - texture2D(uShore, clamp(su2, 0.0, 1.0)).a);   // (a river's bank: no beach rim)
+      col = sd2 < (14.0 + 10.0 * noise(world * 0.01)) * (1.0 - smoothstep(0.1, 0.3, rv2)) ? vec3(0.86, 0.79, 0.60) : cano;
+    }
+  }
   gl_FragColor = vec4(col, 1.0);
 }
 `
@@ -75721,6 +75735,7 @@ void main() {
     "uShoreW",
     "uShoreC",
     "uEmptyM",
+    "uZoom",
     "uGroundOn",
     "uReliefR",
     "uReliefAmt",
@@ -76187,6 +76202,7 @@ void main() {
           const R4 = Math.hypot(cam.W / 2, Math.max(oy, cam.H - oy)) / fore + 20;
           gl.uniform1f(loc.uEmptyM, CFG.water.emptyM ?? R4);
         }
+        gl.uniform1f(loc.uZoom, cam.pxPerM);
         gl.uniform1f(loc.uGlintDensity, 0.05 + 0.1 * (sea.chopDensity ?? 0.4));
         if (!twoPass) {
           gl.drawArrays(gl.TRIANGLES, 0, 3);
