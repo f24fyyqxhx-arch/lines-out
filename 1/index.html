@@ -2782,6 +2782,10 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       // the biggest of any kind can be this much longer than today's record (~+23% weight): it is 2267
       giantP: 8e-3,
       // ...and this share of fish come from the top of their kind (species/index.js giantSize): ~1 in 250 past the record
+      // (his note, 14 Dec, on the sim's 1 marlin in 20 a grander: 'a grander should be about 1 in 70'): the blue and the black thinned at the top —
+      // a size over fromKg kept only exp(-(kg - fromKg) / scaleKg) of the time, else drawn again (sim/ocean-game.js oceanSizeM), so the curve
+      // bends down smoothly with no edge at 454 kg and a big day is still the day for one; their giants giantK as often
+      marlinTop: { kinds: ["blueMarlin", "blackMarlin"], fromKg: 330, scaleKg: 120, giantK: 0.3, tries: 8 },
       // whether she eats (sim/strike.js willEat): (base + aggression·a + hunger·h − caution·c) × the lure's eat factor,
       // the same whatever way she comes in; + fed for a bait she has hit, fed to her in free spool
       eat: { base: 0.5, aggression: 0.3, hunger: 0.3, caution: 0.3, fed: 0.3 }
@@ -3104,7 +3108,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("aaff89a") : "dev";
+  var BUILD = true ? String("70856b3") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -16514,12 +16518,27 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     return clamp(v / tot * orderK, 0.6, 1.7);
   }
   function oceanSizeM(species, rand, lureCm, at3 = null) {
+    const T3 = CFG.bite.marlinTop, top = T3?.kinds?.includes(species);
+    if (!top) {
+      const m3 = sizeDraw(species, rand, lureCm, at3, CFG.bite.giantP);
+      return m3 == null ? null : +m3;
+    }
+    let m = null;
+    for (let k = 0; k < (T3.tries ?? 8); k++) {
+      m = sizeDraw(species, rand, lureCm, at3, CFG.bite.giantP * (T3.giantK ?? 1));
+      if (m == null || m.giant) return m == null ? null : +m;
+      const kg2 = kgAt(species, m);
+      if (kg2 <= T3.fromKg || rand() < Math.exp(-(kg2 - T3.fromKg) / T3.scaleKg)) return m;
+    }
+    return m;
+  }
+  function sizeDraw(species, rand, lureCm, at3, giantP) {
     if (JIG_FISH.includes(species)) return jigFishSizeM(species, rand);
     if (!on()) return null;
     const o = oceanNow(), key = MODEL_KEY[species];
     if (!o.day || !o.sizes[key]) return null;
-    const giant = giantSize(species, rand, CFG.bite.giantP, CFG.bite.sizeOverRecord);
-    if (giant) return giant;
+    const giant = giantSize(species, rand, giantP, CFG.bite.sizeOverRecord);
+    if (giant) return Object.assign(new Number(giant), { giant: true });
     let kg2 = o.sizeOfFish(key, rand(), rand());
     if (lureCm) for (let k = 0; k < 6 && rand() > o.sizeFit(lureCm, kg2, key); k++) kg2 = o.sizeOfFish(key, rand(), rand());
     const CM = CFG.world?.cuberaMouth;
