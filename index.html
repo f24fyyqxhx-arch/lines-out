@@ -3108,7 +3108,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("747c8b8") : "dev";
+  var BUILD = true ? String("c5bc3f3") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -70933,6 +70933,58 @@ ${POINT_CSS}`;
     });
   }
 
+  // src/sim/tide.js
+  var TIDE = {
+    periodS: 44712,
+    // 12 h 25 min
+    riverV: 0.55,
+    // m/s up a river at full flow (about a knot)
+    mouthV: 0.95,
+    // at the mouth, the narrows (nearly two knots)
+    plumeM: 260,
+    // how far out to sea the ebb still pushes (it fans and weakens)
+    upM: 1800
+    // how far up a river the tide is felt (it weakens up it)
+  };
+  function tideAt(state) {
+    const tau = (state.day?.n ?? 0) * DAY_S + seaClock(state), ph = 2 * Math.PI * tau / TIDE.periodS;
+    const h = Math.cos(ph), flow = -Math.sin(ph);
+    return { h, flow, rising: flow > 0, name: flow > 0.25 ? "flood" : flow < -0.25 ? "ebb" : "slack" };
+  }
+  function nearestRiver(x, y) {
+    let R4 = null, bd = Infinity;
+    for (const q of RIVER_META) {
+      const d = Math.hypot(q.mouth.x - x, q.mouth.y - y);
+      if (d < bd) {
+        bd = d;
+        R4 = q;
+      }
+    }
+    return R4 ? { R: R4, d: bd } : null;
+  }
+  function riverFlowAt(state, x, y) {
+    const N2 = nearestRiver(x, y);
+    if (!N2 || N2.d > TIDE.upM + 400) return { vx: 0, vy: 0 };
+    const { R: R4 } = N2, T3 = tideAt(state), out = -T3.flow;
+    if (Math.abs(out) < 0.02) return { vx: 0, vy: 0 };
+    const inRiver = riverDepth(x, y) > 0;
+    if (inRiver) {
+      let ux = R4.mouth.x - R4.anchor.x, uy = R4.mouth.y - R4.anchor.y;
+      const l2 = Math.hypot(ux, uy) || 1;
+      ux /= l2;
+      uy /= l2;
+      const v = (N2.d < 120 ? TIDE.mouthV : TIDE.riverV) * out * Math.max(0, 1 - N2.d / TIDE.upM);
+      return { vx: ux * v, vy: uy * v };
+    }
+    const rx = x - R4.mouth.x, ry = y - R4.mouth.y, al = rx * R4.sea.x + ry * R4.sea.y, ac = Math.abs(rx * R4.sea.y - ry * R4.sea.x);
+    if (al < -40) return { vx: 0, vy: 0 };
+    const spread = 60 + Math.max(0, al) * 0.7, k = Math.exp(-Math.max(0, al) / TIDE.plumeM) * Math.exp(-(ac * ac) / (spread * spread));
+    if (k < 0.02) return { vx: 0, vy: 0 };
+    if (out > 0) return { vx: R4.sea.x * TIDE.mouthV * out * k, vy: R4.sea.y * TIDE.mouthV * out * k };
+    const l = Math.hypot(rx, ry) || 1;
+    return { vx: -rx / l * TIDE.mouthV * -out * k * 0.8, vy: -ry / l * TIDE.mouthV * -out * k * 0.8 };
+  }
+
   // src/sim/boat.js
   var KN_TO_MPS = 0.5144;
   var boatMps = (b) => (b.spd ?? 0) * KN_TO_MPS * (b.pace ?? 1);
@@ -70977,6 +71029,13 @@ ${POINT_CSS}`;
         b.driftKn = dv.kn * k;
       } else b.driftKn = 0;
     }
+    {
+      const f = riverFlowAt(state, b.x, b.y);
+      nx += f.vx * dt;
+      ny += f.vy * dt;
+      b.tideV = Math.hypot(f.vx, f.vy);
+      if (b.tideV > 0.3) tideWord(state, f);
+    }
     const R4 = rangeOf(b);
     if (R4 < Infinity && !state.fight) {
       const O = RANGE_AT(), d0 = Math.hypot(b.x - O.x, b.y - O.y), d1 = Math.hypot(nx - O.x, ny - O.y);
@@ -70992,6 +71051,16 @@ ${POINT_CSS}`;
         nx = clamp(nx, E.stop, W6 - E.stop);
         ny = clamp(ny, E.stop, H9 - E.stop);
       }
+    }
+    if (!RIVER_OK.has(boatOf(b).id) && shallowRiver(nx, ny) && !shallowRiver(b.x, b.y)) {
+      b.spd = 0;
+      b.aground = true;
+      if (!b.riverSaidT || state.t - b.riverSaidT > 6) {
+        b.riverSaidT = state.t;
+        (state.calls ?? (state.calls = [])).push({ t: state.t, text: `We're aground! Too shallow up the river for ${boatOf(b).short} \u2014 back her off. Only the skiff or the 20-foot center console gets in there.` });
+        if (state.calls.length > 6) state.calls.shift();
+      }
+      return;
     }
     if (marinaSolid(nx, ny) && !marinaSolid(b.x, b.y)) {
       b.spd = 0;
@@ -71031,6 +71100,20 @@ ${POINT_CSS}`;
     }
   }
   var EDGE3 = { stop: GROUNDS.stopM, turn: GROUNDS.turnM, warn: GROUNDS.warnM };
+  var RIVER_OK = /* @__PURE__ */ new Set(["skiff", "console"]);
+  function shallowRiver(x, y) {
+    if (!(riverDepth(x, y) > 0)) return false;
+    for (const q of RIVER_META) if (Math.hypot(q.mouth.x - x, q.mouth.y - y) < 45) return false;
+    return true;
+  }
+  function tideWord(state, f) {
+    const b = state.boat;
+    if (b.tideSaidT != null && state.t - b.tideSaidT < 240) return;
+    b.tideSaidT = state.t;
+    const T3 = tideAt(state), text3 = T3.name === "ebb" ? "The tide is running out of the river \u2014 dirty water, she is pushing us out." : T3.name === "flood" ? "The tide is coming in \u2014 clean water running up the river." : "Slack water at the mouth, the tide is turning.";
+    (state.calls ?? (state.calls = [])).push({ t: state.t, text: text3 });
+    if (state.calls.length > 6) state.calls.shift();
+  }
   function edgeTurn(state) {
     const b = state.boat, W6 = WORLD.widthM, H9 = WORLD.heightM;
     if (!W6 || !H9 || state.jig) return null;
@@ -73709,6 +73792,7 @@ uniform float uRivN;          // the river mouths nearest the camera (sim/rivers
 uniform vec4 uRivA[4];        //   mouth (world m) and the way to the sea
 uniform vec4 uRivB[4];        //   a point up it, its mangroves (0..1), its water (0 tea .. 1 silt)
 uniform vec4 uRivC[4];        //   how far from the mouth the mangroves go (m), its banks' width (m) and sand (0..1), its plume (m)
+uniform vec2 uTide;           // the tide (sim/tide.js): its height -1 low .. 1 high, its flow -1 ebbing .. 1 flooding
 uniform float uBeachK;        // the beach's width against what it was (his note, 11 Nov: "the whole beach part longer")          // the land pass: only the land, at full resolution (his note, 11 Nov: the coast as clean as the town)
 
 const float G = 9.81;
@@ -74637,9 +74721,12 @@ void main() {
       vec2 fl = normalize(vec2(-gn.y, gn.x) + 1e-6); if (dot(fl, RA.xy - world) < 0.0) fl = -fl;
       float fu = dot(world, fl), fv = dot(world, vec2(-fl.y, fl.x));
       vec3 rcol = rc;
-      rcol *= 0.97 + 0.06 * noise(vec2(fu * 0.07 - uTime * 0.5, fv * 0.11));
+      // (his note, 14 Dec: 'a bit of current in or out depending on the time'): near the mouth the ripples and the scum run with the tide \u2014
+      // out on the ebb, up the river on the flood, hardly at the turn; far up it, down to the sea as ever
+      float rs = mix(0.3 - 1.1 * uTide.y, 0.35, smoothstep(300.0, 1800.0, dm));
+      rcol *= 0.97 + 0.06 * noise(vec2(fu * 0.07 - uTime * 0.5 * rs, fv * 0.11));
       rcol *= 0.94 + 0.10 * smoothstep(-25.0, -4.0, sdf);                 // the sky's sheen on the open water, the banks' shade
-      float streak = smoothstep(0.72, 0.84, noise(vec2(fu * 0.016 - uTime * 0.3, fv * 0.3))) * smoothstep(0.55, 0.8, noise(vec2(fu * 0.006, fv * 0.03) + 3.0));
+      float streak = smoothstep(0.72, 0.84, noise(vec2(fu * 0.016 - uTime * 0.3 * rs, fv * 0.3))) * smoothstep(0.55, 0.8, noise(vec2(fu * 0.006, fv * 0.03) + 3.0));
       rcol = mix(rcol, rcol * 1.3 + vec3(0.05, 0.05, 0.04), streak * 0.5 * smoothstep(-40.0, -14.0, sdf));   // (along the banks, not across a lagoon)
       rcol = mix(rcol, mix(vec3(0.30, 0.30, 0.20), vec3(0.56, 0.48, 0.32), RB.w), smoothstep(-7.0, -0.5, sdf) * 0.35);
       float mg = RB.z * (1.0 - smoothstep(RC.x * 0.75, RC.x, dm));
@@ -74665,15 +74752,29 @@ void main() {
         }
       }
 #endif
+      // the flood: the clean sea water pushing in at the mouth, the river's own colour only some way up
+      wR *= 1.0 - 0.7 * max(uTide.y, 0.0) * (1.0 - smoothstep(80.0, 650.0, dm));
       col = mix(col, rcol, wR);
     }
     if (dm < RC.w * 2.5) {
       vec2 rel = world - RA.xy; float al = dot(rel, RA.zw), ac = length(rel - RA.zw * al);
       // the plume wider and longer, fading slowly, about as strong at the mouth as the river's own water is there
       float spread = RC.w * 0.5 + max(al, 0.0) * 0.85;
-      float fan = exp(-max(al, 0.0) / (RC.w * 1.5)) * exp(-(ac * ac) / (spread * spread)) * smoothstep(-120.0, 0.0, al);
+      // (the ebb: the river's brown water pushed further out, the plume long and strong; the flood: drawn back to the mouth, faint)
+      float ebb = max(-uTide.y, 0.0), flood = max(uTide.y, 0.0);
+      float fan = exp(-max(al, 0.0) / (RC.w * 1.5 * (0.6 + 0.9 * ebb))) * exp(-(ac * ac) / (spread * spread)) * smoothstep(-120.0, 0.0, al) * (0.4 + 0.9 * ebb) * (1.0 - 0.5 * flood);
       float patchy = smoothstep(0.32, 0.72, fbm(world * 0.010 + vec2(uTime * 0.006, uTime * 0.004)));
-      col = mix(col, mix(rc * 1.12, vec3(0.55, 0.50, 0.36), RB.w * 0.45) * (0.9 + 0.2 * diff), clamp(fan * (0.45 + 0.35 * patchy) * (0.75 + 0.4 * RB.w), 0.0, 0.6) * (1.0 - wR));
+      col = mix(col, mix(rc * 1.12, vec3(0.55, 0.50, 0.36), RB.w * 0.45) * (0.9 + 0.2 * diff), clamp(fan * (0.45 + 0.35 * patchy) * (0.75 + 0.4 * RB.w), 0.0, 0.7) * (1.0 - wR));
+      // the bar (his note, 14 Dec: 'a bit more waves at the mouth itself, they are way too calm now'): broken lines of white across the
+      // mouth just outside it, the swell standing up where the river's water meets it \u2014 rougher when the tide runs hard, the ebb most
+      // (a first look, 14 Dec: the whole screen was stripes \u2014 now a narrow band on the bar itself, short broken crests)
+      float barW = min(RC.y, 40.0) * 0.6 + 22.0, bar = exp(-max(al - 15.0, 0.0) / 45.0) * exp(-(ac * ac) / (barW * barW)) * smoothstep(-15.0, 10.0, al);
+      if (bar > 0.04) {
+        float run = 0.3 + 0.7 * abs(uTide.y) + 0.35 * ebb, ph = al * 0.62 + uTime * 1.6 + 2.5 * noise(vec2(ac * 0.08, al * 0.05));
+        float crest = smoothstep(0.90, 0.99, sin(ph)) * smoothstep(0.45, 0.75, noise(vec2(ac * 0.22 + uTime * 0.3, al * 0.12)));
+        col *= 1.0 + 0.10 * bar * run * sin(ph - 0.8);                         // (the faces of the lumps, lit and shaded)
+        col = mix(col, uFoam, clamp(crest * bar * run * 0.75, 0.0, 0.65));
+      }
     }
   }
 
@@ -74907,6 +75008,7 @@ void main() {
     "uTreeStyle",
     "uBeachK",
     "uRivN",
+    "uTide",
     "uRivA",
     "uRivB",
     "uRivC"
@@ -75150,7 +75252,13 @@ void main() {
       }
       rivKey = "";
     };
+    const tide = [0, 0];
     return {
+      /** The tide now (sim/tide.js tideAt): its height and flow, for the rivers' mouths. */
+      setTide(h, flow) {
+        tide[0] = h;
+        tide[1] = flow;
+      },
       gl,
       /** The design pass's switches changed (core/look.js): the program again, with the parts now on. */
       relook() {
@@ -75284,6 +75392,7 @@ void main() {
         putRivers(cam.x, cam.y);
         gl.uniform1f(loc.uHdg, cam.hdg);
         gl.uniform1f(loc.uTime, t);
+        gl.uniform2f(loc.uTide, tide[0], tide[1]);
         gl.uniform3fv(loc.uDeep, rgb2(sea.deep));
         gl.uniform3fv(loc.uLit, rgb2(sea.lit));
         gl.uniform3fv(loc.uFoam, rgb2(sea.foam));
@@ -76415,6 +76524,11 @@ void main() {
         if (!off3("currents")) drawCurrents(g, cam, state);
         if (!off3("logs")) drawLogs(g, cam, state);
         perf.lap("d.coast");
+        try {
+          const T3 = tideAt(state);
+          water?.setTide?.(T3.h, T3.flow);
+        } catch {
+        }
         if (!off3("signs")) drawSignBait(g, cam, state);
         if (!off3("fish")) drawFishes(g, cam, state, sea, school);
         if (!off3("signs")) drawSignFx(g, cam, state);
