@@ -3108,7 +3108,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("d2640ee") : "dev";
+  var BUILD = true ? String("b6c9a14") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -11024,10 +11024,10 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         const k = j * GW + i, d = G3[k];
         if (d <= 0) continue;
         const wander = (vnoise3(i / (70 / KM), j / (70 / KM), day.eddy + 21) - 0.5) * 3.4, along_ = 0.25 + 1.1 * vnoise3(i / (55 / KM), j / (55 / KM), day.eddy + 22);
-        const ld = Math.log(Math.max(d, 3)), band3 = along_ * Math.exp(-(((ld - Math.log(800) - wander) / 0.95) ** 2)), inshore = 1 - clamp01((d - 15) / 70);
+        const ld = Math.log(Math.max(d, 3)), band4 = along_ * Math.exp(-(((ld - Math.log(800) - wander) / 0.95) ** 2)), inshore = 1 - clamp01((d - 15) / 70);
         const lat3 = latOf(j), lon2 = lonOf(i), nw = Math.exp(-(Math.hypot((lon2 + 85.9) * 110, (lat3 - 10.33) * 110) / 130));
         const e = (vnoise3(i / EDDY, j / EDDY, day.eddy) - 0.5) * 2.4;
-        sst[k] = day.sstBase + band3 * (0.6 + 1.4 * day.current) * 0.8 - inshore * (0.7 + 0.9 * off3) + e * (0.55 + 0.5 * (1 - day.current)) - nw * (off3 ? 2.6 : 0.7);
+        sst[k] = day.sstBase + band4 * (0.6 + 1.4 * day.current) * 0.8 - inshore * (0.7 + 0.9 * off3) + e * (0.55 + 0.5 * (1 - day.current)) - nw * (off3 ? 2.6 : 0.7);
         let c = (1 - clamp01((d - 12) / 120)) * (0.5 + 0.3 * off3) + nw * off3 * 0.45;
         for (const [plo, pla, km, a] of plumes) c += a * Math.exp(-((Math.hypot((lon2 - plo) * 110, (lat3 - pla) * 110) / (km * (1 + 0.5 * off3))) ** 2));
         c += Math.max(0, vnoise3(i / PATCH + 40, j / PATCH, day.eddy + 3) - 0.62) * 1.5;
@@ -11038,7 +11038,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
           tx = -tx;
           ty = -ty;
         }
-        const along2 = (0.15 + 0.85 * band3) * day.current, cx = (vnoise3(i / EDDY, (j + 3) / EDDY, day.eddy + 7) - vnoise3(i / EDDY, (j - 3) / EDDY, day.eddy + 7)) * 6, cy = -(vnoise3((i + 3) / EDDY, j / EDDY, day.eddy + 7) - vnoise3((i - 3) / EDDY, j / EDDY, day.eddy + 7)) * 6;
+        const along2 = (0.15 + 0.85 * band4) * day.current, cx = (vnoise3(i / EDDY, (j + 3) / EDDY, day.eddy + 7) - vnoise3(i / EDDY, (j - 3) / EDDY, day.eddy + 7)) * 6, cy = -(vnoise3((i + 3) / EDDY, j / EDDY, day.eddy + 7) - vnoise3((i - 3) / EDDY, j / EDDY, day.eddy + 7)) * 6;
         cu[k] = tx * along2 + cx * 0.6;
         cv[k] = ty * along2 + cy * 0.6;
       }
@@ -12869,10 +12869,6 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/sim/mouth-bars.js
   var fr = (v) => v - Math.floor(v);
   var hashN = (n) => fr(Math.sin(n * 127.1 + 311.7) * 43758.5453);
-  var sstep2 = (a, b, x) => {
-    const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
-    return t * t * (3 - 2 * t);
-  };
   var P2 = null;
   function params() {
     if (P2) return P2;
@@ -12899,11 +12895,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   function mouthUniforms(i, dayN) {
     const p = params()[i];
     if (!p) return null;
-    const d = dayN + p.seed, TAU3 = 6.2832;
-    const theta = p.th0 + 0.32 * Math.sin(TAU3 * d / 17 + p.seed) + 0.14 * Math.sin(TAU3 * d / 7.3 + p.seed * 1.7);
-    const spit = p.W * (0.12 + 0.45 * (0.5 + 0.5 * Math.sin(TAU3 * d / 23 + p.seed * 0.7)));
-    const swash = fr(d / 9);
-    return [[theta, spit, swash, p.L], [p.side, p.W, p.Dc, p.seed]];
+    return [mouthShapeDay(dayN, p.th0, p.W, p.L, p.seed), [p.side, p.W, p.Dc, p.seed]];
   }
   var CLOCK = { day: 0, tide: 0, cache: /* @__PURE__ */ new Map() };
   function setBedClock(dayN, tideH) {
@@ -12919,44 +12911,104 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     }
     return v;
   };
+  var mixB = (a, b, t) => a + (b - a) * t;
+  var clampB = (x, lo, hi) => Math.min(Math.max(x, lo), hi);
+  var fractB = (x) => x - Math.floor(x);
+  var sq = (x) => x * x;
+  function ramp(lo, hi, x) {
+    const t = clampB((x - lo) / (hi - lo), 0, 1);
+    return t * t * (3 - 2 * t);
+  }
+  function band(x, inner, outer) {
+    return 1 - ramp(inner, outer, Math.abs(x));
+  }
+  function mouthChannelCenter(x, D2, E) {
+    const t = clampB(x, 0, 1.25);
+    const turn = clampB(D2[0], -0.75, 0.75);
+    const grow2 = clampB(D2[1] / E[1], 0, 0.65);
+    const j = clampB(E[3] * 0.02 - 1, -1, 1);
+    const shift = -0.48 * grow2 * (E[1] / D2[3]) * ramp(-0.35, 0.05, x);
+    return shift + t * (0.72 * turn - 0.14 + (0.32 * j + 0.18 * turn) * (1 - 1.9 * t) + 0.2 * t * t);
+  }
+  function mouthChannelHalfWidth(x, D2, E) {
+    const w = E[1] / D2[3];
+    const grow2 = clampB(D2[1] / E[1], 0, 0.65);
+    const innerWidth2 = Math.max(0.03, 0.46 * w * (1 - grow2));
+    const outerWidth = 0.075 + 0.15 * Math.min(w, 0.9);
+    return mixB(innerWidth2, outerWidth, ramp(0.05, 0.82, x)) + 0.025 * ramp(0.02, 0.28, x);
+  }
   function bedShape(u, v, D2, E, inRiver) {
-    const [theta, spit, swash, L2] = D2, [side2, W6, Dc, sd] = E, hw = W6 * 0.5;
-    {
-      const wu = L2 * (0.07 * Math.sin(v / L2 * 5.1 + sd * 1.3) + 0.035 * Math.sin(v / L2 * 12.3 + sd * 2.1)), wv = L2 * (0.09 * Math.sin(u / L2 * 4.3 + sd * 0.7) + 0.045 * Math.sin(u / L2 * 10.1 + sd * 1.9));
-      u += wu;
-      v += wv;
-    }
-    const sv = v * side2;
-    const ho = Math.max(18, hw - spit * 0.5), vm = -spit * 0.5;
-    const e = Math.sqrt((Math.max(u, 0) / L2) ** 2 + (sv / (L2 * 1.1)) ** 2);
-    let bed = 1.3 + 1.2 * e * e;
-    const vc = vm + Math.max(u, 0) * Math.tan(theta) + 0.06 * L2 * Math.sin(3.1416 * Math.min(1, Math.max(u, 0) / L2)) * Math.sign(theta || 1) + 0.07 * L2 * Math.sin(Math.max(u, 0) / L2 * 6 + sd);
-    const cw = ho * 0.55 * (1 + 0.5 * Math.max(u, 0) / L2), dv = sv - vc;
-    const along2 = sstep2(0, 0.15 * L2, u) * (1 - sstep2(0.55 * L2, 0.8 * L2, u));
-    const seg2 = (o) => sstep2(-0.2, 0.5, Math.sin(Math.max(u, 0) / L2 * 8.5 + sd * 1.7 + o) + 0.6 * Math.sin(Math.max(u, 0) / L2 * 19 + sd + o * 2));
-    const mb = Math.max(Math.exp(-(((dv - cw - 10) / 8) ** 2)) * seg2(0), Math.exp(-(((dv + cw + 10) / 8) ** 2)) * seg2(2.4)) * along2;
-    bed = bed + (0.45 - bed) * mb;
-    for (let s = -1; s <= 1; s += 2) for (let k = 0; k < 3; k++) {
-      const ph = fr(swash + k / 3 + (s > 0 ? 0.17 : 0.61)), ub = L2 * (0.95 - 0.8 * ph), vb = vc + s * (cw + L2 * (0.3 + 0.08 * k));
-      const sz = 0.7 + 0.6 * fr(sd * 0.37 + k * 0.29 + (s > 0 ? 0.5 : 0));
-      const du = u - ub - 25e-4 * (sv - vb) ** 2 * (L2 / 300), dw = (sv - vb) / (L2 * 0.14 * sz);
-      const sb = Math.exp(-((du / (9 * sz)) ** 2) - dw * dw);
-      bed = bed + (0.35 + 0.25 * ph - bed) * sb;
-    }
-    const mf = Math.exp(-(((u - 28) / 11) ** 2)) * sstep2(ho + 15, ho + 45, Math.abs(sv - vm)) * (1 - sstep2(0.75 * L2, 1 * L2, Math.abs(sv)));
-    bed = bed + (1.9 - bed) * mf;
-    const cd = Dc * (1 - 0.72 * sstep2(0.62 * L2, 0.95 * L2, u));
-    const ch = sstep2(cw, cw * 0.45, Math.abs(dv)) * sstep2(-40, -5, u) * (u < 1.15 * L2 ? 1 : 0);
-    bed = bed + (cd - bed) * ch;
-    const lob = Math.exp(-(((u - 0.92 * L2 + 0.05 * L2 * Math.sin(dv / L2 * 9 + sd)) / (0.07 * L2)) ** 2)) * Math.exp(-((dv / ((cw * 2.6 + 25) * (1 + 0.3 * Math.sin(dv / L2 * 7 + sd)))) ** 2));
-    bed = bed + (0.8 - bed) * lob;
-    const spitW = sstep2(hw - spit - 4, hw - spit + 8, sv) * (1 - sstep2(hw + 30, hw + 60, sv)) * Math.exp(-(((u - 4) / 12) ** 2));
-    bed = bed + (0.12 - bed) * spitW;
+    const x = u / D2[3];
+    const y = E[0] * (v / D2[3]);
+    const w = E[1] / D2[3];
+    const grow2 = clampB(D2[1] / E[1], 0, 0.65);
+    const j = clampB(E[3] * 0.02 - 1, -1, 1);
+    const t = clampB(x, 0, 1.25);
+    const center = mouthChannelCenter(x, D2, E);
+    const across = y - center;
+    const warpedX = x + t * y * (-0.16 + 0.1 * y);
+    const warpedAcross = across + t * y * (0.15 - 0.22 * t + 0.12 * y);
+    const apron = t + 0.2 * Math.abs(y) + 0.45 * y * y + 0.18 * y;
+    let bed = mixB(1.24, 2.96, ramp(0.12, 1.19, apron));
+    const root = band(warpedAcross - (0.24 + 0.1 * t), 0.065, 0.21) * band(warpedX - 0.23, 0.12, 0.37);
+    const downLobe = warpedAcross + 0.28;
+    const downRidge = 0.85 + 0.08 * j - 0.68 * sq(downLobe) + 0.16 * downLobe;
+    const downBar = band(warpedX - downRidge, 0.044, 0.19) * band(downLobe, 0.08, 0.33);
+    const upLobe = warpedAcross - 0.18;
+    const upRidge = 0.73 - 0.04 * j - 0.95 * sq(upLobe) - 0.24 * upLobe;
+    const upBar = band(warpedX - upRidge, 0.026, 0.13) * band(upLobe, 0.04, 0.22);
+    const saddle = band(x - (0.92 + 0.08 * across), 0.034, 0.14) * band(across, 0.08, 0.28);
+    bed = Math.min(bed, mixB(bed, 0.83, root));
+    bed = Math.min(bed, mixB(bed, 0.56, downBar));
+    bed = Math.min(bed, mixB(bed, 0.74, upBar));
+    bed = Math.min(bed, mixB(bed, 0.9, saddle));
+    const p = fractB(D2[2]);
+    const q = fractB(p + 0.56);
+    const a = warpedAcross + 0.33 + 0.23 * p;
+    const b = warpedAcross - 0.32 - 0.09 * q;
+    const swashDown = band(warpedX - (0.84 - 0.7 * p - 1.32 * a * a + 0.21 * a), 0.018, 0.085) * band(a, 0.045, 0.24) * ramp(0, 0.19, p) * (1 - ramp(0.74, 1, p));
+    const swashUp = band(warpedX - (0.75 - 0.57 * q - 1.55 * b * b - 0.26 * b), 0.014, 0.063) * band(b, 0.03, 0.16) * ramp(0, 0.21, q) * (1 - ramp(0.7, 1, q));
+    bed = Math.min(bed, mixB(bed, 0.23 + 0.14 * p, swashDown));
+    bed = Math.min(bed, mixB(bed, 0.39 + 0.1 * q, swashUp));
+    const tip = w * (0.5 - grow2);
+    const alongSpit = (y - tip) / Math.max(0.12, 0.45 * w);
+    const spitRidge = 0.015 - 0.115 * (1 - ramp(0, 0.9, alongSpit)) + 0.035 * ramp(0.15, 0.7, alongSpit);
+    const spit = band(x - spitRidge, 0.018, 0.07) * ramp(-0.17, 0.13, alongSpit) * (1 - ramp(0.94, 1.65, alongSpit));
+    bed = Math.min(bed, mixB(bed, mixB(0.15, -0.04, ramp(0.18, 0.53, grow2)), spit));
     if (inRiver) {
-      const fs = Math.exp(-(((u + 0.22 * L2) / (0.08 * L2)) ** 2)) * sstep2(-cw * 0.3, cw * 0.8, sv * (u < -0.3 * L2 ? -1 : 1));
-      bed = Math.min(Dc, bed + (0.7 - bed) * fs);
+      const shieldAcross = y - 0.16 * w;
+      const shieldX = x + 0.27 + 0.35 * shieldAcross;
+      const innerShoal = ramp(-0.085, -0.018, shieldX) * (1 - ramp(0.02, 0.21, shieldX)) * ramp(-0.19 * w, 0.27 * w, shieldAcross);
+      bed = Math.min(bed, mixB(bed, 0.69, innerShoal));
     }
-    return bed;
+    const down2 = -across;
+    const gutterX = 0.07 + 0.19 * down2 + 0.38 * down2 * down2;
+    const gutter = band(warpedX - gutterX, 0.018, 0.072) * ramp(0.016, 0.16, down2) * (1 - ramp(0.55, 0.84, down2));
+    const branchCenter = -0.035 - 0.34 * ramp(0.12, 0.76, t);
+    const branch = band(across - branchCenter, 0.026, 0.089) * ramp(0.06, 0.24, t) * (1 - ramp(0.77, 1.03, t)) * ramp(0.18, 0.48, grow2 + 0.11 * j);
+    bed = Math.max(bed, mixB(bed, 1.49, gutter));
+    bed = Math.max(bed, mixB(bed, 1.62 - 0.61 * ramp(0.54, 0.93, t), branch));
+    const halfWidth = mouthChannelHalfWidth(x, D2, E);
+    const channel = band(across, 0.42 * halfWidth, halfWidth) * ramp(-0.52, -0.21, x) * (1 - ramp(1.02, 1.22, t));
+    const sill = 1.16 + 0.19 * (E[2] - 2.2);
+    return Math.max(bed, mixB(bed, mixB(E[2], sill, ramp(0.46, 0.95, t)), channel));
+  }
+  function mouthBedWeight(u, v, L2, inRiver) {
+    const x = u / L2;
+    const y = v / L2;
+    const reach = sq(Math.max(x, 0)) + sq(y / 1.1);
+    const inland = inRiver ? ramp(-0.6, -0.35, x) : ramp(-10, 0, u);
+    return inland * (1 - ramp(0.81, 1.69, reach)) * (1 - ramp(1.8, 2.25, x * x + y * y));
+  }
+  function mouthShapeDay(dayN, baseTurn, W6, L2, seed4) {
+    const j = fractB(seed4 * 0.37);
+    const k = fractB(seed4 * 0.23);
+    const day = dayN + seed4;
+    const turn = baseTurn + 0.24 * Math.sin(2 * Math.PI * day / (21 + 17 * j)) + 0.09 * Math.sin(2 * Math.PI * day / (7 + 6 * k) + 1.8);
+    const age = fractB(day / (38 + 19 * k));
+    const spit = W6 * (0.14 + 0.41 * ramp(0, 0.79, age) * (1 - ramp(0.81, 1, age)));
+    const swash = fractB((day + 0.7 * seed4) / (11 + 9 * j));
+    return [turn, spit, swash, L2];
   }
   function bedAt(x, y) {
     const PS = params();
@@ -12971,11 +13023,10 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     if (!best2) return null;
     const r = best2.r, rx = x - r.mouth.x, ry = y - r.mouth.y, u = rx * r.sea.x + ry * r.sea.y, v = rx * -r.sea.y + ry * r.sea.x;
     const [D2, E] = dayOf(best2.i), inRiver = riverDepth(x, y) > 0;
-    if (u < -0.6 * best2.L || u < -10 && !inRiver) return null;
-    const e = Math.sqrt((Math.max(u, 0) / best2.L) ** 2 + (v / (best2.L * 1.1)) ** 2), k = u < 0 ? 1 : 1 - sstep2(0.9, 1.3, e);
+    const k = mouthBedWeight(u, v, best2.L, inRiver);
     if (k <= 0) return null;
     const bed = bedShape(u, v, D2, E, inRiver);
-    return { depth: Math.max(0, bed + CLOCK.tide * 0.5), k, i: best2.i };
+    return { depth: Math.max(0, bed + CLOCK.tide * 0.5), k, i: best2.i, u, v, D: D2, E, L: best2.L };
   }
   function mouthDepth(x, y, grid) {
     if (!(grid > 0)) return grid;
@@ -13568,12 +13619,12 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     const d = depthAt(x, y);
     if (d <= 0) return day.sstBase;
     const ld = Math.log(Math.max(d, 3));
-    const band3 = Math.exp(-Math.pow((ld - Math.log(700)) / 0.9, 2));
+    const band4 = Math.exp(-Math.pow((ld - Math.log(700)) / 0.9, 2));
     const inshore = 1 - Math.min(1, Math.max(0, (d - 15) / 60));
     const offshoreWind = day.wind === "offshore" ? 1 : 0;
     const eddy = (vnoise(x / 520 + day.eddy, y / 520 - day.eddy) - 0.5) * 1.4;
     const breakSharp = 0.6 + 1.4 * day.current;
-    return day.sstBase + band3 * breakSharp * 0.9 - inshore * (0.8 + 0.9 * offshoreWind) + eddy * (0.5 + 0.5 * (1 - day.current));
+    return day.sstBase + band4 * breakSharp * 0.9 - inshore * (0.8 + 0.9 * offshoreWind) + eddy * (0.5 + 0.5 * (1 - day.current));
   }
   function greenAt(x, y, day) {
     if (oceanOn(day)) return oceanAt(oceanOf(day).water.chl, x, y, 0);
@@ -13957,9 +14008,9 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     const D2 = CFG.spread ?? {}, g = LEN_GROUP[key];
     if (shyOK && shyToday(day, key)) {
       const S5 = D2.shy, n2 = day?.n ?? 0, h2 = SHY_GROUP[key] === "tuna" ? 1 : 2, [a02, a12] = S5.from ?? [90, 120], [w02, w12] = S5.width ?? [25, 45];
-      const a2 = a02 + (a12 - a02) * (hash2(n2, 9801 + h2) / 4294967296), band3 = [a2, Math.min(D2.capM ?? 150, a2 + w02 + (w12 - w02) * (hash2(n2, 9803 + h2) / 4294967296))];
-      band3.shy = true;
-      return band3;
+      const a2 = a02 + (a12 - a02) * (hash2(n2, 9801 + h2) / 4294967296), band4 = [a2, Math.min(D2.capM ?? 150, a2 + w02 + (w12 - w02) * (hash2(n2, 9803 + h2) / 4294967296))];
+      band4.shy = true;
+      return band4;
     }
     if (!g || !D2.lenByKind) return idealLen(day);
     const n = day?.n ?? 0, h = keyHash(key) % 9973, [a0, a1] = D2.lenByKind[g], [w0, w1] = D2.kindWidth ?? D2.idealWidth ?? [8, 16];
@@ -13967,13 +14018,13 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     return [a, a + w0 + (w1 - w0) * (hash2(n, 607 + h) / 4294967296)];
   }
   var capK = (len, D2) => len <= (D2.capM ?? 150) ? 1 : Math.exp(-Math.pow((len - (D2.capM ?? 150)) / (D2.capSoftM ?? 80), 2));
-  function bandK(len, band3, off3, D2) {
-    return bandK0(len, band3, off3, D2) * capK(len, D2);
+  function bandK(len, band4, off3, D2) {
+    return bandK0(len, band4, off3, D2) * capK(len, D2);
   }
-  function bandK0(len, band3, off3, D2) {
-    const [a, b] = band3, [lo, hi] = D2.workM ?? [15, 65];
+  function bandK0(len, band4, off3, D2) {
+    const [a, b] = band4, [lo, hi] = D2.workM ?? [15, 65];
     if (len >= a && len <= b) return 1;
-    if (band3.shy) {
+    if (band4.shy) {
       const S5 = D2.shy ?? {}, nk = S5.nearK ?? 0.35;
       if (len < a) return nk + (1 - nk) * clamp(1 - (a - len) / (S5.rampM ?? 30), 0, 1);
       return Math.max(D2.farFloor ?? 0.25, Math.exp(-Math.pow((len - b) / (S5.softM ?? 25), 2)));
@@ -14006,22 +14057,22 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   function spreadLenFit(state, key) {
     const D2 = CFG.spread ?? {};
     if (!D2.lenByKind || !state.spread) return 1;
-    const fitOf2 = (band4) => {
+    const fitOf2 = (band5) => {
       let s = 0, n = 0;
       SPREAD.forEach((spec, i) => {
         const ln = state.spread.lines[i];
         if (spec.kind === "teaser" || !ln || ln.inWater === false) return;
-        const st = spec.id === "stinger" && !band4.shy, bd = bandFor(band4, backOfLine(state, i));
-        bd.shy = band4.shy;
-        s += bandK(spec.lenBL * boatLen() * (ln.out ?? 1), st ? stingerBand(bd) : bd, D2.kindOff ?? 0.12, st ? stingerD(D2) : D2) * (band4.shy ? shyLureK(state, i) : 1);
+        const st = spec.id === "stinger" && !band5.shy, bd = bandFor(band5, backOfLine(state, i));
+        bd.shy = band5.shy;
+        s += bandK(spec.lenBL * boatLen() * (ln.out ?? 1), st ? stingerBand(bd) : bd, D2.kindOff ?? 0.12, st ? stingerD(D2) : D2) * (band5.shy ? shyLureK(state, i) : 1);
         n++;
       });
       return n ? s / n : 1;
     };
-    const band3 = idealLenFor(state.day, key);
-    if (!band3.shy) return fitOf2(band3);
+    const band4 = idealLenFor(state.day, key);
+    if (!band4.shy) return fitOf2(band4);
     const c = clearHere(state);
-    return c >= 1 ? fitOf2(band3) : c * fitOf2(band3) + (1 - c) * fitOf2(idealLenFor(state.day, key, false));
+    return c >= 1 ? fitOf2(band4) : c * fitOf2(band4) + (1 - c) * fitOf2(idealLenFor(state.day, key, false));
   }
   function distK(state, i, species = null) {
     const ln = state.spread?.lines?.[i], spec = SPREAD[i];
@@ -14031,11 +14082,11 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     const lenK = (kb4) => {
       const band0 = bandFor(kb4, backOfLine(state, i));
       band0.shy = kb4.shy;
-      const stinger = spec.id === "stinger" && !kb4.shy, band3 = stinger ? stingerBand(band0) : band0, DD = stinger ? stingerD(D2) : D2;
-      let k2 = key && D2.lenByKind ? bandK(len, band3, D2.kindOff ?? 0.12, DD) : bandK(len, band3, D2.offIdeal ?? 0.15, DD);
+      const stinger = spec.id === "stinger" && !kb4.shy, band4 = stinger ? stingerBand(band0) : band0, DD = stinger ? stingerD(D2) : D2;
+      let k2 = key && D2.lenByKind ? bandK(len, band4, D2.kindOff ?? 0.12, DD) : bandK(len, band4, D2.offIdeal ?? 0.15, DD);
       if (kb4.shy) k2 *= shyLureK(state, i);
       if (stinger) k2 *= stingerLongest(state, i, len, setLen);
-      return k2 * placeK(state, i, len, band3, setLen);
+      return k2 * placeK(state, i, len, band4, setLen);
     };
     const kb3 = key && D2.lenByKind ? idealLenFor(state.day, key) : idealLen(state.day);
     let k = lenK(kb3);
@@ -15555,13 +15606,13 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     const Fz = CFG.frenzy ?? {};
     const species = opts.species ?? frenzySpecies(depthAt(x, y), rand), q = rand();
     const Y = Fz.yellowfinOff ?? {}, km = shoreKmAt(x, y) ?? 0, off3 = species === "yellowfin" ? clamp((km - (Y.offFrom ?? 10)) / ((Y.offFull ?? 60) - (Y.offFrom ?? 10)), 0, 1) : 0;
-    const ramp = (v, a, b) => clamp((v - a) / (b - a), 0, 1), yf = species === "yellowfin";
-    const nearK = yf ? ramp(km, Y.nearFrom ?? 8, Y.nearFull ?? 30) : 1, deepK = (Y.nearDeep ?? 1) + (1 - (Y.nearDeep ?? 1)) * nearK, floor = 0.2 - (0.2 - (Y.nearFloor ?? 0.2)) * (1 - nearK);
-    const outK = yf ? Math.max(ramp(depthAt(x, y), Y.deepFrom ?? 300, Y.deepFull ?? 1e3) * deepK, ramp(km, Y.milesFrom ?? 25, Y.milesFull ?? 45)) : 0;
-    const farK = yf ? ramp(km, Y.farFrom ?? 70, Y.farFull ?? 100) : 0, outBig = Y.outBig ?? 0.7;
+    const ramp2 = (v, a, b) => clamp((v - a) / (b - a), 0, 1), yf = species === "yellowfin";
+    const nearK = yf ? ramp2(km, Y.nearFrom ?? 8, Y.nearFull ?? 30) : 1, deepK = (Y.nearDeep ?? 1) + (1 - (Y.nearDeep ?? 1)) * nearK, floor = 0.2 - (0.2 - (Y.nearFloor ?? 0.2)) * (1 - nearK);
+    const outK = yf ? Math.max(ramp2(depthAt(x, y), Y.deepFrom ?? 300, Y.deepFull ?? 1e3) * deepK, ramp2(km, Y.milesFrom ?? 25, Y.milesFull ?? 45)) : 0;
+    const farK = yf ? ramp2(km, Y.farFrom ?? 70, Y.farFull ?? 100) : 0, outBig = Y.outBig ?? 0.7;
     const pSmall = 0.35 * (1 - Math.max(off3, outK)), pBig = Math.max(floor + (Y.bigShare ?? 0.4) * off3, floor + (outBig - floor) * outK, farK > 0 ? outBig + ((Y.farBig ?? 0.95) - outBig) * farK : 0);
     const pS = yf ? Math.max(Y.smallMin ?? 0.05, pSmall) : pSmall, pB = yf ? Math.min(pBig, 1 - pS - (Y.mediumMin ?? 0.08)) : pBig;
-    const pGiant = yf ? (Y.giantMin ?? 0.01) + ((Y.giantMax ?? 0.12) - (Y.giantMin ?? 0.01)) * ramp(km, Y.giantFrom ?? 15, Y.giantFull ?? 100) : 0, qg = yf ? rand() : 1;
+    const pGiant = yf ? (Y.giantMin ?? 0.01) + ((Y.giantMax ?? 0.12) - (Y.giantMin ?? 0.01)) * ramp2(km, Y.giantFrom ?? 15, Y.giantFull ?? 100) : 0, qg = yf ? rand() : 1;
     const cls = opts.cls ?? (qg < pGiant ? "giant" : q < pS ? "small" : q < 1 - pB ? "medium" : "big"), C04 = (CLASSES2[species] ?? CLASSES2.bonito)[cls] ?? (CLASSES2[species] ?? CLASSES2.bonito).big;
     const C8 = off3 > 0 && cls !== "giant" ? { ...C04, size: [C04.size[0] * (1 + (Y.lowK ?? 0.12) * off3), C04.size[1] * (1 + (Y.bigK ?? 0.25) * off3)] } : C04;
     const nb = Math.round(pickIn(C8.birds, rand)), a0 = rand() * 6.283;
@@ -16233,8 +16284,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     const [[a0, k0], [a1, k1]] = R.across, lo = a0 + k0 * h0, hi = a1 + k1 * h0;
     const u0 = e();
     let across = q.acrossM ?? lo + (hi - lo) * Math.pow(u0, 1.4);
-    const el23 = form === "crest" ? 2.3 + 1.6 * e() : form === "field" ? 1 + 0.6 * e() : 1 + 0.9 * Math.pow(e(), 1.3), sq = Math.sqrt(el23);
-    if (q.acrossM == null) across = Math.min(across, 2 * nearM * R.nearK / sq);
+    const el23 = form === "crest" ? 2.3 + 1.6 * e() : form === "field" ? 1 + 0.6 * e() : 1 + 0.9 * Math.pow(e(), 1.3), sq2 = Math.sqrt(el23);
+    if (q.acrossM == null) across = Math.min(across, 2 * nearM * R.nearK / sq2);
     if (steep) across *= LK2.steepAcross ?? 1;
     const Rm = Math.max(across / 2, (steep ? LK2.steepFloor ?? 2.2 : 2.2) * h0);
     const th = e() * Math.PI;
@@ -16247,7 +16298,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       R: Rm,
       ca: Math.cos(th),
       sa: Math.sin(th),
-      sq,
+      sq: sq2,
       l2: 0.14 * e(),
       p2: e() * 6.283,
       l3: 0.1 * e(),
@@ -16324,10 +16375,10 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       if (form === "crest") rock.p = Math.min(0.9, rock.p + 0.3);
     }
     const ext = Math.max(Rm * (1 + rock.l2 + rock.l3) / (form === "shelf" ? rock.gentle : 1), ...C8.map((c) => Math.hypot(c.dx, c.dy) + c.r));
-    rock.reach = ext * sq * 1.25 + 2;
+    rock.reach = ext * sq2 * 1.25 + 2;
     rock.acrossM = 2 * ext;
-    rock.shortM = 2 * ext / sq;
-    rock.longM = 2 * ext * sq;
+    rock.shortM = 2 * ext / sq2;
+    rock.longM = 2 * ext * sq2;
     rock.peaks = form === "twin" ? 2 : form === "peaks" || form === "field" ? C8.filter((c) => c.h > 0.6 * h).length : 1;
     return rock;
   }
@@ -20501,7 +20552,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       g.beginPath();
       g.rect(0, -L2 * 0.34, hb * 2, L2 * 0.79);
       g.clip();
-      const band3 = () => {
+      const band4 = () => {
         g.beginPath();
         const l = L2 * 0.975 / 2;
         for (const [w, sgn] of [[top, 1], [base2, -1]]) {
@@ -20520,11 +20571,11 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       gr.addColorStop(0.45, "#C2CBD0");
       gr.addColorStop(1, "#D9DFE2");
       g.fillStyle = gr;
-      band3();
+      band4();
       g.fill();
       g.strokeStyle = "rgba(14,32,48,0.3)";
       g.lineWidth = Math.max(0.2, L2 / 220);
-      band3();
+      band4();
       g.stroke();
       g.restore();
     }
@@ -23140,7 +23191,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         const u = (x - collar) / (x1 - collar);
         return u < 0.3 ? 5.5 + 1.2 * Math.sin(u / 0.3 * Math.PI / 2) : 1.2 + 5.5 * Math.pow(1 - (u - 0.3) / 0.7, 0.8);
       };
-      const band3 = (k, col2) => {
+      const band4 = (k, col2) => {
         g.fillStyle = col2;
         g.beginPath();
         for (let x = collar - 1; x <= x1; x++) g.lineTo(x, cy + wagAt(x) - half(x) * k);
@@ -23148,8 +23199,8 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         g.closePath();
         g.fill();
       };
-      band3(1, silver);
-      band3(0.62, navy);
+      band4(1, silver);
+      band4(0.62, navy);
       g.fillStyle = yellow;
       for (let x = collar + Math.round((x1 - collar) * 0.55); x < x1 - 2; x += 3) for (const s of [-1, 1]) g.fillRect(x, Math.round(cy + wagAt(x) + s * (half(x) + 0.6)) - (s < 0 ? 1 : 0), 1.5, 1.2);
       const tw = wagAt(x1);
@@ -27189,7 +27240,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
               const reach = (0.6 + age * 2) * k, la = Math.max(0, 1 - age / (life * 0.55));
               const n = 15, r0 = (0.34 + age * 0.06) * k;
               for (const side2 of [-1, 1]) for (let q = 0; q < n; q++) {
-                const sq = q / (n - 1) - 0.5, along2 = sq * 0.7 * Lm, taper2 = Math.max(0, 1 - 4 * sq * sq);
+                const sq2 = q / (n - 1) - 0.5, along2 = sq2 * 0.7 * Lm, taper2 = Math.max(0, 1 - 4 * sq2 * sq2);
                 wakeMap.foam(p.x + psx2 * side2 * reach + pfx2 * along2, p.y + psy2 * side2 * reach + pfy2 * along2, r0 * (0.6 + 0.4 * taper2), 0.7 * la * la * taper2);
               }
             }
@@ -27843,7 +27894,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       const u = (x - NOSE) / (x1 - NOSE);
       return u < 0.18 ? 1.5 + 4.2 * Math.sin(u / 0.18 * Math.PI / 2) : 5.7 * (1 - 0.72 * Math.pow((u - 0.18) / 0.82, 1.6));
     };
-    const band3 = (k, col2) => {
+    const band4 = (k, col2) => {
       g.fillStyle = col2;
       g.beginPath();
       for (let x = NOSE; x <= x1; x++) g.lineTo(x, yAt(x) - half(x) * k);
@@ -27851,9 +27902,9 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       g.closePath();
       g.fill();
     };
-    band3(1, "#C8D2D4");
-    band3(0.62, "#7E9C92");
-    band3(0.3, "#4E6E66");
+    band4(1, "#C8D2D4");
+    band4(0.62, "#7E9C92");
+    band4(0.3, "#4E6E66");
     g.fillStyle = "#C9B98A";
     g.beginPath();
     g.moveTo(x1 - 1, yAt(x1));
@@ -30939,7 +30990,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     F2.dragSet = dragSet;
     F2.dragLine = F2.dragNow * F2.spoolK;
     {
-      const band3 = C8.freshBand ?? 0.12, x = clamp((F2.energy - (F2.freshAt - band3)) / (2 * band3), 0, 1);
+      const band4 = C8.freshBand ?? 0.12, x = clamp((F2.energy - (F2.freshAt - band4)) / (2 * band4), 0, 1);
       F2.fresh = x * x * (3 - 2 * x) * (F2.runs > 2 ? C8.freshLate ?? 1 : 1);
     }
     const leanT = Math.min(
@@ -31282,9 +31333,9 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       }
     }
     if (F2.chafeRate > 0) {
-      const Ch = CFG.tackle?.chafe ?? {}, ramp = clamp((state.t - F2.t0 - (F2.chafeFrom ?? Ch.fromS ?? 60)) / (F2.chafeRamp ?? Ch.rampS ?? 300), 0, 1);
+      const Ch = CFG.tackle?.chafe ?? {}, ramp2 = clamp((state.t - F2.t0 - (F2.chafeFrom ?? Ch.fromS ?? 60)) / (F2.chafeRamp ?? Ch.rampS ?? 300), 0, 1);
       const act = f.jump ? Ch.jump ?? 3 : F2.phase === "run" ? Ch.run ?? 1 : Ch.rest ?? 0.6;
-      if (ramp > 0 && r() < 1 - Math.exp(-(Ch.k ?? 11e-5) * F2.chafeRate * act * ramp * dt)) {
+      if (ramp2 > 0 && r() < 1 - Math.exp(-(Ch.k ?? 11e-5) * F2.chafeRate * act * ramp2 * dt)) {
         end(state, "broke", BILLFISH.includes(f.species) ? r() < 0.5 ? "Her bill wore through the leader!" : "Chafed off \u2014 the bill sawed through it!" : "The leader chafed through \u2014 gone!");
         return;
       }
@@ -38577,9 +38628,9 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     const marks2 = [];
     const SB = CFG.sonar ?? {};
     if (bait > 0.05) {
-      const top = Math.min(d * 0.6, 10 + 25 * rnd3()), band3 = Math.min(d * 0.55, 12 + 40 * bait);
+      const top = Math.min(d * 0.6, 10 + 25 * rnd3()), band4 = Math.min(d * 0.55, 12 + 40 * bait);
       const n = Math.floor((bait * (SB.baitN ?? [2, 3])[0] + bait * (SB.baitN ?? [2, 3])[1] * rnd3()) * (SB.loose ?? 0.1) + rnd3());
-      for (let i = 0; i < n; i++) marks2.push({ z: top + band3 * rnd3(), k: rnd3() < (SB.baitHi ?? 0.08) * bait ? 2 : 1 });
+      for (let i = 0; i < n; i++) marks2.push({ z: top + band4 * rnd3(), k: rnd3() < (SB.baitHi ?? 0.08) * bait ? 2 : 1 });
     }
     for (const q of baitBalls(state, b.x, b.y, d)) {
       const e = q.dh / q.r, along2 = (b.x * 0.8 + b.y * 0.6) / (q.r * 0.3);
@@ -38851,20 +38902,20 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   var slide = (state) => Math.max(0, Math.min(1, (state.t - S3.lastT) / BEAT));
   function archSlice(g, x, w, yc, u, sM, rh, big, thin2 = 1) {
     const T3 = rh * (0.75 + 0.5 * sM) * thin2 * (1 - 0.55 * u * u), y = yc + rh * (0.5 + 0.35 * sM) * thin2 * u * u;
-    const band3 = (k, col2) => {
+    const band4 = (k, col2) => {
       const t = Math.max(1, Math.round(T3 * k));
       g.fillStyle = col2;
       g.fillRect(x, Math.round(y - t / 2), w, t);
     };
     const lv = big === true ? 2 : big === false ? 0 : big;
     if (lv >= 1) {
-      band3(1, COL2.archBig);
-      if (lv >= 2 && Math.abs(u) < 0.8) band3(0.55, COL2.archMid);
-      if (lv >= 2 && sM >= 1.8 && Math.abs(u) < 0.5) band3(0.24, COL2.archHot);
+      band4(1, COL2.archBig);
+      if (lv >= 2 && Math.abs(u) < 0.8) band4(0.55, COL2.archMid);
+      if (lv >= 2 && sM >= 1.8 && Math.abs(u) < 0.5) band4(0.24, COL2.archHot);
       return;
     }
-    band3(1, COL2.arch);
-    if (Math.abs(u) < 0.4) band3(0.34, COL2.archLo);
+    band4(1, COL2.arch);
+    if (Math.abs(u) < 0.4) band4(0.34, COL2.archLo);
   }
   var ECHO2 = /* @__PURE__ */ new Map();
   function layerOf2() {
@@ -39716,9 +39767,9 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       const x = (i + 0.5) * cellM / K8, y = (j + 0.5) * cellM / K8, d2 = depthAt(x, y);
       D2[j * IW + i] = TIER2 === 1 && d2 > 0 ? roughDepth(x, y) : d2;
     }
-    const band3 = (m) => m <= 0 ? [52, 78, 44] : m < 30 ? [150, 208, 206] : m < 100 ? [104, 170, 196] : m < 300 ? [64, 124, 176] : m < 1e3 ? [40, 86, 146] : m < 2e3 ? [26, 58, 112] : [14, 34, 76];
+    const band4 = (m) => m <= 0 ? [52, 78, 44] : m < 30 ? [150, 208, 206] : m < 100 ? [104, 170, 196] : m < 300 ? [64, 124, 176] : m < 1e3 ? [40, 86, 146] : m < 2e3 ? [26, 58, 112] : [14, 34, 76];
     for (let i = 0; i < IW * IH; i++) {
-      const m = D2[i], c0 = band3(m);
+      const m = D2[i], c0 = band4(m);
       const l = i % IW ? D2[i - 1] : m, u = i >= IW ? D2[i - IW] : m;
       const across = (a, b) => a > 0 && b > 0 && (a < 100 !== b < 100 || a < 1e3 !== b < 1e3);
       const edge = m > 0 && (across(m, l) || across(m, u));
@@ -40863,8 +40914,8 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     }
     const n = Math.round(2 * r / u);
     for (let k = 0; k < n; k++) {
-      const t = (k + 0.5) / n, band3 = k === 0 ? "hi" : t < 0.2 ? "sh" : t < 0.4 ? "hi" : t < 0.8 ? "base" : "deep", y = cy - r + k * u;
-      box2(x0, y, x1 - x0, u, T3[band3]);
+      const t = (k + 0.5) / n, band4 = k === 0 ? "hi" : t < 0.2 ? "sh" : t < 0.4 ? "hi" : t < 0.8 ? "base" : "deep", y = cy - r + k * u;
+      box2(x0, y, x1 - x0, u, T3[band4]);
       if (k === 0) {
         box2(x0, y, u, u, T3.sh);
         box2(x1 - u, y, u, u, T3.sh);
@@ -40873,17 +40924,17 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       if (CFG.view.spoolGrid) {
         if ((k + ph) % 4 === 3) continue;
         const st = Math.floor((k + ph) / 4);
-        for (let c = 1; c < cols - 2; c++) if ((c + st) % 3 === 0) box2(x0 + c * u, y, u, u, T3[DARKER[band3]]);
+        for (let c = 1; c < cols - 2; c++) if ((c + st) % 3 === 0) box2(x0 + c * u, y, u, u, T3[DARKER[band4]]);
         continue;
       }
       const gapW = CFG.view.wrapGap ?? 6, step2 = k + ph;
-      for (let c = 1; c < cols - 2; c++) if ((c + step2) % gapW === 0) box2(x0 + c * u, y, u, u, T3[DARKER[band3]]);
+      for (let c = 1; c < cols - 2; c++) if ((c + step2) % gapW === 0) box2(x0 + c * u, y, u, u, T3[DARKER[band4]]);
     }
     if (SPOOL_MIX && SPOOL_MIX.frac < 1) {
       const T22 = lineTones(SPOOL_MIX.next), q = Math.round(SPOOL_MIX.frac * 40) / 40;
       for (let k = 1; k < n; k++) {
-        const t = (k + 0.5) / n, band3 = t < 0.2 ? "sh" : t < 0.4 ? "hi" : t < 0.8 ? "base" : "deep", y = cy - r + k * u;
-        for (let c = 1; c < cols - 2; c++) if ((cols - 3 - c) / Math.max(1, cols - 4) < 1 - q) box2(x0 + c * u, y, u, u, T22[band3]);
+        const t = (k + 0.5) / n, band4 = t < 0.2 ? "sh" : t < 0.4 ? "hi" : t < 0.8 ? "base" : "deep", y = cy - r + k * u;
+        for (let c = 1; c < cols - 2; c++) if ((cols - 3 - c) / Math.max(1, cols - 4) < 1 - q) box2(x0 + c * u, y, u, u, T22[band4]);
       }
     }
     box2(x1 - 2 * u, cy - r, 2 * u, 2 * r, T3.deep);
@@ -40984,8 +41035,8 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       const rid = (state.tackle?.lines?.[F2.line]?.id ?? "").split(":")[1] ?? "", key = /^tiagra/.test(rid) ? "tiagra" : /^talica/.test(rid) ? "talica" : /^oceaJigger/.test(rid) ? "oceaJigger" : /^tranx/.test(rid) ? "tranx" : "tiagra";
       const Rf = REEL_FRONT[key];
       if (Rf?.full && Rf?.arbor) {
-        const band3 = key === "tranx", sz = key === "oceaJigger" ? 0.88 : key === "talica" ? /talica(40|50)/.test(rid) ? 0.95 : 0.86 : 1;
-        const s2 = (band3 ? 132 / Rf.w : 78 * sz / Rf.h) * K8, HH = Rf.h * s2, WW = Rf.w * s2, y0 = band3 ? y + (62 * K8 - HH) / 2 : y;
+        const band4 = key === "tranx", sz = key === "oceaJigger" ? 0.88 : key === "talica" ? /talica(40|50)/.test(rid) ? 0.95 : 0.86 : 1;
+        const s2 = (band4 ? 132 / Rf.w : 78 * sz / Rf.h) * K8, HH = Rf.h * s2, WW = Rf.w * s2, y0 = band4 ? y + (62 * K8 - HH) / 2 : y;
         const sp = (b) => b.map((v, i) => i % 2 ? y0 + v * s2 : x + v * s2), [fx0, fy0, fx1, fy1] = sp(Rf.full), [, ay0, , ay1] = sp(Rf.arbor);
         g.save();
         g.fillStyle = "#B8902E";
@@ -52845,8 +52896,8 @@ ${POINT_CSS}`;
       let on2 = false, g = null, gate = null, cur2 = null, mid = null, size = 1, speed = 0, timer = null, nextT = 0, spin = false;
       const CLICK_REF = 3, SPIN_RATE = (v) => 0.88 + 0.22 * Math.min(1, v / 12), SPIN_CPS = 35;
       const MID_IN = 1, MID_FULL = 1.8, SCREAM_IN = 4, SCREAM_FULL = 6;
-      const ramp = (v, a, b) => Math.max(0, Math.min(1, (v - a) / (b - a))), Q = Math.PI / 2;
-      const MID_RATE = (v) => 0.95 + 0.1 * ramp(v, MID_IN, 6), MID_LEVEL = (v) => 0.55 + 0.45 * ramp(v, MID_IN, 5);
+      const ramp2 = (v, a, b) => Math.max(0, Math.min(1, (v - a) / (b - a))), Q = Math.PI / 2;
+      const MID_RATE = (v) => 0.95 + 0.1 * ramp2(v, MID_IN, 6), MID_LEVEL = (v) => 0.55 + 0.45 * ramp2(v, MID_IN, 5);
       const CLICK_PITCH = 1.35, CLICK_GAIN = 0.62;
       const RATE = (v) => 0.8 + 0.32 * Math.min(1, v / 12), GATE_FROM = 4;
       const pulses = (until2) => {
@@ -52860,7 +52911,7 @@ ${POINT_CSS}`;
             }
             const c = R4.clicks[Math.floor(Math.random() * R4.clicks.length)], s = ctx.createBufferSource();
             const ck = CLICK_GAIN + (1 - CLICK_GAIN) * Math.pow(Math.min(1, speed / CLICK_REF), 2);
-            const cg = G3(level2 * REC_GAIN.stella * ck * (0.55 + 0.45 * Math.min(1, speed / CLICK_REF)) * Math.cos(Q * ramp(speed, MID_IN, MID_FULL)) * (0.85 + 0.3 * Math.random()));
+            const cg = G3(level2 * REC_GAIN.stella * ck * (0.55 + 0.45 * Math.min(1, speed / CLICK_REF)) * Math.cos(Q * ramp2(speed, MID_IN, MID_FULL)) * (0.85 + 0.3 * Math.random()));
             s.buffer = R4.buf;
             s.playbackRate.value = CLICK_PITCH * (0.96 + 0.08 * Math.random());
             chain(s, cg, g);
@@ -52933,7 +52984,7 @@ ${POINT_CSS}`;
           }
           if (!cur2) return;
           if (spin) {
-            const xm = ramp(speed, MID_IN, MID_FULL), xs = ramp(speed, SCREAM_IN, SCREAM_FULL);
+            const xm = ramp2(speed, MID_IN, MID_FULL), xs = ramp2(speed, SCREAM_IN, SCREAM_FULL);
             cur2.g.gain.setTargetAtTime(level2 * REC_GAIN.stella * Math.min(1, 0.45 + speed / 12) * Math.sin(Q * xs), t, 0.05);
             cur2.s.playbackRate.setTargetAtTime(SPIN_RATE(speed), t, 0.1);
             mid ?? (mid = loop2("stellaMid"));
@@ -53494,11 +53545,11 @@ ${POINT_CSS}`;
   function adviceData(kind, day, rand = Math.random) {
     const o = oceanOf(day), run = runOrder(o);
     if (kind === "fish") {
-      const band3 = (lo, hi) => run.filter(([id, v]) => {
+      const band4 = (lo, hi) => run.filter(([id, v]) => {
         const u = RARE2.has(id) ? v >= 0.5 ? 0.3 : 0.1 : v;
         return u > lo && u <= hi;
       }).map(([id]) => fishName(id));
-      return { kind, front: o.runs?.mood === "dead", thick: band3(0.75, 99), some: band3(0.45, 0.75), few: band3(0.2, 0.45) };
+      return { kind, front: o.runs?.mood === "dead", thick: band4(0.75, 99), some: band4(0.45, 0.75), few: band4(0.2, 0.45) };
     }
     if (kind === "lures") {
       const P7 = presence(o), top = Object.entries(P7).filter(([id]) => !COAST_KEYS.has(id)).map(([id, p2]) => [id, p2.raw]).sort((a, b) => b[1] - a[1]).slice(0, 3), score = /* @__PURE__ */ new Map(), bestKn = /* @__PURE__ */ new Map(), speeds = [];
@@ -55057,7 +55108,7 @@ ${POINT_CSS}`;
       for (let j = 5; j < H5; j += 10) for (let i = 5; i < W2; i += 10) {
         const [x, y] = at2(i, j);
         if (isLand2(x, y)) continue;
-        const band3 = Math.exp(-Math.pow((Math.log(Math.max(depthAt(x, y), 3)) - Math.log(700)) / 0.9, 2)), len = Math.round(3 + 7 * band3 * day.current);
+        const band4 = Math.exp(-Math.pow((Math.log(Math.max(depthAt(x, y), 3)) - Math.log(700)) / 0.9, 2)), len = Math.round(3 + 7 * band4 * day.current);
         if (len < 4) continue;
         const R6 = STEP4 * 7, gx = Math.log(Math.max(depthAt(x + R6, y), 3)) - Math.log(Math.max(depthAt(x - R6, y), 3)), gy = Math.log(Math.max(depthAt(x, y + R6), 3)) - Math.log(Math.max(depthAt(x, y - R6), 3));
         let ax = -gy, ay = gx;
@@ -55069,7 +55120,7 @@ ${POINT_CSS}`;
           ay = -ay;
         }
         if (isLand2(...at2(Math.round(i + ax * len), Math.round(j + ay * len)))) continue;
-        list.push({ i, j, ax, ay, len, ph: i * 3 + j * 5, c: band3 > 0.5 ? "#BFF0F4" : "#6FC4D0" });
+        list.push({ i, j, ax, ay, len, ph: i * 3 + j * 5, c: band4 > 0.5 ? "#BFF0F4" : "#6FC4D0" });
       }
       const word = day.current > 0.7 ? "strong" : day.current > 0.45 ? "moderate" : "weak";
       const wind = day.wind === "onshore" ? WATER.current.windIn : "an offshore wind pushes the warm water back out: fewer dorado and sail about, more bonito";
@@ -55888,7 +55939,7 @@ ${POINT_CSS}`;
         const u = (x - xc) / (x1 - xc);
         return u < 0.3 ? hb + 1.5 * Math.sin(u / 0.3 * Math.PI / 2) : 1.5 + (hb + 1.5 - 1.5) * Math.pow(1 - (u - 0.3) / 0.7, 0.85);
       };
-      const band3 = (a, b, col2) => {
+      const band4 = (a, b, col2) => {
         g.fillStyle = col2;
         g.beginPath();
         for (let x = xc - 2; x <= x1; x++) g.lineTo(x, yAt(x) - half(x) + 2 * half(x) * a);
@@ -55896,9 +55947,9 @@ ${POINT_CSS}`;
         g.closePath();
         g.fill();
       };
-      band3(0, 1, "#F4F7F9");
-      band3(0, 0.7, silver);
-      band3(0, 0.4, navy);
+      band4(0, 1, "#F4F7F9");
+      band4(0, 0.7, silver);
+      band4(0, 0.4, navy);
       g.fillStyle = yellow;
       for (let x = xc + 2; x < x1 - 8; x++) g.fillRect(x, Math.round(yAt(x) - half(x) * 0.05), 1, 1);
       const fin = (x, up2) => {
@@ -56296,7 +56347,7 @@ ${POINT_CSS}`;
     }
     g.closePath();
     g.fill();
-    const band3 = (fromTop, toTop, col2) => {
+    const band4 = (fromTop, toTop, col2) => {
       g.fillStyle = col2;
       g.beginPath();
       for (let x = x0; x <= x1; x++) {
@@ -56310,9 +56361,9 @@ ${POINT_CSS}`;
       g.closePath();
       g.fill();
     };
-    band3(0, 1, belly);
-    band3(0, 0.68, side2);
-    band3(0, 0.36, back);
+    band4(0, 1, belly);
+    band4(0, 0.68, side2);
+    band4(0, 0.36, back);
     if (look.bars) {
       g.fillStyle = look.bars;
       for (let x = x0 + len * 0.3; x < x1 - 6; x += 6) {
@@ -56325,7 +56376,7 @@ ${POINT_CSS}`;
       g.beginPath();
       g.rect(0, 0, x0 + len * 0.22, H9);
       g.clip();
-      band3(0, 1, look.head);
+      band4(0, 1, look.head);
       g.restore();
     }
     const CUP = "#161C21", RIM2 = "#F4F7F9", CUPWALL = shade3(side2, 0.55);
@@ -56848,7 +56899,7 @@ ${POINT_CSS}`;
       const u = (x - x0) / (x1 - x0);
       return cy + Math.sin(ph - u * 4) * 2.2 * u * u;
     };
-    const band3 = (k0, k1) => {
+    const band4 = (k0, k1) => {
       g.beginPath();
       for (let x = x0; x <= x1; x++) {
         const h = hAt(x), y = yAt(x) - h + 2 * h * k0;
@@ -56861,13 +56912,13 @@ ${POINT_CSS}`;
       g.closePath();
     };
     g.fillStyle = FLESH2;
-    band3(0, 1);
+    band4(0, 1);
     g.fill();
     g.fillStyle = SKIN;
-    band3(0, 0.86);
+    band4(0, 0.86);
     g.fill();
     g.fillStyle = BLUE;
-    band3(0, 0.3);
+    band4(0, 0.3);
     g.fill();
     g.fillStyle = STRIPE;
     for (const k of [0.45, 0.65]) for (let x = x0 + 8; x < x1 - 14; x++) g.fillRect(x, Math.round(yAt(x) - hAt(x) + 2 * hAt(x) * k), 1, 1);
@@ -57099,7 +57150,7 @@ ${POINT_CSS}`;
     g.clip();
     g.fillStyle = PAPER5;
     g.fillRect(x0, y0, w, h);
-    const band3 = (k, n) => {
+    const band4 = (k, n) => {
       g.fillStyle = B2[k];
       g.beginPath();
       g.moveTo(x0, y0 + h);
@@ -57111,7 +57162,7 @@ ${POINT_CSS}`;
       g.closePath();
       g.fill();
     };
-    for (let k = 0; k < B2.length; k++) band3(k, B2.length);
+    for (let k = 0; k < B2.length; k++) band4(k, B2.length);
     g.fillStyle = LAND3;
     g.beginPath();
     g.moveTo(x0 + 30, y0);
@@ -57621,7 +57672,7 @@ ${POINT_CSS}`;
       g.fillRect(x, y, 0.35 + hashG(i * 5 + seed4) * 0.5, 0.3);
     }
   }
-  var band = (g, x, w, cy, h, col2) => cyl(g, x, x + w, cy, h, h, col2);
+  var band2 = (g, x, w, cy, h, col2) => cyl(g, x, x + w, cy, h, h, col2);
   function drawStandUpHi(g, G3, K8) {
     const L2 = G3.look, W6 = PORTRAIT.W, H9 = PORTRAIT.H, cy = 22, GOLD4 = L2.wrap, GOLDDK = shade4(GOLD4, 0.7), EVA = "#25292E", CHR = STEEL, ROLL = "#3A4048";
     const t = { tcurve15: 0.78, tcurve24: 0.89 }[G3.id] ?? 1, rs = Math.sqrt(t);
@@ -57635,20 +57686,20 @@ ${POINT_CSS}`;
     g.fillStyle = shade4(EVA, 1.4);
     for (let x = 32.2; x < 43.5; x += 1.6) g.fillRect(x, cy - 3.1 * t, 0.35, 6.2 * t);
     cyl(g, 44, 57, cy, 6 * t, 6 * t, GOLD4);
-    band(g, 44.2, 2.2, cy, 7 * t, GOLDDK);
-    band(g, 54.6, 2.2, cy, 7 * t, GOLDDK);
+    band2(g, 44.2, 2.2, cy, 7 * t, GOLDDK);
+    band2(g, 54.6, 2.2, cy, 7 * t, GOLDDK);
     g.fillStyle = shade4(GOLD4, 1.3);
     g.fillRect(47.5, cy - 4.1 * t, 6, 1.1 * t);
     cyl(g, 57, 72, cy, 6 * t, 5 * t, EVA);
     g.fillStyle = shade4(EVA, 1.4);
     for (let x = 58.5; x < 71.5; x += 1.8) g.fillRect(x, cy - 2.7 * t, 0.3, 5.2 * t);
-    band(g, 72, 1.2, cy, 5.4 * t, GOLD4);
+    band2(g, 72, 1.2, cy, 5.4 * t, GOLD4);
     const b0 = 3.4 * t, b1 = 1.3 * t;
     cyl(g, 73.2, 123, cy, b0, b1, L2.blank, "#5A626C", "#0E1012");
     const blankH = (x) => b0 + (b1 - b0) * (x - 73.2) / (123 - 73.2);
     for (const [x, s0] of [[80, 1.05], [91.5, 0.95], [102, 0.85], [111, 0.75], [118.5, 0.66]]) {
       const s = s0 * rs, hb = blankH(x) / 2, ry = cy - hb - 2.4 * s;
-      band(g, x - 2.2 * s, 4.4 * s, cy, blankH(x) * 1.25, GOLD4);
+      band2(g, x - 2.2 * s, 4.4 * s, cy, blankH(x) * 1.25, GOLD4);
       g.fillStyle = "#101214";
       g.fillRect(x - 2.2 * s, cy - blankH(x) * 0.62, 0.35, blankH(x) * 1.24);
       g.fillRect(x + 2.2 * s - 0.35, cy - blankH(x) * 0.62, 0.35, blankH(x) * 1.24);
@@ -57704,19 +57755,19 @@ ${POINT_CSS}`;
     g.fillStyle = STEEL_DK;
     g.fillRect(3.6, 32.5, 0.8, 7);
     cyl(g, 36, 50, cy, 6.2, 6.2, GOLD4);
-    band(g, 36.2, 2.2, cy, 7.2, GOLDDK);
-    band(g, 47.6, 2.2, cy, 7.2, GOLDDK);
+    band2(g, 36.2, 2.2, cy, 7.2, GOLDDK);
+    band2(g, 47.6, 2.2, cy, 7.2, GOLDDK);
     g.fillStyle = shade4(GOLD4, 1.3);
     g.fillRect(39.5, cy - 4.2, 6, 1.1);
     cyl(g, 50, 66, cy, 6, 5, EVA);
     g.fillStyle = shade4(EVA, 1.4);
     for (let x = 51.5; x < 65.5; x += 1.8) g.fillRect(x, cy - 2.7, 0.3, 5.2);
-    band(g, 66, 1.2, cy, 5.4, GOLD4);
+    band2(g, 66, 1.2, cy, 5.4, GOLD4);
     cyl(g, 67.2, 123, cy, 3.6, 1.4, L2.blank, "#5A626C", "#0E1012");
     const blankH = (x) => 3.6 + (1.4 - 3.6) * (x - 67.2) / (123 - 67.2);
     for (const [x, s] of [[75, 1.1], [87, 1], [98.5, 0.9], [108.5, 0.8], [117, 0.7]]) {
       const hb = blankH(x) / 2, ry = cy - hb - 2.4 * s;
-      band(g, x - 2.2 * s, 4.4 * s, cy, blankH(x) * 1.25, GOLD4);
+      band2(g, x - 2.2 * s, 4.4 * s, cy, blankH(x) * 1.25, GOLD4);
       g.fillStyle = CHR;
       g.fillRect(x - 1.5 * s, cy - hb - 2.6 * s, 0.6, 2.6 * s);
       g.fillRect(x + 0.9 * s, cy - hb - 2.6 * s, 0.6, 2.6 * s);
@@ -57747,8 +57798,8 @@ ${POINT_CSS}`;
     else {
       cork(g, 7, 19.5, cy, 6, 6, CORK, 3);
       cyl(g, 19.5, 27.5, cy, 4.2, 4.2, L2.blank, "#4A5056", "#0C0E10");
-      band(g, 19.2, 0.8, cy, 4.8, CHR);
-      band(g, 27, 0.8, cy, 4.8, CHR);
+      band2(g, 19.2, 0.8, cy, 4.8, CHR);
+      band2(g, 27, 0.8, cy, 4.8, CHR);
       cork(g, 27.8, 42, cy, 6.2, 6, CORK, 5);
     }
     cyl(g, 42, 56, cy, 5.6, 5.6, SEAT, "#4A5058", "#121416");
@@ -57764,13 +57815,13 @@ ${POINT_CSS}`;
     g.fill();
     cyl(g, 55.6, 58, cy, 6, 6, CHR);
     cork(g, 58, 65, cy, 5.4, 4.8, CORK, 9);
-    band(g, 65, 1, cy, 4.8, CHR);
+    band2(g, 65, 1, cy, 4.8, CHR);
     const x0 = 66, x1 = 124, h0 = 2.8, h1 = 0.8, bh = (x) => h0 + (h1 - h0) * (x - x0) / (x1 - x0);
     cyl(g, x0, x1, cy, h0, h1, L2.blank, "#4A5056", "#0C0E10");
     if (long) cyl(g, x0, 82, cy, h0, bh(82), L2.wrap, shade4(L2.wrap, 1.3), shade4(L2.wrap, 0.7));
     else {
-      band(g, 69, 1.6, cy, bh(69) * 1.2, L2.wrap);
-      band(g, 85, 1.6, cy, bh(85) * 1.2, L2.wrap);
+      band2(g, 69, 1.6, cy, bh(69) * 1.2, L2.wrap);
+      band2(g, 85, 1.6, cy, bh(85) * 1.2, L2.wrap);
       g.fillStyle = "#9AA4AC";
       for (let x = 71.5; x < 84; x += 1.4) g.fillRect(x, cy - 0.4, 0.8, 0.5);
     }
@@ -57779,7 +57830,7 @@ ${POINT_CSS}`;
     g.fillRect(66.6, cy + bh(66.6) / 2 + 1.3, 1.6, 0.5);
     for (const [x, r] of [[72.5, 3], [82, 2.3], [90.5, 1.85], [98, 1.55], [105, 1.35], [111, 1.15], [116.5, 1], [121, 0.9]]) {
       const top = cy - bh(x) / 2, cyR = top - 0.9 - r;
-      band(g, x - 1.8, 3.6, cy, bh(x) * 1.25, L2.wrap);
+      band2(g, x - 1.8, 3.6, cy, bh(x) * 1.25, L2.wrap);
       g.fillStyle = FRAME;
       g.beginPath();
       g.moveTo(x - 1.4, top);
@@ -57829,22 +57880,22 @@ ${POINT_CSS}`;
       g.fillStyle = shade4(GRIP, 1.35);
       g.fillRect(x, cy - 2.2, 1.4, 0.5);
     }
-    band(g, 28, 0.6, cy, 6, TRIM2);
-    band(g, 31.5, 4, cy, 2.2, shade4(TRIM2, 0.85));
-    band(g, 36.6, 0.6, cy, 6, TRIM2);
+    band2(g, 28, 0.6, cy, 6, TRIM2);
+    band2(g, 31.5, 4, cy, 2.2, shade4(TRIM2, 0.85));
+    band2(g, 36.6, 0.6, cy, 6, TRIM2);
     cyl(g, 40, 54, cy, 5.8, 5.8, SEAT, shade4(SEAT, 1.5), shade4(SEAT, 0.55));
     g.fillStyle = shade4(SEAT, 1.5);
     g.fillRect(42, cy - 3.8, 10, 1);
     cyl(g, 53.6, 56.4, cy, 6.2, 6.2, CHR);
     cyl(g, 56.4, 64.5, cy, 5.4, 4.8, GRIP, shade4(GRIP, 1.9), shade4(GRIP, 0.6));
-    band(g, 64.5, 1, cy, 4.6, TRIM2);
+    band2(g, 64.5, 1, cy, 4.6, TRIM2);
     const x0 = 65.5, h0 = 2.9, h1 = 0.8, bh = (x) => h0 + (h1 - h0) * (x - x0) / (x1 - x0);
     cyl(g, x0, x1, cy, h0, h1, L2.blank, "#4A5056", "#0C0E10");
-    band(g, 68, 1.2, cy, bh(68) * 1.2, TRIM2);
+    band2(g, 68, 1.2, cy, bh(68) * 1.2, TRIM2);
     const span = x1 - x0, at3 = [0.13, 0.3, 0.45, 0.58, 0.69, 0.79, 0.88, 0.95].map((u) => x0 + span * u), rs = [3.4, 2.5, 1.95, 1.6, 1.35, 1.15, 1, 0.9];
     at3.forEach((x, i) => {
       const r = rs[i], bot = cy + bh(x) / 2, cyR = bot + 1 + r;
-      band(g, x - 1.6, 3.2, cy, bh(x) * 1.25, L2.wrap);
+      band2(g, x - 1.6, 3.2, cy, bh(x) * 1.25, L2.wrap);
       g.fillStyle = FRAME;
       g.beginPath();
       g.moveTo(x - 1.2, bot);
@@ -57889,7 +57940,7 @@ ${POINT_CSS}`;
     if (slow) {
       cyl(g, 3, 6, cy, 4.4, 4.6, "#1C1F22");
       cyl(g, 6, 30, cy, 3.6, 3.4, L2.grip, shade4(L2.grip, 1.5), shade4(L2.grip, 0.6));
-      band(g, 29.4, 1, cy, 4.2, L2.wrap);
+      band2(g, 29.4, 1, cy, 4.2, L2.wrap);
       cyl(g, 30.4, 43, cy, 4.6, 4.6, L2.seat, "#4A5058", "#121416");
       g.fillStyle = "#4A5058";
       g.fillRect(32, cy - 3.1, 8, 0.9);
@@ -57903,13 +57954,13 @@ ${POINT_CSS}`;
       g.fill();
       cyl(g, 43, 45, cy, 5, 5, CHR);
       cyl(g, 45, 52, cy, 4, 3, L2.grip, shade4(L2.grip, 1.5), shade4(L2.grip, 0.6));
-      band(g, 52, 1, cy, 3.2, L2.wrap);
+      band2(g, 52, 1, cy, 3.2, L2.wrap);
     } else {
       cyl(g, 2.5, 6.5, cy, 6.6, 6.2, L2.trim);
       g.fillStyle = shade4(L2.trim, 0.55);
       g.fillRect(2.7, cy - 0.5, 2.2, 1);
       cyl(g, 6.5, 30, cy, 6.4, 6, L2.grip, shade4(L2.grip, 1.5), shade4(L2.grip, 0.6));
-      band(g, 29.4, 1.2, cy, 6.6, L2.trim);
+      band2(g, 29.4, 1.2, cy, 6.6, L2.trim);
       cyl(g, 30.6, 42, cy, 6.2, 6.2, L2.seat, "#4A5058", "#121416");
       g.fillStyle = "#4A5058";
       g.fillRect(32.5, cy - 4, 8, 1);
@@ -57922,19 +57973,19 @@ ${POINT_CSS}`;
       g.closePath();
       g.fill();
       cyl(g, 42, 44, cy, 6.8, 6.8, CHR);
-      band(g, 44, 1.2, cy, 6.6, L2.trim);
+      band2(g, 44, 1.2, cy, 6.6, L2.trim);
       cyl(g, 45.2, 60, cy, 6, 4.6, L2.grip, shade4(L2.grip, 1.5), shade4(L2.grip, 0.6));
-      band(g, 60, 1.2, cy, 4.8, L2.trim);
+      band2(g, 60, 1.2, cy, 4.8, L2.trim);
     }
     const x0 = slow ? 53 : 61.2, h0 = 1.9 * thick, h1 = 0.55 * (slow ? 1 : 1.5), bh = (x) => h0 + (h1 - h0) * (x - x0) / (x1 - x0);
     cyl(g, x0, x1, cy, h0, h1, L2.blank, "#4A5056", "#0C0E10");
-    band(g, x0 + 2, 5, cy, bh(x0 + 2) * 1.15, L2.wrap);
+    band2(g, x0 + 2, 5, cy, bh(x0 + 2) * 1.15, L2.wrap);
     g.fillStyle = "#C9D2D8";
     for (let x = x0 + 9; x < x0 + 20; x += 1.5) g.fillRect(x, cy - 0.35, 0.9, 0.45);
     const n = slow ? 9 : 6;
     for (let k = 0; k < n; k++) {
       const u = Math.pow((k + 0.9) / n, 0.85), x = x0 + 8 + (x1 - x0 - 10) * u, r = (slow ? 1.5 : 2.2) * (1 - 0.6 * u), top = cy - bh(x) / 2, cyR = top - 0.7 - r;
-      band(g, x - 0.9, 1.8, cy, bh(x) * 1.25, L2.wrap);
+      band2(g, x - 0.9, 1.8, cy, bh(x) * 1.25, L2.wrap);
       g.fillStyle = FRAME;
       g.beginPath();
       g.moveTo(x - 1.2, top);
@@ -58434,12 +58485,12 @@ ${POINT_CSS}`;
     if (img2.width === PORTRAIT.W) extents.set(L2.id, e);
     return e;
   }
-  var band2 = (v, cuts, words) => {
+  var band3 = (v, cuts, words) => {
     for (let i = 0; i < cuts.length; i++) if (v < cuts[i]) return words[i];
     return words[words.length - 1];
   };
-  var seaWord = (v) => band2(v, [0.12, 0.3, 0.5, 0.7, 0.88], ["flat calm", "light chop", "moderate chop", "rough", "very rough", "the roughest"]);
-  var sizeWord = (m) => band2(m, [2.2, 3, 3.8], ["small", "medium", "big", "giant"]);
+  var seaWord = (v) => band3(v, [0.12, 0.3, 0.5, 0.7, 0.88], ["flat calm", "light chop", "moderate chop", "rough", "very rough", "the roughest"]);
+  var sizeWord = (m) => band3(m, [2.2, 3, 3.8], ["small", "medium", "big", "giant"]);
   function actionWords(a) {
     const w = [];
     w.push(a.pop > 0.85 ? "big pop" : a.pop > 0.5 ? "pops" : a.pop < 0.05 ? "no pop" : "little pop");
@@ -68052,7 +68103,7 @@ ${POINT_CSS}`;
       g.fill();
       g.restore();
     };
-    const meter = (v, band3, label, now3) => {
+    const meter = (v, band4, label, now3) => {
       const bx = 150, by = 40, bw = 300;
       g.fillStyle = "#2A1E14";
       g.fillRect(bx - 6, by - 6, bw + 12, 26);
@@ -68061,9 +68112,9 @@ ${POINT_CSS}`;
       g.fillStyle = "#B8A888";
       g.fillRect(bx, by, bw, 14);
       g.fillStyle = "#5E9C5A";
-      g.fillRect(bx + bw * band3[0], by, bw * (band3[1] - band3[0]), 14);
+      g.fillRect(bx + bw * band4[0], by, bw * (band4[1] - band4[0]), 14);
       g.fillStyle = "#8ED06A";
-      g.fillRect(bx + bw * band3[0], by, bw * (band3[1] - band3[0]), 3);
+      g.fillRect(bx + bw * band4[0], by, bw * (band4[1] - band4[0]), 3);
       g.fillStyle = "#B0402A";
       g.fillRect(bx + bw * 0.96, by, bw * 0.04, 14);
       for (let k = 1; k < 10; k++) {
@@ -71225,6 +71276,10 @@ ${POINT_CSS}`;
   }
 
   // src/sim/tide.js
+  var sstep2 = (a, b, x) => {
+    const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  };
   var TIDE = {
     periodS: 44712,
     // 12 h 25 min
@@ -71266,6 +71321,20 @@ ${POINT_CSS}`;
       uy /= l2;
       const v = (N2.d < 120 ? TIDE.mouthV : TIDE.riverV) * out * Math.max(0, 1 - N2.d / TIDE.upM);
       return { vx: ux * v, vy: uy * v };
+    }
+    {
+      const B2 = bedAt(x, y);
+      if (B2 && B2.u >= 0) {
+        const L2 = B2.L, X = B2.u / L2, side2 = B2.E[0], Y = side2 * B2.v / L2, c = mouthChannelCenter(X, B2.D, B2.E), dc = (mouthChannelCenter(X + 0.01, B2.D, B2.E) - mouthChannelCenter(X - 0.01, B2.D, B2.E)) / 0.02;
+        const wC = mouthChannelHalfWidth(X, B2.D, B2.E), inCh = 1 - sstep2(0.35 * wC, 1.28 * wC, Math.abs(Y - c));
+        const ax = R4.sea.x, ay = R4.sea.y, cx = -R4.sea.y, cy = R4.sea.x;
+        let dx = ax + side2 * dc * cx, dy = ay + side2 * dc * cy;
+        const l2 = Math.hypot(dx, dy) || 1;
+        dx /= l2;
+        dy /= l2;
+        const k2 = (0.25 + 0.75 * inCh) * Math.exp(-X / 1.2) * Math.min(1, B2.depth / 0.5);
+        return { vx: dx * TIDE.mouthV * out * k2, vy: dy * TIDE.mouthV * out * k2 };
+      }
     }
     const rx = x - R4.mouth.x, ry = y - R4.mouth.y, al = rx * R4.sea.x + ry * R4.sea.y, ac = Math.abs(rx * R4.sea.y - ry * R4.sea.x);
     if (al < -40) return { vx: 0, vy: 0 };
@@ -73976,10 +74045,10 @@ ${POINT_CSS}`;
         const fitW = (frame3.W / 2 - (phone ? CFG.view.fightPhoneSidePx ?? 220 : E)) / Math.max(abeam - 6 + EM, 3);
         const floor = phone ? CFG.view.phoneFightMinZoom ?? 0.9 : CFG.view.fightMinZoom;
         const need = Math.max(floor, Math.min(cap2 * bz, base2 * bz * (CFG.view.fightInK ?? 1.5), fitH, fitW));
-        const band3 = CFG.view.fightZoomBand ?? 1.5;
+        const band4 = CFG.view.fightZoomBand ?? 1.5;
         cam.fightZ ?? (cam.fightZ = Math.min(cam.zoom ?? base2, need));
         if (need < cam.fightZ) cam.fightZ = need;
-        else if (need > cam.fightZ * band3) cam.fightZ = need / (CFG.view.fightInRoom ?? Math.sqrt(band3));
+        else if (need > cam.fightZ * band4) cam.fightZ = need / (CFG.view.fightInRoom ?? Math.sqrt(band4));
         zoom = cam.fightZ;
         if (cam.followK > 2e-3) zoom += (base2 * bz * (CFG.view.followFishZoomK ?? 1.4) - zoom) * cam.followK;
       }
@@ -74101,6 +74170,8 @@ uniform vec4 uRivC[4];        //   how far from the mouth the mangroves go (m), 
 uniform vec2 uTide;           // the tide (sim/tide.js): its height -1 low .. 1 high, its flow -1 ebbing .. 1 flooding
 uniform vec4 uRivD[4];        // each mouth's sand today (sim/mouth-bars.js mouthUniforms): the channel's angle, the spit, the swash bars' walk, the delta's reach
 uniform vec4 uRivE[4];        //   the side the sand comes from, the mouth's width, the channel's depth, its seed
+uniform vec4 uMouthSurf;       // the mouths' sea (render/gl/water-gl.js setMouths): swell height m, its angle, the river's colour, the fresh water's push
+uniform vec4 uMouthClock;      // four wave clocks, cycles (CPU-wrapped): swell A, swell B, sets, the plume's front
 uniform float uBeachK;        // the beach's width against what it was (his note, 11 Nov: "the whole beach part longer")          // the land pass: only the land, at full resolution (his note, 11 Nov: the coast as clean as the town)
 
 const float G = 9.81;
@@ -74458,45 +74529,240 @@ void riverNear(vec2 p, out vec4 A, out vec4 B, out vec4 C, out float dMouth) {
   }
   dMouth = length(p - A.xy);
 }
-// the mouth's sand (his note, 14 Dec; sim/mouth-bars.js bedShape, the same to the letter): the bed at mean water, u out to sea, v across
-float mouthBed(float u, float v, vec4 D, vec4 E, float inR) {
-  float theta = D.x, spit = D.y, swash = D.z, L = D.w, side = E.x, W = E.y, Dc = E.z, sd = E.w, hw = W * 0.5;
-  { float wu = L * (0.07 * sin(v / L * 5.1 + sd * 1.3) + 0.035 * sin(v / L * 12.3 + sd * 2.1)), wv = L * (0.09 * sin(u / L * 4.3 + sd * 0.7) + 0.045 * sin(u / L * 10.1 + sd * 1.9)); u += wu; v += wv; }
-  float sv = v * side;
-  float ho = max(18.0, hw - spit * 0.5), vm = -spit * 0.5, uu = max(u, 0.0);
-  float e = sqrt((uu / L) * (uu / L) + (sv / (L * 1.1)) * (sv / (L * 1.1)));
-  float bed = 1.3 + 1.2 * e * e;
-  float sg = theta < 0.0 ? -1.0 : 1.0;
-  float vc = vm + uu * tan(theta) + 0.06 * L * sin(3.1416 * min(1.0, uu / L)) * sg + 0.07 * L * sin(uu / L * 6.0 + sd);
-  float cw = ho * 0.55 * (1.0 + 0.5 * uu / L), dv = sv - vc;
-  float along = smoothstep(0.0, 0.15 * L, u) * (1.0 - smoothstep(0.55 * L, 0.8 * L, u));
-  float a1 = (dv - cw - 10.0) / 8.0, a2 = (dv + cw + 10.0) / 8.0;
-  float sg1 = smoothstep(-0.2, 0.5, sin(uu / L * 8.5 + sd * 1.7) + 0.6 * sin(uu / L * 19.0 + sd)), sg2 = smoothstep(-0.2, 0.5, sin(uu / L * 8.5 + sd * 1.7 + 2.4) + 0.6 * sin(uu / L * 19.0 + sd + 4.8));
-  float mb = max(exp(-a1 * a1) * sg1, exp(-a2 * a2) * sg2) * along;
-  bed = bed + (0.45 - bed) * mb;
-  for (int si = 0; si < 2; si++) for (int k = 0; k < 3; k++) {
-    float s = si == 0 ? -1.0 : 1.0;
-    float ph = fract(swash + float(k) / 3.0 + (s > 0.0 ? 0.17 : 0.61)), ub = L * (0.95 - 0.8 * ph), vb = vc + s * (cw + L * (0.3 + 0.08 * float(k)));
-    float sz = 0.7 + 0.6 * fract(sd * 0.37 + float(k) * 0.29 + (s > 0.0 ? 0.5 : 0.0));
-    float du = u - ub - 0.0025 * (sv - vb) * (sv - vb) * (L / 300.0), dw = (sv - vb) / (L * 0.14 * sz);
-    float sb = exp(-(du / (9.0 * sz)) * (du / (9.0 * sz)) - dw * dw);
-    bed = bed + (0.35 + 0.25 * ph - bed) * sb;
-  }
-  float m1 = (u - 28.0) / 11.0;
-  float mf = exp(-m1 * m1) * smoothstep(ho + 15.0, ho + 45.0, abs(sv - vm)) * (1.0 - smoothstep(0.75 * L, 1.0 * L, abs(sv)));
-  bed = bed + (1.9 - bed) * mf;
-  float cd = Dc * (1.0 - 0.72 * smoothstep(0.62 * L, 0.95 * L, u));
-  float ch = (1.0 - smoothstep(cw * 0.45, cw, abs(dv))) * smoothstep(-40.0, -5.0, u) * (u < 1.15 * L ? 1.0 : 0.0);
-  bed = bed + (cd - bed) * ch;
-  float l1 = (u - 0.92 * L + 0.05 * L * sin(dv / L * 9.0 + sd)) / (0.07 * L), l2 = dv / ((cw * 2.6 + 25.0) * (1.0 + 0.3 * sin(dv / L * 7.0 + sd)));
-  float lob = exp(-l1 * l1) * exp(-l2 * l2);
-  bed = bed + (0.8 - bed) * lob;
-  float s1 = (u - 4.0) / 12.0;
-  float spitW = smoothstep(hw - spit - 4.0, hw - spit + 8.0, sv) * (1.0 - smoothstep(hw + 30.0, hw + 60.0, sv)) * exp(-s1 * s1);
-  bed = bed + (0.12 - bed) * spitW;
-  if (inR > 0.5) { float f1 = (u + 0.22 * L) / (0.08 * L); float fs = exp(-f1 * f1) * smoothstep(-cw * 0.3, cw * 0.8, sv * (u < -0.3 * L ? -1.0 : 1.0)); bed = min(Dc, bed + (0.7 - bed) * fs); }
-  return bed;
+// the mouth's sand (his notes, 14 Dec; Codex's twin of sim/mouth-bars.js bedShape \u2014 the same maths: fish-on-work/codex-rivermouth)
+float mouthMix(float a, float b, float t) {
+  return a + (b - a) * t;
 }
+
+float mouthSquare(float x) {
+  return x * x;
+}
+
+float mouthRamp(float lo, float hi, float x) {
+  float t = clamp((x - lo) / (hi - lo), 0.0, 1.0);
+  return t * t * (3.0 - 2.0 * t);
+}
+
+float mouthBand(float x, float inner, float outer) {
+  return 1.0 - mouthRamp(inner, outer, abs(x));
+}
+
+// x is u/L. Return the centre in units of L, positive towards the updrift bank.
+// This unwarped path is also the reference for flow and plume attachment.
+float mouthChannelCenter(float x, vec4 D, vec4 E) {
+  float t = clamp(x, 0.0, 1.25);
+  float turn = clamp(D.x, -0.75, 0.75);
+  float grow = clamp(D.y / E.y, 0.0, 0.65);
+  float j = clamp(E.w * 0.02 - 1.0, -1.0, 1.0);
+  float shift = -0.48 * grow * (E.y / D.w) * mouthRamp(-0.35, 0.05, x);
+  return shift + t * (0.72 * turn - 0.14
+    + (0.32 * j + 0.18 * turn) * (1.0 - 1.9 * t) + 0.20 * t * t);
+}
+
+float mouthChannelHalfWidth(float x, vec4 D, vec4 E) {
+  float w = E.y / D.w;
+  float grow = clamp(D.y / E.y, 0.0, 0.65);
+  float innerWidth = max(0.030, 0.46 * w * (1.0 - grow));
+  float outerWidth = 0.075 + 0.15 * min(w, 0.90);
+  return mouthMix(innerWidth, outerWidth, mouthRamp(0.05, 0.82, x))
+    + 0.025 * mouthRamp(0.02, 0.28, x);
+}
+
+float mouthBed(float u, float v, vec4 D, vec4 E, float inR) {
+  float x = u / D.w;
+  float y = E.x * (v / D.w);
+  float w = E.y / D.w;
+  float grow = clamp(D.y / E.y, 0.0, 0.65);
+  float j = clamp(E.w * 0.02 - 1.0, -1.0, 1.0);
+  float t = clamp(x, 0.0, 1.25);
+  float center = mouthChannelCenter(x, D, E);
+  float across = y - center;
+
+  // Warp the shoals. Leave the landward frame and the throat anchored.
+  float warpedX = x + t * y * (-0.16 + 0.10 * y);
+  float warpedAcross = across + t * y * (0.15 - 0.22 * t + 0.12 * y);
+  float apron = t + 0.20 * abs(y) + 0.45 * y * y + 0.18 * y;
+  float bed = mouthMix(1.24, 2.96, mouthRamp(0.12, 1.19, apron));
+
+  // A broad root on the sand-supply side and two unequal terminal shoulders.
+  float root = mouthBand(warpedAcross - (0.24 + 0.10 * t), 0.065, 0.21)
+    * mouthBand(warpedX - 0.23, 0.12, 0.37);
+  float downLobe = warpedAcross + 0.28;
+  float downRidge = 0.85 + 0.08 * j - 0.68 * mouthSquare(downLobe) + 0.16 * downLobe;
+  float downBar = mouthBand(warpedX - downRidge, 0.044, 0.19)
+    * mouthBand(downLobe, 0.080, 0.33);
+  float upLobe = warpedAcross - 0.18;
+  float upRidge = 0.73 - 0.04 * j - 0.95 * mouthSquare(upLobe) - 0.24 * upLobe;
+  float upBar = mouthBand(warpedX - upRidge, 0.026, 0.13)
+    * mouthBand(upLobe, 0.040, 0.22);
+  float saddle = mouthBand(x - (0.92 + 0.08 * across), 0.034, 0.14)
+    * mouthBand(across, 0.08, 0.28);
+  bed = min(bed, mouthMix(bed, 0.83, root));
+  bed = min(bed, mouthMix(bed, 0.56, downBar));
+  bed = min(bed, mouthMix(bed, 0.74, upBar));
+  bed = min(bed, mouthMix(bed, 0.90, saddle));
+
+  // Swap bars in and out at zero amplitude so their positions can wrap invisibly.
+  float p = fract(D.z);
+  float q = fract(p + 0.56);
+  float a = warpedAcross + 0.33 + 0.23 * p;
+  float b = warpedAcross - 0.32 - 0.09 * q;
+  float swashDown = mouthBand(warpedX - (0.84 - 0.70 * p - 1.32 * a * a + 0.21 * a), 0.018, 0.085)
+    * mouthBand(a, 0.045, 0.24) * mouthRamp(0.0, 0.19, p) * (1.0 - mouthRamp(0.74, 1.0, p));
+  float swashUp = mouthBand(warpedX - (0.75 - 0.57 * q - 1.55 * b * b - 0.26 * b), 0.014, 0.063)
+    * mouthBand(b, 0.030, 0.16) * mouthRamp(0.0, 0.21, q) * (1.0 - mouthRamp(0.70, 1.0, q));
+  bed = min(bed, mouthMix(bed, 0.23 + 0.14 * p, swashDown));
+  bed = min(bed, mouthMix(bed, 0.39 + 0.10 * q, swashUp));
+
+  // A recurved spit grows across from +y and its tip bends into the inlet.
+  float tip = w * (0.50 - grow);
+  float alongSpit = (y - tip) / max(0.12, 0.45 * w);
+  float spitRidge = 0.015 - 0.115 * (1.0 - mouthRamp(0.0, 0.90, alongSpit))
+    + 0.035 * mouthRamp(0.15, 0.70, alongSpit);
+  float spit = mouthBand(x - spitRidge, 0.018, 0.070)
+    * mouthRamp(-0.17, 0.13, alongSpit) * (1.0 - mouthRamp(0.94, 1.65, alongSpit));
+  bed = min(bed, mouthMix(bed, mouthMix(0.15, -0.04, mouthRamp(0.18, 0.53, grow)), spit));
+
+  if (inR > 0.5) {
+    // A gentle seaward ramp and a shorter landward face on one attached shoal.
+    float shieldAcross = y - 0.16 * w;
+    float shieldX = x + 0.27 + 0.35 * shieldAcross;
+    float innerShoal = mouthRamp(-0.085, -0.018, shieldX) * (1.0 - mouthRamp(0.02, 0.21, shieldX))
+      * mouthRamp(-0.19 * w, 0.27 * w, shieldAcross);
+    bed = min(bed, mouthMix(bed, 0.69, innerShoal));
+  }
+
+  // A shoreward gutter and a shallower, intermittent branch on the downdrift side
+  // of the delta. Use max so carving can only deepen the bed.
+  float down = -across;
+  float gutterX = 0.07 + 0.19 * down + 0.38 * down * down;
+  float gutter = mouthBand(warpedX - gutterX, 0.018, 0.072) * mouthRamp(0.016, 0.16, down)
+    * (1.0 - mouthRamp(0.55, 0.84, down));
+  float branchCenter = -0.035 - 0.34 * mouthRamp(0.12, 0.76, t);
+  float branch = mouthBand(across - branchCenter, 0.026, 0.089)
+    * mouthRamp(0.06, 0.24, t) * (1.0 - mouthRamp(0.77, 1.03, t))
+    * mouthRamp(0.18, 0.48, grow + 0.11 * j);
+  bed = max(bed, mouthMix(bed, 1.49, gutter));
+  bed = max(bed, mouthMix(bed, 1.62 - 0.61 * mouthRamp(0.54, 0.93, t), branch));
+
+  // Cut the open route last. Its seaward end shoals to a sill, then fades to chart.
+  float halfWidth = mouthChannelHalfWidth(x, D, E);
+  float channel = mouthBand(across, 0.42 * halfWidth, halfWidth)
+    * mouthRamp(-0.52, -0.21, x) * (1.0 - mouthRamp(1.02, 1.22, t));
+  float sill = 1.16 + 0.19 * (E.z - 2.20);
+  return max(bed, mouthMix(bed, mouthMix(E.z, sill, mouthRamp(0.46, 0.95, t)), channel));
+}
+
+// Optional replacement for the legacy wrapper's influence mask. Use it on both
+// sides. Keep the host's nearest-mouth selection and positive-chart-depth gate.
+float mouthBedWeight(float u, float v, float L, float inR) {
+  float x = u / L;
+  float y = v / L;
+  float reach = mouthSquare(max(x, 0.0)) + mouthSquare(y / 1.10);
+  float inland = inR > 0.5 ? mouthRamp(-0.60, -0.35, x) : mouthRamp(-10.0, 0.0, u);
+  return inland * (1.0 - mouthRamp(0.81, 1.69, reach))
+    * (1.0 - mouthRamp(1.80, 2.25, x * x + y * y));
+}
+
+// Matches the legacy order, including shore clips before the chart blend.
+float mouthWaterDepth(float chartDepth, float bed, float weight, float tideH, float tideAmplitude) {
+  if (chartDepth <= 0.0) return chartDepth;
+  return mouthMix(chartDepth, max(0.0, bed + tideH * tideAmplitude), weight);
+}
+
+// the mouth's water drawn over it: the colours over the sand by depth, the plume's front, the breakers (Codex's pass)
+float mouthTriangle(float phase) {
+  return 1.0 - abs(2.0 * fract(phase) - 1.0);
+}
+
+vec3 drawMouthWater(vec3 col, vec3 foamColor, float u, float v, vec4 D, vec4 E,
+                    float inR, float depth, float weight, float tideH,
+                    float signedFlow, float crossFlow, vec4 surface, vec4 clock, float pixelM) {
+  float x = u / D.w;
+  float y = E.x * (v / D.w);
+  if (x < -0.65 || x > 1.95 || abs(y) > 1.85) return col;
+
+  float waveH = clamp(surface.x, 0.0, 3.0);
+  float ebb = max(-signedFlow, 0.0);
+  float flood = max(signedFlow, 0.0);
+  float center = mouthChannelCenter(x, D, E);
+  float halfWidth = mouthChannelHalfWidth(x, D, E);
+  float across = y - center;
+  float px = clamp(pixelM / D.w, 0.002, 0.025);
+
+  if (weight > 0.0 && depth <= 0.0) return vec3(0.57, 0.48, 0.33);
+
+  // Depth colours use the same column of water as the boat. Draw turbidity
+  // afterwards so sediment hides the bottom while leaving foam at the surface.
+  float bedVisible = weight * (1.0 - mouthRamp(0.35, 2.65, depth));
+  vec3 sand = mix(vec3(0.23, 0.45, 0.42), vec3(0.50, 0.60, 0.46),
+                  1.0 - mouthRamp(0.12, 1.40, depth));
+  col = mix(col, sand, 0.78 * bedVisible);
+  col = mix(col, vec3(0.12, 0.25, 0.26), weight * 0.19 * mouthRamp(1.60, 3.20, depth));
+
+  // A delayed ebb signal leaves a remnant beyond the throat at early flood.
+  // The front wraps round the tongue and shears downstream as it spreads.
+  float oldEbb = max(0.0, -0.91 * signedFlow - 0.42 * tideH);
+  float plumeStrength = clamp(0.76 * max(ebb, oldEbb) + 0.57 * surface.w, 0.0, 1.0);
+  float reach = 0.43 + 0.79 * (0.5 - 0.5 * tideH) + 0.20 * ebb + 0.18 * surface.w;
+  float seaX = max(x, 0.0);
+  float drift = clamp(crossFlow, -0.65, 0.65) * seaX * min(seaX, 0.95);
+  float sourceCenter = mouthMix(center, mouthChannelCenter(0.40, D, E),
+                               mouthRamp(0.32, 0.92, x));
+  float edgeY = y - sourceCenter - drift;
+  float spread = 0.88 * halfWidth + 0.37 * seaX;
+  float meander = 0.029 * (2.0 * mouthTriangle(2.1 * x + 1.4 * y - clock.w) - 1.0);
+  float edge = min(spread - abs(edgeY + meander),
+                   reach - x - 1.46 * edgeY * edgeY + meander);
+  // (a first look, 14 Dec: the plume read as a straight-sided fan): its edge wanders, big and small, and drifts
+  edge += 0.13 * (noise(vec2(u, v) * 0.012 + vec2(clock.w * 3.0, 0.0)) - 0.5) + 0.06 * (noise(vec2(u, v) * 0.045 - vec2(0.0, clock.w * 5.0)) - 0.5);
+  float offshore = mouthRamp(-0.07, 0.06, x);
+  float attached = 1.0 - mouthRamp(0.08, 0.55, flood) * (1.0 - mouthRamp(0.06, 0.43, x));
+  float mud = surface.z * plumeStrength * offshore * attached * mouthRamp(-px - 0.02, px + 0.05, edge) * (0.75 + 0.25 * noise(vec2(u, v) * 0.03));
+  col = mix(col, vec3(0.42, 0.37, 0.235), 0.5 * mud);
+  float clean = flood * inR * mouthBand(across, 0.60 * halfWidth, 1.60 * halfWidth)
+    * mouthRamp(-0.28 - 0.24 * flood, -0.07, x) * (1.0 - mouthRamp(0.0, 0.09, x));
+  col = mix(col, vec3(0.19, 0.40, 0.38), 0.55 * clean);
+
+  float flecks = mouthRamp(0.43, 0.81, mouthTriangle(8.0 * x + 12.0 * y - clock.w));
+  float front = mouthBand(edge, 0.25 * px, 1.30 * px) * flecks * mouthRamp(0.35, 0.7, noise(vec2(u, v) * 0.05 + clock.w)) * plumeStrength
+    * offshore * attached * mouthRamp(0.03, 0.16, depth);
+  col = mix(col, mix(vec3(0.63, 0.60, 0.44), foamColor, 0.44), 0.32 * front * mouthRamp(0.2, 0.6, x));   // (fainter, and only out at its head)
+
+  if (weight <= 0.0 || x <= -0.03 || waveH <= 0.035) return col;
+
+  // Two incoming phases with a curved wavefront over the shoals. Positive
+  // clock advance moves crests shoreward. Height sets the breaking depth.
+  float wet = mouthRamp(0.025, 0.18, depth);
+  float waveFade = 1.0 - mouthRamp(3.0, 9.0, pixelM);
+  float group = mouthTriangle(clock.z + 0.34 * x + 0.12 * y);
+  float setHeight = waveH * mouthMix(0.50, 1.15, group);
+  float phaseA = (u + D.w * (surface.y * y + 0.31 * across * across + 0.10 * x * y))
+    / 25.0 + clock.x;
+  float phaseB = (u + D.w * ((surface.y - 0.23) * y + 0.11 * across * across))
+    / 19.0 + clock.y;
+  float chop = mouthTriangle(phaseB);
+  float crest = mouthTriangle(phaseA + 0.20 * chop);
+  float gaps = mouthRamp(0.23, 0.76, mouthTriangle(4.7 * y - 2.1 * x + clock.y)) * mouthRamp(0.3, 0.65, noise(vec2(u, v) * 0.035 + vec2(clock.z * 4.0, clock.x)));   // (and in patches that come and go)
+  float jet = ebb * mouthBand(across, 0.35 * halfWidth, 1.28 * halfWidth)
+    * mouthRamp(0.0, 0.08, x) * (1.0 - mouthRamp(0.68, 1.15, x))
+    * (1.0 - 0.45 * abs(surface.y));
+  float breakAt = setHeight * (1.0 + 0.30 * jet) / 0.74;
+  float shoalBreak = 1.0 - mouthRamp(0.82 * breakAt, breakAt + 0.08, depth);
+  float ordinary = mouthRamp(0.79, 0.98, crest) * gaps * shoalBreak;
+
+  // Patches of short steep crests pass through a slowly moving, almost fixed
+  // envelope where the seaward jet meets the swell. This is a visual cue.
+  float stationary = mouthBand(x - (0.46 - 0.12 * ebb), 0.065, 0.28);
+  float turbulence = stationary * mouthRamp(0.36, 0.73, jet)
+    * mouthRamp(0.26, 0.86, setHeight) * mouthRamp(0.31, 0.80, depth);
+  float rough = turbulence * mouthRamp(0.65, 0.97, mouthTriangle(1.6 * phaseB - 0.6 * clock.y))
+    * mouthRamp(0.25, 0.70, mouthTriangle(6.9 * y + clock.x)) * mouthRamp(0.42, 0.72, noise(vec2(u, v) * 0.09 + vec2(clock.x * 3.0, clock.y * 2.0)));   // (broken: never a ladder)
+  float waveMask = weight * wet * mouthRamp(-0.03, 0.08, x);
+  col *= 1.0 + 0.13 * waveMask * waveFade * (crest - 0.5) * shoalBreak;
+  return mix(col, foamColor, waveMask * waveFade * min(0.80, 0.75 * ordinary + 0.62 * rough));
+}
+
 // how near a river's mouth, 1 at it .. 0 from about 500 m (the beach wider there, and no rocks: his note, 11 Nov, "some more
 // sand around the entrances")
 float mouthNear(vec2 p) {
@@ -75104,38 +75370,14 @@ void main() {
       wR *= 1.0 - 0.7 * max(uTide.y, 0.0) * (1.0 - smoothstep(80.0, 650.0, dm));
       col = mix(col, rcol, wR);
     }
-    if (dm < RC.w * 2.5) {
-      vec2 rel = world - RA.xy; float al = dot(rel, RA.zw), ac = length(rel - RA.zw * al);
-      // the plume wider and longer, fading slowly, about as strong at the mouth as the river's own water is there
-      float spread = RC.w * 0.5 + max(al, 0.0) * 0.85;
-      // (the ebb: the river's brown water pushed further out, the plume long and strong; the flood: drawn back to the mouth, faint)
-      float ebb = max(-uTide.y, 0.0), flood = max(uTide.y, 0.0);
-      float fan = exp(-max(al, 0.0) / (RC.w * 1.5 * (0.6 + 0.9 * ebb))) * exp(-(ac * ac) / (spread * spread)) * smoothstep(-120.0, 0.0, al) * (0.4 + 0.9 * ebb) * (1.0 - 0.5 * flood);
-      float patchy = smoothstep(0.32, 0.72, fbm(world * 0.010 + vec2(uTime * 0.006, uTime * 0.004)));
-      col = mix(col, mix(rc * 1.12, vec3(0.55, 0.50, 0.36), RB.w * 0.45) * (0.9 + 0.2 * diff), clamp(fan * (0.45 + 0.35 * patchy) * (0.75 + 0.4 * RB.w), 0.0, 0.7) * (1.0 - wR));
-    }
-    // the mouth's sand (his note, 14 Dec: 'more sandbanks, shallower channels \u2026 an inlet, shifting'; sim/mouth-bars.js): the bars showing through
-    // pale over the sand, dry at low water; the channel dark; the swell standing up and breaking on the lobe and the bars, running in
-    if (gRivD.w > 1.0 && dm < gRivD.w * 1.5) {
-      vec2 rel = world - RA.xy; float u = dot(rel, RA.zw), v = -rel.x * RA.w + rel.y * RA.z, L = gRivD.w, inR = step(0.3, rvW);
-      float uu = max(u, 0.0), e = sqrt((uu / L) * (uu / L) + (v / (L * 1.1)) * (v / (L * 1.1))), kb = u < 0.0 ? 1.0 : 1.0 - smoothstep(0.9, 1.3, e);
-      if (kb > 0.0 && !(u < -0.6 * L) && !(u < -10.0 && inR < 0.5)) {
-        float bed = mouthBed(u, v, gRivD, gRivE, inR), d = max(0.0, bed + uTide.x * 0.5);
-        float sh = kb * (1.0 - smoothstep(0.3, 2.6, d));
-        col = mix(col, mix(vec3(0.30, 0.52, 0.48), vec3(0.50, 0.62, 0.52), 1.0 - smoothstep(0.3, 1.4, d)) * (0.85 + 0.25 * diff), 0.55 * sh);
-        col = mix(col, vec3(0.66, 0.59, 0.44) * (0.9 + 0.15 * noise(world * 0.4)), kb * (1.0 - smoothstep(0.03, 0.14, d)));   // (awash: the wet sand)
-        col *= 1.0 - 0.14 * kb * smoothstep(2.0, 3.6, bed);                                                                 // the channel, dark
-        float ebb = max(-uTide.y, 0.0), run = 0.55 + 0.45 * abs(uTide.y) + 0.3 * ebb;
-        // (his note, 14 Dec: 'the waves a little less predictable, straight \u2014 it's not realistic like this'): the crests bent round the bars,
-        // each its own pace, broken in pieces that come and go, and in sets \u2014 a few big ones, then a lull
-        float bend = 3.0 * noise(vec2(v * 0.018, u * 0.012 + 7.0)) + 1.6 * noise(vec2(v * 0.05 + uTime * 0.04, u * 0.04));
-        float ph = u * 0.33 + uTime * (1.35 + 0.3 * noise(vec2(v * 0.01, 3.0))) + bend;
-        float sets = 0.35 + 0.65 * smoothstep(-0.3, 0.8, sin(uTime * 0.19 + u * 0.004 + noise(vec2(v * 0.008, 1.0)) * 4.0));
-        float crest = smoothstep(0.84, 0.99, sin(ph)) * smoothstep(0.35, 0.75, noise(vec2(v * 0.16 + uTime * 0.35, u * 0.09 - uTime * 0.1))) * sets;
-        float brk = kb * smoothstep(1.5, 0.45, d) * smoothstep(0.04, 0.25, d) * (1.0 - inR);
-        col *= 1.0 + 0.08 * brk * sin(ph - 0.7);
-        col = mix(col, uFoam, clamp(crest * brk * run, 0.0, 0.8));
-      }
+    // the mouth (his notes, 14 Dec; Codex's pass, fish-on-work/codex-rivermouth/draw.proposed.glsl): the bed's colours, the plume with a
+    // front, the breakers on the shoals and the chop where the ebb jet meets the swell \u2014 on the water near the nearest mouth
+    if (gRivD.w > 1.0 && dm < gRivD.w * 2.0) {
+      vec2 rel = world - RA.xy; float u = dot(rel, RA.zw), v = -rel.x * RA.w + rel.y * RA.z, inR = step(0.3, rvW);
+      float wt = mouthBedWeight(u, v, gRivD.w, inR), bed = wt > 0.0 ? mouthBed(u, v, gRivD, gRivE, inR) : 3.0;
+      float dep = max(0.0, bed + uTide.x * 0.5);
+      vec4 surf = vec4(uMouthSurf.x, uMouthSurf.y, clamp(0.35 + 0.65 * RB.w, 0.0, 1.0), uMouthSurf.w);
+      col = drawMouthWater(col, uFoam, u, v, gRivD, gRivE, inR, dep, wt, uTide.x, uTide.y, -0.37, surf, uMouthClock, 1.0 / max(uPxPerM, 0.01));
     }
   }
 
@@ -75372,6 +75614,8 @@ void main() {
     "uTide",
     "uRivD",
     "uRivE",
+    "uMouthSurf",
+    "uMouthClock",
     "uRivA",
     "uRivB",
     "uRivC"
@@ -75632,7 +75876,7 @@ void main() {
       }
       rivKey = "";
     };
-    const tide = [0, 0];
+    const tide = [0, 0], mouthSurf = [0.8, 0.15, 0, 0.3];
     return {
       /** The tide now (sim/tide.js tideAt): its height and flow, for the rivers' mouths. */
       setTide(h, flow) {
@@ -75640,6 +75884,12 @@ void main() {
         tide[1] = flow;
       },
       /** The day the mouths' sand is drawn for (sim/mouth-bars.js). */
+      /** The mouths' sea: the swell's height (m) and angle, the fresh water's push (render/gl/water-frag.js drawMouthWater). */
+      setMouthSea(h, angle, push) {
+        mouthSurf[0] = h;
+        mouthSurf[1] = angle;
+        mouthSurf[3] = push;
+      },
       setMouths(dayN) {
         if (dayN !== mouthDay) {
           mouthDay = dayN;
@@ -75780,6 +76030,11 @@ void main() {
         gl.uniform1f(loc.uHdg, cam.hdg);
         gl.uniform1f(loc.uTime, t);
         gl.uniform2f(loc.uTide, tide[0], tide[1]);
+        gl.uniform4f(loc.uMouthSurf, mouthSurf[0], mouthSurf[1], 0, mouthSurf[3]);
+        {
+          const fr3 = (x) => x - Math.floor(x);
+          gl.uniform4f(loc.uMouthClock, fr3(t / 8), fr3(t / 11), fr3(t / 47), fr3(t / 31));
+        }
         gl.uniform3fv(loc.uDeep, rgb2(sea.deep));
         gl.uniform3fv(loc.uLit, rgb2(sea.lit));
         gl.uniform3fv(loc.uFoam, rgb2(sea.foam));
@@ -76919,6 +77174,7 @@ void main() {
           const T3 = tideAt(state);
           water?.setTide?.(T3.h, T3.flow);
           water?.setMouths?.(state.day?.n ?? 0);
+          water?.setMouthSea?.(0.5 + 1.4 * (state.weather?.rough ?? state.day?.rough ?? 0.3), 0.15, 0.25 + 0.35 * (state.day?.rain ?? 0));
         } catch {
         }
         if (!off3("signs")) drawSignBait(g, cam, state);
