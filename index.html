@@ -3104,7 +3104,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("f8fa281") : "dev";
+  var BUILD = true ? String("f3e3654") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -39654,6 +39654,33 @@ ${P6} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       g.fill();
     }
     if (!PAPER5) friendsOnChart(g, ox, oy, s, s, true, state);
+    {
+      const TM = state.tutorMark;
+      if (TM && !PAPER5) {
+        const [mx, my] = at3(TM.x, TM.y), pr = 6 + 3 * (0.5 + 0.5 * Math.sin((state.t ?? 0) * 4));
+        g.save();
+        g.strokeStyle = "rgba(255,214,90,0.95)";
+        g.lineWidth = 1.5;
+        g.setLineDash([4, 4]);
+        g.beginPath();
+        g.moveTo(bx, by);
+        g.lineTo(mx, my);
+        g.stroke();
+        g.setLineDash([]);
+        g.lineWidth = 2.2;
+        g.beginPath();
+        g.arc(mx, my, pr, 0, 6.2832);
+        g.stroke();
+        g.fillStyle = "rgba(255,214,90,0.95)";
+        g.beginPath();
+        g.arc(mx, my, 2, 0, 6.2832);
+        g.fill();
+        g.font = type(ROOM.corners ? 9 : 11);
+        g.textAlign = "left";
+        g.fillText(TM.label ?? "", mx + pr + 3, my + 4);
+        g.restore();
+      }
+    }
     if (V.pending) {
       const [px, py] = at3(V.pending.x, V.pending.y), pulse = (13 + 3 * Math.sin((state.t ?? 0) * 5)) * WPK;
       g.strokeStyle = "#F4F7F9";
@@ -40069,8 +40096,9 @@ ${P6} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         return;
       }
     } else CFG.world.radar = false;
-    if ((CHART.z ?? 1) > 1.05 && CFG.world?.plotter !== false) {
-      MINI.z = CHART.z;
+    const zz = state.tutorMark ? Math.max(CHART.z ?? 1, 7) : CHART.z ?? 1;
+    if (zz > 1.05 && CFG.world?.plotter !== false) {
+      MINI.z = zz;
       drawFullMap(g, state, 0, 0, 0, { into: { x, y, w, h }, view: MINI });
       g.restore();
       return;
@@ -40134,6 +40162,36 @@ ${P6} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       g.fill();
     }
     friendsOnChart(g, x, y, sx, sy, false, state);
+    {
+      const TM = state.tutorMark;
+      if (TM) {
+        const mx = x + TM.x * sx, my = y + TM.y * sy, pr = 4 + 2.5 * (0.5 + 0.5 * Math.sin((state.t ?? 0) * 4));
+        g.save();
+        g.beginPath();
+        g.rect(x, y, w, h);
+        g.clip();
+        g.strokeStyle = "rgba(255,214,90,0.95)";
+        g.lineWidth = 1.2;
+        g.setLineDash([3, 3]);
+        g.beginPath();
+        g.moveTo(bx, by);
+        g.lineTo(mx, my);
+        g.stroke();
+        g.setLineDash([]);
+        g.lineWidth = 2;
+        g.beginPath();
+        g.arc(mx, my, pr, 0, 6.2832);
+        g.stroke();
+        g.fillStyle = "rgba(255,214,90,0.95)";
+        g.beginPath();
+        g.arc(mx, my, 1.6, 0, 6.2832);
+        g.fill();
+        g.font = type(ROOM.corners ? 8 : 10);
+        g.textAlign = "left";
+        g.fillText(TM.label ?? "", mx + pr + 3, my + 3);
+        g.restore();
+      }
+    }
     const going = wpGoing(CHART.town);
     g.save();
     g.beginPath();
@@ -46988,6 +47046,8 @@ A cup face: more marlin and dorado.`,
       say: "Now we fish. I'll walk you through all of it, one thing at a time.",
       lead: atSea
     },
+    // (his note, 13 Dec: 'for the out of the harbour point an arrow or mark a spot on the plotter, it's a bit confusing if not'): a mark on
+    // the plotter 800 m straight out of the harbour mouth (38 m of open water), and the line to it (hud.js drawChart, state.tutorMark)
     {
       id: "s-out",
       who: "Skip",
@@ -46995,7 +47055,11 @@ A cup face: more marlin and dorado.`,
       place: "sea",
       task: true,
       check: (c) => c.fromStart() > 700,
-      say: (c) => `First, out of the harbour. Throttle up${kb2(c, keyFor("up"))} and steer${kb2(c, `${keyFor("left")} ${keyFor("right")}`)} for the open sea. ${c.CFG?.world?.plotter === false ? `There's no plotter on her yet: keep the coast in sight, and ${keyFor("chart") ? `press ${keyFor("chart")}` : "open"} the paper chart to see the shape of it.` : "The chart, top left, shows where we are."}`,
+      mark: () => {
+        const M4 = WORLD.marina;
+        return M4 ? { x: M4.ox + M4.nx * 800, y: M4.oy + M4.ny * 800, label: "open sea" } : null;
+      },
+      say: (c) => `First, out of the harbour. Throttle up${kb2(c, keyFor("up"))} and steer${kb2(c, `${keyFor("left")} ${keyFor("right")}`)} for the open sea: the ring on the chart, top left. ${c.CFG?.world?.plotter === false ? `There's no plotter on her yet: keep the coast in sight, and ${keyFor("chart") ? `press ${keyFor("chart")}` : "open"} the paper chart to see the shape of it.` : "The chart, top left, shows where we are."}`,
       point: ["ctl:throttle", "ctl:wheel", "ctl:chart"],
       lead: atSea
     },
@@ -48605,6 +48669,7 @@ ${POINT_CSS}`;
     }
     function hideNote(refund = false) {
       stopTyping();
+      if (game?.state?.tutorMark && up2?.T?.mark) game.state.tutorMark = null;
       if (up2) {
         up2.el.remove();
         if (refund && up2.counted && opening.n > 0) opening.n--;
@@ -49211,6 +49276,13 @@ ${POINT_CSS}`;
       u.lead = lead ?? null;
       u.pause = mode === "step" && !!T3.pause && !!game;
       u.slow = mode === "step" ? T3.slow ?? 0 : 0;
+      if (game) {
+        try {
+          game.state.tutorMark = mode === "step" && T3.mark ? T3.mark(c) : null;
+        } catch {
+          game.state.tutorMark = null;
+        }
+      }
       u.names = pointNames({ point: mode === "lead" ? lead.point : T3.point ?? L2?.point }, ctxFor(T3, c));
       revealIn(c);
       fitNote(c, true);
