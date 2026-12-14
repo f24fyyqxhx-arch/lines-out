@@ -3108,7 +3108,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("dbb0d4c") : "dev";
+  var BUILD = true ? String("9412b1a") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -61967,7 +61967,7 @@ ${POINT_CSS}`;
         px[k + 2] *= 0.8;
       }
     };
-    const castShadow = (i0, j0, i1, j1, solid, dM) => {
+    const castShadow2 = (i0, j0, i1, j1, solid, dM) => {
       const d = dM / RES, du = -SUN[0] * d, dv = -SUN[1] * d, n = Math.max(2, Math.ceil(d * 1.5)), seen = /* @__PURE__ */ new Set();
       for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (solid(i, j))
         for (let s = 1; s <= n; s++) {
@@ -61979,7 +61979,7 @@ ${POINT_CSS}`;
           shadeT(ti, tj);
         }
     };
-    const shadow2 = (u0, v0, u1, v1, f, d) => castShadow(I(Math.min(u0, u1)) - 1, J(Math.min(v0, v1)) - 1, I(Math.max(u0, u1)) + 1, J(Math.max(v0, v1)) + 1, (i, j) => f(U2(i), V(j)), d);
+    const shadow2 = (u0, v0, u1, v1, f, d) => castShadow2(I(Math.min(u0, u1)) - 1, J(Math.min(v0, v1)) - 1, I(Math.max(u0, u1)) + 1, J(Math.max(v0, v1)) + 1, (i, j) => f(U2(i), V(j)), d);
     const lit = (nu, nv) => nu * SUN[0] + nv * SUN[1];
     const along2 = (u, v) => u * SUN[1] - v * SUN[0];
     const Mw = WORLD.marina;
@@ -72694,6 +72694,8 @@ ${POINT_CSS}`;
   var SHALLOWS = 31;
   var FOAM = 34;
   var SUBMERGED = 36;
+  var DEFAULT_SUN = { x: -Math.SQRT1_2, y: -Math.SQRT1_2 };
+  var SHADOW_STEPS = [0.1, 0.21, 0.34, 0.06, 0.11];
   var clamp10 = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   var mix5 = (a, b, t) => a + (b - a) * t;
   var between2 = (a, b, t) => ({ x: mix5(a.x, b.x, t), y: mix5(a.y, b.y, t) });
@@ -72778,7 +72780,6 @@ ${POINT_CSS}`;
       this.w = Math.max(1, Math.ceil((b.right + padding - this.x) * res));
       this.h = Math.max(1, Math.ceil((b.bottom + padding - this.y) * res));
       this.ink = new Uint8Array(this.w * this.h);
-      this.mask = new Uint16Array(this.ink.length);
       this.tag = 0;
     }
     point(p) {
@@ -72809,6 +72810,7 @@ ${POINT_CSS}`;
       });
     }
     stencil(points, inside2 = 0) {
+      this.mask ?? (this.mask = new Uint16Array(this.ink.length));
       const tag = ++this.tag;
       this.spans(points, (l, r) => {
         if (!inside2) this.mask.fill(tag, l, r);
@@ -73432,14 +73434,89 @@ ${POINT_CSS}`;
       }
     }
   }
-  function canvasFrom(r, rng9, depth, coast = false) {
-    const c = typeof document === "undefined" ? new OffscreenCanvas(r.w, r.h) : document.createElement("canvas");
-    c.width = r.w;
-    c.height = r.h;
+  function castShadow(edge, lengths, sun, res, top = []) {
+    const project = (p, d) => ({ x: p.x - sun.x * d, y: p.y - sun.y * d });
+    const ends = lengths.map((d, i) => project(edge[i], d));
+    const mask = new Raster(edge.concat(top, ends), res, 0);
+    let outer = ends;
+    for (let level2 = 1; level2 <= 3; level2++) {
+      for (let i = 1; i < edge.length; i++) {
+        if (lengths[i - 1] || lengths[i]) mask.polygon([edge[i - 1], edge[i], outer[i], outer[i - 1]], level2);
+      }
+      if (level2 < 3) outer = lengths.map((d, i) => project(edge[i], d - level2 * Math.min(1.5 / res, d * 0.24)));
+    }
+    return mask;
+  }
+  function headlandShadow({ top, toe, samples }, key, sun, res, water, shoreAt2) {
+    const facing = samples.map(({ nx, ny }) => Math.max(0, -(nx * sun.x + ny * sun.y)));
+    const lengths = toe.map((p, i) => {
+      const faceWidth = Math.hypot(p.x - top[i].x, p.y - top[i].y);
+      const height = clamp10(1.65 * faceWidth + mix5(1.5, 7, noise(key ^ 249641, p.x / 28, p.y / 28)), 5, 20);
+      const taper2 = Math.min(1, i / 2, (toe.length - 1 - i) / 2);
+      return height * taper2 * Math.min(1, facing[i] * 2.5);
+    });
+    if (!facing.some(Boolean)) return;
+    const mask = castShadow(toe, lengths, sun, res, top);
+    for (let i = 1; i < toe.length; i++) {
+      const amount = (facing[i - 1] + facing[i]) / 2;
+      if (amount > 0.05) mask.polygon([top[i - 1], top[i], toe[i], toe[i - 1]], amount > 0.5 ? 5 : 4);
+    }
+    let waterTag = 0;
+    if (water && !shoreAt2) {
+      const offshore2 = samples.map((p) => ({ x: p.x + p.nx * 24, y: p.y + p.ny * 24 }));
+      waterTag = mask.stencil(samples.concat(offshore2.reverse()));
+    }
+    return { mask, water, shoreAt: shoreAt2, waterTag };
+  }
+  function isletShadow(foot, w, h, key, sun, res) {
+    const edge = foot.concat(foot[0]);
+    const length = clamp10(Math.min(w, h) * mix5(0.3, 0.5, noise(key ^ 249641, 2, 3)), 1.3, 8.5);
+    return { mask: castShadow(edge, edge.map(() => length), sun, res), water: true };
+  }
+  function applyShadow(pixels, stride, shadow2, r, palette, coast, x0, y0, dx, dy) {
+    const { mask, water, shoreAt: shoreAt2, waterTag } = shadow2;
+    const shades = SHADOW_STEPS.map((opacity) => {
+      const colors = palette.map(([red, green2, blue, alpha]) => {
+        const a = alpha * (1 - opacity), out = a + 255 * opacity, keep5 = a / out;
+        return [Math.round(red * keep5), Math.round(green2 * keep5), Math.round(blue * keep5), Math.round(out)];
+      });
+      return new Uint32Array(new Uint8Array(colors.flat()).buffer);
+    });
+    for (let y = 0; y < mask.h; y++) {
+      const ry = y + dy, row = (y + y0) * stride + x0;
+      const src = ry >= 0 && ry < r.h ? ry * r.w : -1;
+      for (let x = 0, i = y * mask.w; x < mask.w; x++, i++) {
+        const level2 = mask.ink[i];
+        if (!level2) continue;
+        const rx = x + dx;
+        const ink = src >= 0 && rx >= 0 && rx < r.w ? r.ink[src + rx] : 0;
+        const face = ink >= OCHRE_BASE && ink < OLIVE;
+        if (level2 >= 4) {
+          if (!face) continue;
+        } else if (ink && ink < SHALLOWS) {
+          if (!coast || face || ink >= SCRUB && ink < POOL) continue;
+        } else {
+          if (!water || waterTag && mask.mask[i] !== waterTag) continue;
+          if (shoreAt2 && shoreAt2(mask.x + (x + 0.5) / r.res, mask.y + (y + 0.5) / r.res) > 0) continue;
+        }
+        pixels[row + x] = shades[level2 - 1][ink];
+      }
+    }
+  }
+  function canvasFrom(r, rng9, depth, coast = false, shadow2) {
+    const mask = shadow2?.mask;
+    const dx = mask ? Math.round((mask.x - r.x) * r.res) : 0;
+    const dy = mask ? Math.round((mask.y - r.y) * r.res) : 0;
+    const x0 = Math.min(0, dx), y0 = Math.min(0, dy);
+    const width = Math.max(r.w, dx + (mask?.w ?? 0)) - x0;
+    const height = Math.max(r.h, dy + (mask?.h ?? 0)) - y0;
+    const c = typeof document === "undefined" ? new OffscreenCanvas(width, height) : document.createElement("canvas");
+    c.width = width;
+    c.height = height;
     c.res = r.res;
-    c.originX = r.x;
-    c.originY = r.y;
-    const g = c.getContext("2d"), image = g.createImageData(r.w, r.h);
+    c.originX = x0 ? (Math.round(r.x * r.res) + x0) / r.res : r.x;
+    c.originY = y0 ? (Math.round(r.y * r.res) + y0) / r.res : r.y;
+    const g = c.getContext("2d"), image = g.createImageData(width, height);
     const family = STONE[Math.floor(rng9() * STONE.length)], variation = (rng9() - 0.5) * 15;
     const tint = clamp10(depth * 0.24, 0, 0.74), alpha = Math.round(255 * clamp10(1 - depth * 0.19, 0.27, 1));
     const color = (rgb3, v = 0, t = tint) => [...rgb3.map((v0, i) => Math.round(mix5(v0 + v, WATER4[i], t))), alpha];
@@ -73471,7 +73548,11 @@ ${POINT_CSS}`;
     ];
     const packed = new Uint32Array(new Uint8Array(palette.flat()).buffer);
     const pixels = new Uint32Array(image.data.buffer);
-    for (let i = 0; i < r.ink.length; i++) pixels[i] = packed[r.ink[i]];
+    for (let y = 0, i = 0; y < r.h; y++) {
+      const row = (y - y0) * width - x0;
+      for (let x = 0; x < r.w; x++, i++) pixels[row + x] = packed[r.ink[i]];
+    }
+    if (shadow2) applyShadow(pixels, width, shadow2, r, palette, coast, dx - x0, dy - y0, dx, dy);
     g.putImageData(image, 0, 0);
     return c;
   }
@@ -73489,12 +73570,18 @@ ${POINT_CSS}`;
     shore,
     shoreAt: shoreAt2,
     land: land2 = 12,
-    reach = 23
+    reach = 23,
+    sun = DEFAULT_SUN
   } = {}) {
     if (!Number.isFinite(res) || res <= 0) throw new RangeError("res must be positive");
     if (!["reef", "islet", "block", "headland"].includes(kind)) throw new RangeError("unknown rock kind");
     if (!Number.isFinite(depth) || depth < 0) throw new RangeError("depth must be nonnegative");
     const key = hash20(seed4), rng9 = random(key);
+    if (kind === "headland" || kind === "islet") {
+      const length = Math.hypot(sun?.x, sun?.y);
+      if (!Number.isFinite(length) || !length) throw new RangeError("sun needs a finite, nonzero direction");
+      sun = { x: sun.x / length, y: sun.y / length };
+    }
     if (kind === "headland") {
       if (!Array.isArray(shore) || !(land2 > 0 && reach > 0) || !Number.isFinite(land2 + reach)) {
         throw new RangeError("headland needs shore, positive land and positive reach");
@@ -73511,7 +73598,8 @@ ${POINT_CSS}`;
         waterline2(r3, halo2, key, foam, depth, shape.samples, shoreAt2);
         submergedRubble(r3, shape.samples, reach, shoreAt2, rng9);
       }
-      return canvasFrom(r3, random(key ^ 2276012993), depth, true);
+      const shadow3 = headlandShadow(shape, key, sun, res, water, shoreAt2);
+      return canvasFrom(r3, random(key ^ 2276012993), depth, true, shadow3);
     }
     if (kind === "islet" && Array.isArray(islandOutline) && islandOutline.length >= 3) {
       const b = bounds(islandOutline);
@@ -73545,7 +73633,8 @@ ${POINT_CSS}`;
       r.ink[clamp10(Math.floor(q.y), 0, r.h - 1) * r.w + clamp10(Math.floor(q.x), 0, r.w - 1)] = 6;
     }
     if (water) waterline2(r, halo, key, foam, depth, void 0, void 0, block);
-    return canvasFrom(r, random(key ^ 2276012993), depth);
+    const shadow2 = kind === "islet" && water ? isletShadow(foot, w, h, key, sun, res) : void 0;
+    return canvasFrom(r, random(key ^ 2276012993), depth, false, shadow2);
   }
 
   // src/render/shallows.js
