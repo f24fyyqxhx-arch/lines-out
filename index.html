@@ -3118,7 +3118,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("fa9e1bf") : "dev";
+  var BUILD = true ? String("2d230be") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -32199,6 +32199,13 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     for (const E of on2.slice(0, S5.maxOn)) {
       E.s.ep = E;
       if (!E.fishOnly) E.s.baitA = Math.min(1, E.age / S5.fadeS, (E.len - E.age) / S5.fadeS);
+    }
+    if (G3.forced?.length) {
+      G3.spots = G3.spots.filter((s) => !s.forced).concat(G3.forced);
+      for (const s of G3.forced) {
+        s.ep = { age: 60, len: 1e9, fishOnly: s.fishOnly };
+        s.baitA = s.fishOnly ? 0 : 1;
+      }
     }
     for (const s of G3.spots) {
       if (Math.hypot(s.x - b.x, s.y - b.y) > S5.seeM) {
