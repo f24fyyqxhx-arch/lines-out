@@ -3108,7 +3108,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("2159550") : "dev";
+  var BUILD = true ? String("8ce0785") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -72895,7 +72895,7 @@ ${POINT_CSS}`;
         ey -= ny * d2;
         if (Math.abs(shoreAt(ex, ey)) < 1.2 && riverDepth(ex - nx * 5, ey - ny * 5) > 0) {
           const { R: R4, dm: dm2 } = riverAt(ex, ey), mg = R4 ? R4.mangrove * (1 - smooth7(R4.mTo * 0.75, R4.mTo, dm2)) : 0, s = hh3(ci, cj, 4);
-          const crocK = !R4 ? 0 : R4.id === "tarcoles" ? 0.6 : R4.mud > 0.7 ? 0.08 : 0;
+          const crocK = !R4 ? 0 : R4.id === "tarcoles" ? 0.15 : R4.mud > 0.7 ? 0.05 : 0;
           const kind = mg < 0.06 && s < crocK ? "croc" : hh3(ci, cj, 5) < 0.3 ? "egret" : null;
           if (kind) sp = { key, kind, x: ex, y: ey, nx, ny, s, s2: hh3(ci, cj, 6) };
         }
@@ -73090,7 +73090,10 @@ ${POINT_CSS}`;
     }
     g.save();
     g.imageSmoothingEnabled = false;
-    for (const sp of NEAR.list) {
+    let crocs = 0;
+    const near = NEAR.list.slice().sort((a, b2) => (a.kind === "croc") - (b2.kind === "croc") || Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b2.x - cx, b2.y - cy));
+    for (const sp of near) {
+      if (sp.kind === "croc" && ++crocs > 5) continue;
       const p = cam.toScreen(sp.x, sp.y), on2 = p.x > -40 && p.y > -40 && p.x < cam.W + 40 && p.y < cam.H + 40, boatD = Math.hypot(sp.x - b.x, sp.y - b.y);
       if (!on2 && !LIVE2.has(sp.key)) continue;
       (sp.kind === "croc" ? croc : egret)(g, cam, state, sp, k, t, boatD, on2);
@@ -74583,15 +74586,23 @@ vec4 palmLook(vec2 p, float cell, float keep, vec2 sunD, float style, out float 
 // drive in\u2026 each one different"). The nearest river to a point, by its line from the mouth up: its uRivA/B/C, and how far
 // the point is from its mouth.
 vec4 gRivD, gRivE;   // (the nearest mouth's sand, set by riverNear)
+// (his pins, 14 Dec: 'what is going on here???? mangrove at the end, the shape, the bad mix' and 'what's this non merge???' \u2014 where two
+// rivers' reaches met, the nearest one's mangrove and water ruled up to a straight line): gRivMg and gRivMud, the mangrove's share and the
+// water's silt blended over every river near, by how near (a quarter of the way either side of the halfway line)
+float gRivMg, gRivMud;
 void riverNear(vec2 p, out vec4 A, out vec4 B, out vec4 C, out float dMouth) {
   float best = 1e9; A = vec4(0.0); B = vec4(0.0); C = vec4(0.0); gRivD = vec4(0.0); gRivE = vec4(0.0);
+  float wS = 0.0, mgS = 0.0, mdS = 0.0;
   for (int i = 0; i < 4; i++) {
     if (float(i) >= uRivN) break;
     vec2 m = uRivA[i].xy, ab = uRivB[i].xy - m;
     float t = clamp(dot(p - m, ab) / max(dot(ab, ab), 1.0), 0.0, 1.0), d = length(p - m - ab * t);
     if (d < best) { best = d; A = uRivA[i]; B = uRivB[i]; C = uRivC[i]; gRivD = uRivD[i]; gRivE = uRivE[i]; }
+    float w = 1.0 / (1e-6 + pow(d + 60.0, 6.0) * 1e-18);
+    wS += w; mgS += w * uRivB[i].z * (1.0 - smoothstep(uRivC[i].x * 0.75, uRivC[i].x, length(p - m))); mdS += w * uRivB[i].w;
   }
   dMouth = length(p - A.xy);
+  gRivMg = wS > 0.0 ? mgS / wS : 0.0; gRivMud = wS > 0.0 ? mdS / wS : 0.0;
 }
 // the mouth's sand (his notes, 14 Dec; Codex's twin of sim/mouth-bars.js bedShape \u2014 the same maths: fish-on-work/codex-rivermouth)
 float mouthMix(float a, float b, float t) {
@@ -74916,7 +74927,7 @@ vec3 mangroveLook2(vec2 p, float sdf, vec2 sunD, vec2 gS0, vec3 lagC, float Mp, 
   vec2 wq = p + 16.0 * vec2(noise(p * 0.015 + 5.0), noise(p * 0.015 + 19.0));
   float wide = smoothstep(0.5, 0.8, noise(p * 0.005 + 77.0));
   float creek = abs(noise(wq * 0.014 + 140.0) - 0.5) - (0.03 + 0.045 * wide);
-  creek += 0.03 * max(0.0, lagN - 0.25);
+  creek += 0.014 * max(0.0, lagN - 0.4);   // (his pin, 14 Dec: 'in general connect most lagoons more': reaching further)
   // toward the mangrove's edge the water draws back, so no pond and no creek is cut by it (and none out by the beach)
   float shrink = max(0.0, MG_BAND * 2.5 - Mp) * 2.5 + max(0.0, edgeMg + 10.0 - sdf) * 0.05;
   float e = back ? min(swampWater(p), creek * 9.0) : 1.0;
@@ -74942,7 +74953,7 @@ vec3 mangroveLook2(vec2 p, float sdf, vec2 sunD, vec2 gS0, vec3 lagC, float Mp, 
   // a pool, a pond or a lagoon back in the swamp: the river's water, a touch darker, and one with the river where it reaches it
   if (e < 0.0) {
     float rim = noise(p * 0.3 + 4.0);
-    if (e > -0.012 - 0.03 * rim && rim > 0.42) { vec3 rc; mangroveRoots(p, 1.0, sunD, false, rc); return mix(rc, lagC, 0.35) * (shade > 0.5 ? 0.7 : 0.85); }   // (the roots round it, broken)
+    if (e > -0.012 - 0.03 * rim && rim > 0.42 && sdf > 10.0) { vec3 rc; mangroveRoots(p, 1.0, sunD, false, rc); return mix(rc, lagC, 0.35) * (shade > 0.5 ? 0.7 : 0.85); }   // (the roots round it, broken)
     vec3 w = lagC * mix(1.0, 0.92, smoothstep(4.0, 40.0, sdf)) * (0.96 + 0.08 * noise(p * 0.12 + uTime * 0.05));
     w *= 1.0 + 0.08 * (1.0 - smoothstep(-0.7, -0.05, e));                          // out from the trees, more of the sky on it
     if (e < -0.2 && fract(dot(p, vec2(0.6, 0.8)) * 0.09 + noise(p * 0.05 + uTime * 0.04) * 1.4) < 0.05) w *= 1.06;   // the sky's light in faint ripples on it
@@ -74954,7 +74965,7 @@ vec3 mangroveLook2(vec2 p, float sdf, vec2 sunD, vec2 gS0, vec3 lagC, float Mp, 
   if (e < 0.11) fringe = true;                                             // the tall dark trees stand round it as they do along the river
   // the crowns, whole: the fringe's big ones where their own middle is in the fringe, the lower ones behind; each stands or not as a whole
   vec4 cw = crownsAt(p, 4.3, sunD); vec2 cc = gCrownC;
-  bool fr = fringe && (e < 0.11 || sdf + dot(gS0, cc - p) < rootW + fw);
+  bool fr = sdf + dot(gS0, cc - p) < rootW + fw;   // (by the crown's own middle only, so no crown is half the one size and half the other)
   if (!fr) { cw = crownsAt(p, 2.6, sunD); cc = gCrownC; }
   // the roots at the water, the fringe's crowns hanging out over them
   if (sdf < rootW * 0.45 || (sdf < rootW && cw.x > 0.78)) {
@@ -75017,6 +75028,29 @@ vec3 mangroveAny(vec2 p, float sdf, vec2 sunD, vec2 gS, vec3 lagC, float Mp, vec
 }
 // (his note, 14 Dec: 'why does the whole beach have trees now???' \u2014 the fixed hash put the odd bush and palm on the open sand as often as
 // asked; the old one clumped them, leaving long clean beaches: now asked for rarely there, the palms in the forest as before)
+// (his pins, 14 Dec: 'too simple texture looks bad', 'horrible section') the boulders of a rocky shore: lobed, each its own size and grey,
+// lit on the sun's side, dark at its foot, the odd crack; their shadows on what is between (keep: the share of cells holding one)
+vec4 boulders(vec2 p, float cell, float keep, vec2 sunD, out float shadow) {
+  vec2 c = floor(p / cell); vec4 o = vec4(0.0); shadow = 0.0;
+  for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+    vec2 id = c + vec2(float(i), float(j)), h = hash22(id * 1.7 + 3.0);
+    if (h.x > keep) continue;
+    vec2 ctr = (id + 0.2 + 0.6 * hash22(id + 9.0)) * cell;
+    float R = cell * (0.36 + 0.32 * h.y);
+    vec2 d = p - ctr; float r = length(d), a = atan(d.y, d.x);
+    float lob = R * (0.82 + 0.12 * sin(a * 3.0 + h.y * 20.0) + 0.06 * sin(a * 5.0 + h.x * 31.0));
+    if (length(d + sunD * R * 0.45) < lob) shadow = 1.0;
+    if (r < lob && o.a < 0.5) {
+      float rr = r / lob; vec2 nd = d / max(r, 1e-3);
+      vec3 base = mix(vec3(0.46, 0.43, 0.39), vec3(0.57, 0.52, 0.44), hash(id + 4.0));
+      vec3 col = base * (0.70 + 0.55 * smoothstep(-0.5, 0.7, dot(nd, sunD) * rr));
+      if (rr > 0.86) col *= 0.72;
+      float ca = h.y * 6.28; if (h.x < keep * 0.35 && rr < 0.75 && abs(dot(d, vec2(cos(ca), sin(ca)))) < 0.05 * cell) col *= 0.74;
+      o = vec4(col, 1.0);
+    }
+  }
+  return o;
+}
 // how many bushes: a few on the beach, more toward its back and out before the trees (cov), none under the closed canopy
 float bushDens(float sdf, float cov, float edge, float lead) {
   return (0.0018 * step(5.0, sdf) + 0.42 * max(smoothstep(edge - lead, edge + 1.0, sdf), smoothstep(-0.35, 0.15, cov))) * (1.0 - smoothstep(0.35, 0.9, cov));
@@ -75053,7 +75087,7 @@ vec3 landLook(vec2 world, float sdf, float quay, float noSand, float rv, vec2 gS
   float Mv = -9.0; vec2 gMf = vec2(0.0); vec3 lagC = vec3(0.0);
   if (rv > 0.04 && quay < 0.5) {
     vec4 RA, RB, RC; float dm; riverNear(world, RA, RB, RC, dm);
-    float mg = RB.z * (1.0 - smoothstep(RC.x * 0.75, RC.x, dm)), wild = fbm(world * 0.018 + 5.0) - 0.5;
+    float mg = gRivMg, wild = fbm(world * 0.018 + 5.0) - 0.5;
     float wild2 = fbm(world * 0.055 + 23.0) - 0.5, wild3 = fbm(world * 0.16 + 41.0) - 0.5;
     // (14 Dec, the survey: the mangrove came out as ovals round the river with a crisp rim): a broad slow wander on its reach too, so it
     // reaches far inland here and hardly at all there
@@ -75064,8 +75098,8 @@ vec3 landLook(vec2 world, float sdf, float quay, float noSand, float rv, vec2 gS
     Mv = M; gMf = gR * mg + (0.45 * gW + 0.7 * gW0) * smoothstep(0.04, 0.4, rv);
     if (M > -MB) {
       // the river's own water as the sea pass has it by this reach (the tea of the mangroves to silt, the sea's water in it toward the mouth)
-      vec3 rcB = mix(vec3(0.15, 0.21, 0.14), vec3(0.44, 0.37, 0.23), RB.w);
-      rcB = mix(rcB, vec3(0.20, 0.36, 0.33), RC.z * (1.0 - RB.w));
+      vec3 rcB = mix(vec3(0.15, 0.21, 0.14), vec3(0.44, 0.37, 0.23), gRivMud);
+      rcB = mix(rcB, vec3(0.20, 0.36, 0.33), RC.z * (1.0 - gRivMud));
       lagC = mix(vec3(0.16, 0.30, 0.33), rcB, mix(1.0, 0.35, 1.0 - smoothstep(0.0, 750.0, dm)));
     }
     if (M > -MB) { mgK = smoothstep(-MB, MB, M); gM = gMf * (1.5 / MB) * (1.0 - abs(2.0 * mgK - 1.0)); }
@@ -75075,12 +75109,19 @@ vec3 landLook(vec2 world, float sdf, float quay, float noSand, float rv, vec2 gS
     bankW = RC.y; bankSand = RC.z;
   }
   float coastN = fbm(world * 0.006), mn = mouthNear(world);
-  float rocky = step(0.64, fbm(world * 0.004 + 37.0)) * (1.0 - noSand) * step(mn, 0.01) * step(kb, 0.5);
-  float sandW = (12.0 + 18.0 * coastN) * uBeachK * (1.0 - noSand) * (1.0 - rocky) * (1.0 + 0.9 * mn);
+  // (his pins, 14 Dec: 'straight cut no transition looks horrid', 'horrible section\u2026 doesn't merge': no rocky coast within some 500 m of a
+  // river mouth was a hard circle round it \u2014 now its edge wanders)
+  // and the beach narrows into a rocky stretch over some tens of metres, not at once along a blob's edge (a 'bite' out of the sand): rS the
+  // smooth share for the widths, rocky the stretch itself where it is over half
+  float rS = smoothstep(0.58, 0.70, fbm(world * 0.004 + 37.0)) * (1.0 - noSand) * (1.0 - smoothstep(-0.06, 0.06, mn - 0.01 - 0.5 * noise(world * 0.006 + 13.0))) * (1.0 - smoothstep(0.4, 0.6, kb));
+  float rocky = step(0.5, rS);
+  float sandW = (12.0 + 18.0 * coastN) * uBeachK * (1.0 - noSand) * (1.0 - rS) * (1.0 + 0.9 * mn);
   float rockW = 4.0 + 4.0 * coastN;
-  float eC = mix(sandW, rockW, rocky), bw = bankW * (0.55 + 0.9 * fbm(world * 0.035 + 2.0));
+  float eC = mix(sandW, rockW, rS), bw = bankW * (0.55 + 0.9 * fbm(world * 0.035 + 2.0));
   float edge = mix(eC, bw, kb) + (fbm(world * 0.12 + 9.0) - 0.5) * 3.0 * (1.0 - 0.6 * kb);   // where the beach (or the bank) gives way
-  float edgeMg = mix(edge + 1.5, -99.0, smoothstep(0.3, 0.7, kb));   // (the mangrove: behind the beach's sand; along a river's bank down to the water)
+  // (his pins, 14 Dec: 'better transition here and all similar', 'still a ton of trees cut in half'): the mangrove well back from the sand,
+  // 4 to 16 m, the grass and the bushes between
+  float edgeMg = mix(edge + 4.0 + 12.0 * noise(world * 0.03 + 21.0), -99.0, smoothstep(0.3, 0.7, kb));   // (the mangrove: behind the beach's sand; along a river's bank down to the water)
   if (Mv > MB) { float st; vec3 mc = mangroveAny(world, sdf, sunD, gS, lagC, Mv, gMf, edgeMg, st); if (st > 0.5) return mc; }
   float gC = 3.0 + 5.0 * fbm(world * 0.02 + 3.0), gB = 2.0 + 4.0 * fbm(world * 0.06 + 8.0);
   // the forest (cov 0 open .. 1 the canopy closed, gc its slope): behind the beach from partway into the grass over bC metres,
@@ -75105,10 +75146,13 @@ vec3 landLook(vec2 world, float sdf, float quay, float noSand, float rv, vec2 gS
   bool grassy = sdf > 2.0 && fbm(world * 0.11 + 17.0) < mix(0.08, 0.95, max(smoothstep(edge - 8.0 * (1.0 - 0.75 * kb), edge + 2.0, sdf), smoothstep(0.05, 0.7, cov)));
   vec3 ground;
   if (rocky > 0.5 && sdf < edge) {
-    // boulders on a jittered grid, each round and lit on the sun's side, darker gravel between
-    vec2 c = floor(world / 1.6), f = fract(world / 1.6) - 0.5 - (hash22(c + 5.0) - 0.5) * 0.4;
-    float r = length(f), R = 0.32 + 0.16 * hash(c + 1.0);
-    ground = r < R ? (dot(f / max(r, 1e-3), sunD) > 0.15 ? rockL : rockM) : rockD;
+    // boulders big and small over dark gravel, their shadows on it, wet near the water
+    float bs1, bs2; vec4 b1 = boulders(world, 4.6, 0.55, sunD, bs1), b2 = boulders(world + 1.3, 1.9, 0.62, sunD, bs2);
+    ground = mix(rockD, rockM, 0.45 * fbm(world * 0.8 + 3.0));
+    if (bs1 + bs2 > 0.0) ground *= 0.72;
+    if (b2.a > 0.5) ground = b2.rgb;
+    if (b1.a > 0.5) ground = b1.rgb;
+    if (sdf < 1.4) ground *= 0.8;
   } else if (sdf < edge && !grassy) {
     if (kb > 0.5 + (fbm(world * 0.05 + 13.0) - 0.5) * 0.8) {
       // a river's bank: a strip of mud or gravel, wet at the water
@@ -75278,7 +75322,7 @@ void main() {
       float rvL = 1.0 - lsh.a;
       if (lsdf < -2.2 || rvL < 0.04 || lsh.g > 0.5 || uRivN < 0.5) discard;
       vec4 RA, RB, RC; float dm; riverNear(world, RA, RB, RC, dm);
-      float mgL = RB.z * (1.0 - smoothstep(RC.x * 0.75, RC.x, dm));
+      float mgL = gRivMg;
       float wildL = fbm(world * 0.018 + 5.0) - 0.5;
       if (rvL * mgL + wildL * 0.45 <= 0.32) discard;
       if (rvL + wildL * 0.3 < 0.3) discard;   // (14 Dec: on the open coast the beach's sand is in front of the mangrove, no roots in the sea there)
@@ -75442,8 +75486,8 @@ void main() {
   // the river's water spreads out into the sea in a plume, patchy, fading
   if (uGroundOn > 0.5 && uRivN > 0.5 && sdf < 0.5 && sdf > -900.0) {
     vec4 RA, RB, RC; float dm; riverNear(world, RA, RB, RC, dm);
-    vec3 rc = mix(vec3(0.15, 0.21, 0.14), vec3(0.44, 0.37, 0.23), RB.w);
-    rc = mix(rc, vec3(0.20, 0.36, 0.33), RC.z * (1.0 - RB.w));        // a gravel river runs clear and green
+    vec3 rc = mix(vec3(0.15, 0.21, 0.14), vec3(0.44, 0.37, 0.23), gRivMud);
+    rc = mix(rc, vec3(0.20, 0.36, 0.33), RC.z * (1.0 - gRivMud));        // a gravel river runs clear and green
     // the river's own water comes on slowly (his note, 14 Nov: "rivers have a way too abrupt water change, make it much more
     // gradual"): a soft edge to the river's mask, and toward the mouth the river's colour only a third itself, full some 750 m up
     float inR = smoothstep(0.0, 0.85, rvW);
@@ -75463,8 +75507,8 @@ void main() {
       rcol *= 0.94 + 0.10 * smoothstep(-25.0, -4.0, sdf);                 // the sky's sheen on the open water, the banks' shade
       float streak = smoothstep(0.72, 0.84, noise(vec2(fu * 0.016 - uTime * 0.3 * rs, fv * 0.3))) * smoothstep(0.55, 0.8, noise(vec2(fu * 0.006, fv * 0.03) + 3.0));
       rcol = mix(rcol, rcol * 1.3 + vec3(0.05, 0.05, 0.04), streak * 0.5 * smoothstep(-40.0, -14.0, sdf));   // (along the banks, not across a lagoon)
-      rcol = mix(rcol, mix(vec3(0.30, 0.30, 0.20), vec3(0.56, 0.48, 0.32), RB.w), smoothstep(-7.0, -0.5, sdf) * 0.35);
-      float mg = RB.z * (1.0 - smoothstep(RC.x * 0.75, RC.x, dm));
+      rcol = mix(rcol, mix(vec3(0.30, 0.30, 0.20), vec3(0.56, 0.48, 0.32), gRivMud), smoothstep(-7.0, -0.5, sdf) * 0.35);
+      float mg = gRivMg;
       rcol *= 1.0 - 0.28 * mg * smoothstep(-9.0, -1.0, sdf);
 #ifdef LOOK_MANGROVE
       {
@@ -75473,7 +75517,7 @@ void main() {
         // the water, going down with the current
         vec2 gdR = normalize(gn + vec2(1e-6)), sunR = normalize(uSun + vec2(1e-4));
         float toSun = dot(gdR, sunR), Lr = 6.5 + 3.5 * (noise(world * 0.33) - 0.5);
-        rcol *= 1.0 - 0.34 * step(0.05, toSun) * step(-0.6, sdf + Lr * toSun) * mg;
+        rcol *= 1.0 - 0.34 * smoothstep(0.0, 0.25, toSun) * smoothstep(-2.5, 0.5, sdf + Lr * toSun) * mg;   // (soft: his pin, 'too harsh cut on water')
         float refl = smoothstep(-4.5, -0.8, sdf) * mg * step(0.44, noise(world * vec2(0.9, 0.55) + vec2(uTime * 0.4, 0.0)) + 0.25 * smoothstep(-2.0, -0.5, sdf));
         rcol = mix(rcol, vec3(0.10, 0.19, 0.09), 0.36 * refl);
         // (the leaves: each in its own small cell of the world, going a little way down the current and fading, so nothing
@@ -75519,12 +75563,13 @@ void main() {
 #endif
     vec2 sunD = normalize(uSun + vec2(1e-4));
     float coastN = fbm(world * 0.006);                                     // slow variation along the coast
-    float rocky = step(0.64, fbm(world * 0.004 + 37.0)) * (1.0 - noSand);  // the odd stretch of rock; none at the harbour
-    float sandW = (12.0 + 18.0 * coastN) * (1.0 - noSand) * (1.0 - rocky);  // metres of beach
+    float rS = smoothstep(0.58, 0.70, fbm(world * 0.004 + 37.0)) * (1.0 - noSand) * (1.0 - smoothstep(-0.06, 0.06, mouthNear(world) - 0.01 - 0.5 * noise(world * 0.006 + 13.0)));
+    float rocky = step(0.5, rS);  // the odd stretch of rock; none at the harbour (and as the land's pass has it near a mouth: his pin 14, 14 Dec)
+    float sandW = (12.0 + 18.0 * coastN) * (1.0 - noSand) * (1.0 - rS);  // metres of beach
     float rockW = 4.0 + 4.0 * coastN;
     float g1 = hash(floor(world / 0.9)), g2 = hash(floor(world / 1.7) + 5.0);   // pixel grain: specks, tufts, ragged edges
     float swash = 1.0 + 1.3 * sin(uTime * 0.55 + fbm(world * 0.03) * 6.0);   // how far up the sand the last wave runs
-    float edge = mix(sandW, rockW, rocky) + (g2 - 0.5) * 1.6;               // where the beach (or rock) gives way, ragged
+    float edge = mix(sandW, rockW, rS) + (g2 - 0.5) * 1.6;               // where the beach (or rock) gives way, ragged
     float grassW = 3.0 + 5.0 * hash(floor(world / 9.0) + 3.0);
 
     // palette
@@ -75547,7 +75592,7 @@ void main() {
         float rag = 0.25 + 0.5 * noise(world * 0.8 + vec2(uTime * 0.21, -uTime * 0.13));   // the white's ragged edges
         if (d < 60.0 && size > 0.02) for (int k = 0; k < 2; k++) {
           vec4 w = surfTrain(foot, d, size, float(k));
-          w.z += 14.0 * rocky;   // (a rocky stretch: the cliffs and boulders stand out in the water, and the sea breaks at their feet, further off the map's shore line)
+          w.z += 6.0 * rocky;   // (14 \u2192 6, his pin 14 Dec: 'the breaking wave here a bit alone and out of place')   // (a rocky stretch: the cliffs and boulders stand out in the water, and the sea breaks at their feet, further off the map's shore line)
           float db = w.x * w.w, da = (1.0 - w.x) * w.w, amp = size * w.y * (k == 0 ? 1.0 : 0.75);
           float reach = w.z + 10.0 + 16.0 * size;
           if (d > w.z) {
@@ -75607,8 +75652,10 @@ void main() {
       float brk = step(-1.4 - 2.2 * S * brkOn - 0.8 * rocky, sdf) * (1.0 - 0.9 * noSand) * mix(0.55, 1.0, brkOn) * calmR;
       col = mix(col, uFoam, brk * step(0.15, g1));
 #endif
-      float boulder = rocky * step(0.62, fbm(world * 0.45 + 3.0)) * step(-6.0, sdf) * calmR;
-      col = mix(col, mix(rockM, rockL, step(0.0, dot(normalize(fract(world * 0.45) - 0.5 + 1e-3), sunD))), boulder);
+      // boulders standing out into the water off a rocky stretch, going under as it deepens (no edge)
+      if (rocky > 0.5 && sdf > -7.0) { float bsW; vec4 bW = boulders(world, 4.6, 0.45, sunD, bsW);
+        if (bW.a > 0.5) col = mix(col, bW.rgb * 0.82, smoothstep(-7.0, -1.5, sdf));
+        else if (bsW > 0.0) col *= mix(1.0, 0.85, smoothstep(-7.0, -1.5, sdf)); }
     }
     if (sdf >= 0.0) {
       // what lies here: sand, rock, grass or jungle
