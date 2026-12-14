@@ -3108,7 +3108,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("91e9cee") : "dev";
+  var BUILD = true ? String("60dbb96") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -12402,6 +12402,11 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f);
     return hash1(i, seed4) * (1 - u) + hash1(i + 1, seed4) * u;
   };
+  var noise2 = (x, y, seed4) => {
+    const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+    const h = (a, b) => hash1(a * 7919 + b * 104729, seed4);
+    return (h(xi, yi) * (1 - u) + h(xi + 1, yi) * u) * (1 - v) + (h(xi, yi + 1) * (1 - u) + h(xi + 1, yi + 1) * u) * v;
+  };
   var fbm1 = (x, seed4) => noise1(x, seed4) * 0.62 + noise1(x * 2.17 + 3.1, seed4 + 7) * 0.38;
   var COMPASS = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] };
   function chaikin(pts, n) {
@@ -12765,8 +12770,9 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
           y1 = Math.max(y1, o.y + r);
         }
       }
-      const i0 = Math.max(0, Math.floor((x0 - belt - 20) / mCell2)), j0 = Math.max(0, Math.floor((y0 - belt - 20) / mCell2));
-      const i1 = Math.min(MW2, Math.ceil((x1 + belt + 20) / mCell2)), j1 = Math.min(MH2, Math.ceil((y1 + belt + 20) / mCell2)), w = i1 - i0, h = j1 - j0;
+      const pad = Math.max(belt, 200) * 1.6 + 40;
+      const i0 = Math.max(0, Math.floor((x0 - pad) / mCell2)), j0 = Math.max(0, Math.floor((y0 - pad) / mCell2));
+      const i1 = Math.min(MW2, Math.ceil((x1 + pad) / mCell2)), j1 = Math.min(MH2, Math.ceil((y1 + pad) / mCell2)), w = i1 - i0, h = j1 - j0;
       const water = new Uint8Array(w * h), isle = new Uint8Array(w * h), dep = new Float32Array(w * h), orig = new Uint8Array(w * h);
       for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) orig[j * w + i] = get(i0 + i, j0 + j);
       for (const B2 of bs) for (const c of B2.channels) {
@@ -12835,7 +12841,11 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         if (carved[k]) {
           r = sstep(15, 90, inland);
           dd[k] = Math.max(1, Math.min(255, Math.round(dep[k] * 10)));
-        } else if (isle[k] || orig[k] === 1 && !water[k]) r = (1 - sstep(Math.max(belt * 0.35, 120), Math.max(belt, 200), fromRiverM)) * sstep(45, 150, inland);
+        } else if (isle[k] || orig[k] === 1 && !water[k]) {
+          const wx2 = (i0 + k % w + 0.5) * mCell2, wy = (j0 + Math.floor(k / w) + 0.5) * mCell2;
+          const kR = 0.55 + noise2(wx2 / 280, wy / 280, 51) * 0.7 + noise2(wx2 / 90, wy / 90, 52) * 0.3, kS = 0.6 + noise2(wx2 / 160, wy / 160, 53) * 0.8;
+          r = (1 - sstep(Math.max(belt * 0.35, 120) * kR, Math.max(belt, 200) * kR, fromRiverM)) * sstep(45 * kS, 150 * kS, inland);
+        }
         rv[k] = Math.round(r * 255);
       }
       zones.push({ i0, j0, i1: i0 + w, j1: j0 + h, w, h, rv, dep: dd });
@@ -12997,7 +13007,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     const x = u / L2;
     const y = v / L2;
     const reach = sq(Math.max(x, 0)) + sq(y / 1.1);
-    const inland = inRiver ? ramp(-0.6, -0.35, x) : ramp(-10, 0, u);
+    const inland = inRiver ? ramp(-0.6, -0.35, x) : ramp(-0.45, 0, x);
     return inland * (1 - ramp(0.81, 1.69, reach)) * (1 - ramp(1.8, 2.25, x * x + y * y));
   }
   function mouthShapeDay(dayN, baseTurn, W6, L2, seed4) {
@@ -13484,8 +13494,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         out[o + 2] = inMap && bit(NOSAND, k) ? 255 : 0;
         let rv = 0;
         for (const Z of Zs) if (ci >= Z.i0 && ci < Z.i1) {
-          rv = Z.rv[(cj - Z.j0) * Z.w + (ci - Z.i0)];
-          if (rv) break;
+          const z = Z.rv[(cj - Z.j0) * Z.w + (ci - Z.i0)];
+          if (z > rv) rv = z;
         }
         out[o + 3] = 255 - rv;
       }
@@ -14716,9 +14726,9 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       const gx = shoreAt(x + 8, y) - shoreAt(x - 8, y), gy = shoreAt(x, y + 8) - shoreAt(x, y - 8), gl = Math.hypot(gx, gy) || 1;
       coast.push({ x, y, nx: -gx / gl, ny: -gy / gl });
     }
-    const vn = noise2(r);
+    const vn = noise22(r);
     const rockyAt = (x, y) => vn(x / (K2.rockyKm * 1e3), y / (K2.rockyKm * 1e3)) > 1 - K2.rockyShare;
-    const vc = noise2(r);
+    const vc = noise22(r);
     const ROCKY = coast.filter((p) => away2(p.x, p.y) && rockyAt(p.x, p.y)).map((p) => ({ ...p, s: r(), cliff: vc(p.x / 520, p.y / 520) > 0.5 }));
     const REEFS = [], ISLETS = [], tooNear = (L2, x, y, d) => L2.some((q) => Math.hypot(q.x - x, q.y - y) < d);
     const pick3 = (L2) => L2[Math.floor(r() * L2.length)];
@@ -14909,7 +14919,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     }
     return { x, y, r: R4, heads, s: r() };
   }
-  function noise2(r) {
+  function noise22(r) {
     const P7 = new Float32Array(256 * 256);
     for (let i = 0; i < P7.length; i++) P7[i] = r();
     const at3 = (i, j) => P7[(j & 255) << 8 | i & 255], sm6 = (t) => t * t * (3 - 2 * t);
@@ -74176,10 +74186,14 @@ uniform float uBeachK;        // the beach's width against what it was (his note
 
 const float G = 9.81;
 
+// (14 Dec, the map survey: the old hash multiplied world-sized cell ids by 127 and 311 and kept only a few bits after the point in a
+// float \u2014 rows of crown cells came out with a handful of values, so the forest ran in stripes and the sea had a grid of specks): the cell
+// folded into 4096 first, then a hash that keeps its bits at that size
 float hash(vec2 p) {
-  p = fract(p * vec2(127.1, 311.7));
-  p += dot(p, p + 34.23);
-  return fract(p.x * p.y);
+  p = mod(p, 4096.0);
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
 }
 
 float noise(vec2 p) {
@@ -74225,6 +74239,7 @@ vec4 palmsAt(vec2 p, float cell, float keep, vec2 sunD) {
 
 // jungle canopy: rounded crowns on a jittered grid. x how far out from her crown's centre (0 centre .. 1 edge),
 // y which crown (0..1), z which side faces the sun (-1..1), w the gap to the next crown (small = a dark seam)
+vec2 gCrownC;   // (the centre of the crown crownsAt last found: a mangrove crown asks there whether it stands \u2014 his note, 14 Dec)
 vec4 crownsAt(vec2 p, float cell, vec2 sunD) {
   vec2 c = floor(p / cell);
   float best = 9.0, second = 9.0, bid = 0.0; vec2 bc = vec2(0.0);
@@ -74235,7 +74250,7 @@ vec4 crownsAt(vec2 p, float cell, vec2 sunD) {
     if (dd < best) { second = best; best = dd; bc = ctr; bid = hash(id + 9.1); }
     else if (dd < second) second = dd;
   }
-  vec2 d = p - bc;
+  vec2 d = p - bc; gCrownC = bc;
   return vec4(best, bid, dot(d / max(length(d), 0.01), sunD), second - best);
 }
 
@@ -74432,7 +74447,7 @@ vec4 forestAt(vec2 p, vec2 sunD, float style, float cov, vec2 gc, out float shad
     vec3 nrm = normalize(vec3(dir * r, z * 0.9));
     float lam = clamp(dot(nrm, normalize(vec3(sunD, 0.75))), 0.0, 1.0);
     col = base * (0.55 + 0.75 * lam);
-    col *= 0.75 + 0.25 * smoothstep(1.0, 0.6, r);
+    col *= 0.75 + 0.25 * (1.0 - smoothstep(0.6, 1.0, r));
     col += vec3(0.02, 0.03, 0.0) * fbm(p * 0.9);
   } else {                    // 5 mixed forest: domes, now and then a flowering tree, dark dense ones, the odd giant
     float kind = hash(bc * 0.37 + 3.0);
@@ -74659,7 +74674,7 @@ float mouthBedWeight(float u, float v, float L, float inR) {
   float x = u / L;
   float y = v / L;
   float reach = mouthSquare(max(x, 0.0)) + mouthSquare(y / 1.10);
-  float inland = inR > 0.5 ? mouthRamp(-0.60, -0.35, x) : mouthRamp(-10.0, 0.0, u);
+  float inland = inR > 0.5 ? mouthRamp(-0.60, -0.35, x) : mouthRamp(-0.45, 0.0, x);   // (the twin of sim/mouth-bars.js: faded, no seam)
   return inland * (1.0 - mouthRamp(0.81, 1.69, reach))
     * (1.0 - mouthRamp(1.80, 2.25, x * x + y * y));
 }
@@ -74794,6 +74809,7 @@ vec3 mangroveLook(vec2 p, float sdf, vec2 sunD) {
   return col;
 }
 
+#define MG_BAND 0.28   // (the band either side of the mangrove's reach where it and the forest share the ground, tree by whole tree)
 #ifdef LOOK_MANGROVE
 // (his note, 12 Dec: 'the mangroves inside are better but can still be even better'): fewer, smaller ponds (were .52 .45 .36) \u2014 the
 // swamp mostly trees, the water in it now and then
@@ -74828,24 +74844,42 @@ float swampBig(vec2 p) {
   return min(big * 3.0, mid * 1.5);
 }
 float swampWater(vec2 p) { return min(swampBig(p), noise(p * 0.045 + 31.0) + 0.5 * noise(p * 0.12 + 7.0) - SWAMP_SML); }
-vec3 mangroveLook2(vec2 p, float sdf, vec2 sunD, vec2 gS0) {
+// (his note, 14 Dec: 'on the beach you can clearly see trees cut in half \u2026 to blend from one biome to another just make less trees of one
+// and more of the other progressively, don't cut them in half'): each mangrove crown asks at its own middle whether it stands \u2014 the
+// mangrove's reach there (Mp at p, and its slope gMf a metre), the crown's own luck across a band either side of the reach (MG_BAND), and
+// never out on the beach's sand (edgeMg: sdf at its middle past the beach's edge; along a river's bank no such limit)
+bool mgStands(vec2 p, vec2 c, float jit, float Mp, vec2 gMf, float sdf, vec2 gS, float edgeMg) {
+  vec2 d = c - p;
+  return Mp + dot(gMf, d) + (jit - 0.5) * 2.0 * MG_BAND > 0.0 && sdf + dot(gS, d) > edgeMg;
+}
+// lagC: the river's own water by this reach (landLook), the lagoons' water a touch darker than it, one with it where they meet
+vec3 mangroveLook2(vec2 p, float sdf, vec2 sunD, vec2 gS0, vec3 lagC, float Mp, vec2 gMf, float edgeMg, out float stand) {
+  stand = 1.0;
   vec2 gS = normalize(gS0 + vec2(1e-5));
   float rootW = 1.8 + 2.2 * noise(p * 0.16);
   float fw = 5.0 + 7.0 * noise(p * 0.07 + 3.0);                          // how deep the tall fringe stands
   bool fringe = sdf < rootW + fw, back = sdf > rootW + fw + 3.0;
-  // (his note, 12 Dec: 'very important on the mangroves: the lagoons and smaller lakes can connect with the main rivers, don't block them
-  // out'): the fringe along the river opens where a lagoon reaches it, and creeks wind through the swamp \u2014 thin, joining pond to pond,
-  // some out to the river \u2014 so the water back in it is one with the river's
-  float creek = abs(noise(p * 0.011 + 140.0) - 0.5) - (0.010 + 0.012 * noise(p * 0.05 + 3.0));
-  creek = max(creek, 0.38 - noise(p * 0.004 + 61.0));                    // (not everywhere: in some reaches of the swamp, none in others)
+  // (his note, 12 Dec: 'the lagoons and smaller lakes can connect with the main rivers, don't block them out'; and 14 Dec, of the long
+  // creek: 'the weird line \u2026 what is that??? make channels that connect lagoons, short ones, some a bit wider, but not a full half moon
+  // line'): the creeks only near the lagoons and ponds \u2014 a winding cut from one to the next, tapering out into the trees away from them,
+  // wandering (the noise's contour bent by another), some of them wider
+  float lagN = swampBig(p);
+  vec2 wq = p + 16.0 * vec2(noise(p * 0.015 + 5.0), noise(p * 0.015 + 19.0));
+  float wide = smoothstep(0.5, 0.8, noise(p * 0.005 + 77.0));
+  float creek = abs(noise(wq * 0.014 + 140.0) - 0.5) - (0.03 + 0.045 * wide);
+  creek += 0.03 * max(0.0, lagN - 0.25);
+  // toward the mangrove's edge the water draws back, so no pond and no creek is cut by it (and none out by the beach)
+  float shrink = max(0.0, MG_BAND * 2.5 - Mp) * 2.5 + max(0.0, edgeMg + 10.0 - sdf) * 0.05;
   float e = back ? min(swampWater(p), creek * 9.0) : 1.0;
-  if (!back) { float lag = swampBig(p); if (lag < -0.04 || creek < 0.0) e = min(lag + 0.04, creek * 9.0); }   // (a lagoon or a creek reaching the river: open)
+  if (!back) { if (lagN < -0.04 || creek < 0.0) e = min(lagN + 0.04, creek * 9.0); }   // (a lagoon or a creek reaching the river: open)
+  e += shrink;
   vec3 col; float shade = 0.0;
   // a tall tree over the rest, here and there back in the swamp: its crown, and its shadow beside it
   { vec2 c = floor(p / 13.0), hh = hash22(c + 41.0); float th = hash(c + 19.0);
+    vec2 ct = (c + 0.5 + (hh - 0.5) * 0.36) * 13.0;
     // (out on a lagoon only the odd one, standing in the water: asked at the tree's own middle, so no crown is cut along a shore)
-    if (th < 0.26 && sdf > rootW + 3.0 && (th < 0.02 || !back || swampBig((c + 0.5 + (hh - 0.5) * 0.36) * 13.0) > -0.03)) {
-      vec2 d = p - (c + 0.5 + (hh - 0.5) * 0.36) * 13.0; float R = 2.6 + 1.3 * hh.x, r = length(d);
+    if (th < 0.26 && sdf > rootW + 3.0 && (th < 0.02 || !back || swampBig(ct) > -0.03) && mgStands(p, ct, th / 0.26, Mp, gMf, sdf, gS0, edgeMg + 3.0)) {
+      vec2 d = p - ct; float R = 2.6 + 1.3 * hh.x, r = length(d);
       float lobes = R * (0.91 + 0.09 * cos(atan(d.y, d.x) * 6.0 + hh.y * 6.28));
       if (r < lobes) {
         float lit = dot(d / max(r, 0.01), sunD);
@@ -74856,24 +74890,29 @@ vec3 mangroveLook2(vec2 p, float sdf, vec2 sunD, vec2 gS0) {
       }
       if (length(d + sunD * 2.6) < R * 0.98) shade = 1.0;
     } }
-  // a pool, a pond or a lagoon of dark water back in the swamp, the trees' roots round it
+  // a pool, a pond or a lagoon back in the swamp: the river's water, a touch darker, and one with the river where it reaches it
   if (e < 0.0) {
-    if (e > -0.035) { vec3 rc; mangroveRoots(p, 1.0, sunD, false, rc); return rc * (shade > 0.5 ? 0.7 : 1.0); }
-    vec3 w = vec3(0.165, 0.228, 0.158) * (0.94 + 0.12 * noise(p * 0.5 + uTime * 0.15));   // (a touch lighter: water, not a hole \u2014 12 Dec)
-    // out from the trees the water opens to the sky: paler in two flat steps (only a lagoon is wide enough for the second)
-    if (e < -0.26) w = vec3(0.195, 0.268, 0.198) * (0.96 + 0.08 * noise(p * 0.22 + uTime * 0.06));
-    if (e < -0.62) w = vec3(0.225, 0.300, 0.235) * (0.96 + 0.08 * noise(p * 0.16 - uTime * 0.05));
-    if (e < -0.2 && fract(dot(p, vec2(0.6, 0.8)) * 0.09 + noise(p * 0.05 + uTime * 0.04) * 1.4) < 0.05) w *= 1.08;   // the sky's light in faint ripples on it
-    if (e > -0.10) w *= 0.8;                                               // the trees' shade round its edge
-    else if (e > -0.5 && swampWater(p + sunD * 3.2) > -0.02) w *= 0.86;    // and their shadow lying out on it from the sun's side
+    float rim = noise(p * 0.3 + 4.0);
+    if (e > -0.012 - 0.03 * rim && rim > 0.42) { vec3 rc; mangroveRoots(p, 1.0, sunD, false, rc); return mix(rc, lagC, 0.35) * (shade > 0.5 ? 0.7 : 0.85); }   // (the roots round it, broken)
+    vec3 w = lagC * mix(1.0, 0.92, smoothstep(4.0, 40.0, sdf)) * (0.96 + 0.08 * noise(p * 0.12 + uTime * 0.05));
+    w *= 1.0 + 0.08 * (1.0 - smoothstep(-0.7, -0.05, e));                          // out from the trees, more of the sky on it
+    if (e < -0.2 && fract(dot(p, vec2(0.6, 0.8)) * 0.09 + noise(p * 0.05 + uTime * 0.04) * 1.4) < 0.05) w *= 1.06;   // the sky's light in faint ripples on it
+    w *= mix(0.80, 1.0, 1.0 - smoothstep(-0.14, -0.02, e));                       // the trees' shade round its edge
+    if (e < -0.1 && e > -0.5 && swampWater(p + sunD * 3.2) + shrink > -0.02) w *= 0.88;   // and their shadow lying out on it from the sun's side
     if (e < -0.14 && hash(floor(p / 0.8) + 61.0) > 0.9978) w = vec3(0.56, 0.52, 0.22);   // a leaf adrift
-    return w * (shade > 0.5 ? 0.75 : 1.0);
+    return w * (shade > 0.5 ? 0.78 : 1.0);
   }
   if (e < 0.11) fringe = true;                                             // the tall dark trees stand round it as they do along the river
+  // the crowns, whole: the fringe's big ones where their own middle is in the fringe, the lower ones behind; each stands or not as a whole
+  vec4 cw = crownsAt(p, 4.3, sunD); vec2 cc = gCrownC;
+  bool fr = fringe && (e < 0.11 || sdf + dot(gS0, cc - p) < rootW + fw);
+  if (!fr) { cw = crownsAt(p, 2.6, sunD); cc = gCrownC; }
   // the roots at the water, the fringe's crowns hanging out over them
-  vec4 cw = crownsAt(p, fringe ? 4.3 : 2.6, sunD);
-  if (sdf < rootW * 0.45 || (sdf < rootW && cw.x > 0.78)) { mangroveRoots(p, sdf, sunD, false, col); if (sdf > rootW * 0.45) col *= 0.8; return col; }
-  if (fringe) {
+  if (sdf < rootW * 0.45 || (sdf < rootW && cw.x > 0.78)) {
+    if (!mgStands(p, p, 0.5, Mp, gMf, sdf, gS0, edgeMg)) { stand = 0.0; return vec3(0.0); }
+    mangroveRoots(p, sdf, sunD, false, col); if (sdf > rootW * 0.45) col *= 0.8; return col; }
+  if (!mgStands(p, cc, cw.y, Mp, gMf, sdf, gS0, edgeMg)) { stand = 0.0; return vec3(0.0); }
+  if (fr) {
     // the tall fringe: dark, glossy, big crowns
     vec3 base = cw.y < 0.35 ? vec3(0.13, 0.27, 0.12) : cw.y < 0.7 ? vec3(0.16, 0.31, 0.13) : vec3(0.19, 0.35, 0.14);
     col = base;
@@ -74885,12 +74924,14 @@ vec3 mangroveLook2(vec2 p, float sdf, vec2 sunD, vec2 gS0) {
     // (12 Dec) here and there a stand of taller trees back in the swamp: bigger, darker crowns among the low yellow-green, so it is not one carpet
     if (smoothstep(0.60, 0.64, noise(p * 0.013 + 88.0) + 0.12 * noise(p * 0.06 + 5.0)) > 0.5) {
       vec4 ct = crownsAt(p, 3.9, sunD);
-      vec3 tb = ct.y < 0.33 ? vec3(0.15, 0.29, 0.13) : ct.y < 0.66 ? vec3(0.18, 0.33, 0.14) : vec3(0.21, 0.37, 0.15);
-      col = tb;
-      if (ct.z > 0.25 && ct.x > 0.2 && ct.x < 0.85) col = tb * 1.22 + vec3(0.02, 0.04, 0.0);
-      if (ct.z < -0.3 && ct.x > 0.35) col = tb * 0.7;
-      if (ct.w < 0.06 || ct.x > 1.0) col = vec3(0.08, 0.15, 0.07);
-      return shade > 0.5 ? col * vec3(0.66, 0.70, 0.76) : col;
+      if (mgStands(p, gCrownC, ct.y, Mp, gMf, sdf, gS0, edgeMg)) {
+        vec3 tb = ct.y < 0.33 ? vec3(0.15, 0.29, 0.13) : ct.y < 0.66 ? vec3(0.18, 0.33, 0.14) : vec3(0.21, 0.37, 0.15);
+        col = tb;
+        if (ct.z > 0.25 && ct.x > 0.2 && ct.x < 0.85) col = tb * 1.22 + vec3(0.02, 0.04, 0.0);
+        if (ct.z < -0.3 && ct.x > 0.35) col = tb * 0.7;
+        if (ct.w < 0.06 || ct.x > 1.0) col = vec3(0.08, 0.15, 0.07);
+        return shade > 0.5 ? col * vec3(0.66, 0.70, 0.76) : col;
+      }
     }
     // the lower trees behind: finer, flatter, yellow-green, in stands
     vec3 base = cw.y < 0.3 ? vec3(0.25, 0.38, 0.15) : cw.y < 0.65 ? vec3(0.30, 0.43, 0.17) : cw.y < 0.9 ? vec3(0.36, 0.47, 0.19) : vec3(0.44, 0.50, 0.21);
@@ -74918,11 +74959,11 @@ vec3 mangroveLook2(vec2 p, float sdf, vec2 sunD, vec2 gS0) {
 }
 #endif
 // either mangrove look, as the build has it (the design pass's, or the first)
-vec3 mangroveAny(vec2 p, float sdf, vec2 sunD, vec2 gS) {
+vec3 mangroveAny(vec2 p, float sdf, vec2 sunD, vec2 gS, vec3 lagC, float Mp, vec2 gMf, float edgeMg, out float stand) {
 #ifdef LOOK_MANGROVE
-  return mangroveLook2(p, sdf, sunD, gS);
+  return mangroveLook2(p, sdf, sunD, gS, lagC, Mp, gMf, edgeMg, stand);
 #else
-  return mangroveLook(p, sdf, sunD);
+  stand = 1.0; return mangroveLook(p, sdf, sunD);
 #endif
 }
 // how many bushes: a few on the beach, more toward its back and out before the trees (cov), none under the closed canopy
@@ -74953,15 +74994,28 @@ vec3 landLook(vec2 world, float sdf, float quay, float noSand, float rv, vec2 gS
   // (his note, 12 Dec: 'there are still edges between beach forest or forest and mangroves, where trees are cut in half or a straight line
   // separates both'): the mangrove's reach M, wandering with finer noise as well as the broad one, and no line: across a band either side
   // of it (MB) the forest thins out tree by whole tree (each asks at its own middle) and the mangrove comes in between them, in clumps
-  float mgK = 0.0; vec2 gM = vec2(0.0); const float MB = 0.12;
+  // (14 Dec: no early mangrove any more \u2014 every crown of it asks at its own middle, mangroveLook2's mgStands \u2014 and the beach in front of it
+  // where the sea's is: its sand first, the mangrove behind; Mv the reach, gMf its slope a metre, lagC the lagoons' water by this reach)
+  float mgK = 0.0; vec2 gM = vec2(0.0); const float MB = MG_BAND;
+  float Mv = -9.0; vec2 gMf = vec2(0.0); vec3 lagC = vec3(0.0);
   if (rv > 0.04 && quay < 0.5) {
     vec4 RA, RB, RC; float dm; riverNear(world, RA, RB, RC, dm);
     float mg = RB.z * (1.0 - smoothstep(RC.x * 0.75, RC.x, dm)), wild = fbm(world * 0.018 + 5.0) - 0.5;
     float wild2 = fbm(world * 0.055 + 23.0) - 0.5, wild3 = fbm(world * 0.16 + 41.0) - 0.5;
-    float M = rv * mg + wild * 0.45 + wild2 * 0.24 + wild3 * 0.08 - 0.32;
-    if (M > MB) return mangroveAny(world, sdf, sunD, gS);
+    // (14 Dec, the survey: the mangrove came out as ovals round the river with a crisp rim): a broad slow wander on its reach too, so it
+    // reaches far inland here and hardly at all there
+    float wild0 = fbm(world * 0.0045 + 91.0) - 0.5;
+    float M = rv * mg + (wild0 * 0.7 + wild * 0.45 + wild2 * 0.24 + wild3 * 0.08) * smoothstep(0.04, 0.4, rv) - 0.32;   // (the wander dying out toward rv's own edge: no rim where it ends)
     vec2 gW = (vec2(fbm((world + vec2(4.0, 0.0)) * 0.018 + 5.0), fbm((world + vec2(0.0, 4.0)) * 0.018 + 5.0)) - 0.5 - wild) / 4.0;
-    if (M > -MB) { mgK = smoothstep(-MB, MB, M); gM = (gR * mg + 0.45 * gW) * (1.5 / MB) * (1.0 - abs(2.0 * mgK - 1.0)); }
+    vec2 gW0 = (vec2(fbm((world + vec2(12.0, 0.0)) * 0.0045 + 91.0), fbm((world + vec2(0.0, 12.0)) * 0.0045 + 91.0)) - 0.5 - wild0) / 12.0;
+    Mv = M; gMf = gR * mg + (0.45 * gW + 0.7 * gW0) * smoothstep(0.04, 0.4, rv);
+    if (M > -MB) {
+      // the river's own water as the sea pass has it by this reach (the tea of the mangroves to silt, the sea's water in it toward the mouth)
+      vec3 rcB = mix(vec3(0.15, 0.21, 0.14), vec3(0.44, 0.37, 0.23), RB.w);
+      rcB = mix(rcB, vec3(0.20, 0.36, 0.33), RC.z * (1.0 - RB.w));
+      lagC = mix(vec3(0.16, 0.30, 0.33), rcB, mix(1.0, 0.35, 1.0 - smoothstep(0.0, 750.0, dm)));
+    }
+    if (M > -MB) { mgK = smoothstep(-MB, MB, M); gM = gMf * (1.5 / MB) * (1.0 - abs(2.0 * mgK - 1.0)); }
     float rq = rv + wild * 0.3, t = clamp((rq - 0.1) / 0.4, 0.0, 1.0);
     kb = t * t * (3.0 - 2.0 * t);
     kr = (rv + wild * 0.5 - 0.15) / 0.55; gKr = (gR + 0.5 * gW) / 0.55;
@@ -74973,12 +75027,17 @@ vec3 landLook(vec2 world, float sdf, float quay, float noSand, float rv, vec2 gS
   float rockW = 4.0 + 4.0 * coastN;
   float eC = mix(sandW, rockW, rocky), bw = bankW * (0.55 + 0.9 * fbm(world * 0.035 + 2.0));
   float edge = mix(eC, bw, kb) + (fbm(world * 0.12 + 9.0) - 0.5) * 3.0 * (1.0 - 0.6 * kb);   // where the beach (or the bank) gives way
+  float edgeMg = mix(edge + 1.5, -99.0, smoothstep(0.3, 0.7, kb));   // (the mangrove: behind the beach's sand; along a river's bank down to the water)
+  if (Mv > MB) { float st; vec3 mc = mangroveAny(world, sdf, sunD, gS, lagC, Mv, gMf, edgeMg, st); if (st > 0.5) return mc; }
   float gC = 3.0 + 5.0 * fbm(world * 0.02 + 3.0), gB = 2.0 + 4.0 * fbm(world * 0.06 + 8.0);
   // the forest (cov 0 open .. 1 the canopy closed, gc its slope): behind the beach from partway into the grass over bC metres,
   // wide here and narrow there; by a river from just behind its bank over 7 m, as far as the river's land reaches toward the
   // beach (kr), where it thins out toward the sea over some 40 m, further here than there
   float bC = 16.0 + 30.0 * fbm(world * 0.011 + 71.0);
   float cov = (sdf - eC - 0.3 * gC) / bC; vec2 gc = gS / bC;
+  // (14 Dec, the survey: the shore's distance stops at 63.5 m, so far inland the jungle stayed the forest's edge \u2014 palms, gaps, blotches):
+  // past some 46 m from any water the canopy closes
+  float inK = smoothstep(46.0, 62.0, sdf); cov = max(cov, 1.6 * inK);
   float cB = (sdf - bw - 0.3 * gB) / 7.0, cR = min(cB, kr);
   if (cR > cov) { cov = cR; gc = cB < kr ? gS / 7.0 : gKr; }
   float S = setAt(world, uTime) * (1.0 - kb);
@@ -75104,17 +75163,17 @@ vec3 landLook(vec2 world, float sdf, float quay, float noSand, float rv, vec2 gS
   }
   // the trees, standing on their own out at the edge, closing up behind it
   // (toward a mangrove they thin out whole, MB above: its reach taken off their cover, and its slope off theirs; the mangrove between them)
-  float covF = cov - 1.6 * mgK; vec2 gcF = gc - 1.6 * gM * 0.5;
+  float covF = min(cov, 1.1) - 1.4 * mgK; vec2 gcF = gc - 1.4 * gM * 0.5;   // (14 Dec: from a canopy capped just closed, so it thins across the whole band, not at its far side)
   bool crown = false, inShade = false;
   if (covF + 8.0 * length(gcF) > 0.08) {
     float fs; vec4 fo = forestAt(world, sunD, max(uTreeStyle, 1.0), covF, gcF, fs);
     if (fo.a > 0.5) { ground = fo.rgb; crown = true; }
     else if (fs > 0.0) { ground *= vec3(0.68, 0.70, 0.80); inShade = true; }
   }
-  if (!crown && mgK > 0.01 && fbm(world * 0.21 + 57.0) < mgK * 1.25) return mangroveAny(world, sdf, sunD, gS) * (inShade ? 0.78 : 1.0);   // (in a tree's shadow, darker)
+  if (!crown && mgK > 0.01 && Mv <= MB) { float st; vec3 mc = mangroveAny(world, sdf, sunD, gS, lagC, Mv, gMf, edgeMg, st); if (st > 0.5) return mc * (inShade ? 0.78 : 1.0); }   // (in a tree's shadow, darker)
   // the palms: a fringe along the back of the beach and among the first trees, a few out on the sand, the odd one in the forest
   float fringe = smoothstep(edge - 12.0, edge - 4.0, sdf) * (1.0 - smoothstep(0.6, 1.4, cov));
-  float keep = (1.0 - rocky * 0.6) * mix(0.14 * step(4.0, sdf), 0.68, fringe) * (1.0 - noSand) * (1.0 - 0.9 * kb);
+  float keep = (1.0 - rocky * 0.6) * mix(0.14 * step(4.0, sdf), 0.68, fringe) * (1.0 - noSand) * (1.0 - 0.9 * kb) * (1.0 - 0.8 * inK);
   if (uTreeStyle > 0.5) {
     float pshade; vec4 pl = palmLook(world, 7.5, keep, sunD, uTreeStyle, pshade);
     if (pshade > 0.0 && pl.a < 0.5) ground *= mix(vec3(1.0), vec3(0.68, 0.70, 0.80), pshade);
@@ -75166,7 +75225,9 @@ void main() {
       if (lsdf < -2.2 || rvL < 0.04 || lsh.g > 0.5 || uRivN < 0.5) discard;
       vec4 RA, RB, RC; float dm; riverNear(world, RA, RB, RC, dm);
       float mgL = RB.z * (1.0 - smoothstep(RC.x * 0.75, RC.x, dm));
-      if (rvL * mgL + (fbm(world * 0.018 + 5.0) - 0.5) * 0.45 <= 0.32) discard;
+      float wildL = fbm(world * 0.018 + 5.0) - 0.5;
+      if (rvL * mgL + wildL * 0.45 <= 0.32) discard;
+      if (rvL + wildL * 0.3 < 0.3) discard;   // (14 Dec: on the open coast the beach's sand is in front of the mangrove, no roots in the sea there)
       vec3 rootC; if (!mangroveRoots(world, lsdf, normalize(uSun + vec2(1e-4)), true, rootC)) discard;
       gl_FragColor = vec4(rootC, 1.0);
       return;
@@ -75377,7 +75438,13 @@ void main() {
       float wt = mouthBedWeight(u, v, gRivD.w, inR), bed = wt > 0.0 ? mouthBed(u, v, gRivD, gRivE, inR) : 3.0;
       float dep = max(0.0, bed + uTide.x * 0.5);
       vec4 surf = vec4(uMouthSurf.x, uMouthSurf.y, clamp(0.35 + 0.65 * RB.w, 0.0, 1.0), uMouthSurf.w);
+      vec3 c0 = col;
       col = drawMouthWater(col, uFoam, u, v, gRivD, gRivE, inR, dep, wt, uTide.x, uTide.y, -0.37, surf, uMouthClock, 1.0 / max(uPxPerM, 0.01));
+      // (14 Dec, the survey: the mouth's water ended in straight-edged boxes out at sea): its pass faded out in a ragged oval inside its
+      // frame, and as the next mouth takes over
+      float mx = u / gRivD.w, my = v / gRivD.w;
+      float mr = length(vec2((mx - 0.65) / 1.3, my / 1.85)) + 0.16 * (noise(world * 0.012 + 7.0) - 0.5);
+      col = mix(c0, col, (1.0 - smoothstep(0.62, 0.97, mr)) * (1.0 - smoothstep(1.5 * gRivD.w, 2.0 * gRivD.w, dm)));
     }
   }
 
