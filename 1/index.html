@@ -3108,7 +3108,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("63099c0") : "dev";
+  var BUILD = true ? String("747c8b8") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -31638,11 +31638,12 @@ ${P6} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     seeM: 360,
     kinds: ["roosterfish", "jack", "snook", "cubera", "sierra", "mangrove", "corvina", "tarpon"],
     depthM: [0.8, 30],
-    refPull: 0.45,
+    refPull: 0.25,
     pullPow: 2.2,
-    baitP: [0.01, 0.8],
-    baitPow: 1.6,
+    baitP: [0.02, 0.95],
+    baitPow: 1.3,
     blowPerMin: 1.6,
+    loneK: 0.12,
     blowBoost: 1,
     boostS: 25,
     boostM: 35,
@@ -31684,7 +31685,7 @@ ${P6} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       }
       if (pull <= 0) continue;
       const q = Math.min(1, pull / S5.refPull), bait = hash11(i * 3 + 1, j * 5 + 2, dn) < S5.baitP[0] + (S5.baitP[1] - S5.baitP[0]) * Math.pow(q, S5.baitPow ?? 1);
-      s = { id: key, x, y, pull, q, by, bait, r: 5 + 9 * q * hash11(i, j * 7, dn + 3), seed: hash11(j, i * 11, dn + 5) * 1e3, next: null };
+      s = { id: key, x, y, pull, q, by, bait, kind: hash11(i * 7 + 3, j * 3 + 1, dn + 9) < 0.5 ? "school" : "flecks", r: 7 + 9 * q * hash11(i, j * 7, dn + 3), seed: hash11(j, i * 11, dn + 5) * 1e3, next: null };
     }
     SPOT.cells.set(key, s);
     return s;
@@ -31712,7 +31713,7 @@ ${P6} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         s.next = null;
         continue;
       }
-      const perMin = S5.blowPerMin * Math.pow(s.q, S5.pullPow);
+      const perMin = S5.blowPerMin * Math.pow(s.q, S5.pullPow) * (s.bait ? 1 : S5.loneK ?? 0.12);
       if (perMin < 0.02) continue;
       if (s.next == null) s.next = t - Math.log(1 - rand() * 0.999) * 60 / perMin;
       if (t < s.next) continue;
@@ -73003,6 +73004,50 @@ ${POINT_CSS}`;
   // src/render/shore-signs.js
   var fr = (v) => v - Math.floor(v);
   var hh4 = (s, a, b) => fr(Math.sin(s * 12.9898 + a * 78.233 + b * 37.719) * 43758.5453);
+  var SCHOOL = { pics: null, pxPerM: 4, lenM: 16, widM: 9 };
+  function schoolPics() {
+    if (SCHOOL.pics) return SCHOOL.pics;
+    const W6 = SCHOOL.lenM * SCHOOL.pxPerM, H9 = SCHOOL.widM * SCHOOL.pxPerM;
+    SCHOOL.pics = [];
+    for (let v = 0; v < 6; v++) {
+      const c = typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(W6, H9) : Object.assign(document.createElement("canvas"), { width: W6, height: H9 }), x = c.getContext("2d");
+      const n = 110 + v * 12;
+      for (let i = 0; i < n; i++) {
+        const a = hh4(v + 1, i, 1) * 6.283, r = Math.pow(hh4(v + 1, i, 2), 0.7), lump = 0.75 + 0.25 * Math.sin(a * 3 + v);
+        const px = W6 / 2 + Math.cos(a) * r * W6 * 0.46 * lump, py = H9 / 2 + Math.sin(a) * r * H9 * 0.44 * lump, ang = (hh4(v + 1, i, 3) - 0.5) * (hh4(v + 1, i, 4) < 0.85 ? 0.5 : 2.4);
+        x.save();
+        x.translate(Math.round(px), Math.round(py));
+        x.rotate(ang);
+        x.fillStyle = hh4(v + 1, i, 5) < 0.15 ? "rgba(70,95,110,0.9)" : "rgba(8,16,22,0.95)";
+        x.fillRect(-1, 0, 3, 1);
+        if (hh4(v + 1, i, 6) < 0.3) x.fillRect(-2, 0, 1, 1);
+        x.restore();
+      }
+      SCHOOL.pics.push(c);
+    }
+    return SCHOOL.pics;
+  }
+  function drawSchool(g, cam, s, t, hit, hu) {
+    const pics = schoolPics(), k = cam.heroPxPerM, pic2 = pics[Math.floor(s.seed) % pics.length];
+    const T3 = t * (0.05 + 0.03 * fr(s.seed * 0.37)) + s.seed, wob = Math.sin(t * 0.07 + s.seed) * 0.8, R4 = s.r * 0.45;
+    const wx2 = s.x + Math.cos(T3) * R4 + Math.cos(T3 * 2.3 + wob) * R4 * 0.3, wy = s.y + Math.sin(T3) * R4 * 0.7 + Math.sin(T3 * 1.7) * R4 * 0.3;
+    const hx = -Math.sin(T3) * R4 + 0, hy = Math.cos(T3) * R4 * 0.7, hdg = Math.atan2(hx, -hy) - (cam.hdg ?? 0);
+    const p = cam.toScreen(wx2, wy), sc = s.r * 1.6 / SCHOOL.lenM * k / SCHOOL.pxPerM * (hit ? 1 + 0.8 * Math.sin(Math.PI * Math.min(1, hu * 1.6)) : 1);
+    const breathe = 1 + 0.08 * Math.sin(t * 0.9 + s.seed);
+    const pw = pic2.width * sc * breathe, ph = pic2.height * sc / breathe;
+    const prev = g.imageSmoothingEnabled;
+    g.imageSmoothingEnabled = false;
+    g.save();
+    g.translate(p.x, p.y);
+    g.rotate(hdg - Math.PI / 2);
+    g.globalAlpha = (0.42 + 0.2 * s.q) * (hit ? 0.55 + 0.45 * hu : 1);
+    g.drawImage(pic2, -pw / 2, -ph / 2, pw, ph);
+    const lag = Math.sin(t * 0.21 + s.seed) * 0.25;
+    g.globalAlpha *= 0.8;
+    g.drawImage(pics[(Math.floor(s.seed) + 3) % pics.length], -pw * (0.95 + lag), -ph * 0.35 + ph * 0.25 * Math.sin(t * 0.3 + s.seed), pw * 0.5, ph * 0.5);
+    g.restore();
+    g.imageSmoothingEnabled = prev;
+  }
   function drawSignBait(g, cam, state) {
     const G3 = state.signs;
     if (!G3?.spots?.length) return;
@@ -73014,11 +73059,15 @@ ${POINT_CSS}`;
       let hit = null;
       for (const q of G3.fx) if (q.spot === s.id && t - q.t < 1.4) hit = q;
       const hp = hit ? cam.toScreen(hit.x, hit.y) : null, hu = hit ? (t - hit.t) / 1.4 : 1;
+      if (s.kind === "school") {
+        drawSchool(g, cam, s, t, hit, hu);
+        continue;
+      }
       g.save();
       for (let j = 0; j < 3; j++) {
         const a = j * 2.1 + s.seed + t * (0.07 + 0.03 * j), d = R4 * 0.35 * Math.sin(t * 0.11 + j * 1.3 + s.seed), sr = R4 * (0.55 + 0.2 * Math.sin(t * 0.09 + j));
         const x = c.x + Math.cos(a) * d, y = c.y + Math.sin(a) * d * 0.75, gr = g.createRadialGradient(x, y, 0, x, y, sr);
-        gr.addColorStop(0, "rgba(8,22,30,0.20)");
+        gr.addColorStop(0, "rgba(6,18,26,0.34)");
         gr.addColorStop(1, "rgba(8,22,30,0)");
         g.globalAlpha = (0.55 + 0.45 * s.q) * (hit ? 0.5 + 0.5 * hu : 1);
         g.fillStyle = gr;
@@ -73027,7 +73076,7 @@ ${POINT_CSS}`;
         g.fill();
       }
       g.globalAlpha = 1;
-      const n = Math.round(14 + 30 * s.q);
+      const n = Math.round(22 + 40 * s.q), fs = k < 5 ? 2 : 1;
       for (let i = 0; i < n; i++) {
         const r12 = hh4(s.seed, i, 1), r22 = hh4(s.seed, i, 2), ph = r12 * 6.283, mill = t * (0.25 + 0.35 * r22) * (i % 2 ? 1 : -1);
         let x = c.x + Math.cos(ph + mill) * R4 * Math.sqrt(r22), y = c.y + Math.sin(ph + mill) * R4 * Math.sqrt(r22) * 0.7, lift = 0;
@@ -73042,7 +73091,7 @@ ${POINT_CSS}`;
         }
         const wink = Math.max(0, Math.sin(t * (3 + 4 * r12) + i * 1.7));
         g.fillStyle = wink > 0.85 ? "rgba(240,248,252,0.95)" : "rgba(160,190,205,0.55)";
-        g.fillRect(Math.round(x), Math.round(y - lift), wink > 0.85 || lift > 1 ? 2 : 1, 1);
+        g.fillRect(Math.round(x), Math.round(y - lift), wink > 0.85 || lift > 1 ? fs + 1 : fs, fs);
       }
       g.strokeStyle = "rgba(225,240,246,0.32)";
       g.lineWidth = 1;
