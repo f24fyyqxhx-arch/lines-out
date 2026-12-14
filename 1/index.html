@@ -3118,7 +3118,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("0dcefc4") : "dev";
+  var BUILD = true ? String("1357bcd") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -41827,6 +41827,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     // units a second, at most twitchMaxU of the pad in it, with SPACE held and the tip inside the middle ring; each one takes her walkStepM
     // across to the other side of her line (right, left, right, left), there in about walkTau
     walkStepM: 1.2,
+    walkFwdM: 0.35,
     walkTau: 0.07,
     twitchMaxU: 0.45,
     flickBack: 0.08,
@@ -42437,6 +42438,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       C8.flickOrigin = C8.flickFrom ? { ...C8.flickFrom } : { x: C8.tip.x, y: C8.tip.y };
       C8.walkTo = C8.side * (A2.walkStep ?? P7.walkStepM) / 2;
       C8.roll = C8.side;
+      C8.fwdLeft = (C8.fwdLeft ?? 0) + (A2.walkFwd ?? P7.walkFwdM);
       C8.popT = state.t;
       C8.fx.push({ kind: "pop", t: state.t, x: C8.at.x, y: C8.at.y, size: (A2.pop ?? 0.4) * 0.7 });
     }
@@ -42451,6 +42453,12 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       C8.latOff = now3;
       C8.lat = (now3 - was2) / dt;
     }
+    if ((C8.fwdLeft ?? 0) > 2e-3 && hd > 0.5) {
+      const step2 = C8.fwdLeft * (1 - Math.exp(-dt / P7.walkTau));
+      C8.at.x += hx / hd * step2;
+      C8.at.y += hy / hd * step2;
+      C8.fwdLeft -= step2;
+    } else C8.fwdLeft = 0;
     C8.roll = (C8.roll ?? 0) * Math.exp(-dt / P7.rollTau);
     if (C8.mode === "skate") {
       const w = (A2.wander ?? P7.wanderV) * (Math.sin(state.t * 1.7 + C8.casts * 2.1) * 0.6 + Math.sin(state.t * 3.1 + C8.casts) * 0.4);
