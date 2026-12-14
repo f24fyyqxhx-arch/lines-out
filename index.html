@@ -3118,7 +3118,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("9625c3d") : "dev";
+  var BUILD = true ? String("4f2ea6e") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -41474,7 +41474,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       ART4.key = "";
     }
     {
-      const T0 = Math.min(1, o.tension ?? 0), key = [w, h, o.rod, o.side, T0, T0 > 0.8 ? o.t : 0, o.fishSide, o.down, o.jig ? 1 : 0, o.bend, o.bendSide, artOf3("pad") ? 1 : 0].join("|");
+      const T0 = Math.min(1, o.tension ?? 0), key = [w, h, o.rod, o.side, T0, 0, o.fishSide, o.down, o.jig ? 1 : 0, o.bend, o.bendSide, artOf3("pad") ? 1 : 0].join("|");
       if (ART4.key === key && CFG.view.light?.angler !== false) {
         lay2(g, rs, o, w, h);
         return;
@@ -41490,7 +41490,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     const f0 = s * MAN.k, f = Math.abs(f0 - Math.max(1, Math.round(f0))) < 0.22 * f0 ? Math.max(1, Math.round(f0)) : f0;
     const man = artScaled("pad", f), mw = man.width, mh = man.height, R4 = (j) => Math.round(j * f);
     const lean = Math.round((rod2 - 0.5) * 4 * s), tx = -side2 * 4 * s, hx = -side2 * 7 * s;
-    const shake = T3 > 0.8 ? Math.round(Math.sin((o.t ?? 0) * 47) * (T3 > 0.92 ? 1 : 0.6)) : 0;
+    const shake = 0;
     const mx = Math.round(ox - mw / 2), my = h - mh + (o.jig ? Math.ceil(2 * s) + 1 : R4(MAN.sit)) + lean;
     const Y = (v) => by - v * s + lean;
     const dx = Math.round(rs.x + (rs.w - w * K4) / 2), dy = Math.round(rs.y + rs.h - h * K4);
@@ -42344,7 +42344,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   }
 
   // src/input/controls.js
-  var ANGLER_ALPHA = 0.4;
+  var ANGLER_ALPHA = 0.28;
   var phoneFoot = (I) => Math.max(10, (I?.b || 0) + (CFG.view.phoneFootPx ?? 1));
   var ROOM = { fightTextLeft: 0, fightTextRight: 0, tallyX: 0, tallyY: 0 };
   var Controls = class _Controls {
