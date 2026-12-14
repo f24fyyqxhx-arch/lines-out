@@ -3104,7 +3104,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("f3e3654") : "dev";
+  var BUILD = true ? String("588809b") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -3554,12 +3554,14 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     filleted: () => filleted,
     freshStory: () => freshStory,
     gearOpenBy: () => gearOpenBy,
+    handRod: () => handRod,
     handover: () => handover,
     hasBlueprint: () => hasBlueprint,
     inChapter0: () => inChapter0,
     isFree: () => isFree,
     missionBy: () => missionBy,
     modelOf: () => modelOf,
+    nextStep: () => nextStep,
     onCatch: () => onCatch,
     owed: () => owed,
     paid: () => paid,
@@ -9680,12 +9682,15 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       title: "A bonito",
       // (his note, 11 Dec: 'just after the skipjack make the bonito one directly also forced and 100% guaranteed: the player has no sonar there
       // and can't see where 40-60 m is'): sure like the skipjack (ui/missions-at-sea.js), no depth to find; Chispa for after
-      card: "Bonito are about here too. Keep trolling: same Rapala, same 5 to 7 knots. Where there is one, there are more. Back ashore, see Chispa at the Weather Station: he teaches you to read the water.",
+      // (his notes, 14 Dec: straight after the skipjack, at sea; then home with both, to Doña Rosa — nextStep below)
+      card: "Bonito are about here too. Keep trolling: same Rapala, same 5 to 7 knots. Where there is one, there are more. Then home with both: Do\xF1a Rosa buys them.",
       tips: { strike: "Bonito pull hard for their size. Let the drag work." },
+      // (his note, 14 Dec: 'after the collect at the fishing club you should get all of the items for the casting setup, not have to buy them:
+      // Gordo should explain and give them to you fully'): the rod made up comes from Gordo at Tackle (gordo: handRod below), the pay at the Club
       pay: 200,
-      unlock: ["cast"],
-      gives: { owned: { braid20: 1 }, rigs: { [CAST_SLOT]: { rod: "oceaPlugger70", reel: "stellaSw4000xg", line: "braid20", leader: "leader30", lure: "xRap10BlueSardine" } } },
-      done: "Gordo has a spinning rod for you: casting. Stop the boat near fish or rocks and press C."
+      gives: { owned: { braid20: 1 } },
+      gordo: { rigs: { [CAST_SLOT]: { rod: "oceaPlugger70", reel: "stellaSw4000xg", line: "braid20", leader: "leader30", lure: "xRap10BlueSardine" } } },
+      done: "Both of them! Home now: Do\xF1a Rosa buys the two of them, and then Chispa at the Weather Station wants a word."
     },
     {
       id: "castJack",
@@ -9695,7 +9700,9 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       cast: true,
       needs: ["cast"],
       title: "A jack on a cast lure",
-      card: "Jacks live along the rocks and the points. Stop the boat close to them, under 3 knots, and press C to cast. Throw at the rocks and wind the lure back past them. They come in packs.",
+      // (his note, 14 Dec): a spot on the plotter — the Naranjo's mouth, just south of the harbour, 6 m of water: the jacks there (lessons/engine.js)
+      spot: { x: 16721, y: 9353, label: "jacks: the river mouth" },
+      card: "Jacks hang about the river mouths and the rocks. The ring on the chart is the Naranjo's mouth, just south of the harbour. Stop the boat there, under 3 knots, and press C to cast. Throw toward the mouth and wind the lure back. They come in packs.",
       tips: { strike: "On! Same as trolling: let her run, wind when she stops. Keep her off the rocks." },
       pay: 300,
       gives: { owned: { popper120: 1 }, blueprints: ["tpOrca100", "bambucha"] },
@@ -9962,6 +9969,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   function unlocked(town, key) {
     const S5 = storyOf(town);
     if (!S5) return true;
+    if (key === "cast" && (S5.rodGiven || paid(S5, "bonito") && town.shop?.rigs?.[CAST_SLOT]?.rod)) return true;
     return MISSIONS.some((m) => m.unlock?.includes(key) && paid(S5, m.id));
   }
   function current(town = townStore()) {
@@ -9975,7 +9983,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   var BOAT_NAME = { console: "the center console", express: "the express", cat: "the 42", sport: "the sportfisher" };
   function blocked(town, m, boat = town?.boat?.kind) {
     if (!m) return null;
-    for (const k of m.needs ?? []) if (!unlocked(town, k)) return `collect your pay at the Club first: Gordo has the ${k === "cast" ? "casting" : "jigging"} rod waiting`;
+    for (const k of m.needs ?? []) if (!unlocked(town, k)) return k === "cast" ? "Gordo at Tackle has your casting rod waiting" : "collect your pay at the Club first: Gordo has the jigging rod waiting";
     if (m.boats && !m.boats.includes(boat)) {
       const first = m.boats[0];
       return unlocked(town, first) ? `fished from ${BOAT_NAME[first]} or bigger: buy her at the Shipyard` : `fished from ${BOAT_NAME[first]} or bigger`;
@@ -10056,6 +10064,40 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     const S5 = storyOf(town);
     if (!S5) return [];
     return [...MISSIONS.filter((m) => S5.done[m.id] && !S5.done[m.id].paid), ...SIDE.filter((s) => S5.side[s.id] && !S5.side[s.id].paid)];
+  }
+  function handRod(town = townStore()) {
+    var _a3, _b;
+    const S5 = storyOf(town);
+    if (!S5 || S5.rodGiven) return null;
+    const m = MISSIONS.find((q) => q.gordo && S5.done[q.id]);
+    if (!m) return null;
+    town.shop ?? (town.shop = { owned: {}, rigs: [] });
+    (_a3 = town.shop).owned ?? (_a3.owned = {});
+    (_b = town.shop).rigs ?? (_b.rigs = []);
+    const got = [];
+    for (const [slot2, rig] of Object.entries(m.gordo.rigs ?? {})) {
+      const old = town.shop.rigs[slot2];
+      if (old) {
+        for (const v of Object.values(old)) if (typeof v === "string" && itemOf(v)) town.shop.owned[v] = (town.shop.owned[v] ?? 0) + 1;
+      }
+      town.shop.rigs[slot2] = { ...rig };
+      got.push(rig);
+    }
+    S5.rodGiven = true;
+    saveTown();
+    return got[0] ?? null;
+  }
+  function nextStep(town = townStore()) {
+    const S5 = storyOf(town);
+    if (!S5 || !S5.skiff) return null;
+    const hasRod = S5.rodGiven || paid(S5, "bonito") && !!town.shop?.rigs?.[CAST_SLOT]?.rod;
+    const early = !hasRod && !!S5.done?.bonito;
+    if ((town.hold ?? []).length && early) return { text: "Sell your catch at Do\xF1a Rosa's", place: "soda" };
+    if (early && !S5.chispa) return { text: "Chispa wants you at the Weather Station", place: "weather" };
+    if (early) return { text: "Gordo has something for you at Tackle", place: "tackle" };
+    if (owed(town).length) return { text: "Collect your pay at the Fishing Club", place: "tourney" };
+    const m = current(town);
+    return m ? { text: m.title, place: "sea" } : null;
   }
   function collect(town, id) {
     var _a3, _b, _c, _d;
@@ -39655,7 +39697,7 @@ ${P6} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     }
     if (!PAPER5) friendsOnChart(g, ox, oy, s, s, true, state);
     {
-      const TM = state.tutorMark;
+      const TM = state.tutorMark ?? state.missionMark;
       if (TM && !PAPER5) {
         const [mx, my] = at3(TM.x, TM.y), pr = 6 + 3 * (0.5 + 0.5 * Math.sin((state.t ?? 0) * 4));
         g.save();
@@ -40096,7 +40138,7 @@ ${P6} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         return;
       }
     } else CFG.world.radar = false;
-    const zz = state.tutorMark ? Math.max(CHART.z ?? 1, 7) : CHART.z ?? 1;
+    const zz = state.tutorMark || state.missionMark ? Math.max(CHART.z ?? 1, 7) : CHART.z ?? 1;
     if (zz > 1.05 && CFG.world?.plotter !== false) {
       MINI.z = zz;
       drawFullMap(g, state, 0, 0, 0, { into: { x, y, w, h }, view: MINI });
@@ -40163,7 +40205,7 @@ ${P6} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     }
     friendsOnChart(g, x, y, sx, sy, false, state);
     {
-      const TM = state.tutorMark;
+      const TM = state.tutorMark ?? state.missionMark;
       if (TM) {
         const mx = x + TM.x * sx, my = y + TM.y * sy, pr = 4 + 2.5 * (0.5 + 0.5 * Math.sin((state.t ?? 0) * 4));
         g.save();
@@ -44135,6 +44177,7 @@ A rod needs five things: rod, reel, line, leader and a lure. If one is missing, 
     },
     {
       id: "depth",
+      tipFish: ["sailfish", "wahoo", "yellowfin"],
       who: "Skip",
       title: "Past the drop-off",
       info: true,
@@ -44151,6 +44194,7 @@ A rod needs five things: rod, reel, line, leader and a lure. If one is missing, 
     },
     {
       id: "structure",
+      tipFish: ["wahoo"],
       who: "Skip",
       title: "The mount and the rocks",
       info: true,
@@ -44455,6 +44499,7 @@ A cup face: more marlin and dorado.`,
     // the first time the boat is in clearly green water with lines out
     {
       id: "watercolour",
+      tipFish: ["mahi", "yellowfin", "wahoo"],
       who: "Skip",
       title: "Green water",
       info: true,
@@ -44478,6 +44523,7 @@ A cup face: more marlin and dorado.`,
     // first time the boat is fishing close in (under 60 m of water) with lines out
     {
       id: "homestretch",
+      tipFish: ["snook", "roosterfish", "cubera"],
       who: "Skip",
       title: "Their stretch of coast",
       info: true,
@@ -44776,6 +44822,7 @@ A cup face: more marlin and dorado.`,
     // (his note, 10 Dec: the snapper's head shakes rare but hard, 2-5 in a row — they reach further over the drag than any other fish's)
     {
       id: "snappershake",
+      tipFish: ["snapper"],
       who: "Skip",
       title: "Snapper shakes",
       info: true,
@@ -44868,6 +44915,7 @@ A cup face: more marlin and dorado.`,
     // the jacks' side-on fight (his notes, 15 Nov), one thing: patience
     {
       id: "sideon",
+      tipFish: ["jack", "amberjack"],
       who: "Skip",
       title: "Side on",
       info: true,
@@ -45028,6 +45076,7 @@ A cup face: more marlin and dorado.`,
     },
     {
       id: "circle",
+      tipFish: ["yellowfin", "bigeye"],
       who: "Skip",
       title: "The death circle",
       info: true,
@@ -45074,6 +45123,7 @@ A cup face: more marlin and dorado.`,
     },
     {
       id: "chafe",
+      tipFish: ["marlin", "sailfish"],
       who: "Skip",
       title: "Wear",
       info: true,
@@ -46606,6 +46656,11 @@ A cup face: more marlin and dorado.`,
   }
 
   // src/lessons/point.js
+  var lineOfKey = (S5, key) => {
+    const P6 = S5?.boat ? placesOf(S5.boat) : null;
+    const r = P6?.find((q) => String(q.key) === String(key));
+    return r ? SPREAD.findIndex((s) => s.id === r.line) : rodForKey(String(key));
+  };
   var CTL = {
     throttle: "throttleRect",
     wheel: "rudderRect",
@@ -46728,8 +46783,9 @@ A cup face: more marlin and dorado.`,
         return ok(rel({ x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, o));
       }
       if (what === "rod") {
-        const i = sub === "T" ? TEASER_LINE : rodForKey(String(sub));
-        return ok(rel(C8.rodRects[i], o));
+        const i = sub === "T" ? TEASER_LINE : lineOfKey(S5, sub);
+        const R0 = C8.rodRects[i];
+        return R0 && R0.x > -1e3 ? ok(rel(R0, o)) : null;
       }
       if (what === "box" && !C8.onBox) return null;
       if (what === "chart" && (CFG.world.chart === false || CFG.world.fullMap)) return null;
@@ -46755,7 +46811,7 @@ A cup face: more marlin and dorado.`,
         return on2(p) ? ok(rel({ x: p.x - 16, y: p.y - 16, w: 32, h: 32 }, o)) : null;
       }
       if (rest[0] === "lure") {
-        const i = rest[1] === "T" ? TEASER_LINE : rodForKey(String(rest[1])), ln = S5.spread?.lines?.[i];
+        const i = rest[1] === "T" ? TEASER_LINE : lineOfKey(S5, rest[1]), ln = S5.spread?.lines?.[i];
         if (!ln || ln.inWater === false || ln.lifted || ln.x == null) return null;
         const p = cam.toScreen(ln.x, ln.y);
         if (!on2(p)) return null;
@@ -48111,7 +48167,7 @@ A cup face: more marlin and dorado.`,
     const hits = (r, list) => list.reduce((a, q) => a + area(r, q), 0);
     const clear2 = cands.filter((r) => !hits(r, hard) && !hits(r, T3));
     let best2 = clear2.reduce((a, r) => !a || hits(r, soft) < hits(a, soft) ? r : a, null);
-    if (!best2) best2 = cands.map((r) => ({ r, s: 10 * hits(r, hard) + 5 * hits(r, T3) + hits(r, soft) })).sort((a, b) => a.s - b.s)[0]?.r ?? fit2({ x: 12, y: 12 });
+    if (!best2) best2 = cands.map((r) => ({ r, s: 4 * hits(r, hard) + 12 * hits(r, T3) + hits(r, soft) })).sort((a, b) => a.s - b.s)[0]?.r ?? fit2({ x: 12, y: 12 });
     if (!clear2.length) best2 = fit2(best2);
     return { x: best2.x, y: best2.y, maxH: Math.max(90, maxH), maxH2: Math.max(90, maxH2 ?? maxH) };
   }
@@ -48171,7 +48227,7 @@ A cup face: more marlin and dorado.`,
   var FIRST_HOUSE = "tackle";
   var GIFT = ["tcurve15", "talica20", "braid50", "leader100", "koyaHardHead", "daisyChain"];
   var TOUR_ON = true;
-  var STORY_TOUR = [TOUR.findIndex((s) => s.id === "s-boat"), TOUR.findIndex((s) => s.id === "a-home")];
+  var STORY_TOUR = [TOUR.findIndex((s) => s.id === "s-boat"), TOUR.findIndex((s) => s.id === "a-reset")];
   var tutorSp = () => isFree() ? "mahiCow" : "skipjack";
   var CAP = 2;
   var BEAT_TOWN = 400;
@@ -48473,8 +48529,12 @@ ${POINT_CSS}`;
         // a line length said as the banner shows it: metres behind the boat on rod i (the banner counts from the transom)
         backOf: (i, len) => Math.max(0, Math.round(len - (S5 ? backOffsetM(S5, i) : 0))),
         idealLen: () => idealLen(S5?.day ?? town?.day),
-        rodIndex: rodForKey,
-        keyOf: (i) => SPREAD[i]?.key,
+        rodIndex: (k) => {
+          const P7 = S5?.boat ? placesOf(S5.boat) : null, r = P7?.find((q) => String(q.key) === String(k));
+          return r ? SPREAD.findIndex((s) => s.id === r.line) : rodForKey(k);
+        },
+        keyOf: (i) => (S5?.boat ? keyOn(S5.boat, SPREAD[i]?.id, SPREAD[i]?.key) : null) ?? SPREAD[i]?.key,
+        /* (the boat's own numbers: the skiff's 1 2 3 — his note, 14 Dec, the boxes) */
         rigOk: (slot2) => game ? !!S5.rigShort && !S5.rigShort(lineOfSlot(slot2)) : rigComplete(shop?.rigs?.[slot2]) && !rigRefusal(shop.rigs[slot2]),
         outfitOf: (r) => {
           try {
@@ -49401,7 +49461,8 @@ ${POINT_CSS}`;
           runTutorT = now3;
           game.jigTutor?.();
         }
-        if (R4.castTutor && S5.cast?.stage === "water" && !S5.cast.chasers?.length && !S5.fight && (P6.tour ?? 0) >= after && now3 - runTutorT > 6e3) {
+        const MM = S5.missionMark, nearSpot = !MM?.spot || Math.hypot(S5.boat.x - MM.x, S5.boat.y - MM.y) < 150;
+        if (R4.castTutor && nearSpot && !P6.runFish && S5.cast?.stage === "water" && !S5.cast.chasers?.length && !S5.fight && (P6.tour ?? 0) >= after && now3 - runTutorT > 6e3) {
           runTutorT = now3;
           game.castTutor?.(R4.castTutor);
         }
@@ -49569,14 +49630,35 @@ ${POINT_CSS}`;
       S5.slow = on2 && !up2.pause && up2.slow ? up2.slow : 0;
     }
     let seqHead = null;
+    const fishIs = (s, t) => s === t || s.startsWith(t) || t === "marlin" && /Marlin$/.test(s) || t === "snapper" && (s === "cubera" || s === "mangrove");
+    function fishMet() {
+      const out = /* @__PURE__ */ new Set();
+      try {
+        const T3 = townStore();
+        for (const f of current(T3)?.fish ?? []) out.add(f);
+      } catch {
+      }
+      try {
+        for (const q of JSON.parse(globalThis.localStorage?.getItem("fishOn.book") || "[]")) if (q?.species) out.add(q.species);
+      } catch {
+      }
+      for (const q of game?.state?.log?.catches ?? []) if (q?.species) out.add(q.species);
+      if (game?.state?.fight) {
+        const f = game.state.fish?.find((x) => x.id === game.state.fight.fishId);
+        if (f) out.add(f.species);
+      }
+      return out;
+    }
     function seqPick(c, calmNow) {
       seqHead = null;
       const seaBox = game && c.places[0].startsWith("sea:box");
       if (game && !seaBox && !calmNow) return null;
       let head = null;
+      const met = fishMet();
       for (const id of SEQ_ORDER) {
         const L2 = BY2[id];
         if (!L2 || L2.force || isDone2(id) || P6.armed[id] || laterNow(id)) continue;
+        if (L2.tipFish && !L2.tipFish.some((t) => [...met].some((s) => fishIs(s, t)))) continue;
         const sea = seaOnly(L2), task = !L2.info && !L2.arm;
         if (task && L2.check && placeOk(L2, c) && call4(L2, L2.check, c)) {
           finish3(L2, true);
@@ -49627,6 +49709,7 @@ ${POINT_CSS}`;
         const rects = resolveAll(names, { stage: stage2, game, town, menu: pn.menu ?? boxMenu() });
         const fresh2 = shout && !shout.chip ? shout.fresh : up2?.fresh;
         pointer.set(rects, !!fresh2);
+        globalThis.__lsPoint = { names, n: rects.length };
         if (shout && !shout.chip) shout.fresh = false;
         else if (up2) up2.fresh = false;
       } else pointer.clear();
@@ -49783,7 +49866,7 @@ ${POINT_CSS}`;
             })() : L2.say;
             words = typeof w === "string" ? w : null;
           }
-          return { id: L2.id, who: L2.who, title: L2.title, place: placesOf2(L2)[0] ?? "", force: !!L2.force, shout: !!L2.shout, had, words };
+          return { id: L2.id, who: L2.who, title: L2.title, place: placesOf2(L2)[0] ?? "", force: !!L2.force, shout: !!L2.shout, had, words, at: P6.book?.[L2.id]?.at ?? 0 };
         });
       },
       status() {
@@ -73093,7 +73176,7 @@ ${POINT_CSS}`;
       if (jig) zoom = (CFG.view.jigZoom ?? 44) / (boatOf(state.boat).figK ?? 1);
       else if (cast) zoom = (CFG.view.castZoom ?? 6) * bz * (smallTouch() ? CFG.view.phoneCastK ?? 1 : 1);
       else if (close && frame3) zoom = Math.max(base2, Math.min(CFG.landing.zoomMax, CFG.landing.zoomFill * (V.stage === "leader" ? 0.8 : 1) * frame3.W / Math.max(1, V.Lm ?? 8)));
-      else if (f && frame3 && fight) {
+      else if (f && frame3 && (fight || state.tutorFish != null && f.id === state.tutorFish && !state.cast)) {
         const px = f;
         const dx = px.x - target.x, dy = px.y - target.y;
         const fx = Math.sin(target.hdg), fy = -Math.cos(target.hdg), sx = Math.cos(target.hdg), sy = Math.sin(target.hdg);
@@ -73120,7 +73203,7 @@ ${POINT_CSS}`;
         zoom = cam.fightZ;
         if (cam.followK > 2e-3) zoom += (base2 * bz * (CFG.view.followFishZoomK ?? 1.4) - zoom) * cam.followK;
       }
-      if (!(f && frame3 && fight) || close || jig || cast) {
+      if (!(f && frame3 && (fight || state.tutorFish != null && f.id === state.tutorFish)) || close || jig || cast) {
         cam.fightZ = null;
         cam.fightY = null;
         cam.fightYWant = null;
@@ -77951,6 +78034,39 @@ void main() {
 
   // src/ui/lesson-book.js
   var SECTION3 = (s) => s.force ? "The boat" : /^(room:tackle|box)/.test(s.place) ? "Tackle" : /^sea:(fight|leader|landing)/.test(s.place) ? "At sea: the fight" : s.shout ? "At sea: the bite" : s.place.startsWith("sea") ? "At sea" : /^weather/.test(s.place) ? "The weather station" : /^cantina/.test(s.place) ? "La Cantina" : /^soda/.test(s.place) ? "The soda" : /^book/.test(s.place) ? "The Book" : /^tourney/.test(s.place) ? "The Fishing Club" : "Around the town";
+  function overview(body2, had) {
+    const S5 = storyOf(), m = current(), n = nextStep();
+    if (!S5) return;
+    const box2 = document.createElement("div");
+    box2.style.cssText = "margin:8px 0 6px;padding:8px 10px;background:#F2EBD8;border:2px solid #6E5A3C";
+    const row = (label, text3, sub) => {
+      const r = document.createElement("div");
+      r.style.cssText = "margin:3px 0";
+      r.innerHTML = `<span style="display:inline-block;min-width:78px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8A3A1E">${label}</span><b>${text3}</b>${sub ? `<div style="font-weight:500;font-size:13px;color:#4A3C28;margin:1px 0 0 82px">${sub}</div>` : ""}`;
+      box2.append(r);
+    };
+    if (n) row("Next", n.text + (n.place === "sea" ? " (out from The Dock)" : ""));
+    if (m) row("Now", `${m.title} \xB7 ${m.who}`, m.card);
+    const doneIds = Object.keys(S5.done ?? {}), lastM = [...MISSIONS].reverse().find((q) => doneIds.includes(q.id));
+    const lastL = [...had].sort((a, b) => (b.at ?? 0) - (a.at ?? 0))[0];
+    if (lastM || lastL) row("Just done", [lastM ? `${lastM.title} \u2713` : "", lastL?.at ? `last lesson: ${lastL.title}` : ""].filter(Boolean).join(" \xB7 "));
+    const ch = m?.ch ?? lastM?.ch ?? 1, list = MISSIONS.filter((q) => q.ch === ch);
+    if (list.length) {
+      const ul = document.createElement("div");
+      ul.style.cssText = "margin-top:6px;font-size:13px;font-weight:500;color:#33281C;display:flex;flex-wrap:wrap;gap:4px 14px";
+      for (const q of list) {
+        const s = document.createElement("span"), done = !!S5.done?.[q.id], now3 = q === m;
+        s.textContent = `${done ? "\u2713" : now3 ? "\u2192" : "\xB7"} ${q.title}`;
+        s.style.cssText = now3 ? "font-weight:700;color:#8A3A1E" : done ? "color:#4E6A34" : "color:#7A6A50";
+        ul.append(s);
+      }
+      const h = document.createElement("div");
+      h.textContent = `Chapter ${ch}`;
+      h.style.cssText = "margin-top:6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8A3A1E";
+      box2.append(h, ul);
+    }
+    body2.append(box2);
+  }
   function openLessonBook(host, lessons) {
     host.querySelector(".lb-back")?.remove();
     const back = document.createElement("div");
@@ -77974,6 +78090,10 @@ void main() {
     head.append(title, count, close);
     const body2 = document.createElement("div");
     body2.style.cssText = "overflow:auto;padding:6px 14px 14px";
+    try {
+      overview(body2, had);
+    } catch {
+    }
     if (!had.length) body2.append(Object.assign(document.createElement("p"), { textContent: "Nothing in it yet. Skip writes each lesson down here as he teaches it.", style: "color:#54442E" }));
     let sec = null;
     for (const L2 of had) {
@@ -78042,7 +78162,10 @@ void main() {
         if (q) queue.push({ ...q, id: m.id });
       }
     };
+    const PLACE_WORD = { soda: "Home: sell at Do\xF1a Rosa's", weather: "Ashore: Chispa at the Weather Station", tackle: "Ashore: Gordo at Tackle", tourney: "Ashore: your pay at the Club" };
     const tabText = () => {
+      const n = nextStep(town);
+      if (n && n.place !== "sea" && PLACE_WORD[n.place] && (n.place !== "tourney" || !current(town))) return PLACE_WORD[n.place];
       const m = current(town);
       if (m) return `${m.title}${blocked(town, m, boat()) ? " \xB7 not yet" : ""}`;
       return owed(town).length ? "pay waiting at the Club" : null;
@@ -78130,6 +78253,10 @@ void main() {
         if (S5.sureFish?.species !== m.id) S5.sureFish = { species: m.id, forS: 180 };
       } else if (S5.sureFish) delete S5.sureFish;
       S5.calmDay = m?.id === "skipjack" || m?.id === "bonito" || lessons?.phase === "tour";
+      {
+        const n = nextStep(town), M4 = WORLD.marina;
+        S5.missionMark = n && n.place !== "sea" && n.place !== "tourney" && M4 ? { x: M4.ox + M4.nx * 60, y: M4.oy + M4.ny * 60, label: "harbour" } : m?.spot && !blocked(town, m, boat()) ? { ...m.spot, spot: true } : null;
+      }
       if (S5.calmDay && (S5.sea !== "glass" || (S5.weather?.rough ?? 1) > 0.03)) {
         S5.sea = "glass";
         S5.weather = { ...S5.weather ?? {}, rough: 0.02 };
@@ -78199,10 +78326,15 @@ void main() {
     bar.style.display = "none";
     if (ROCK_WP && wpRocks(townStore(), ROCKS)) saveTown();
     if (FILL_BOX && fillTown(townStore(), 5)) saveTown();
+    let lastRoom = null;
     const town = createTown(stage2, {
       style: { ...STYLES3[q.get("style")] ?? {}, name: q.get("style") ?? "morning" },
       onCastOff: () => castOff(),
-      onRoom: (id) => lessons?.room(id),
+      onRoom: (id) => {
+        lessons?.room(id);
+        lastRoom = id;
+        storyRoom(id);
+      },
       // (his note, 11 Dec: 'make the animation start as soon as you interact with the dock house, not pressing the my boat button'): Skip's trip at The Dock's door
       beforeRoom: (id) => {
         if (id === "dock" && town.town.prologue === "invited" && !inChapter0(town.town)) {
@@ -78213,6 +78345,7 @@ void main() {
       },
       // (his notes, 11 Dec: after the filleting, out of Doña Rosa's first, then the next mission): Skip's invitation to the Golfo Grand
       onRoomClosed: () => {
+        storyLeft(lastRoom);
         const T3 = town.town;
         if (T3.inviteDue && T3.prologue === "invited") {
           delete T3.inviteDue;
@@ -78327,9 +78460,10 @@ void main() {
       st.textContent = "@keyframes dockGo{0%,100%{box-shadow:0 0 0 2px #F2C94C,0 0 10px 3px rgba(242,201,76,.75)}50%{box-shadow:0 0 0 3px #FFE38A,0 0 18px 7px rgba(255,227,138,.95)}}.dock-go{position:absolute;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top, 0px));z-index:6;font:italic 600 16px Fondamento,Georgia,serif;color:#241A10;background:#F2D27A;border:3px solid #2A1E14;padding:4px 16px;cursor:pointer;animation:dockGo 1.1s ease-in-out infinite;touch-action:manipulation}";
       document.head.append(st);
       stage2.append(go);
+      let goTo = "dock";
       go.onclick = (e) => {
         e.stopPropagation();
-        town.goTo("dock");
+        town.goTo(goTo);
       };
       const tick2 = setInterval(() => {
         if (!soundBtn.isConnected) {
@@ -78337,9 +78471,39 @@ void main() {
           clearInterval(tick2);
           return;
         }
-        const T3 = town.town;
-        go.style.display = T3.prologue === "invited" && !T3.inviteDue && !inChapter0(T3) && !cardUp() && !document.querySelector(".tp-back") ? "" : "none";
+        const T3 = town.town, n = T3.prologue === "invited" ? null : nextStep?.(T3);
+        const text3 = T3.prologue === "invited" ? "Skip is waiting at The Dock  \u2192" : n ? n.place === "sea" ? `Next: ${n.text} \xB7 The Dock  \u2192` : `Next: ${n.text}  \u2192` : null;
+        goTo = T3.prologue === "invited" || n?.place === "sea" ? "dock" : n?.place ?? "dock";
+        if (text3 && go.textContent !== text3) go.textContent = text3;
+        go.style.display = text3 && !T3.inviteDue && !inChapter0(T3) && !cardUp() && !document.querySelector(".tp-back") ? "" : "none";
       }, 400);
+    }
+    function storyRoom(id) {
+      const T3 = town.town, S5 = storyOf(T3);
+      if (!S5 || !S5.skiff) return;
+      const n = nextStep(T3);
+      if (id === "weather" && n?.place === "weather") {
+        S5.chispa = true;
+        saveTown();
+      }
+      if (id === "tackle" && n?.place === "tackle") {
+        const rig = handRod(T3);
+        if (rig) setTimeout(() => storyCard(stage2, {
+          who: "Gordo",
+          title: "Your casting rod",
+          words: "Here's your casting rod, made up and ready: the Ocea Plugger with a Stella 4000, 20 lb braid, a 30 lb leader and an X-Rap on the end. It's on your casting rod in the tackle box already: nothing to buy. At sea, stop the boat near rocks or a river mouth, under 3 knots, and press C (or the cast button) to cast. Throw, let it land, wind it back past them. Now see Don Teo at the Club: your pay and the next job.",
+          buttons: [{ label: "Got it" }]
+        }), 500);
+      }
+    }
+    function storyLeft(id) {
+      const T3 = town.town, S5 = storyOf(T3);
+      if (!S5 || !S5.skiff) return;
+      if (id === "soda" && nextStep(T3)?.place === "weather" && !S5.chispaCard) {
+        S5.chispaCard = 1;
+        saveTown();
+        setTimeout(() => storyCard(stage2, { who: "Chispa", title: "Come and see me", words: "Z-z-zt! A skipjack and a bonito, and both sold already! Now you need to read the water, or you will be trolling the desert. Come to the Weather Station, the tower at the far end: I will show you the charts.", buttons: [{ label: "Walk there", act: () => town.goTo("weather") }] }), 500);
+      }
     }
     const tools = document.createElement("div");
     tools.style.cssText = "position:absolute;right:calc(84px + env(safe-area-inset-right, 0px));top:44px;z-index:7;display:none;flex-direction:column;gap:4px;padding:8px;background:#061822;border:1px solid #E0A63A;border-radius:4px";
