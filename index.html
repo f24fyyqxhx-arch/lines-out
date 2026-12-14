@@ -3104,7 +3104,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("588809b") : "dev";
+  var BUILD = true ? String("e32067c") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -6582,7 +6582,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       family: "casting",
       name: "NRX+ Inshore 842C",
       maker: "G. Loomis",
-      price: 655,
+      price: 350,
+      /* (655 till 14 Dec: his note, the heavier rod the dearer — the Teramar 520) */
       cls: "i15",
       classLb: [10, 15],
       reels: ["tranx200hg"],
@@ -6598,7 +6599,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       family: "casting",
       name: "Teramar XX SE 76 H",
       maker: "Shimano",
-      price: 350,
+      price: 520,
       cls: "i40",
       classLb: [20, 40],
       reels: ["tranx400b"],
@@ -6621,10 +6622,11 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       family: "spinRod",
       name,
       maker: "Shimano",
-      price: 800,
+      price: { oceaPlugger70: 650, oceaPlugger76: 800, oceaPlugger710: 950 }[id] ?? 800,
       cls,
       classLb,
       reels: [reel],
+      // (by their size: his note, 14 Dec — all 800 before)
       spin: { lengthM, lureG, power },
       look: { kind: "spinRod", blank: "#141619", wrap: "#2B2F34", grip: "#1A1C1F", seat: "#5C636B", trim: "#B8BFC6", guide: "#6B737B", lengthK: lengthM / 2.39 },
       rows: [["line class", `${classLb[0]}\u2013${classLb[1]} lb braid`], ["length", `${lengthM.toFixed(2)} m (${ft2}), two pieces`], ["power", act], ["lures", `${lureG[0]}\u2013${lureG[1]} g`], ["guides", "Fuji titanium frames, SiC rings"], ["grip", "black foam, long rear grip"]],
@@ -13273,6 +13275,10 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     return false;
   }
   var SHORE_WIN = 768;
+  function shoreWindowAt(cx, cy) {
+    const N2 = SHORE_WIN;
+    return { i0: clamp(Math.round(cx / mCell) - N2 / 2, 0, Math.max(0, MW - N2)), j0: clamp(Math.round(cy / mCell) - N2 / 2, 0, Math.max(0, MH - N2)) };
+  }
   function shoreWindowStart(cx, cy) {
     const N2 = SHORE_WIN, i0 = clamp(Math.round(cx / mCell) - N2 / 2, 0, Math.max(0, MW - N2)), j0 = clamp(Math.round(cy / mCell) - N2 / 2, 0, Math.max(0, MH - N2));
     return { data: new Uint8Array(N2 * N2 * 4), w: N2, h: N2, i0, j0, row: 0, x0: i0 * mCell, y0: j0 * mCell, size: N2 * mCell, cx: (i0 + N2 / 2) * mCell, cy: (j0 + N2 / 2) * mCell };
@@ -16710,7 +16716,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   var tourneyLean = (state, key) => state.tourney?.phase === "fishing" && state.tourney.def?.kinds?.includes(key) ? 1 + (CFG.tourney?.boost?.common ?? 0) : 1;
   function oceanPick(state, x, y, rand) {
     if (!on() || !state.day) return null;
-    const o = ready(state), k = Math.min(WORLD.gh - 1, Math.floor(y / WORLD.cellM)) * WORLD.gw + Math.min(WORLD.gw - 1, Math.floor(x / WORLD.cellM)), mix5 = oceanSpreadMix(state, o);
+    const o = ready(state), k = Math.max(0, Math.min(WORLD.gh - 1, Math.floor(y / WORLD.cellM))) * WORLD.gw + Math.max(0, Math.min(WORLD.gw - 1, Math.floor(x / WORLD.cellM))), mix5 = oceanSpreadMix(state, o);
     const w = MODEL_FISH.map((id2) => {
       const key = MODEL_KEY[id2] ?? id2;
       return (fishiness(x, y, state.day, key) + strayWeight(o, key, k)) * (mix5?.[key] ?? 1) * tourneyLean(state, key) * kindNow(state, key, x, y);
@@ -19619,9 +19625,9 @@ ${P6} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     }
   }
   function spinRodParts(g, w, RW, at3, tan, wd, strip, across, reelAt, line3, L2, bail) {
-    const EDGE4 = "#7E868E", HI3 = "#B7BFC6", FRAME = "#3A4047", RING3 = "#A8B2BA", DK = "#0D0F11", SILVER2 = "#C9CED4", SILVERLO = "#80878F", BLK = "#16181B";
+    const EDGE5 = "#7E868E", HI3 = "#B7BFC6", FRAME = "#3A4047", RING3 = "#A8B2BA", DK = "#0D0F11", SILVER2 = "#C9CED4", SILVERLO = "#80878F", BLK = "#16181B";
     const s0 = reelAt - 0.03, s1 = reelAt + 0.03, f1 = reelAt + 0.08, gw2 = 1.45;
-    strip(0, 1, 1.5, EDGE4, 24);
+    strip(0, 1, 1.5, EDGE5, 24);
     strip(0, 1, 1, L2.blank ?? "#141619", 24);
     {
       const n2 = 20;
@@ -19635,16 +19641,16 @@ ${P6} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       }
       g.stroke();
     }
-    strip(0, 0.02, gw2 + 0.35, EDGE4);
+    strip(0, 0.02, gw2 + 0.35, EDGE5);
     strip(0, 0.02, gw2 + 0.15, DK);
-    strip(0.02, s0, gw2 + 0.3, EDGE4);
+    strip(0.02, s0, gw2 + 0.3, EDGE5);
     strip(0.02, s0, gw2, L2.grip ?? "#1A1C1F");
     for (let u = 0.04; u < s0 - 0.01; u += 0.03) across(u, w * 0.08, gw2, "#2C3035");
-    strip(s0, s1, gw2 + 0.25, EDGE4);
+    strip(s0, s1, gw2 + 0.25, EDGE5);
     strip(s0, s1, gw2 - 0.1, L2.seat ?? "#5C636B");
     across(s0, w * 0.18, gw2, L2.trim ?? "#B8BFC6");
     across(s1, w * 0.18, gw2, L2.trim ?? "#B8BFC6");
-    strip(s1, f1, gw2 * 0.9 + 0.3, EDGE4);
+    strip(s1, f1, gw2 * 0.9 + 0.3, EDGE5);
     strip(s1, f1, gw2 * 0.9, L2.grip ?? "#1A1C1F");
     across(f1 + 0.01, w * 0.4, 1.2, L2.trim ?? "#B8BFC6");
     for (let u = f1 + 0.04; u < f1 + 0.13; u += 0.018) across(u, w * 0.1, 0.5, "#C9D0D6");
@@ -19718,9 +19724,9 @@ ${P6} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     }
   }
   function jigRodParts(g, w, RW, at3, tan, wd, strip, across, reelAt, handle, line3, L2) {
-    const slow = L2.action !== "fast", EDGE4 = "#8F9BA3", HI3 = "#C3CDD3", FRAME = "#1A1D21", RING3 = "#9AA6AE", DK = "#0E1114";
+    const slow = L2.action !== "fast", EDGE5 = "#8F9BA3", HI3 = "#C3CDD3", FRAME = "#1A1D21", RING3 = "#9AA6AE", DK = "#0E1114";
     const g0 = slow ? 0.02 : 0.035, s0 = reelAt - 0.035, s1 = reelAt + 0.035, f1 = reelAt + (slow ? 0.1 : 0.15);
-    strip(0, 1, 1.55, EDGE4, 24);
+    strip(0, 1, 1.55, EDGE5, 24);
     strip(0, 1, 1, L2.blank, 24);
     {
       const n2 = 20;
@@ -19735,14 +19741,14 @@ ${P6} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       g.stroke();
     }
     const gw2 = slow ? 1.25 : 1.6;
-    strip(0, g0, gw2 + 0.35, EDGE4);
+    strip(0, g0, gw2 + 0.35, EDGE5);
     strip(0, g0, gw2 + 0.15, slow ? DK : L2.trim);
-    strip(g0, s0, gw2 + 0.3, EDGE4);
+    strip(g0, s0, gw2 + 0.3, EDGE5);
     strip(g0, s0, gw2, L2.grip);
     for (let u = g0 + 0.02; u < s0 - 0.01; u += 0.025) across(u, w * 0.1, gw2, "#30353B");
-    strip(s0, s1, gw2 + 0.25, EDGE4);
+    strip(s0, s1, gw2 + 0.25, EDGE5);
     strip(s0, s1, gw2 - 0.05, L2.seat);
-    strip(s1, f1, gw2 * 0.95 + 0.3, EDGE4);
+    strip(s1, f1, gw2 * 0.95 + 0.3, EDGE5);
     strip(s1, f1, gw2 * 0.95, L2.grip);
     across(s1 + 4e-3, w * 0.25, gw2, L2.trim);
     across(f1, w * 0.3, 1.25, L2.wrap);
@@ -65108,6 +65114,7 @@ ${POINT_CSS}`;
 .sy-card canvas{display:block;width:72px;height:auto}
 .sy-card small{color:#5A4A32;font-size:12px}
 .wr-opt.sy-has{position:relative;padding-right:44px}
+.tp-back .wr-main .wr-opt{min-width:0;overflow-wrap:anywhere}
 .sy-tick{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:24px;height:24px;box-sizing:border-box;border:2px solid #241A10;background:#F2EEDF;display:flex;align-items:center;justify-content:center;font:700 15px/1 Georgia,serif;font-style:normal;color:#14501E}
 .sy-tick.on{background:#8FCB78}.sy-tick.part{background:#E8D08A;font-size:10px;color:#241A10}.sy-tick.no{opacity:.35;color:#241A10}
 .sy-on{margin-left:10px;font-style:normal;font-size:12px;letter-spacing:.04em;padding:1px 7px;background:#8FCB78;color:#14501E;border:2px solid #241A10;text-transform:none}
@@ -65127,6 +65134,12 @@ ${POINT_CSS}`;
 .tp-back .wr-main[data-view=boats] .wr-board{flex:1 1 auto!important;min-height:0;overflow:auto;padding:6px 10px}
 .tp-back .wr-main .wr-board > div{font-size:13px!important;line-height:1.35!important}
 .tp-back .wr-main .wr-board p{margin:2px 0}
+/* (14 Dec) the add-ons' pages \u2014 the electronics, the turbo, the radar, the tubes, the livewell: the buttons in smaller columns, never squeezed
+   out of the box, the words above them scroll */
+.tp-back .wr-main:is([data-view=electronics],[data-view=turbo],[data-view=radar],[data-view=tubes],[data-view=livewell]) .wr-opts{grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:4px;flex:0 0 auto}
+.tp-back .wr-main:is([data-view=electronics],[data-view=turbo],[data-view=radar],[data-view=tubes],[data-view=livewell]) .wr-opt{padding:4px 8px;font-size:13px}
+.tp-back .wr-main:is([data-view=electronics],[data-view=turbo],[data-view=radar],[data-view=tubes],[data-view=livewell]) .wr-opt.sy-has{padding-right:32px}
+.tp-back .wr-main:is([data-view=electronics],[data-view=turbo],[data-view=radar],[data-view=tubes],[data-view=livewell]) .wr-board{flex:1 1 auto!important;min-height:0;overflow:auto;padding:6px 10px}
 }
 `;
   var cssOnce2 = () => {
@@ -65204,7 +65217,7 @@ ${POINT_CSS}`;
     const fitsOn = (what) => BOAT_IDS.map(boatOf).filter((B2) => B2[what] !== false).map((B2) => `the ${B2.name}`).join(", ").replace(/, ([^,]*)$/, " or $1");
     const board3 = (html) => {
       const info = el15("div", "wr-board");
-      info.style.cssText = "flex:1;justify-content:center;color:#E8DCBE";
+      info.style.cssText = "flex:1 1 auto;min-height:0;overflow:auto;justify-content:safe center;color:#E8DCBE";
       info.innerHTML = `<div style="font:16px/1.5 Fondamento,Georgia,serif;color:#E8DCBE;max-width:34em">${html}<p>You have ${money7(town.purse ?? 0)}.</p></div>`;
       return info;
     };
@@ -66447,7 +66460,18 @@ ${POINT_CSS}`;
   }
 
   // src/data/catch-log.js
-  var LOG = { spreadK: 0.7, byCatch: 0.1, perBoat: 2.5, perRate: 30, countNoise: 0.2, scaleNoise: 0.03, eyeNoise: 0.14, brag: 0.1, bragK: [1.1, 1.28] };
+  var LOG = {
+    spreadK: 0.7,
+    byCatch: 0.1,
+    perBoat: 2.5,
+    perRate: 90,
+    /* (30 till 14 Dec: 'the capitanía needs many more entries each day') */
+    countNoise: 0.2,
+    scaleNoise: 0.03,
+    eyeNoise: 0.14,
+    brag: 0.1,
+    bragK: [1.1, 1.28]
+  };
   var LOG_KINDS = [
     { kind: "wahoo", species: "wahoo", name: "Wahoo" },
     { kind: "mahi", species: "mahiBull", name: "Dorado" },
@@ -70781,6 +70805,13 @@ ${POINT_CSS}`;
         ny = O.y + (ny - O.y) * k;
       }
     }
+    {
+      const E = EDGE3, W6 = WORLD.widthM, H9 = WORLD.heightM;
+      if (W6 && H9) {
+        nx = clamp(nx, E.stop, W6 - E.stop);
+        ny = clamp(ny, E.stop, H9 - E.stop);
+      }
+    }
     if (marinaSolid(nx, ny) && !marinaSolid(b.x, b.y)) {
       b.spd = 0;
       b.aground = true;
@@ -70818,7 +70849,37 @@ ${POINT_CSS}`;
       b.y = ny;
     }
   }
+  var EDGE3 = { stop: 300, turn: 600, warn: 1e3 };
+  function edgeTurn(state) {
+    const b = state.boat, W6 = WORLD.widthM, H9 = WORLD.heightM;
+    if (!W6 || !H9 || state.jig) return null;
+    const ds = [[b.x, -1, 0], [W6 - b.x, 1, 0], [b.y, 0, -1], [H9 - b.y, 0, 1]].sort((p, q) => p[0] - q[0])[0], d = ds[0];
+    if (d > EDGE3.warn) {
+      b.edgeSaid = false;
+      return null;
+    }
+    const out = Math.atan2(ds[1], -ds[2]), off3 = Math.atan2(Math.sin(b.hdg - out), Math.cos(b.hdg - out));
+    const say10 = (t) => {
+      (state.calls ?? (state.calls = [])).push({ t: state.t, text: t });
+      if (state.calls.length > 6) state.calls.shift();
+    };
+    if (!b.edgeSaid && Math.abs(off3) < Math.PI / 2) {
+      b.edgeSaid = true;
+      say10("The edge of the fishing grounds ahead: our licence stops there.");
+    }
+    if (d > EDGE3.turn || Math.abs(off3) > Math.PI * 0.55) return null;
+    if (!b.edgeTurnT || state.t - b.edgeTurnT > 8) {
+      b.edgeTurnT = state.t;
+      say10("That is the limit of the fishing grounds. Turning back.");
+    }
+    return off3 > 0 ? 1 : -1;
+  }
   function turnBack(state) {
+    const edge = edgeTurn(state);
+    if (edge) {
+      state.boat.turningBack = true;
+      return edge;
+    }
     const b = state.boat, R4 = rangeOf(b);
     if (!(R4 < Infinity) || state.jig) {
       b.turningBack = false;
@@ -71275,7 +71336,7 @@ ${POINT_CSS}`;
       for (const B2 of F2.birds) {
         const p = cam.toScreen(B2.x, B2.y), lift = B2.h * k * 0.35, fold = B2.mode === "dive" ? 1 : B2.mode === "swoop" ? 0.4 : 0;
         const hdg = Math.atan2(-Math.sin(B2.a) * B2.v, -Math.cos(B2.a) * B2.v);
-        drawBird(g, p.x, p.y - lift, hdg - cam.hdg, B2.kind, B2.mode === "soar" && B2.kind === "frigate" ? 0.15 * Math.sin(B2.flap) : Math.sin(B2.flap), k * 3 * (1 + B2.h * 0.015), false, fold);
+        drawBird(g, p.x, p.y - lift, hdg - cam.hdg, B2.kind, B2.mode === "soar" && B2.kind === "frigate" ? 0.15 * Math.sin(B2.flap) : Math.sin(B2.flap), k * 1.5 * (1 + B2.h * 0.015), false, fold);
       }
     }
   }
@@ -72291,14 +72352,14 @@ ${POINT_CSS}`;
       MAC.next = t + 40 + rnd5() * 60;
       return;
     }
-    const bk = k * 3, rot = Math.atan2(F2.vx, -F2.vy) - cam.hdg;
+    const bk = Math.min(k * 3, 36 / (1.35 * 1.5)), sk = bk / (k * 3), rot = Math.atan2(F2.vx, -F2.vy) - cam.hdg;
     for (const [back, side2, ph] of [[0, 0, 0], [7.5, 5.5, 1.7]]) {
       const x = F2.x + F2.vx * (13 * a - back) - F2.vy * side2, y = F2.y + F2.vy * (13 * a - back) + F2.vx * side2, p = cam.toScreen(x, y);
       if (p.x < -80 || p.y < -80 || p.x > cam.W + 80 || p.y > cam.H + 80) continue;
       const flap = Math.sin(a * 9 + ph);
       g.save();
       g.globalAlpha = 0.24;
-      drawBird(g, p.x + SHADE[0] * 6.5 * k, p.y + SHADE[1] * 6.5 * k, rot, "shade", flap, bk * 1.35, false, 0, "macaw");
+      drawBird(g, p.x + SHADE[0] * 6.5 * k * sk, p.y + SHADE[1] * 6.5 * k * sk, rot, "shade", flap, bk * 1.35, false, 0, "macaw");
       g.restore();
       drawBird(g, p.x, p.y, rot, "macaw", flap, bk * 1.35);
     }
@@ -74826,7 +74887,12 @@ void main() {
           shoreSeen = world.shoreCoarse;
         }
         if (world) {
-          const r = cam.reachM ?? 600, off3 = (W6, m) => !W6 || Math.abs(cam.x - W6.cx) + r > W6.size / 2 - m || Math.abs(cam.y - W6.cy) + r > W6.size / 2 - m;
+          const r = cam.reachM ?? 600, same = (W6) => {
+            if (!W6) return false;
+            const A2 = shoreWindowAt(cam.x, cam.y);
+            return A2.i0 === W6.i0 && A2.j0 === W6.j0;
+          };
+          const off3 = (W6, m) => (!W6 || Math.abs(cam.x - W6.cx) + r > W6.size / 2 - m || Math.abs(cam.y - W6.cy) + r > W6.size / 2 - m) && !same(W6);
           if (off3(win, 0)) {
             const W6 = shoreWindowStart(cam.x, cam.y);
             shoreWindowRows(W6, W6.h);
@@ -75712,7 +75778,7 @@ void main() {
 
   // src/ui/look-settings.js
   var INK7 = "#241A10";
-  var EDGE3 = "#1C1410";
+  var EDGE4 = "#1C1410";
   var PAPER4 = "#B9AB8E";
   var PLACES3 = [
     ["A sandy beach", 17111, 9378, 0.34, null],
@@ -75733,7 +75799,7 @@ void main() {
     }
     const small2 = innerHeight < 520;
     const card2 = document.createElement("div");
-    card2.style.cssText = `position:fixed;left:calc(10px + env(safe-area-inset-left, 0px));top:10px;z-index:60;width:min(300px,calc(100% - 20px));max-height:calc(100% - 20px);overflow:auto;box-sizing:border-box;padding:10px 12px 12px;color:${INK7};background:${PAPER4};border:4px solid ${EDGE3};box-shadow:inset 0 0 0 2px #5A4630,4px 4px 0 #120C0A;font:italic 15px 'Fondamento',Georgia,serif`;
+    card2.style.cssText = `position:fixed;left:calc(10px + env(safe-area-inset-left, 0px));top:10px;z-index:60;width:min(300px,calc(100% - 20px));max-height:calc(100% - 20px);overflow:auto;box-sizing:border-box;padding:10px 12px 12px;color:${INK7};background:${PAPER4};border:4px solid ${EDGE4};box-shadow:inset 0 0 0 2px #5A4630,4px 4px 0 #120C0A;font:italic 15px 'Fondamento',Georgia,serif`;
     const btn2 = (text3, on2) => {
       const b = document.createElement("button");
       b.textContent = text3;
@@ -75742,7 +75808,7 @@ void main() {
         e.currentTarget.blur();
         game?.controls?.canvas?.focus?.();
       };
-      b.style.cssText = `font:italic 600 13px 'Fondamento',Georgia,serif;color:${INK7};background:#CDBF9F;border:2px solid ${EDGE3};padding:3px 9px;cursor:pointer`;
+      b.style.cssText = `font:italic 600 13px 'Fondamento',Georgia,serif;color:${INK7};background:#CDBF9F;border:2px solid ${EDGE4};padding:3px 9px;cursor:pointer`;
       return b;
     };
     const head = document.createElement("div");
