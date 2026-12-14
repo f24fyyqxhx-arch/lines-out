@@ -3118,7 +3118,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("5e84de7") : "dev";
+  var BUILD = true ? String("40af031") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -12522,6 +12522,16 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     return out;
   }
   var pathOf = (pts, smooth9 = 3) => resample(chaikin(pts, smooth9));
+  function meander(pts, amp, seed4, lo, hi) {
+    const D2 = resample(pts), Ld = D2[D2.length - 1].s, out = [];
+    for (let k = 0; k < D2.length; k += 7) {
+      const d = D2[k], o = amp * Math.max(-1, Math.min(1, 1.8 * (2 * fbm1(d.s / 110, seed4) - 1))) * sstep(0, lo, d.s) * sstep(0, hi, Ld - d.s);
+      out.push([d.x - d.ty * o, d.y + d.tx * o]);
+    }
+    const l = pts[pts.length - 1];
+    out.push([l[0], l[1]]);
+    return out;
+  }
   function pointAt(P7, s) {
     if (s <= P7[0].s) return P7[0];
     const i = Math.min(P7.length - 1, Math.max(0, Math.round((s - P7[0].s) / STEP)));
@@ -12548,7 +12558,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       }
     }
   }
-  function roundOff(w, h, water, isle, dep, orig, chamfer2) {
+  function roundOff(w, h, water, isle, dep, orig, chamfer2, thin2) {
     const n = w * h, F2 = new Uint8Array(n);
     for (let k = 0; k < n; k++) F2[k] = isle[k] ? 1 : water[k] ? 0 : orig[k];
     const cap2 = 3 * ROUND.r * ROUND.passes * 2, dW = chamfer2(w, h, (k) => F2[k] === 0), dL = chamfer2(w, h, (k) => F2[k] === 1), dC = chamfer2(w, h, (k) => F2[k] !== orig[k]);
@@ -12559,7 +12569,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     for (let k = 0; k < n; k++) {
       if (dC[k] > ROUND.near * 3) continue;
       const L2 = sd[k] > 0 ? 1 : 0;
-      if (L2 === F2[k]) continue;
+      if (L2 === F2[k] || L2 === 1 && thin2[k]) continue;
       if (L2 === 0) {
         water[k] = 1;
         isle[k] = 0;
@@ -12701,7 +12711,12 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         if (s > len) w = w + (10 - w) * sstep(len, len + TAIL * 0.9, s);
         return w;
       };
-      const main = { P: P7, hw: (s) => wAt(s) / 2, dep: (s) => s > len ? 1.1 : s < 70 ? barDep : R4.dep, wob, seed: R4.seed * 31, clamp: true };
+      const sEnd = P7[P7.length - 1].s;
+      const endTaper = (s) => {
+        const Lt = Math.min(380, Math.max(200, 5 * wAt(Math.min(s, len))));
+        return 0.06 + 0.94 * sstep(0, Lt, sEnd - s);
+      };
+      const main = { P: P7, hw: (s) => wAt(s) / 2 * endTaper(s), dep: (s) => s > len ? 1.1 : s < 70 ? barDep : R4.dep, wob, seed: R4.seed * 31, clamp: true };
       const channels = [main], blobs = [];
       const rot = (a, x, y) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
       if (R4.lagoon) {
@@ -12721,12 +12736,19 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       }
       if (R4.bars) for (let s = 220 + rnd6() * 80; s < len - 250; s += 150 + rnd6() * 110) islandAt(s, "bar");
       const creekFrom = (s, side2, cl, w, back) => {
-        const p = pointAt(P7, s), base2 = Math.atan2(p.ty, p.tx), ang = base2 + side2 * (0.65 + rnd6() * 0.6);
+        const p = pointAt(P7, s), base2 = Math.atan2(p.ty, p.tx), turn = 0.65 + rnd6() * 0.6;
+        if (!back && Math.cos(base2 + side2 * turn) * -nx + Math.sin(base2 + side2 * turn) * -ny > 0.2) side2 = -side2;
+        const ang = base2 + side2 * turn;
         const pts = [[p.x, p.y]];
         if (back) {
           const q = pointAt(P7, s + cl * 0.75), ox2 = -p.ty * side2, oy2 = p.tx * side2, bow = cl * (0.28 + rnd6() * 0.15);
-          const m1 = [p.x + (q.x - p.x) * 0.25 + ox2 * bow * 1.05, p.y + (q.y - p.y) * 0.25 + oy2 * bow * 1.05], m22 = [p.x + (q.x - p.x) * 0.7 + ox2 * bow * 0.9, p.y + (q.y - p.y) * 0.7 + oy2 * bow * 0.9];
-          pts.push(m1, m22, [q.x, q.y]);
+          const cs = R4.seed * 59 + s;
+          for (const f of [0.12, 0.25, 0.4, 0.55, 0.7, 0.85]) {
+            const b = bow * Math.pow(Math.sin(Math.PI * f), 0.6) * (1.05 - 0.15 * f) * (0.7 + 0.6 * noise1(f * 5, cs)), along2 = (noise1(f * 4 + 9, cs + 3) - 0.5) * 0.14;
+            pts.push([p.x + (q.x - p.x) * (f + along2) + ox2 * b, p.y + (q.y - p.y) * (f + along2) + oy2 * b]);
+          }
+          pts.push([q.x, q.y]);
+          pts.splice(0, pts.length, ...meander(pts, Math.min(80, cl * 0.12), cs + 11, 120, 120));
         } else {
           let h = ang, x = p.x, y = p.y;
           for (let d = 0; d < cl; d += 30) {
@@ -12743,7 +12765,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         }
         if (keep5.length < 3) return;
         const C8 = pathOf(keep5, 3), cl2 = C8[C8.length - 1].s;
-        channels.push({ P: C8, hw: (t) => w / 2 * (back ? 1 : 1 - 0.35 * sstep(cl2 * 0.6, cl2, t)), dep: () => 3, wob: wob * 1.2, seed: R4.seed * 37 + channels.length });
+        const ws = R4.seed * 61 + channels.length * 7, closes = !back || keep5.length < pts.length;
+        channels.push({ P: C8, hw: (t) => w / 2 * (0.92 + 0.3 * fbm1(t / 140, ws)) * (closes ? 0.06 + 0.94 * (1 - sstep(cl2 * 0.45, cl2, t)) : 1), dep: () => 3, wob: wob * 1.2, seed: R4.seed * 37 + channels.length });
       };
       if (R4.creeks) {
         const n = R4.creeks, cl0 = R4.creekLen ?? 420;
@@ -12763,9 +12786,10 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
             break;
           }
           const mx = (sp.x + C8[0]) / 2, my = (sp.y + C8[1]) / 2, dx = C8[0] - sp.x, dy = C8[1] - sp.y, L2 = Math.hypot(dx, dy) || 1, wig = (rnd6() - 0.5) * 0.35 * L2;
-          const pts = [[sp.x, sp.y], [sp.x + dx * 0.3 - dy / L2 * wig * 0.6, sp.y + dy * 0.3 + dx / L2 * wig * 0.6], [mx - dy / L2 * wig, my + dx / L2 * wig], [C8[0] + nx * 70, C8[1] + ny * 70], C8, [C8[0] - nx * SEA_OUT, C8[1] - ny * SEA_OUT]];
+          const pts0 = [[sp.x, sp.y], [sp.x + dx * 0.3 - dy / L2 * wig * 0.6, sp.y + dy * 0.3 + dx / L2 * wig * 0.6], [mx - dy / L2 * wig, my + dx / L2 * wig], [C8[0] + nx * 70, C8[1] + ny * 70], C8, [C8[0] - nx * SEA_OUT, C8[1] - ny * SEA_OUT]];
+          const as = R4.seed * 67 + channels.length, pts = [...meander(pts0.slice(0, 4), Math.min(70, L2 * 0.06), as, 140, 160), ...pts0.slice(4)];
           const A2 = pathOf(pts, 3), aL = A2[A2.length - 1].s;
-          channels.push({ P: A2, hw: (t) => arm.w / 2 * (1 + 0.5 * sstep(aL - 220, aL - SEA_OUT, t)), dep: (t) => t > aL - SEA_OUT - 70 ? barDep : 3.5, wob, seed: R4.seed * 41 + channels.length });
+          channels.push({ P: A2, hw: (t) => arm.w / 2 * (1 + 0.5 * sstep(aL - 220, aL - SEA_OUT, t)) * (1 + (0.3 * fbm1(t / 130, as + 3) - 0.08) * (1 - sstep(aL - 420, aL - 260, t))), dep: (t) => t > aL - SEA_OUT - 70 ? barDep : 3.5, wob, seed: R4.seed * 41 + channels.length });
         }
       }
       if (R4.shoal) {
@@ -12806,20 +12830,19 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       const L2 = B2.R.link;
       if (!L2 || !built.has(L2.to)) continue;
       const O = built.get(L2.to), a = pointAt(B2.P, L2.at), b = pointAt(O.P, L2.toAt), rnd6 = rngOf(B2.R.seed * 101);
-      const pts = [[a.x, a.y]];
-      for (const f of [0.2, 0.4, 0.6, 0.8]) {
-        let x = a.x + (b.x - a.x) * f, y = a.y + (b.y - a.y) * f;
-        const dx = b.x - a.x, dy = b.y - a.y, Ln = Math.hypot(dx, dy) || 1, wig = (rnd6() - 0.5) * 140;
-        x += -dy / Ln * wig;
-        y += dx / Ln * wig;
-        for (let q = 0; q < 40 && seaDist(x, y, L2.w / 2 + 80) <= L2.w / 2 + 70; q++) {
+      const pts = [[a.x, a.y]], dx = b.x - a.x, dy = b.y - a.y, Ln = Math.hypot(dx, dy) || 1, amp = Math.min(170, 0.16 * Ln), ls = B2.R.seed * 43;
+      for (let q = 1; q < 10; q++) {
+        const f = q / 10, wig = amp * Math.sin(Math.PI * f) * (2 * (0.65 * noise1(f * 2.6, ls) + 0.35 * noise1(f * 7.1 + 4, ls + 1)) - 1) + (rnd6() - 0.5) * 30;
+        let x = a.x + dx * f - dy / Ln * wig, y = a.y + dy * f + dx / Ln * wig;
+        for (let k = 0; k < 40 && seaDist(x, y, L2.w / 2 + 80) <= L2.w / 2 + 70; k++) {
           x += B2.nx * 10;
           y += B2.ny * 10;
         }
         pts.push([x, y]);
       }
       pts.push([b.x, b.y]);
-      B2.channels.push({ P: pathOf(pts, 3), hw: () => L2.w / 2, dep: () => 3.5, wob: 0.2, seed: B2.R.seed * 43 });
+      const LP = pathOf(pts, 3), lL = LP[LP.length - 1].s;
+      B2.channels.push({ P: LP, hw: (t) => L2.w / 2 * (0.95 + 0.3 * fbm1(t / 160, ls + 5)) * (1 + 0.45 * (1 - sstep(0, 90, Math.min(t, lL - t)))), dep: () => 3.5, wob: 0.2, seed: ls });
       O.group = B2.group;
     }
     const groups = /* @__PURE__ */ new Map();
@@ -12852,6 +12875,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       const i0 = Math.max(0, Math.floor((x0 - pad - ox) / mCell2)), j0 = Math.max(0, Math.floor((y0 - pad - oy) / mCell2));
       const i1 = Math.min(MW2, Math.ceil((x1 + pad - ox) / mCell2)), j1 = Math.min(MH2, Math.ceil((y1 + pad - oy) / mCell2)), w = i1 - i0, h = j1 - j0;
       const water = new Uint8Array(w * h), isle = new Uint8Array(w * h), dep = new Float32Array(w * h), orig = new Uint8Array(w * h);
+      const thin2 = new Uint8Array(w * h);
       for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) orig[j * w + i] = get(i0 + i, j0 + j);
       for (const B2 of bs) for (const c of B2.channels) {
         const CH4 = 4, P7 = c.P.filter((p, q) => q % CH4 === 0 || q === c.P.length - 1), clampW = c.clamp;
@@ -12868,10 +12892,11 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
             if (d > hwMax) continue;
             let hw = c.hw(s) * (1 + c.wob * (2 * fbm1(s / 46, c.seed + side2 * 977) - 1));
             if (cap2) hw = Math.min(hw, cap2[q], cap2[q + 1]);
-            if (d < hw) {
+            if (d < hw && hw > 2.6) {
               const k = j * w + i;
               water[k] = 1;
               dep[k] = Math.max(dep[k], c.dep(s));
+              if (hw < 15) thin2[k] = 1;
             }
           }
         }
@@ -12891,7 +12916,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
           }
         }
       }
-      roundOff(w, h, water, isle, dep, orig, chamfer2);
+      roundOff(w, h, water, isle, dep, orig, chamfer2, thin2);
       pass.push({ bs, i0, j0, w, h, water, isle, dep, orig, belt });
     }
     for (const Z of pass) {
@@ -76701,6 +76726,11 @@ float mouthWaterDepth(float chartDepth, float bed, float weight, float tideH, fl
   return mouthMix(chartDepth, max(0.0, bed + tideH * tideAmplitude), weight);
 }
 
+// (his pin, 14 Dec, the Parrita mouth: 'water coming out should match water inside to make it consistent \u2014 it still needs a bit of
+// harmonization'): the plume is the river's own water, the colour the river block mixed in (gMouthRiver), and as much of it as the river
+// has at its mouth (gMouthShare: out through the throat on every tide, the ebb's plume further); gMouthIn, how much of it the river block
+// already laid here, so the two never add up in the throat
+vec3 gMouthRiver; float gMouthIn, gMouthShare;
 // the mouth's water drawn over it: the colours over the sand by depth, the plume's front, the breakers (Codex's pass)
 float mouthTriangle(float phase) {
   return 1.0 - abs(2.0 * fract(phase) - 1.0);
@@ -76749,8 +76779,12 @@ vec3 drawMouthWater(vec3 col, vec3 foamColor, float u, float v, vec4 D, vec4 E,
   edge += 0.13 * (noise(vec2(u, v) * 0.012 + vec2(clock.w * 3.0, 0.0)) - 0.5) + 0.06 * (noise(vec2(u, v) * 0.045 - vec2(0.0, clock.w * 5.0)) - 0.5);
   float offshore = mouthRamp(-0.07, 0.06, x);
   float attached = 1.0 - mouthRamp(0.08, 0.55, flood) * (1.0 - mouthRamp(0.06, 0.43, x));
-  float mud = surface.z * plumeStrength * offshore * attached * mouthRamp(-px - 0.02, px + 0.05, edge) * (0.75 + 0.25 * noise(vec2(u, v) * 0.03));
-  col = mix(col, vec3(0.42, 0.37, 0.235), 0.5 * mud);
+  float throat = mouthRamp(-0.40, -0.04, x);   // (from in the throat, where the river's own mask fades out at the beach: no strip of sea between)
+  float mud = surface.z * plumeStrength * throat * attached * mouthRamp(-px - 0.02, px + 0.05, edge) * (0.75 + 0.25 * noise(vec2(u, v) * 0.03));
+  float spill = mouthBand(across + 0.05 * (noise(vec2(u, v) * 0.02 + 3.0) - 0.5), 0.7 * halfWidth, 1.9 * halfWidth) * mouthRamp(-0.55, -0.15, x)
+    * (1.0 - mouthRamp(0.02, 0.42 + 0.12 * noise(vec2(u, v) * 0.015 + 9.0), x));   // (the river's water out through the throat, spreading and thinning)
+  float plumeK = max(0.62 * mud, gMouthShare * spill);
+  col = mix(col, gMouthRiver, max(0.0, plumeK - gMouthIn) / max(0.05, 1.0 - gMouthIn));
   float clean = flood * inR * mouthBand(across, 0.60 * halfWidth, 1.60 * halfWidth)
     * mouthRamp(-0.28 - 0.24 * flood, -0.07, x) * (1.0 - mouthRamp(0.0, 0.09, x));
   col = mix(col, vec3(0.19, 0.40, 0.38), 0.55 * clean);
@@ -77345,7 +77379,7 @@ vec3 landLook(vec2 world, float sdf, float quay, float noSand, float rv, vec2 gS
       // the river's own water as the sea pass has it by this reach (the tea of the mangroves to silt, the sea's water in it toward the mouth)
       vec3 rcB = mix(vec3(0.15, 0.21, 0.14), vec3(0.44, 0.37, 0.23), gRivMud);
       rcB = mix(rcB, vec3(0.20, 0.36, 0.33), RC.z * (1.0 - gRivMud));
-      lagC = mix(vec3(0.16, 0.30, 0.33), rcB, mix(1.0, 0.35, 1.0 - smoothstep(0.0, 750.0, dm)));
+      lagC = mix(vec3(0.16, 0.30, 0.33), rcB, mix(1.0, 0.65, 1.0 - smoothstep(0.0, 750.0, dm)));   // (0.65 at the mouth as the sea pass: his Parrita pin, 14 Dec)
     }
     if (M > -MB) { mgK = smoothstep(-MB, MB, M); gM = gMf * (1.5 / MB) * (1.0 - abs(2.0 * mgK - 1.0)); }
     float rq = rv + wild * 0.3, t = clamp((rq - 0.1) / 0.4, 0.0, 1.0);
@@ -77762,23 +77796,37 @@ void main() {
     // the river's own water comes on slowly (his note, 14 Nov: "rivers have a way too abrupt water change, make it much more
     // gradual"): a soft edge to the river's mask, and toward the mouth the river's colour only a third itself, full some 750 m up
     float inR = smoothstep(0.0, 0.85, rvW);
-    float wR = inR * mix(1.0, 0.35, 1.0 - smoothstep(0.0, 750.0, dm));
+    // (14 Dec, his Parrita pin: the same water in and out, 'maybe a bit darker inside'): two thirds itself at the mouth, not a third, as the
+    // water spilling out of it
+    float wR = inR * mix(1.0, 0.65, 1.0 - smoothstep(0.0, 750.0, dm));
+    gMouthShare = 0.65 * (1.0 - 0.5 * max(uTide.y, 0.0));
+    gMouthRiver = rc * 0.92; gMouthIn = 0.0;   // (out at sea: the river's water as it shows in open water, its ripples and sheen in)
     if (rvW > 0.02) {
       // the current: the river's own small ripples and faint lines of scum and bubbles drawn out along the banks, drifting
       // down to the sea (along the banks: across the shore distance's slope, turned toward the mouth)
       vec2 suR = (world - uShoreW.xy) / uShoreW.zw, ex = vec2(3.0 / uShoreW.z, 0.0), ey = vec2(0.0, 3.0 / uShoreW.w);
       vec2 gn = vec2(texture2D(uShore, suR + ex).r - texture2D(uShore, suR - ex).r, texture2D(uShore, suR + ey).r - texture2D(uShore, suR - ey).r);
-      vec2 fl = normalize(vec2(-gn.y, gn.x) + 1e-6); if (dot(fl, RA.xy - world) < 0.0) fl = -fl;
-      float fu = dot(world, fl), fv = dot(world, vec2(-fl.y, fl.x));
+      // (his pin, 14 Dec, near the Coto mouth: 'still too rough' \u2014 the ripples and the scum ran along the slope of the shore's distance, read
+      // 3 m either side: in a wide reach that slope is flat past 64 m or one step of the texture, so their way jumped from block to block,
+      // square, and the pixel look gave each block its own shade): no way read from the slope at all. Along the river, the distance from the
+      // mouth; across it, the arc about the mouth (no seam but out at sea, behind the mouth, where no river is drawn); the scum's lines
+      // across by the distance from the bank itself, so they lie along it
+      vec2 fl = normalize(RA.xy - world + vec2(1e-3)), relM = world - RA.xy;
+      float fu = length(relM), fv = fu * atan(dot(relM, vec2(-RA.w, RA.z)), -dot(relM, RA.zw));
       vec3 rcol = rc;
       // (his note, 14 Dec: 'a bit of current in or out depending on the time'): near the mouth the ripples and the scum run with the tide \u2014
       // out on the ebb, up the river on the flood, hardly at the turn; far up it, down to the sea as ever
       float rs = mix(0.3 - 1.1 * uTide.y, 0.35, smoothstep(300.0, 1800.0, dm));
-      rcol *= 0.97 + 0.06 * noise(vec2(fu * 0.07 - uTime * 0.5 * rs, fv * 0.11));
-      rcol *= 0.94 + 0.10 * smoothstep(-25.0, -4.0, sdf);                 // the sky's sheen on the open water, the banks' shade
-      float streak = smoothstep(0.72, 0.84, noise(vec2(fu * 0.016 - uTime * 0.3 * rs, fv * 0.3))) * smoothstep(0.55, 0.8, noise(vec2(fu * 0.006, fv * 0.03) + 3.0));
+      // (the same pin: soft ripples, through the pixel look's colour steps, came out as blobs of two shades wherever the river's colour sat
+      // on a step): the water one flat shade, and the ripples only the odd short crest across the stream, lit
+      rcol *= 0.97 * (1.0 + 0.07 * smoothstep(0.70, 0.82, noise(vec2(fu * 0.2 - uTime * 0.9 * rs, fv * 0.12))) * smoothstep(60.0, 220.0, fu));   // (none at the mouth itself, where the arcs about it close up)
+      // the sky's sheen on the open water, the banks' shade; its edge wandering, never one width along the bank (14 Dec, the survey: 'banks
+      // like paved roads')
+      float bankWv = 7.0 * (noise(world * 0.021 + 17.0) - 0.5) + 3.0 * (noise(world * 0.09 + 5.0) - 0.5);
+      rcol *= 0.94 + 0.10 * smoothstep(-25.0, -4.0, sdf + bankWv);
+      float streak = smoothstep(0.72, 0.84, noise(vec2(fu * 0.016 - uTime * 0.3 * rs, sdf * 0.3))) * smoothstep(0.55, 0.8, noise(vec2(fu * 0.006, sdf * 0.03) + 3.0));
       rcol = mix(rcol, rcol * 1.3 + vec3(0.05, 0.05, 0.04), streak * 0.5 * smoothstep(-40.0, -14.0, sdf));   // (along the banks, not across a lagoon)
-      rcol = mix(rcol, mix(vec3(0.30, 0.30, 0.20), vec3(0.56, 0.48, 0.32), gRivMud), smoothstep(-7.0, -0.5, sdf) * 0.35);
+      rcol = mix(rcol, mix(vec3(0.30, 0.30, 0.20), vec3(0.56, 0.48, 0.32), gRivMud), smoothstep(-7.0, -0.5, sdf + 0.4 * bankWv) * 0.35);
       float mg = gRivMg;
 #ifdef LOOK_MANGROVE
       mg *= smoothstep(-0.1, 0.7, swampBig(world));   // (wider: his pin 14 Dec, 'open this')   // (where a lagoon opens into the river, no bank shade, roots or trees' reflection across its mouth: his pins 14 Dec)
@@ -77806,8 +77854,9 @@ void main() {
       }
 #endif
       // the flood: the clean sea water pushing in at the mouth, the river's own colour only some way up
-      wR *= 1.0 - 0.7 * max(uTide.y, 0.0) * (1.0 - smoothstep(80.0, 650.0, dm));
+      wR *= 1.0 - 0.5 * max(uTide.y, 0.0) * (1.0 - smoothstep(80.0, 650.0, dm));   // (0.7 \u2192 0.5, as gMouthShare: the same water either side of the beach)
       col = mix(col, rcol, wR);
+      gMouthRiver = rcol; gMouthIn = wR;
     }
     // the mouth (his notes, 14 Dec; Codex's pass, fish-on-work/codex-rivermouth/draw.proposed.glsl): the bed's colours, the plume with a
     // front, the breakers on the shoals and the chop where the ebb jet meets the swell \u2014 on the water near the nearest mouth
