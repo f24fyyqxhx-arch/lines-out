@@ -3108,7 +3108,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("b6c9a14") : "dev";
+  var BUILD = true ? String("91e9cee") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -65969,7 +65969,7 @@ ${POINT_CSS}`;
           keepOwned();
           town.boat.kind = pick3;
           save2();
-          getSfx()?.play.coins?.();
+          getSfx()?.play.tap?.();
           boatsView(pick3);
           say10(pick3 === "skiff" ? "The skiff, then. Close to home, and mind the waves." : pick3 === "sport" ? "Her again. She missed you." : `The ${B2.name}. I'll move your things across. She's at the pier.`);
         }));
