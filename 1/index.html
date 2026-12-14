@@ -3104,7 +3104,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("9d33b5d") : "dev";
+  var BUILD = true ? String("f8fa281") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -48672,7 +48672,7 @@ ${POINT_CSS}`;
       lastSync = now3;
       if (!preview && game && up2?.el?.isConnected) {
         const S0 = game.state, fishNow = !!fishUp(S0);
-        if (fishNow && !up2.folded && !up2.pause && !(up2.spec?.buttons ?? []).length) {
+        if (fishNow && !up2.folded && !up2.T && !S0.hold && !up2.pause && !(up2.spec?.buttons ?? []).length) {
           const a = up2.el.getBoundingClientRect(), sb = stage2.getBoundingClientRect(), mid0 = sb.left + sb.width * 0.36, mid1 = sb.left + sb.width * 0.64;
           if (a.width && a.left < mid1 && a.right > mid0) {
             foldNote(true);
@@ -78613,6 +78613,18 @@ void main() {
             }
             if (st.strikes >= 3 && !f.hit3T) f.hit3T = u;
             if (f.hit3T != null && u > f.hit3T + 2.2 || u > 32) g.hookNow(st.line);
+          }
+          if (f && !S5.fight && (f.gone || !st || st.stage === "fade" || st.stage === "gone" || st.result === "missed")) {
+            f = null;
+            ph0 = now3 - 6500;
+          } else if (f && !S5.fight && u > 40) {
+            const ln = S5.spread.lines[1];
+            if (ln) {
+              ln.hooked = null;
+              ln.held = null;
+            }
+            if (st) st.line = 1;
+            g.hookNow(1);
           }
           if (S5.fight) {
             const F2 = S5.fight;
