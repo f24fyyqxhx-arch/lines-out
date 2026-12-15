@@ -5264,7 +5264,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("15229a5") : "dev";
+  var BUILD = true ? String("77c3488") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -26450,6 +26450,12 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     const k = Math.sqrt((O.thickLb ?? O.lineLb) / (T3?.refLb ?? 120)) * ((O.lineKind ?? "braid") === "mono" ? T3?.monoK ?? 1.5 : 1);
     return Math.max(T3?.minPx ?? 0.28, Math.min(T3?.maxPx ?? 1.7, k));
   }
+  function lineDragK(O) {
+    if (!O?.lineLb) return 1;
+    const k = Math.sqrt((O.thickLb ?? O.lineLb) / 120) * ((O.lineKind ?? "braid") === "mono" ? 1.5 : 1);
+    return Math.max(0.85, Math.min(1.5, 0.75 + 0.5 * k));
+  }
+  var trollDragK = (state, i) => lineDragK(state?.tackle?.lines?.[i] ?? OUTFITS[state?.tackle?.outfit ?? CFG.tackle?.outfit ?? "130b"] ?? OUTFITS["130b"]);
   var trollLineW = (state, i) => lineWidthOf(state?.tackle?.lines?.[i] ?? OUTFITS[state?.tackle?.outfit ?? CFG.tackle?.outfit ?? "130b"] ?? OUTFITS["130b"]);
 
   // src/render/fish/marlin-side.js
@@ -28048,7 +28054,24 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
         const px = -(b.y - a.y), py = b.x - a.x;
         const pl = Math.hypot(px, py) || 1;
-        const th = Math.sin(t * 23 + i * 2.1) * 0.7 * ln.load, cx = mx + px / pl * th, cy = my + py / pl * th;
+        const BL = CFG.view.lineBelly ?? {}, wm = { x: (tw.x + lw.x) / 2, y: (tw.y + lw.y) / 2 };
+        let bel = { x: 0, y: 0 };
+        if (BL.on !== false && spec.kind !== "teaser") {
+          let Q = bellies.get(ln);
+          const tauB = (BL.tau ?? 0.45) * (0.35 + dl / 28) * trollDragK(state, i);
+          if (!Q || t < Q.t || t - Q.t > 0.5 || Math.hypot(Q.x - wm.x, Q.y - wm.y) > dl * 0.5 + 4) {
+            Q = { x: wm.x, y: wm.y, t };
+            bellies.set(ln, Q);
+          }
+          const kq = 1 - Math.exp(-Math.min(0.1, t - Q.t) / tauB);
+          Q.t = t;
+          Q.x += (wm.x - Q.x) * kq;
+          Q.y += (wm.y - Q.y) * kq;
+          const lim = (BL.maxK ?? 0.1) * dl, offM = Math.max(-lim, Math.min(lim, ((Q.x - wm.x) * nx + (Q.y - wm.y) * ny) * (BL.k ?? 2)));
+          const s0 = cam.toScreen(wm.x, wm.y), s1 = cam.toScreen(wm.x + nx * offM, wm.y + ny * offM);
+          bel = { x: (s1.x - s0.x) * 2, y: (s1.y - s0.y) * 2 };
+        }
+        const th = Math.sin(t * 23 + i * 2.1) * 0.7 * ln.load, cx = mx + px / pl * th + bel.x, cy = my + py / pl * th + bel.y;
         for (let k = 1, N2 = 12; k <= N2; k++) {
           const u = k / N2, m = 1 - u;
           pts.push({ x: m * m * a.x + 2 * m * u * cx + u * u * b.x, y: m * m * a.y + 2 * m * u * cy + u * u * b.y });
@@ -28089,6 +28112,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     });
   }
   var ropes = /* @__PURE__ */ new WeakMap();
+  var bellies = /* @__PURE__ */ new WeakMap();
   var TIP_H = 2.2;
   var CURRENT = { x: -Math.SQRT1_2, y: -Math.SQRT1_2 };
   var smooth = (a, b, x) => {
@@ -28118,7 +28142,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     const side2 = Math.sign(nx * CURRENT.x + ny * CURRENT.y) || 1;
     const cur = 0.6 + 0.8 * (state.day?.current ?? 0.5);
     const bellyM = out * (0.02 + 0.06 * Math.min(1, out / 250)) * (1.25 - 0.6 * Tn) * cur + len * 0.1 * slackK;
-    const tau = 0.9 * (0.5 + out / 70) * (1.3 - 0.7 * Tn);
+    const tau = 0.9 * (0.5 + out / 70) * (1.3 - 0.7 * Tn) * (CFG.view.lineBelly?.hookK ?? 1.35) * trollDragK(state, i);
     const straight = (u) => ({ x: tw.x + (E.x - tw.x) * u, y: tw.y + (E.y - tw.y) * u });
     const want = (u) => {
       const p = straight(u), b = side2 * bellyM * Math.sin(Math.PI * u);
@@ -28138,7 +28162,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       q.x += (w.x - q.x) * kk;
       q.y += (w.y - q.y) * kk;
     }
-    const lim = 0.2 * len, off3 = (q, u) => {
+    const lim = 0.25 * len, off3 = (q, u) => {
       const p = straight(u);
       return Math.max(-lim, Math.min(lim, (q.x - p.x) * nx + (q.y - p.y) * ny));
     };
@@ -46245,7 +46269,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     return R4;
   }
   function stepLine(C8, tip, end2, slack, dt) {
-    const A2 = cfg4(), dx = end2.x - tip.x, dy = end2.y - tip.y, d = Math.hypot(dx, dy) || 1e-6;
+    const A02 = cfg4(), dK = lineDragK(C8.rig?.outfit), A2 = dK === 1 ? A02 : { ...A02, dragN: A02.dragN * dK, tautS: A02.tautS * dK }, dx = end2.x - tip.x, dy = end2.y - tip.y, d = Math.hypot(dx, dy) || 1e-6;
     const sl = Math.max(0, slack ?? 0), shown = Math.min(sl, A2.showM) + A2.showK * Math.max(0, sl - A2.showM), len = d + shown + A2.giveM + A2.giveK * d;
     let R4 = C8.rope;
     if (!R4 || !(dt > 0) || Math.hypot(tip.x - R4.tx, tip.y - R4.ty) > A2.jumpM || Math.hypot(end2.x - R4.ex, end2.y - R4.ey) > A2.jumpM) {
