@@ -3118,7 +3118,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("c1c6bcd") : "dev";
+  var BUILD = true ? String("ac750ca") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -42643,18 +42643,19 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
 
   // src/sim/cast-jointed.js
   var JOINTED = {
-    // the S: the tail's yaw at full swim (rad), the head's and the middle's as shares of it; the body's wavelength in lengths (under one
+    // (his note, 15 Dec: "a straight retrieve — the tail beating very good and smooth, a faster retrieve a faster beat": 1.2 → 6.5 Hz over
+    // the whole range of the reel, not flat after the first ring) the S: the tail's yaw at full swim (rad), the head's and the middle's as shares of it; the body's wavelength in lengths (under one
     // whole wave on it: the lag from one section to the next 2π/3/lam); the beat fMin → fMax Hz as the pace goes up (fU m/s), for a
     // 15 cm lure (refM; a bigger one beats slower, √); the width full from about ampU m/s, a little tighter at the top rings (tightU)
     yawMax: 0.55,
     env: [0.18, 0.5, 1],
     lam: 1.1,
-    fMin: 1,
-    fMax: 3.8,
-    fU: 1.1,
+    fMin: 1.2,
+    fMax: 6.5,
+    fU: 2.2,
     refM: 0.15,
     ampU: 0.12,
-    tightU: 6,
+    tightU: 14,
     swimU: 0.25,
     // a glide: the reel's pace changed (SPACE, the ring), or the line's pull by gTrig m/s against its last half second (uSlowS), starts one,
     // at most one each gGapS (and the pull's own only gSettleS after the last); over gS it goes gM metres across for a 15 cm lure (√ with
@@ -42668,16 +42669,17 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     gM: 0.8,
     gYaw: 0.7,
     gLag: 0.09,
-    // a twitch: the rod's tip snapped (sim/cast.js twitchU), at most one each twitchGap; the head's yaw kHead, the middle's kMid, the
+    // (his note, 15 Dec: "hitting it with the rod — more of a shake move on the head"): a quick damped shake of the head, the body hardly
+    // folding. A twitch: the rod's tip snapped (sim/cast.js twitchU), at most one each twitchGap; the head's yaw kHead, the middle's kMid, the
     // tail first folded kTail0 the other way then after it kTail1 (kLag later); a damped swing at kHz dying over kTau; kSideM across
     // (kQuietS: after a twitch the pull's change is the rod's, not the reel's — no glide for it)
-    kHead: 0.95,
-    kMid: 0.35,
-    kTail0: 0.45,
-    kTail1: 0.55,
-    kLag: 0.08,
-    kHz: 1.5,
-    kTau: 0.22,
+    kHead: 0.7,
+    kMid: 0.22,
+    kTail0: 0.2,
+    kTail1: 0.25,
+    kLag: 0.05,
+    kHz: 5.5,
+    kTau: 0.2,
     kSideM: 0.08,
     kickS: 0.45,
     kQuietS: 0.8,
@@ -42743,14 +42745,14 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       C8.twitches = (C8.twitches ?? 0) + 1;
     }
     J.tipUWas = tipU;
-    const cmd = space ? P7.ringPace[C8.ring ?? 2] : 0, changed = J.cmd != null && Math.abs(cmd - J.cmd) > 0.05;
+    const cmd = space ? P7.ringPace[C8.ring ?? 2] : 0, changed = J.cmd != null && cmd > J.cmd + 0.05;
     J.cmd = cmd;
     if (changed) J.want = t || 1e-6;
     if (J.want && t - J.want > 1.2) J.want = false;
     if (t - J.twT < A2.kQuietS) {
       J.uS = J.uF;
       J.want = false;
-    } else if ((J.want || Math.abs(J.uF - J.uS) > A2.gTrig && t - J.glT > A2.gSettleS) && t - J.glT > A2.gGapS && (C8.slack ?? 0) < 0.5) {
+    } else if ((J.want || J.uF - J.uS > A2.gTrig && t - J.glT > A2.gSettleS) && t - J.glT > A2.gGapS && (C8.slack ?? 0) < 0.5) {
       J.side = -J.side;
       J.gls.push({ t0: t, side: J.side, off0: J.off, to: J.side * A2.gM * Math.sqrt(lenM / A2.refM) / 2 });
       J.glT = t;
