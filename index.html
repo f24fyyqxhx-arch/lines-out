@@ -3118,7 +3118,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("285b4c2") : "dev";
+  var BUILD = true ? String("bccca30") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -10895,10 +10895,29 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     const ROCKS_ALL = [[-84.3569, 9.286, 284.9], [-84.3944, 9.3036, 278.3], [-84.4128, 9.3194, 263.5], [-84.7888, 9.2293, 195.3], [-84.7846, 9.26, 182.2], [-83.2163, 8.3406, 161.7], [-84.1169, 9.1491, 111.1], [-84.0923, 9.131, 104.2], [-84.079, 9.1429, 101], [-83.8967, 8.7412, 27.4], [-83.8768, 8.74, 18.5], [-83.8588, 8.7639, 36.5], [-84.2031, 9.0509, 150.2], [-84.2061, 9.011, 162.7], [-84.7263, 9.3727, 130], [-84.733, 9.3911, 160.9], [-84.6937, 9.382, 73], [-84.7111, 9.3268, 112.3], [-84.7434, 9.311, 154.7], [-85.0912, 9.5185, 161.8], [-83.1549, 8.1749, 244.4], [-84.2514, 9.1561, 211.7], [-84.2663, 9.1429, 282], [-84.7713, 9.8768, 21.9], [-83.5002, 8.367, 277], [-83.463, 8.3921, 179.5], [-83.4957, 8.3808, 242.4], [-84.086, 8.9427, 90.1], [-84.1105, 8.9234, 109.3], [-83.7874, 9.0175, 70.5], [-83.8147, 9.006, 75.7], [-83.7755, 9.002, 74.9], [-84.5614, 9.2462, 105.8], [-84.5461, 9.2572, 102.4], [-84.5266, 9.2256, 127.5], [-84.6143, 9.1198, 124.9], [-84.4948, 9.1544, 169.3], [-83.9416, 8.8906, 64], [-83.6834, 8.7972, 23.6], [-83.7214, 8.7673, 32.5], [-83.6688, 8.8351, 26], [-83.6578, 8.822, 11.5], [-84.2176, 8.911, 163.8], [-84.2148, 8.9334, 223.4], [-84.2229, 8.9619, 231.8], [-84.2025, 8.9128, 193.9], [-84.1911, 8.8936, 162.5], [-84.0869, 9.2912, 46.9], [-84.1055, 9.2999, 64.7], [-85.5483, 9.7985, 84.8], [-85.5264, 9.7732, 103.8], [-85.5286, 9.7982, 54.5], [-83.2267, 8.4712, 29.2], [-84.7221, 9.4909, 176.6], [-83.3792, 8.6199, 21.4], [-83.8434, 9.1418, 60.9], [-83.883, 9.1362, 87.6], [-85.0144, 9.6081, 85.3], [-85.0355, 9.586, 64.9], [-85.0227, 9.5934, 92.3], [-85.8584, 10.0631, 205.8], [-85.6565, 9.883, 18.3], [-83.8114, 8.493, 248.1], [-83.7763, 8.4996, 206.4], [-83.8135, 8.5205, 160.8], [-82.9841, 8.1852, 92.2], [-84.5295, 9.3814, 77.9], [-84.5545, 9.3778, 69.8], [-84.5114, 9.3357, 76.8], [-84.5653, 9.3527, 67.1], [-84.5667, 9.3915, 54.4], [-83.7472, 8.7069, 22.8], [-85.8895, 10.237, 40.7], [-85.8655, 10.208, 25], [-85.87, 10.2305, 22.9], [-85.3749, 9.7004, 266.7], [-84.3984, 9.4505, 31.8], [-84.4237, 9.4676, 26.5], [-83.6427, 8.9395, 12.5], [-83.6534, 8.9589, 19.3], [-84.7667, 9.6613, 89.8], [-84.7708, 9.6278, 130], [-84.7521, 9.6785, 89.6], [-85.2865, 9.4994, 263.2], [-85.2668, 9.5022, 210.8], [-85.2695, 9.4726, 288.7], [-85.2793, 9.6453, 45.1], [-84.1854, 9.3317, 71.6], [-84.0042, 9.1533, 88.2], [-83.82, 8.8601, 89], [-84.9163, 9.7245, 97.2], [-84.8851, 9.7271, 97.7], [-84.8768, 9.7067, 95.1], [-84.874, 9.6886, 101], [-84.8583, 9.6722, 119.2], [-83.929, 8.6404, 97.2], [-83.8798, 8.6332, 75.2], [-83.9022, 8.596, 107], [-83.8216, 8.6084, 82.2], [-83.8172, 8.575, 94.3], [-83.8066, 8.5986, 84.1], [-83.8131, 8.637, 62.9], [-83.8263, 8.588, 92.8], [-84.7634, 9.0704, 228.4], [-84.6259, 9.334, 65.8]];
     const JIG_ROCKS = ROCKS_ALL.filter((q) => q[2] <= 180).map((q) => [q[0], q[1]]);
     const INSHORE_WIDE = { snook: 1.5, tarpon: 1.38, rooster: 2.3, cubera: 1.43, jack: 1.75, amberjack: 1.28, sierra: 2.4, broomtail: 1.25, mangrove: 1.4, corvina: 1.5 };
+    const ptsOf = (L2, lonOf_ = (q) => q[0], latOf_ = (q) => q[1]) => ({ n: L2.length, x: Float64Array.from(L2, (q) => cellX(lonOf_(q))), y: Float64Array.from(L2, (q) => cellY(latOf_(q))) });
+    function pullOf(P7, i, j, wide, r, c) {
+      let best2 = Infinity;
+      const X = P7.x, Y = P7.y;
+      for (let q = 0; q < P7.n; q++) {
+        const dx = i - X[q], dy = j - Y[q], d2 = dx * dx + dy * dy;
+        if (d2 < best2) best2 = d2;
+      }
+      if (best2 === Infinity) return 0;
+      const lim = best2 * (1 + 1e-6);
+      let v = 0;
+      for (let q = 0; q < P7.n; q++) {
+        const dx = i - X[q], dy = j - Y[q];
+        if (dx * dx + dy * dy > lim) continue;
+        v = Math.max(v, c * Math.exp(-((Math.hypot(dx, dy) * KM / wide / r) ** 2)));
+      }
+      return v;
+    }
+    const P_ROCKS = (b) => ptsOf(ROCKS_ALL.filter((q) => q[2] <= b)), P_R30 = P_ROCKS(30), P_R50 = P_ROCKS(50), P_R135 = P_ROCKS(135), P_R330 = P_ROCKS(330), P_JIG = ptsOf(JIG_ROCKS), P_MOUTH = ptsOf(RIVER_MOUTHS, (q) => q[1], (q) => q[2]);
     function inshoreAt(s, k, d) {
       const fit2 = depthFit(d, s);
       if (!(fit2 > 0)) return 0;
-      const i = k % GW, j = (k - i) / GW, km = (lon2, lat3) => Math.hypot(i - cellX(lon2), j - cellY(lat3)) * KM / (INSHORE_WIDE[s.id] ?? 1), SH = SHORE[k] / (INSHORE_WIDE[s.id] ?? 1), beach = 1 - smooth01((SH - 1.5) / 2.5);
+      const i = k % GW, j = (k - i) / GW, km = (lon2, lat3) => Math.hypot(i - cellX(lon2), j - cellY(lat3)) * KM / (INSHORE_WIDE[s.id] ?? 1), WD = INSHORE_WIDE[s.id] ?? 1, SH = SHORE[k] / (INSHORE_WIDE[s.id] ?? 1), beach = 1 - smooth01((SH - 1.5) / 2.5);
       if (s.home === "mangrove") {
         let v = 0;
         for (const [, lo, la, , , mg] of RIVER_MOUTHS) {
@@ -10906,8 +10925,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
           v = Math.max(v, mg * Math.max(Math.exp(-((m / 4) ** 2)), 0.5 * beach * Math.exp(-((m / 10) ** 2))));
         }
         v = Math.max(v, 0.8 * Math.exp(-((km(...GOLFITO) / 8) ** 2)), 0.35 * Math.exp(-((km(...GULF_MID) / 14) ** 2)));
-        let rock = 0;
-        for (const [lo, la, b] of ROCKS_ALL) if (b <= 30) rock = Math.max(rock, 0.5 * Math.exp(-((km(lo, la) / 2.5) ** 2)));
+        let rock = pullOf(P_R30, i, j, WD, 2.5, 0.5);
         return fit2 * clamp012(Math.max(v, rock, (1 - smooth01((SH - 1.5) / 3)) * smooth01((STRUCT2[k] - 0.15) / 0.4) * 0.3));
       }
       if (s.home === "corvina") {
@@ -10916,8 +10934,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
           const m = km(lo, la);
           v = Math.max(v, w * Math.max(Math.exp(-((m / 4) ** 2)), 0.45 * beach * Math.exp(-((m / 12) ** 2))));
         }
-        let rock = 0;
-        for (const [lo, la, b] of ROCKS_ALL) if (b <= 50) rock = Math.max(rock, 0.6 * Math.exp(-((km(lo, la) / 3) ** 2)));
+        let rock = pullOf(P_R50, i, j, WD, 3, 0.6);
         return fit2 * clamp012(Math.max(v, rock, (1 - smooth01((SH - 2) / 4)) * smooth01((STRUCT2[k] - 0.15) / 0.4) * 0.4));
       }
       if (s.home === "river") {
@@ -10936,43 +10953,35 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         }
         return fit2 * clamp012(v);
       }
-      let mouth = 0;
-      for (const [, lo, la] of RIVER_MOUTHS) mouth = Math.max(mouth, Math.exp(-((km(lo, la) / 5) ** 2)));
+      let mouth = pullOf(P_MOUTH, i, j, WD, 5, 1);
       if (s.home === "reef") {
-        let rock = 0;
-        for (const [lo, la] of JIG_ROCKS) rock = Math.max(rock, Math.exp(-((km(lo, la) / 3) ** 2)));
+        let rock = pullOf(P_JIG, i, j, WD, 3, 1);
         for (const q of MAP.structure ?? []) if (q.kind === "rocks") rock = Math.max(rock, Math.exp(-((km(q.lon, q.lat) / (q.km * 0.7)) ** 2)));
         let isle2 = 0;
         for (const q of ISLES) isle2 = Math.max(isle2, 0.8 * Math.exp(-((km(q.lon, q.lat) / 6) ** 2)));
-        let mo = 0;
-        for (const [, lo, la] of RIVER_MOUTHS) mo = Math.max(mo, 0.55 * Math.exp(-((km(lo, la) / 4) ** 2)));
+        let mo = pullOf(P_MOUTH, i, j, WD, 4, 0.55);
         const near = (1 - smooth01((SH - 2) / 4)) * (0.25 + 0.6 * STRUCT2[k] + 0.3 * smooth01((0.5 - LAND_NEAR[k]) / 0.25));
         return fit2 * clamp012(Math.max(rock, isle2, mo, 0.5 * near));
       }
       const pt = smooth01((0.5 - LAND_NEAR[k]) / 0.25);
       if (s.home === "cruise") {
-        let lift = 0;
-        for (const [, lo, la] of RIVER_MOUTHS) lift = Math.max(lift, 0.85 * Math.exp(-((km(lo, la) / 5) ** 2)));
-        for (const [lo, la] of JIG_ROCKS) lift = Math.max(lift, 0.75 * Math.exp(-((km(lo, la) / 3) ** 2)));
+        let lift = Math.max(pullOf(P_MOUTH, i, j, WD, 5, 0.85), pullOf(P_JIG, i, j, WD, 3, 0.75));
         for (const q of ISLES) lift = Math.max(lift, 0.75 * Math.exp(-((km(q.lon, q.lat) / 6) ** 2)));
         return fit2 * clamp012(Math.max((1 - smooth01((SH - 4) / 8)) * (0.4 + 0.25 * STRUCT2[k] + 0.2 * pt), lift));
       }
       if (s.home === "shore") {
-        let mo = 0;
-        for (const [, lo, la] of RIVER_MOUTHS) mo = Math.max(mo, 0.3 * Math.exp(-((km(lo, la) / 5) ** 2)));
+        let mo = pullOf(P_MOUTH, i, j, WD, 5, 0.3);
         return fit2 * clamp012(Math.max((1 - smooth01((SH - 2.5) / 5)) * (0.55 + 0.2 * pt), mo));
       }
       if (s.home === "deeprock") {
-        let rock = 0;
-        for (const [lo, la, b] of ROCKS_ALL) if (b <= 330) rock = Math.max(rock, Math.exp(-((km(lo, la) / 3.5) ** 2)));
+        let rock = pullOf(P_R330, i, j, WD, 3.5, 1);
         for (const q of MAP.structure ?? []) if (q.kind === "rocks" || q.kind === "seamount") rock = Math.max(rock, (q.kind === "seamount" ? 0.5 : 1) * Math.exp(-((km(q.lon, q.lat) / (q.km * 0.7)) ** 2)));
         let isle2 = 0;
         for (const q of ISLES) isle2 = Math.max(isle2, 0.5 * Math.exp(-((km(q.lon, q.lat) / 6) ** 2)));
         return fit2 * clamp012(Math.max(rock, isle2, (1 - smooth01((SH - 2) / 4)) * 0.35 * STRUCT2[k]));
       }
       if (s.home === "grouper") {
-        let rock = 0;
-        for (const [lo, la, b] of ROCKS_ALL) if (b <= 135) rock = Math.max(rock, Math.exp(-((km(lo, la) / 2.5) ** 2)));
+        let rock = pullOf(P_R135, i, j, WD, 2.5, 1);
         for (const q of MAP.structure ?? []) if (q.kind === "rocks") rock = Math.max(rock, Math.exp(-((km(q.lon, q.lat) / (q.km * 0.6)) ** 2)));
         let isle2 = 0;
         for (const q of ISLES) isle2 = Math.max(isle2, 0.8 * Math.exp(-((km(q.lon, q.lat) / 5) ** 2)));
@@ -13426,30 +13435,69 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   function chamfer(w, h, isSrc) {
     const INF = 1e9, d = new Float32Array(w * h);
     for (let i = 0; i < d.length; i++) d[i] = isSrc(i) ? 0 : INF;
-    let t;
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const i = y * w + x;
-      let v = d[i];
-      if (x > 0 && (t = d[i - 1] + 3) < v) v = t;
-      if (y > 0) {
-        if ((t = d[i - w] + 3) < v) v = t;
-        if (x > 0 && (t = d[i - w - 1] + 4) < v) v = t;
-        if (x < w - 1 && (t = d[i - w + 1] + 4) < v) v = t;
-      }
-      d[i] = v;
-    }
-    for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) {
-      const i = y * w + x;
-      let v = d[i];
-      if (x < w - 1 && (t = d[i + 1] + 3) < v) v = t;
-      if (y < h - 1) {
-        if ((t = d[i + w] + 3) < v) v = t;
-        if (x < w - 1 && (t = d[i + w + 1] + 4) < v) v = t;
-        if (x > 0 && (t = d[i + w - 1] + 4) < v) v = t;
-      }
-      d[i] = v;
-    }
+    sweep(d, w, h);
     return d;
+  }
+  function sweep(d, w, h) {
+    let t, v;
+    for (let x = 1; x < w; x++) if ((t = d[x - 1] + 3) < d[x]) d[x] = t;
+    for (let y = 1; y < h; y++) {
+      const r = y * w;
+      v = d[r];
+      if ((t = d[r - w] + 3) < v) v = t;
+      if (w > 1 && (t = d[r - w + 1] + 4) < v) v = t;
+      d[r] = v;
+      for (let i = r + 1, e = r + w - 1, left = v, ul = d[r - w], up2 = d[r - w + 1]; i < e; i++) {
+        const ur = d[i - w + 1];
+        v = d[i];
+        if ((t = left + 3) < v) v = t;
+        if ((t = up2 + 3) < v) v = t;
+        if ((t = ul + 4) < v) v = t;
+        if ((t = ur + 4) < v) v = t;
+        d[i] = v;
+        left = v;
+        ul = up2;
+        up2 = ur;
+      }
+      if (w > 1) {
+        const i = r + w - 1;
+        v = d[i];
+        if ((t = d[i - 1] + 3) < v) v = t;
+        if ((t = d[i - w] + 3) < v) v = t;
+        if ((t = d[i - w - 1] + 4) < v) v = t;
+        d[i] = v;
+      }
+    }
+    {
+      const r = (h - 1) * w;
+      for (let i = r + w - 2; i >= r; i--) if ((t = d[i + 1] + 3) < d[i]) d[i] = t;
+    }
+    for (let y = h - 2; y >= 0; y--) {
+      const r = y * w, e = r + w - 1;
+      v = d[e];
+      if ((t = d[e + w] + 3) < v) v = t;
+      if (w > 1 && (t = d[e + w - 1] + 4) < v) v = t;
+      d[e] = v;
+      for (let i = e - 1, right = v, dr = d[e + w], dn = d[e + w - 1]; i > r; i--) {
+        const dl = d[i + w - 1];
+        v = d[i];
+        if ((t = right + 3) < v) v = t;
+        if ((t = dn + 3) < v) v = t;
+        if ((t = dr + 4) < v) v = t;
+        if ((t = dl + 4) < v) v = t;
+        d[i] = v;
+        right = v;
+        dr = dn;
+        dn = dl;
+      }
+      if (w > 1) {
+        v = d[r];
+        if ((t = d[r + 1] + 3) < v) v = t;
+        if ((t = d[r + w] + 3) < v) v = t;
+        if ((t = d[r + w + 1] + 4) < v) v = t;
+        d[r] = v;
+      }
+    }
   }
   var setCell = (i, j, v) => {
     const k = j * MW + i;
@@ -13473,12 +13521,21 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   var cCell = mCell * CK;
   var CSDF = (() => {
     const land2 = new Uint8Array(CW * CH);
-    for (let j = 0; j < CH; j++) for (let i = 0; i < CW; i++) {
-      let n = 0;
-      for (let b = 0; b < CK; b++) for (let a = 0; a < CK; a++) n += landCell(i * CK + a, j * CK + b);
-      land2[j * CW + i] = n * 2 >= CK * CK ? 1 : 0;
+    const cnt = new Uint8Array(CW);
+    for (let j = 0; j < CH; j++) {
+      cnt.fill(0);
+      for (let b = 0; b < CK; b++) {
+        const y = j * CK + b;
+        if (y >= MH) break;
+        for (let x = 0, k = y * MW; x < MW; x++, k++) cnt[x / CK | 0] += MASK[k >> 3] >> (k & 7) & 1;
+      }
+      for (let i = 0; i < CW; i++) land2[j * CW + i] = cnt[i] * 2 >= CK * CK ? 1 : 0;
     }
-    const toLand = chamfer(CW, CH, (i) => land2[i] === 1), toWater = chamfer(CW, CH, (i) => land2[i] === 0), s = new Float32Array(CW * CH);
+    const toLand = new Float32Array(CW * CH), toWater = new Float32Array(CW * CH), s = new Float32Array(CW * CH);
+    for (let i = 0; i < CW * CH; i++) if (land2[i]) toWater[i] = 1e9;
+    else toLand[i] = 1e9;
+    sweep(toLand, CW, CH);
+    sweep(toWater, CW, CH);
     for (let i = 0; i < s.length; i++) s[i] = (land2[i] ? toWater[i] : -toLand[i]) / 3 * cCell + (land2[i] ? -0.5 : 0.5) * cCell;
     return s;
   })();
@@ -13488,25 +13545,39 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   var tiles = /* @__PURE__ */ new Map();
   var PATCHES = CFG.world?.shorePatch === false ? [] : SHORE_PATCH;
   var NOTILE = { none: true };
+  var lastKey = -1;
+  var lastT = null;
   function tileAt(ti, tj) {
     const key = tj * 1024 + ti;
+    if (key === lastKey) return lastT;
     let T3 = tiles.get(key);
     if (T3) {
       tiles.delete(key);
       tiles.set(key, T3);
+      lastKey = key;
+      lastT = T3;
       return T3;
     }
     const x0 = ti * TILE - PAD, y0 = tj * TILE - PAD, n = TILE + 2 * PAD;
     const reg = new Uint8Array(n * n);
     let lands = 0;
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-      const v = landCell(x0 + x, y0 + y);
-      reg[y * n + x] = v;
-      lands += v;
+    for (let y = 0; y < n; y++) {
+      const cj = y0 + y;
+      if (cj < 0 || cj >= MH) continue;
+      const xa = Math.max(0, -x0), xb = Math.min(n, MW - x0);
+      for (let x = xa, k = cj * MW + x0 + xa, o = y * n + xa; x < xb; x++, k++, o++) {
+        const v = MASK[k >> 3] >> (k & 7) & 1;
+        reg[o] = v;
+        lands += v;
+      }
     }
     if (lands === 0 || lands === n * n) T3 = NOTILE;
     else {
-      const toLand = chamfer(n, n, (i) => reg[i] === 1), toWater = chamfer(n, n, (i) => reg[i] === 0), s = new Float32Array(TILE * TILE), far = PAD * 3;
+      const toLand = new Float32Array(n * n), toWater = new Float32Array(n * n), s = new Float32Array(TILE * TILE), far = PAD * 3;
+      for (let i = 0; i < n * n; i++) if (reg[i]) toWater[i] = 1e9;
+      else toLand[i] = 1e9;
+      sweep(toLand, n, n);
+      sweep(toWater, n, n);
       for (let y = 0; y < TILE; y++) for (let x = 0; x < TILE; x++) {
         const i = (y + PAD) * n + x + PAD, land2 = reg[i] === 1, d = land2 ? toWater[i] : toLand[i];
         s[y * TILE + x] = d > far ? NaN : (land2 ? d : -d) / 3 * mCell + (land2 ? -0.5 : 0.5) * mCell;
@@ -13525,6 +13596,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     }
     tiles.set(key, T3);
     if (tiles.size > KEEP) tiles.delete(tiles.keys().next().value);
+    lastKey = key;
+    lastT = T3;
     return T3;
   }
   function fineCell(i, j) {
@@ -19967,17 +20040,17 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     };
     const wd = (u) => w * (1 - 0.66 * u);
     const strip = (u0, u1, k, col2, n = 10) => {
-      const L2 = [], R4 = [];
-      for (let i = 0; i <= n; i++) {
-        const u = u0 + (u1 - u0) * i / n, p = at3(u), a = tan(u) + Math.PI / 2, h = wd(u) * k / 2;
-        L2.push([p.x + Math.cos(a) * h, p.y + Math.sin(a) * h]);
-        R4.push([p.x - Math.cos(a) * h, p.y - Math.sin(a) * h]);
-      }
       g.fillStyle = col2;
       g.beginPath();
-      g.moveTo(...L2[0]);
-      for (const q of L2.slice(1)) g.lineTo(...q);
-      for (const q of R4.reverse()) g.lineTo(...q);
+      for (let i = 0; i <= n; i++) {
+        const u = u0 + (u1 - u0) * i / n, m = 1 - u, px = m * m * p0.x + 2 * m * u * c.x + u * u * p1.x, py = m * m * p0.y + 2 * m * u * c.y + u * u * p1.y, a = tan(u) + Math.PI / 2, h = wd(u) * k / 2, x = px + Math.cos(a) * h, y = py + Math.sin(a) * h;
+        if (i) g.lineTo(x, y);
+        else g.moveTo(x, y);
+      }
+      for (let i = n; i >= 0; i--) {
+        const u = u0 + (u1 - u0) * i / n, m = 1 - u, px = m * m * p0.x + 2 * m * u * c.x + u * u * p1.x, py = m * m * p0.y + 2 * m * u * c.y + u * u * p1.y, a = tan(u) + Math.PI / 2, h = wd(u) * k / 2;
+        g.lineTo(px - Math.cos(a) * h, py - Math.sin(a) * h);
+      }
       g.closePath();
       g.fill();
     };
@@ -22627,9 +22700,9 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       const midLoad = side2 > 0 ? loads.rigMidStbd : loads.rigMidPort;
       const r = riggerTip(L2, hb, side2, out, t, boatOf(b).riggerK ?? 1);
       const bendK = load7 + midLoad * 0.45;
-      const len = Math.hypot(r.x - r.rootX, r.y - r.rootY), sweep2 = RIG.sweep * len * (0.4 + 0.6 * out);
-      const tipX = r.x - side2 * bendK * 1.6, tipY = r.y + bendK * 5 + sweep2;
-      const cX = r.rootX + (tipX - r.rootX) * 0.6, cY = r.rootY + (tipY - r.rootY) * 0.6 - sweep2 * 0.9;
+      const len = Math.hypot(r.x - r.rootX, r.y - r.rootY), sweep3 = RIG.sweep * len * (0.4 + 0.6 * out);
+      const tipX = r.x - side2 * bendK * 1.6, tipY = r.y + bendK * 5 + sweep3;
+      const cX = r.rootX + (tipX - r.rootX) * 0.6, cY = r.rootY + (tipY - r.rootY) * 0.6 - sweep3 * 0.9;
       const at3 = (u) => ({ x: (1 - u) * (1 - u) * r.rootX + 2 * (1 - u) * u * cX + u * u * tipX, y: (1 - u) * (1 - u) * r.rootY + 2 * (1 - u) * u * cY + u * u * tipY });
       const f = CFG.spread.shortRiggerAt, mid = at3(f), midX = mid.x, midY = mid.y;
       const curve = (u0, u1) => {
@@ -27673,12 +27746,12 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
           const a = Math.min(1, ex.tail * 3.5) * wk;
           const F2 = marlinFrame({ L: Lm, ph: f.ph, amp: f.amp, bend: f.bend, roll: f.roll, species: f.species });
           const tx = f.x + sx * F2.tipU.x - fx * F2.tipU.y, ty = f.y + sy * F2.tipU.x - fy * F2.tipU.y;
-          const sweep2 = Math.abs(Math.cos(f.ph));
-          wakeMap.foam(tx, ty, (0.7 + sweep2 * 0.3) * held * zs, (0.45 + 0.4 * sweep2) * a * held);
+          const sweep3 = Math.abs(Math.cos(f.ph));
+          wakeMap.foam(tx, ty, (0.7 + sweep3 * 0.3) * held * zs, (0.45 + 0.4 * sweep3) * a * held);
           wakeMap.churn(tx, ty, 1 * zs, 0.35 * a);
           if (spray && f.spd > 1 && !f.landed && wk > 0.5) {
             const side2 = Math.sign(Math.cos(f.ph)) || 1;
-            if (sweep2 > 0.55) spray.emit(tx, ty, sx * side2 * 2.4 * push + fx * 0.6, sy * side2 * 2.4 * push + fy * 0.6, Math.round(2 + sweep2 * 4 * a), 0.7, 0.55);
+            if (sweep3 > 0.55) spray.emit(tx, ty, sx * side2 * 2.4 * push + fx * 0.6, sy * side2 * 2.4 * push + fy * 0.6, Math.round(2 + sweep3 * 4 * a), 0.7, 0.55);
             spray.emit(tx, ty, -fx * 1, -fy * 1, 1, 0.45, 0.4);
           }
         }
@@ -28831,7 +28904,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     }
     return { boats: out, birds };
   }
-  function sweep(state) {
+  function sweep2(state) {
     const b = state.boat;
     if (!b) return;
     if (!RADAR.buf) {
@@ -28916,7 +28989,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   }
   function screen2(g, state, cx, cy, R4, big) {
     RADAR.dotK = big ? 1 : Math.max(1, Math.min(3, BUF / (2 * R4) * 0.85));
-    sweep(state);
+    sweep2(state);
     const nm = RANGES_NM[RADAR.ri], a = RADAR.a ?? 0;
     g.save();
     g.beginPath();
@@ -42484,9 +42557,9 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   }
   function pullSnag(state, C8, P7, dt, space, tip) {
     var _a4;
-    const S5 = C8.snag, sweep2 = Math.hypot(C8.tipV?.vx ?? 0, C8.tipV?.vy ?? 0) > 2.5;
+    const S5 = C8.snag, sweep3 = Math.hypot(C8.tipV?.vx ?? 0, C8.tipV?.vy ?? 0) > 2.5;
     S5.pullT = space ? S5.pullT + dt : 0;
-    if (!(sweep2 || S5.pullT > 0.35) || state.t - S5.t < 0.4) return;
+    if (!(sweep3 || S5.pullT > 0.35) || state.t - S5.t < 0.4) return;
     if (Math.random() < (CFG.castSnag?.freeP ?? 0.5)) {
       const hx = tip.x - C8.at.x, hy = tip.y - C8.at.y, hd = Math.hypot(hx, hy) || 1;
       for (let m = 1.5; m < 25; m += 0.5) {
@@ -43383,7 +43456,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         }
         this._selWas = bite.selected;
         if (ln) {
-          const sweep2 = (key, dir) => {
+          const sweep3 = (key, dir) => {
             const h = this._hold ?? (this._hold = {});
             if (this._dragHeldOff?.has(key)) {
               if (this.keys.has(key)) return;
@@ -43419,9 +43492,9 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
             ln.drag = Math.round((CFG.fight.strikeDrag ?? 0.5) * N2) / N2;
             (this._hold ?? (this._hold = {})).d = this.keys.has("d") ? 1e-3 : 0;
           } else {
-            sweep2("d", 1);
+            sweep3("d", 1);
           }
-          sweep2("s", -1);
+          sweep3("s", -1);
           if (this.keys.has("i") && !this._prev.has("i")) ln.drag = 0;
         }
         if (this.keys.has("g") && !this._prev.has("g") && !this.gearLocked()) bite.gear = bite.gear === "low" ? "high" : "low";
@@ -49956,7 +50029,7 @@ ${POINT_CSS}`;
       if (!up2?.el) return;
       up2.el.classList.toggle("ls-min", on2);
       up2.folded = on2;
-      lastKey = null;
+      lastKey2 = null;
       lastSync = 0;
       if (!on2) {
         try {
@@ -49974,7 +50047,7 @@ ${POINT_CSS}`;
       }
       foldLast(lastBody.hidden);
     };
-    let lastKey = null, lastSync = 0;
+    let lastKey2 = null, lastSync = 0;
     function remember(u) {
       if (preview || !u) return;
       const L2 = u.L, words = u.words ?? u.spec?.words;
@@ -50000,8 +50073,8 @@ ${POINT_CSS}`;
         }
       }
       if (!preview && up2?.folded && up2.el?.isConnected) {
-        if (lastKey !== "now:" + up2.spec?.title) {
-          lastKey = "now:" + up2.spec?.title;
+        if (lastKey2 !== "now:" + up2.spec?.title) {
+          lastKey2 = "now:" + up2.spec?.title;
           foldLast(false);
           lastEl.dataset.now = "1";
           lastHead.querySelector("img").src = (CAST[up2.spec?.who] ?? CAST.Skip).src;
@@ -50015,7 +50088,7 @@ ${POINT_CSS}`;
       }
       if (lastEl.dataset.now === "1") {
         lastEl.dataset.now = "";
-        lastKey = null;
+        lastKey2 = null;
         lastHead.querySelector("small").textContent = "Last lesson";
         lastHead.querySelector("i").textContent = "\u25BE";
       }
@@ -50031,8 +50104,8 @@ ${POINT_CSS}`;
         return;
       }
       const key = `${L2.id}|${L2.words}`;
-      if (key !== lastKey) {
-        lastKey = key;
+      if (key !== lastKey2) {
+        lastKey2 = key;
         foldLast(false);
         lastHead.querySelector("img").src = (CAST[L2.who] ?? CAST.Skip).src;
         lastHead.querySelector("em").textContent = L2.title;
@@ -68317,10 +68390,10 @@ ${POINT_CSS}`;
       landedOnce = true;
     }
     say10("The boats want live bait before dawn. Drag the rig down into the water. Sardines are up under the lamp: jig the rig gently and they take it, 25 cents each. Blue runners are in the middle, a dollar. Goggle-eyes sit deep by the pilings and only take a still rig, two dollars, but the pilings snag. Lift the rig to the pier to land what is on it. Do not wait too long: they shake off.");
-    let lastT2 = performance.now() / 1e3;
+    let lastT3 = performance.now() / 1e3;
     loop(S5, (now3) => {
-      const dt = Math.min(0.05, now3 - lastT2);
-      lastT2 = now3;
+      const dt = Math.min(0.05, now3 - lastT3);
+      lastT3 = now3;
       if (S5.alive && now3 > rig.stuck) {
         const ox = rig.x, oy = rig.y, mx = 150 * dt;
         rig.x += clamp10(rig.tx - rig.x, -mx, mx);
@@ -68819,10 +68892,10 @@ ${POINT_CSS}`;
     cv.addEventListener("pointerup", up2);
     cv.addEventListener("pointercancel", up2);
     say10("A boat on the slip grows a beard. Drag the brush over the green: slime comes off at once, weed takes a few passes. The brush will not move a barnacle: tap each one to pop it. Pop them fast, one after another, and there is a tip in it. The quicker the hull, the better the pay.");
-    let lastT2 = performance.now() / 1e3;
+    let lastT3 = performance.now() / 1e3;
     loop(S5, (now3) => {
-      const dt = Math.min(0.05, now3 - lastT2);
-      lastT2 = now3;
+      const dt = Math.min(0.05, now3 - lastT3);
+      lastT3 = now3;
       const h = Hl, B2 = h.B;
       const tin = clamp10((now3 - h.in0) / 0.9, 0, 1), tout = h.done ? clamp10((now3 - h.done - 1.3) / 1.1, 0, 1) : 0, ox = Math.round((1 - tin) * (1 - tin) * 330 - tout * tout * 340);
       a.drawImage(yard, 0, 0);
@@ -73850,10 +73923,10 @@ ${POINT_CSS}`;
     b.translate(size / 2, size / 2);
     b.rotate(rot);
     const L2 = span * (kind === "frigate" ? 0.45 : 0.55), body2 = FEATHERS[kind]?.[0] ?? (kind === "frigate" ? "#15161C" : "#4E3C2C"), wing = FEATHERS[kind]?.[1] ?? (kind === "frigate" ? "#1E2028" : "#5C4834");
-    const ws = sit ? 0.18 : (0.55 + 0.45 * Math.abs(Math.cos(flap * 1.4))) * (1 - 0.75 * fold), sweep2 = kind === "frigate" ? 0.32 : 0.12 + 0.3 * fold;
+    const ws = sit ? 0.18 : (0.55 + 0.45 * Math.abs(Math.cos(flap * 1.4))) * (1 - 0.75 * fold), sweep3 = kind === "frigate" ? 0.32 : 0.12 + 0.3 * fold;
     b.fillStyle = wing;
     for (const sd of [-1, 1]) {
-      const tipX = sd * span / 2 * ws, tipY = L2 * (sweep2 + 0.1), wristX = sd * span / 4 * ws, wristY = kind === "frigate" ? -L2 * 0.08 : L2 * 0.02;
+      const tipX = sd * span / 2 * ws, tipY = L2 * (sweep3 + 0.1), wristX = sd * span / 4 * ws, wristY = kind === "frigate" ? -L2 * 0.08 : L2 * 0.02;
       b.beginPath();
       b.moveTo(0, -L2 * 0.15);
       b.lineTo(wristX, wristY - L2 * 0.06);
@@ -74355,15 +74428,17 @@ ${POINT_CSS}`;
     g.lineJoin = "round";
     g.lineCap = "round";
     for (const L2 of list) {
-      const S5 = L2.pts.map((p) => cam.toScreen(p.x, p.y)), m = L2.w * k * 2 + pad;
+      const m = L2.w * k * 2 + pad, cc = Math.cos(-cam.hdg), cs = Math.sin(-cam.hdg);
       let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-      for (const p of S5) {
-        if (p.x < x0) x0 = p.x;
-        if (p.x > x1) x1 = p.x;
-        if (p.y < y0) y0 = p.y;
-        if (p.y > y1) y1 = p.y;
+      for (const p of L2.pts) {
+        const dx = (p.x - cam.x) * k, dy = (p.y - cam.y) * k, sx = cam.ox + dx * cc - dy * cs, sy = cam.oy + dx * cs + dy * cc;
+        if (sx < x0) x0 = sx;
+        if (sx > x1) x1 = sx;
+        if (sy < y0) y0 = sy;
+        if (sy > y1) y1 = sy;
       }
       if (x1 < -m || y1 < -m || x0 > cam.W + m || y0 > cam.H + m) continue;
+      const S5 = L2.pts.map((p) => cam.toScreen(p.x, p.y));
       const runs = [S5.map((_, i) => i)], offSeg = (A2, B2) => Math.max(A2.x, B2.x) < -m || Math.min(A2.x, B2.x) > cam.W + m || Math.max(A2.y, B2.y) < -m || Math.min(A2.y, B2.y) > cam.H + m;
       for (const R4 of runs) {
         if (R4.length < 2) continue;
@@ -74977,7 +75052,7 @@ ${POINT_CSS}`;
     MAC.next = 0;
     return MAC;
   }
-  var lastT = 0;
+  var lastT2 = 0;
   var NEAR = { x: 1e9, y: 1e9, R: 0, list: [] };
   function drawShoreLife(g, cam, state) {
     if (!CFG.look?.life) return;
@@ -74987,13 +75062,13 @@ ${POINT_CSS}`;
       SHADE[1] = S5.y;
     }
     const k = cam.pxPerM, t = state.t, b = state.boat, cx = cam.x ?? b.x, cy = cam.y ?? b.y;
-    if (t < lastT - 1 || t > lastT + 60) {
+    if (t < lastT2 - 1 || t > lastT2 + 60) {
       LIVE2.clear();
       JUMPS.length = 0;
       MAC.fl = null;
       MAC.next = -1;
     }
-    lastT = t;
+    lastT2 = t;
     const R4 = Math.hypot(cam.W, cam.H) / k * 0.6 + 30;
     if (Math.abs(cx - NEAR.x) > CELL || Math.abs(cy - NEAR.y) > CELL || R4 > NEAR.R || R4 < NEAR.R * 0.7) {
       const RR = R4 + CELL;
@@ -75723,7 +75798,7 @@ ${POINT_CSS}`;
       const canvas3 = typeof OffscreenCanvas === "function" ? new OffscreenCanvas(DENSITY_SIZE, DENSITY_SIZE) : ctx.canvas?.ownerDocument?.createElement("canvas");
       if (!canvas3) return;
       canvas3.width = canvas3.height = DENSITY_SIZE;
-      const paint2 = canvas3.getContext("2d");
+      const paint2 = canvas3.getContext("2d", { willReadFrequently: true });
       if (!paint2) return;
       const mask2 = paint2.createImageData(DENSITY_SIZE, DENSITY_SIZE);
       for (let i = 0; i < mask2.data.length; i += 4) {
@@ -75839,7 +75914,6 @@ ${POINT_CSS}`;
       ctx.lineTo(x - dx * 0.77, y - dy * 0.77);
       ctx.lineTo(x - dx * 0.23 + dy * width, y - dy * 0.23 - dx * width);
       ctx.lineTo(x + dx * 0.27 + dy * width, y + dy * 0.27 - dx * width);
-      ctx.closePath();
     }
     ctx.fill();
     ctx.globalAlpha = alpha * (surface2 ? 0.94 : 0.77 - deep * 0.32);
@@ -75858,7 +75932,6 @@ ${POINT_CSS}`;
       ctx.lineTo(x + dx * 0.18 - dy * highlight, y + dy * 0.18 + dx * highlight);
       ctx.lineTo(x - dx * length - dy * highlight * 0.36, y - dy * length + dx * highlight * 0.36);
       ctx.lineTo(x - dx * 0.13 + dy * offset, y - dy * 0.13 - dx * offset);
-      ctx.closePath();
     }
     ctx.fill();
     drawWater(ctx, school, { ...origin, ppm, xx, xy }, alpha);
@@ -80108,6 +80181,10 @@ void main() {
           api.soundSaid = true;
           console.error("sound:", e);
         }
+      }
+      if (turnedAway()) {
+        perf.end({ away: 1 });
+        return;
       }
       const b = state.boat;
       const view3 = {
