@@ -3118,7 +3118,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("9c8f504") : "dev";
+  var BUILD = true ? String("1be4c0a") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -76816,6 +76816,7 @@ uniform vec4 uMouthClock;      // four wave clocks, cycles (CPU-wrapped): swell 
 uniform float uZoom;          // the camera's own px a metre (CSS), whatever the pass: under 0.5 (only the map page goes so far out) the land one plain look
 uniform float uEmptyM;        // (his note, 14 Dec: 'anything further from any water body than the sportfisher's max view + 20 m is just empty'): this far inland, plain
 uniform float uBeachK;        // the beach's width against what it was (his note, 11 Nov: "the whole beach part longer")          // the land pass: only the land, at full resolution (his note, 11 Nov: the coast as clean as the town)
+uniform float uTwoPass;       // (1: the land's pass draws over this one, so this one draws the river's land as its water, the swamp's water showing through it)
 // (his note, 14 Dec: 'day cycles like morning, mid day and afternoon lighting\u2026 maybe like 5 different ones'; render/daylight.js): the light's
 // colour on everything, colour x uGradeM + uGradeA (midday 1 and 0: as it was), and the shadows' length (midday 1)
 uniform vec3 uGradeM;
@@ -77651,7 +77652,6 @@ float swampBig(vec2 p) {
   float mid = treeNoise(p * 0.027 + 53.0) + 0.40 * treeNoise(p * 0.085 + 9.0) - SWAMP_MID;
   return min(big * 3.0, mid * 1.5);
 }
-float swampWater(vec2 p) { return min(swampBig(p), treeNoise(p * 0.045 + 31.0) + 0.5 * treeNoise(p * 0.12 + 7.0) - SWAMP_SML); }
 // (his note, 14 Dec: 'on the beach you can clearly see trees cut in half \u2026 to blend from one biome to another just make less trees of one
 // and more of the other progressively, don't cut them in half'): each mangrove crown asks at its own middle whether it stands \u2014 the
 // mangrove's reach there (Mp at p, and its slope gMf a metre), the crown's own luck across a band either side of the reach (MG_BAND), and
@@ -77660,7 +77660,6 @@ bool mgStands(vec2 p, vec2 c, float jit, float Mp, vec2 gMf, float sdf, vec2 gS,
   vec2 d = c - p;
   return Mp + dot(gMf, d) + (jit - 0.5) * 2.0 * MG_BAND > 0.0 && sdf + dot(gS, d) > edgeMg;
 }
-// lagC: the river's own water by this reach (landLook), the lagoons' water a touch darker than it, one with it where they meet
 float treeSwampShrink(float sdf, float reach, float edgeMg) {
   return max(0.0, MG_BAND * 2.5 - reach) * 2.5 +
          max(0.0, edgeMg + 10.0 - sdf) * 0.05;
@@ -77670,22 +77669,40 @@ bool treeBehindFringe(vec2 p, float sdf) {
   if (sdf <= 9.8) return false;
   return sdf > 9.8 + 2.2 * treeNoise(p * 0.16) + 7.0 * treeNoise(p * 0.07 + 3.0);
 }
-float treeSwampCut(vec2 p, float sdf, float reach, float edgeMg) {
+// the swamp's water before the mangrove's reach takes its share (treeSwampShrink): under 0 water, about 0.03 a metre in from its shore. The
+// land's pass and the sea's both read it (his pins, 14 Dec: 'common still very bad connection from all lagoons to rivers and estuaries' \u2014
+// the sea's pass draws this water now, as the river's own: swampShore)
+// (in front of the fringe the same field as ever, only without its old jump to 1 where it was dry: the same water, the same land)
+float swampField(vec2 p, float sdf) {
   float lagoon = swampBig(p);
   vec2 wq = p + 16.0 * vec2(treeNoise(p * 0.015 + 5.0), treeNoise(p * 0.015 + 19.0));
   float wide = smoothstep(0.5, 0.8, treeNoise(p * 0.005 + 77.0));
   float creek = abs(treeNoise(wq * 0.014 + 140.0) - 0.5) - (0.03 + 0.045 * wide);
   creek += 0.014 * max(0.0, lagoon - 0.4);
-  float e = 1.0;
   if (treeBehindFringe(p, sdf)) {
     float pool = treeNoise(p * 0.045 + 31.0) + 0.5 * treeNoise(p * 0.12 + 7.0) - SWAMP_SML;
-    e = min(min(lagoon, pool), creek * 9.0);
-  } else if (lagoon < -0.04 || creek < 0.0) {
-    e = min(lagoon + 0.04, creek * 9.0);
+    return min(min(lagoon, pool), creek * 9.0);
   }
-  return e + treeSwampShrink(sdf, reach, edgeMg);
+  return min(lagoon + 0.04, creek * 9.0);
 }
-vec3 mangroveLook2(vec2 p, float sdf, vec2 sunD, vec2 gS0, vec3 lagC, float Mp, vec2 gMf, float edgeMg, out float stand) {
+float treeSwampCut(vec2 p, float sdf, float reach, float edgeMg) {
+  return swampField(p, sdf) + treeSwampShrink(sdf, reach, edgeMg);
+}
+// the mangrove's reach at a point (landLook's Mv): the river's land (rv) by its mangrove (gRivMg, riverNear first), wandering big and small
+float mangroveReach(vec2 world, float rv) {
+  float wild = fbm(world * 0.018 + 5.0) - 0.5, wild2 = fbm(world * 0.055 + 23.0) - 0.5, wild3 = fbm(world * 0.16 + 41.0) - 0.5;
+  float wild0 = fbm(world * 0.0045 + 91.0) - 0.5;
+  return rv * gRivMg + (wild0 * 0.7 + wild * 0.45 + wild2 * 0.24 + wild3 * 0.08) * smoothstep(0.04, 0.4, rv) - 0.32;
+}
+// how far in from the shore of the swamp's water a point is (about, m; under 0 in it; the land's pass leaves this water to the sea's): its field with
+// the mangrove's share as the land's pass has it, less the beach's (none of the swamp's water out by the sand: a little more water here than
+// there, under the land's crisp edge)
+float swampShore(vec2 world, float sdf, float rv) {
+  float Mv = mangroveReach(world, rv);
+  if (Mv <= 0.0) return 99.0;
+  return 33.0 * (swampField(world, max(sdf, 0.0)) + max(0.0, MG_BAND * 2.5 - Mv) * 2.5);   // (its slope at the shore about 0.03 a metre, measured over Damas)
+}
+vec3 mangroveLook2(vec2 p, float sdf, vec2 sunD, vec2 gS0, float Mp, vec2 gMf, float edgeMg, out float stand) {
   stand = 1.0;
   const float cell = 3.15;
   vec2 grid = p / cell;
@@ -77820,24 +77837,16 @@ vec3 mangroveLook2(vec2 p, float sdf, vec2 sunD, vec2 gS0, vec3 lagC, float Mp, 
   }
   float e = treeSwampCut(p, sdf, Mp, edgeMg);
   if (e < 0.0) {
+    // (his pins, 14 Dec: 'it has to be the same water, same thing, just maybe add a little darker filter over and that's it', 'exactly
+    // the same as on the main estuary'): the swamp's water is the sea pass's, drawn as the river's own (stand -1: nothing of the land
+    // here); at its edge the roots stand in it as they do along the river, the water showing between them
     float rim = treeNoise(p * 0.3 + 4.0);
     if (e > -0.012 - 0.03 * rim && rim > 0.42 && sdf > 10.0) {
       vec3 rc;
-      mangroveRoots(p, 1.0, sunD, false, rc);
-      return mix(rc, lagC, 0.35) * (0.85 - largeShade);
+      if (mangroveRoots(p, -0.3, sunD, true, rc)) return rc * (1.0 - largeShade);
     }
-    vec3 w = lagC * mix(1.0 - 0.28 * gRivMg, 1.0, smoothstep(2.0, 14.0, sdf)) * mix(1.0, 0.92, smoothstep(4.0, 40.0, sdf)) *
-             (0.96 + 0.08 * treeNoise(p * 0.12 + uTime * 0.05));
-    w *= 1.0 + 0.08 * (1.0 - smoothstep(-0.7, -0.05, e));
-    if (e < -0.2 && fract(dot(p, vec2(0.6, 0.8)) * 0.09 +
-        treeNoise(p * 0.05 + uTime * 0.04) * 1.4) < 0.05) w *= 1.06;
-    w *= mix(0.80, 1.0, 1.0 - smoothstep(-0.14, -0.02, e));
-    if (e < -0.1 && e > -0.5) {
-      float shrink = treeSwampShrink(sdf, Mp, edgeMg);
-      if (swampWater(p + sunD * (3.2 * uShadowL)) + shrink > -0.02) w *= 0.88;
-    }
-    if (e < -0.14 && hash(floor(p / 0.8) + 61.0) > 0.9978) w = vec3(0.56, 0.52, 0.22);
-    return w * (1.0 - largeShade);
+    stand = -1.0;
+    return vec3(0.0);
   }
   if (sdf < 3.8) {
     vec3 mud;
@@ -77848,9 +77857,9 @@ vec3 mangroveLook2(vec2 p, float sdf, vec2 sunD, vec2 gS0, vec3 lagC, float Mp, 
 }
 #endif
 // either mangrove look, as the build has it (the design pass's, or the first)
-vec3 mangroveAny(vec2 p, float sdf, vec2 sunD, vec2 gS, vec3 lagC, float Mp, vec2 gMf, float edgeMg, out float stand) {
+vec3 mangroveAny(vec2 p, float sdf, vec2 sunD, vec2 gS, float Mp, vec2 gMf, float edgeMg, out float stand) {
 #ifdef LOOK_MANGROVE
-  return mangroveLook2(p, sdf, sunD, gS, lagC, Mp, gMf, edgeMg, stand);
+  return mangroveLook2(p, sdf, sunD, gS, Mp, gMf, edgeMg, stand);
 #else
   stand = 1.0; return mangroveLook(p, sdf, sunD);
 #endif
@@ -78115,9 +78124,9 @@ vec3 landLook(vec2 world, float sdf, float quay, float noSand, float rv, vec2 gS
   // separates both'): the mangrove's reach M, wandering with finer noise as well as the broad one, and no line: across a band either side
   // of it (MB) the forest thins out tree by whole tree (each asks at its own middle) and the mangrove comes in between them, in clumps
   // (14 Dec: no early mangrove any more \u2014 every crown of it asks at its own middle, mangroveLook2's mgStands \u2014 and the beach in front of it
-  // where the sea's is: its sand first, the mangrove behind; Mv the reach, gMf its slope a metre, lagC the lagoons' water by this reach)
+  // where the sea's is: its sand first, the mangrove behind; Mv the reach, gMf its slope a metre)
   float mgK = 0.0; vec2 gM = vec2(0.0); const float MB = MG_BAND;
-  float Mv = -9.0; vec2 gMf = vec2(0.0); vec3 lagC = vec3(0.0);
+  float Mv = -9.0; vec2 gMf = vec2(0.0);
   if (rv > 0.04 && quay < 0.5) {
     vec4 RA, RB, RC; float dm; riverNear(world, RA, RB, RC, dm);
     float mg = gRivMg, wild = fbm(world * 0.018 + 5.0) - 0.5;
@@ -78129,12 +78138,6 @@ vec3 landLook(vec2 world, float sdf, float quay, float noSand, float rv, vec2 gS
     vec2 gW = (vec2(fbm((world + vec2(4.0, 0.0)) * 0.018 + 5.0), fbm((world + vec2(0.0, 4.0)) * 0.018 + 5.0)) - 0.5 - wild) / 4.0;
     vec2 gW0 = (vec2(fbm((world + vec2(12.0, 0.0)) * 0.0045 + 91.0), fbm((world + vec2(0.0, 12.0)) * 0.0045 + 91.0)) - 0.5 - wild0) / 12.0;
     Mv = M; gMf = gR * mg + (0.45 * gW + 0.7 * gW0) * smoothstep(0.04, 0.4, rv);
-    if (M > -MB) {
-      // the river's own water as the sea pass has it by this reach (the tea of the mangroves to silt, the sea's water in it toward the mouth)
-      vec3 rcB = mix(vec3(0.15, 0.21, 0.14), vec3(0.44, 0.37, 0.23), gRivMud);
-      rcB = mix(rcB, vec3(0.20, 0.36, 0.33), RC.z * (1.0 - gRivMud));
-      lagC = mix(vec3(0.16, 0.30, 0.33), rcB, mix(1.0, 0.65, 1.0 - smoothstep(0.0, 750.0, dm)));   // (0.65 at the mouth as the sea pass: his Parrita pin, 14 Dec)
-    }
     if (M > -MB) { mgK = smoothstep(-MB, MB, M); gM = gMf * (1.5 / MB) * (1.0 - abs(2.0 * mgK - 1.0)); }
     float rq = rv + wild * 0.3, t = clamp((rq - 0.1) / 0.4, 0.0, 1.0);
     kb = t * t * (3.0 - 2.0 * t);
@@ -78147,7 +78150,8 @@ vec3 landLook(vec2 world, float sdf, float quay, float noSand, float rv, vec2 gS
   // and the beach narrows into a rocky stretch over some tens of metres, not at once along a blob's edge (a 'bite' out of the sand): rS the
   // smooth share for the widths, rocky the stretch itself where it is over half
   float rS = smoothstep(0.58, 0.70, fbm(world * 0.004 + 37.0)) * (1.0 - noSand) * (1.0 - gBeachZ) * (1.0 - smoothstep(-0.06, 0.06, mn - 0.01 - 0.5 * noise(world * 0.006 + 13.0))) * (1.0 - smoothstep(0.4, 0.6, kb));
-  rS = max(rS, gCliffZ);
+  // (his pins, 14 Dec: 'rocky shores here are not it', 'no rock sides on estuaries'): a cliff's rock not along a river's bank either
+  rS = max(rS, gCliffZ * (1.0 - smoothstep(0.4, 0.6, kb)));
   float rocky = step(0.5, rS);
   float sandW = (12.0 + 18.0 * coastN) * uBeachK * (1.0 - noSand) * (1.0 - rS) * (1.0 + 0.9 * mn);
   float rockW = 4.0 + 4.0 * coastN;
@@ -78156,7 +78160,7 @@ vec3 landLook(vec2 world, float sdf, float quay, float noSand, float rv, vec2 gS
   // (his pins, 14 Dec: 'better transition here and all similar', 'still a ton of trees cut in half'): the mangrove well back from the sand,
   // 4 to 16 m, the grass and the bushes between
   float edgeMg = mix(edge + 4.0 + 12.0 * noise(world * 0.03 + 21.0), -99.0, smoothstep(0.3, 0.7, kb));   // (the mangrove: behind the beach's sand; along a river's bank down to the water)
-  if (Mv > MB) { float st; vec3 mc = mangroveAny(world, sdf, sunD, gS, lagC, Mv, gMf, edgeMg, st); if (st > 0.5) return mc; }
+  if (Mv > MB) { float st; vec3 mc = mangroveAny(world, sdf, sunD, gS, Mv, gMf, edgeMg, st); if (st > 0.5) return mc; if (st < -0.5) return vec3(-1.0); }   // (-1: the swamp's water, the sea pass's)
   float gC = 3.0 + 5.0 * fbm(world * 0.02 + 3.0), gB = 2.0 + 4.0 * fbm(world * 0.06 + 8.0);
   // the forest (cov 0 open .. 1 the canopy closed, gc its slope): behind the beach from partway into the grass over bC metres,
   // wide here and narrow there; by a river from just behind its bank over 7 m, as far as the river's land reaches toward the
@@ -78310,7 +78314,7 @@ vec3 landLook(vec2 world, float sdf, float quay, float noSand, float rv, vec2 gS
     if (fo.a > 0.5) { ground = fo.rgb; crown = true; }
     else if (fs > 0.0) { ground *= vec3(0.68, 0.70, 0.80); inShade = true; }
   }
-  if (!crown && mgK > 0.01 && Mv <= MB) { float st; vec3 mc = mangroveAny(world, sdf, sunD, gS, lagC, Mv, gMf, edgeMg, st); if (st > 0.5) return mc * (inShade ? 0.78 : 1.0); }   // (in a tree's shadow, darker)
+  if (!crown && mgK > 0.01 && Mv <= MB) { float st; vec3 mc = mangroveAny(world, sdf, sunD, gS, Mv, gMf, edgeMg, st); if (st > 0.5) return mc * (inShade ? 0.78 : 1.0); if (st < -0.5) return vec3(-1.0); }   // (in a tree's shadow, darker)
   // the palms: a fringe along the back of the beach and among the first trees, a few out on the sand, the odd one in the forest
   float fringe = smoothstep(edge - 12.0, edge - 4.0, sdf) * (1.0 - smoothstep(0.6, 1.4, cov));
   float keep = (1.0 - rocky * 0.6) * mix((0.012 + 0.13 * smoothstep(0.3, 1.0, cov)) * step(4.0, sdf), 0.68, fringe) * (1.0 - noSand) * (1.0 - 0.9 * kb) * (1.0 - 0.8 * inK);
@@ -78388,7 +78392,9 @@ void main() {
     vec2 gS = vec2(lx.r - lsh.r, ly.r - lsh.r) * (255.0 * 0.5 / 4.0), gR = vec2(lsh.a - lx.a, lsh.a - ly.a) / 4.0;
     gHarbZ = harbourNoSand(world, lsh.b);
     gCliffZ = (lsh.b > 0.01 || lsdf < 90.0) ? cliffZoneAt(world) : 0.0; gBeachZ = step(0.12, lsh.b) * step(lsh.b, 0.32);
-    gl_FragColor = vec4(dayGrade(landLook(world, lsdf, smoothstep(0.4, 0.6, lsh.g), max(gHarbZ, gCliffZ), 1.0 - lsh.a, gS, gR)), 1.0);
+    vec3 landC = landLook(world, lsdf, smoothstep(0.4, 0.6, lsh.g), max(gHarbZ, gCliffZ), 1.0 - lsh.a, gS, gR);
+    if (landC.r < 0.0) discard;   // (the swamp's water: the sea pass draws it, as the river's \u2014 his pins 14 Dec)
+    gl_FragColor = vec4(dayGrade(landC), 1.0);
     return;
   }
 
@@ -78405,18 +78411,19 @@ void main() {
   }
 
   // a river's water lies calm (sim/rivers.js; the shore's A is 1 less how far it is river)
-  float rvW = 0.0;
+  // (his pins, 14 Dec: the swamp's water the river's own): on a river's land, where the sea pass draws the swamp's lagoons, as calm (rvK)
+  float rvW = 0.0, rvK = 0.0;
   if (uWorldOn > 0.5 && uGroundOn > 0.5) {
     vec2 su0 = (world - uShoreW.xy) / uShoreW.zw;
-    if (su0.x > 0.0 && su0.x < 1.0 && su0.y > 0.0 && su0.y < 1.0) rvW = 1.0 - texture2D(uShore, su0).a;
+    if (su0.x > 0.0 && su0.x < 1.0 && su0.y > 0.0 && su0.y < 1.0) { vec4 s0 = texture2D(uShore, su0); rvW = 1.0 - s0.a; rvK = s0.r > 0.502 && rvW > 0.04 ? 1.0 : rvW; }
   }
-  glassy = max(glassy, 0.72 * smoothstep(0.08, 0.5, rvW));
+  glassy = max(glassy, 0.72 * smoothstep(0.08, 0.5, rvK));
 
   float e = 0.55;                             // finite-difference step, metres
   float h  = height(world, uTime, glassy);
   float hx = height(world + vec2(e, 0.0), uTime, glassy);
   float hy = height(world + vec2(0.0, e), uTime, glassy);
-  { float rk = mix(1.0, 0.05, smoothstep(0.08, 0.5, rvW)); h *= rk; hx *= rk; hy *= rk; }   // no swell up a river
+  { float rk = mix(1.0, 0.05, smoothstep(0.08, 0.5, rvK)); h *= rk; hx *= rk; hy *= rk; }   // no swell up a river
 
   vec3 n = normalize(vec3(-(hx - h) / e, -(hy - h) / e, 0.16));
   vec3 L = normalize(vec3(uSun, 0.62));
@@ -78545,13 +78552,24 @@ void main() {
   // the rivers (his note, 11 Nov): their water the river's own colour, the dark tea of the mangroves to brown with silt,
   // shaded with the light, paler and muddier over the shallows at the bank, darker in the mangroves' shade; at each mouth
   // the river's water spreads out into the sea in a plume, patchy, fading
-  if (uGroundOn > 0.5 && uRivN > 0.5 && sdf < 0.5 && sdf > -900.0) {
+  // (his pins, 14 Dec: 'common still very bad connection from all lagoons to rivers and estuaries', 'it has to be the same water, same
+  // thing, just maybe add a little darker filter over and that's it'): the swamp's lagoons, ponds and creeks are this water \u2014 the land's
+  // pass leaves them to this one (mangroveLook2), so they are the river's own colour, ripples, sheen, grain and colour steps, one with it
+  // where they meet. sdfW: how far in from the shore of all of it, river or swamp (the river's banks drawn along it, none across a
+  // lagoon's mouth); wetLand: the river's land this pass draws as its water (under the land's pass: only the swamp's water shows)
+  float sdfW = sdf; bool wetLand = false;
+  if (uGroundOn > 0.5 && uRivN > 0.5 && sdf > -900.0 && (sdf < 0.5 || (uTwoPass > 0.5 && rvW > 0.04))) {
     vec4 RA, RB, RC; float dm; riverNear(world, RA, RB, RC, dm);
+#ifdef LOOK_MANGROVE
+    if (sdf > -24.0 && rvW > 0.04 && gRivMg > 0.01) sdfW = min(sdf, swampShore(world, sdf, rvW));   // (no swamp without its mangrove)
+#endif
+    wetLand = sdf >= 0.0 && uTwoPass > 0.5 && (rvW > 0.3 || sdfW < 3.0);
+    if (sdf < 0.5 || wetLand) {
     vec3 rc = mix(vec3(0.15, 0.21, 0.14), vec3(0.44, 0.37, 0.23), gRivMud);
     rc = mix(rc, vec3(0.20, 0.36, 0.33), RC.z * (1.0 - gRivMud));        // a gravel river runs clear and green
     // the river's own water comes on slowly (his note, 14 Nov: "rivers have a way too abrupt water change, make it much more
     // gradual"): a soft edge to the river's mask, and toward the mouth the river's colour only a third itself, full some 750 m up
-    float inR = smoothstep(0.0, 0.85, rvW);
+    float inR = max(smoothstep(0.0, 0.85, rvW), smoothstep(0.0, 10.0, sdf));   // (in the swamp: the river's water whole)
     // (14 Dec, his Parrita pin: the same water in and out, 'maybe a bit darker inside'): two thirds itself at the mouth, not a third, as the
     // water spilling out of it
     float wR = inR * mix(1.0, 0.65, 1.0 - smoothstep(0.0, 750.0, dm));
@@ -78579,15 +78597,14 @@ void main() {
       // the sky's sheen on the open water, the banks' shade; its edge wandering, never one width along the bank (14 Dec, the survey: 'banks
       // like paved roads')
       float bankWv = 7.0 * (noise(world * 0.021 + 17.0) - 0.5) + 3.0 * (noise(world * 0.09 + 5.0) - 0.5);
-      rcol *= 0.94 + 0.10 * smoothstep(-25.0, -4.0, sdf + bankWv);
-      float streak = smoothstep(0.72, 0.84, noise(vec2(fu * 0.016 - uTime * 0.3 * rs, sdf * 0.3))) * smoothstep(0.55, 0.8, noise(vec2(fu * 0.006, sdf * 0.03) + 3.0));
-      rcol = mix(rcol, rcol * 1.3 + vec3(0.05, 0.05, 0.04), streak * 0.5 * smoothstep(-40.0, -14.0, sdf));   // (along the banks, not across a lagoon)
-      rcol = mix(rcol, mix(vec3(0.30, 0.30, 0.20), vec3(0.56, 0.48, 0.32), gRivMud), smoothstep(-7.0, -0.5, sdf + 0.4 * bankWv) * 0.35);
+      // (all of it from the shore of the water, river or swamp, sdfW: a lagoon's shore has the river bank's sheen, scum, mud and shade, and
+      // across its mouth, where no bank is, none \u2014 his pins 14 Dec, 'no edge, it has to be an entrance')
+      rcol *= 0.94 + 0.10 * smoothstep(-25.0, -4.0, sdfW + bankWv);
+      float streak = smoothstep(0.72, 0.84, noise(vec2(fu * 0.016 - uTime * 0.3 * rs, sdfW * 0.3))) * smoothstep(0.55, 0.8, noise(vec2(fu * 0.006, sdfW * 0.03) + 3.0));
+      rcol = mix(rcol, rcol * 1.3 + vec3(0.05, 0.05, 0.04), streak * 0.5 * smoothstep(-40.0, -14.0, sdfW));   // (along the banks, not across a lagoon)
+      rcol = mix(rcol, mix(vec3(0.30, 0.30, 0.20), vec3(0.56, 0.48, 0.32), gRivMud), smoothstep(-7.0, -0.5, sdfW + 0.4 * bankWv) * 0.35);
       float mg = gRivMg;
-#ifdef LOOK_MANGROVE
-      mg *= smoothstep(-0.1, 0.7, swampBig(world));   // (wider: his pin 14 Dec, 'open this')   // (where a lagoon opens into the river, no bank shade, roots or trees' reflection across its mouth: his pins 14 Dec)
-#endif
-      rcol *= 1.0 - 0.28 * mg * smoothstep(-9.0, -1.0, sdf);
+      rcol *= 1.0 - 0.28 * mg * smoothstep(-9.0, -1.0, sdfW);
 #ifdef LOOK_MANGROVE
       {
         // (the design pass, the mangroves) the trees' shadow lying on the river on the side away from the sun, as long as they are
@@ -78595,13 +78612,17 @@ void main() {
         // the water, going down with the current
         vec2 gdR = normalize(gn + vec2(1e-6)), sunR = normalize(uSun + vec2(1e-4));
         float toSun = dot(gdR, sunR), Lr = (6.5 + 3.5 * (noise(world * 0.33) - 0.5)) * uShadowL;
-        rcol *= 1.0 - 0.34 * smoothstep(0.0, 0.25, toSun) * smoothstep(-2.5, 0.5, sdf + Lr * toSun) * mg;   // (soft: his pin, 'too harsh cut on water')
-        float refl = smoothstep(-4.5, -0.8, sdf) * mg * step(0.44, noise(world * vec2(0.9, 0.55) + vec2(uTime * 0.4, 0.0)) + 0.25 * smoothstep(-2.0, -0.5, sdf));
+        // (a swamp's shore: is the land Lr toward the sun its own trees \u2014 the land toward the sun by the river's bank or by the swamp's; a third as
+        // dark, the trees all round a small pond would leave it black)
+        float sunOn = smoothstep(0.0, 0.25, toSun), sunLand = sdf + Lr * toSun;
+        if (sdfW < sdf - 0.5) { sunOn = 0.35; sunLand = sdfW > -14.0 && mg > 0.05 ? min(sunLand, swampShore(world + sunR * Lr, sdf + Lr * toSun, rvW)) : -9.0; }   // (well out in it: no tree's shade)
+        rcol *= 1.0 - 0.34 * sunOn * smoothstep(-2.5, 0.5, sunLand) * mg;   // (soft: his pin, 'too harsh cut on water')
+        float refl = smoothstep(-4.5, -0.8, sdfW) * mg * step(0.44, noise(world * vec2(0.9, 0.55) + vec2(uTime * 0.4, 0.0)) + 0.25 * smoothstep(-2.0, -0.5, sdfW));
         rcol = mix(rcol, vec3(0.10, 0.19, 0.09), 0.36 * refl);
         // (the leaves: each in its own small cell of the world, going a little way down the current and fading, so nothing
         // shears however long the day; in drifts along the banks, the odd one out in the stream)
         vec2 lc = floor(world / 1.7), lh = hash22(mod(lc, 512.0) + 17.0); float lk = hash(mod(lc, 512.0) + 3.0);
-        float drift = smoothstep(0.50, 0.72, noise(world * 0.05 + 9.0)) * smoothstep(-16.0, -3.0, sdf);
+        float drift = smoothstep(0.50, 0.72, noise(world * 0.05 + 9.0)) * smoothstep(-16.0, -3.0, sdfW);
         if (lk < (0.006 + 0.08 * drift) * step(0.3, mg)) {
           float cyc = fract(uTime * 0.045 + lh.x * 7.0);
           vec2 lp = (lc + 0.25 + 0.5 * lh) * 1.7 + fl * (cyc - 0.5) * 1.5;
@@ -78614,6 +78635,8 @@ void main() {
       col = mix(col, rcol, wR);
       gMouthRiver = rcol; gMouthIn = wR;
     }
+    // (his pin, 14 Dec: 'just maybe add a little darker filter over and that's it'): in the swamp, away from the river's bank, a touch darker
+    col *= 1.0 - 0.12 * smoothstep(0.0, 24.0, sdf);
     // the mouth (his notes, 14 Dec; Codex's pass, fish-on-work/codex-rivermouth/draw.proposed.glsl): the bed's colours, the plume with a
     // front, the breakers on the shoals and the chop where the ebb jet meets the swell \u2014 on the water near the nearest mouth
     if (gRivD.w > 1.0 && dm < gRivD.w * 2.0) {
@@ -78629,6 +78652,7 @@ void main() {
       float mr = length(vec2((mx - 0.65) / 1.3, my / 1.85)) + 0.16 * (noise(world * 0.012 + 7.0) - 0.5);
       col = mix(c0, col, (1.0 - smoothstep(0.62, 0.97, mr)) * (1.0 - smoothstep(1.5 * gRivD.w, 2.0 * gRivD.w, dm)));
     }
+    }
   }
 
   // the coast, as pixel art: surf rolling in over the turquoise, a wide beach most of the way (wet at the
@@ -78643,7 +78667,10 @@ void main() {
     vec2 sunD = normalize(uSun + vec2(1e-4));
     float coastN = fbm(world * 0.006);                                     // slow variation along the coast
     float rS = smoothstep(0.58, 0.70, fbm(world * 0.004 + 37.0)) * (1.0 - noSand) * (1.0 - gBeachZ) * (1.0 - smoothstep(-0.06, 0.06, mouthNear(world) - 0.01 - 0.5 * noise(world * 0.006 + 13.0)));
-    rS = max(rS, gCliffZ);
+    // (his pins, 14 Dec: 'rocky shores here are not it', 'also here not', 'no rock sides on estuaries \u2014 you can add full rocks but not
+    // edges'): the open coast's rocky stretches and a cliff's rock reached up the estuaries, past the mouth's 500 m, along the banks and
+    // standing out into the river's water (the land's pass kept them off its banks, this one never asked): none where it is a river's
+    rS = max(rS, gCliffZ) * (1.0 - smoothstep(0.04, 0.2, rvW));
     float rocky = step(0.5, rS);  // the odd stretch of rock; none at the harbour (and as the land's pass has it near a mouth: his pin 14, 14 Dec)
     float sandW = (12.0 + 18.0 * coastN) * (1.0 - noSand) * (1.0 - rS);  // metres of beach
     float rockW = 4.0 + 4.0 * coastN;
@@ -78795,7 +78822,8 @@ void main() {
         }
       }
     }
-    if (sdf >= 0.0) {
+    if (sdf >= 0.0 && !wetLand && rvW > 0.3) col = vec3(0.12, 0.25, 0.12);   // (a river's bank: the land pass draws it)
+    else if (sdf >= 0.0 && !wetLand) {
       // what lies here: sand, rock, grass or jungle
       vec3 ground;
       if (rS > 0.3 + 0.4 * noise(world * 0.12 + 5.0) && sdf < edge) {
@@ -78825,7 +78853,7 @@ void main() {
       vec4 pm = palmsAt(world, 7.5, keep, sunD);
       if (pm.z > 0.5 && pm.x < 0.5) ground *= vec3(0.70, 0.72, 0.80);       // shade on the sand
       if (pm.x > 0.5) ground = pm.w > 0.5 ? trunk : (pm.y > 0.55 ? frondL : frondD);
-      col = rvW > 0.3 ? vec3(0.12, 0.25, 0.12) : ground;                 // (a river's bank: the land pass draws it)
+      col = ground;
     }
     // the harbour: concrete quay and mole, darker at the water's edge
     // the harbour and the town behind it: a clean quay at the water \u2014 a dark edge, a row of bollards \u2014 and,
@@ -78953,7 +78981,8 @@ void main() {
     "uRivC",
     "uGradeM",
     "uGradeA",
-    "uShadowL"
+    "uShadowL",
+    "uTwoPass"
   ];
   var rgb2 = (h) => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
   function compile(gl, type2, src, label) {
@@ -79364,6 +79393,7 @@ void main() {
         };
         frame3(sea1);
         gl.uniform1f(loc.uLand, 0);
+        gl.uniform1f(loc.uTwoPass, twoPass ? 1 : 0);
         gl.uniform2f(loc.uBoat, cam.x, cam.y);
         putRivers(cam.x, cam.y);
         gl.uniform1f(loc.uHdg, cam.hdg);
