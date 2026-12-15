@@ -5264,7 +5264,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("010b835") : "dev";
+  var BUILD = true ? String("6d25623") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -46015,13 +46015,19 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     backS: 1.2,
     // and wound on steady, a pull on top of it — the rod pulled, the reel's pace put up a ring: the line taking it surgeV m/s faster than
     // it has been (its last half second, uSlowS) starts a pull too, by the EXTRA line only; over when the extra has been gone surgeEndS
-    surgeV: 0.45,
+    surgeV: 0.3,
     uSlowS: 0.5,
     surgeEndS: 0.3,
     // (the boat drifting off it keeps the line just tight and draws it along at a few centimetres a second — seen on film, 15 Dec: that
     // counted as a steady wind and straightened it half a second after every bump): a pull is the reel's, or the line taking it faster
     // than slowV — the drift's own slow draw turns nothing and straightens nothing
+    // (a pull once on lasts till the line's pace is under slowOffV: its run-on after the reel stops, easeS, is still the pull)
     slowV: 0.45,
+    slowOffV: 0.25,
+    // (his note, 15 Dec: 'a little slower acceleration'): it comes up to the line's pace over about easeS, not at once (sim/cast.js, the
+    // line's pull) — its way across and its turn with it, being by the line it has really followed
+    easeS: 0.12,
+    noseV: 1.2,
     // the sections follow their yaw this quickly (s): a pose never jumps
     yawTau: 0.025,
     // how deep: wound, its running depth (the lure's diveM), a little shallower the faster (riseK at 3 m/s); down at downV, up at upV.
@@ -46061,12 +46067,14 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     return out;
   }
   function swimJointed(state, C8, P7, dt, { pullV: lineV, hx, hy, hd, space }) {
-    const A2 = cfg3(), pullV = space || lineV > A2.slowV ? lineV : 0, L0 = C8.lure ?? {}, t = state.t, lenM = (L0.sizeCm ?? 15) / 100, sc = Math.sqrt(lenM / A2.refM);
+    const A2 = cfg3(), L0 = C8.lure ?? {}, t = state.t, lenM = (L0.sizeCm ?? 15) / 100, sc = Math.sqrt(lenM / A2.refM);
     const J = C8.jt ?? (C8.jt = { ph: 0, amp: 0, yaw: [0, 0, 0], uF: 0, uS: 0, side: 1, off: 0, hd: [0, 0, 0], st: null, pullOn: false, offT: -9, onT: null, vLat: 0, cmd: 0, cmdUpT: -9 });
     const ux = hx / hd, uy = hy / hd, nx = -uy, ny = ux;
+    const pullV = space || lineV > A2.slowV || J.pullOn && lineV > A2.slowOffV ? lineV : 0;
     const U2 = lineV > 0.05 ? lineV : Math.hypot(C8.vx ?? 0, C8.vy ?? 0);
     J.uF += (U2 - J.uF) * Math.min(1, dt / A2.uFastS);
     J.uS += (U2 - J.uS) * Math.min(1, dt / A2.uSlowS);
+    J.rec = (J.rec ?? 0) * Math.exp(-dt / 0.25) + Math.max(0, lineV - J.uS) * dt;
     const cmd = space ? P7.ringPace?.[C8.ring ?? 2] ?? 1 : 0;
     if (cmd > J.cmd + 0.05) J.cmdUpT = t;
     J.cmd = cmd;
@@ -46074,7 +46082,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     const begin = (base2) => {
       J.side = Math.abs(J.hd[0]) > 0.2 ? -Math.sign(J.hd[0]) : -J.side;
       const rod2 = t - J.cmdUpT > 0.5;
-      J.st = { side: J.side, pulled: 0, t0: t, eT: t, rod: rod2, base: base2, from: [...J.hd], steady: false };
+      J.st = { side: J.side, pulled: J.rec ?? 0, t0: t, eT: t, rod: rod2, base: base2, from: [...J.hd], steady: false };
       if (rod2) {
         C8.twitchT = t;
         C8.twitches = (C8.twitches ?? 0) + 1;
@@ -46120,7 +46128,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         C8.vy *= br;
       }
       off3 += J.vLat * dt;
-      const f2 = smooth6(S5.pulled / (A2.turnM * sc)), hk = pulling ? A2.turnPullK : 1;
+      const f2 = smooth6(S5.pulled / (A2.turnM * sc)), hk = 1 - (1 - A2.turnPullK) * clamp9(pullV / A2.noseV, 0, 1);
       for (let i = 0; i < 3; i++) {
         const want2 = (S5.from[i] + (S5.side * A2.turnYaw[i] - S5.from[i]) * f2) * hk;
         J.hd[i] += (want2 - J.hd[i]) * (1 - Math.exp(-dt / A2.holdTau[i]));
@@ -47158,7 +47166,8 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     }
     let slack = C8.L - D3, pullV = 0;
     if (slack < 0) {
-      const p = Math.min(-slack, hd - 0.2);
+      const owed2 = -slack, ease3 = L0.cast?.style === "jointed" ? CFG.castJointed?.easeS ?? JOINTED.easeS : 0;
+      const p = Math.min(ease3 > 0 ? owed2 * (1 - Math.exp(-dt / ease3)) : owed2, hd - 0.2);
       if (p > 0) {
         C8.at.x += hx / hd * p;
         C8.at.y += hy / hd * p;
@@ -47166,7 +47175,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         C8.vx = hx / hd * pullV;
         C8.vy = hy / hd * pullV;
       }
-      C8.L = Math.hypot(Math.hypot(tip.x - C8.at.x, tip.y - C8.at.y), tip.z + C8.depth);
+      C8.L = Math.hypot(Math.hypot(tip.x - C8.at.x, tip.y - C8.at.y), tip.z + C8.depth) - (ease3 > 0 ? Math.max(0, owed2 - Math.max(0, p)) : 0);
       slack = 0;
     } else {
       const k = Math.exp(-dt / P7.glideTau);
