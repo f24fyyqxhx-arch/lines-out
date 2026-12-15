@@ -5272,7 +5272,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("dacd3cd") : "dev";
+  var BUILD = true ? String("11e9c47") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -32991,21 +32991,34 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       g.fillRect(-hb * 0.88, bot + L2 * 0.035 - 0.5, hb * 1.76, 0.5);
     }
     if (GLOSS < 1 && (CFG.view.boatCrisp !== false || ZOOM >= CLOSE_ROD)) {
-      const th = L2 * 0.035, gr = g.createLinearGradient(0, bot, 0, bot + th);
+      const th = L2 * 0.035, X = hb * 0.97, gr = g.createLinearGradient(0, bot, 0, bot + th);
+      g.fillStyle = C2.house;
+      g.beginPath();
+      g.roundRect(-X, bot - 0.5, X * 2, th + 0.5, [0, 0, 1.2, 1.2]);
+      g.fill();
       gr.addColorStop(0, "rgba(120,140,150,0.32)");
       gr.addColorStop(0.35, "rgba(120,140,150,0)");
       gr.addColorStop(0.8, "rgba(255,255,255,0)");
       gr.addColorStop(1, "rgba(255,255,255,0.4)");
       g.fillStyle = gr;
       g.beginPath();
-      g.roundRect(-hb * 0.9, bot, hb * 1.8, th, 1.5);
+      g.roundRect(-X, bot, X * 2, th, [0, 0, 1.2, 1.2]);
       g.fill();
+      g.fillStyle = "rgba(120,140,150,0.25)";
+      g.fillRect(-X, bot, 0.3, th - 0.6);
+      g.fillRect(X - 0.3, bot, 0.3, th - 0.6);
       g.fillStyle = "#B57E46";
       g.beginPath();
-      g.roundRect(-hb * 0.88, bot + th - 0.85, hb * 1.76, 0.6, 0.3);
+      g.roundRect(-X + 0.15, bot + th - 0.85, X * 2 - 0.3, 0.6, 0.3);
       g.fill();
+      for (const s of [-1, 1]) {
+        const tx = s < 0 ? -X + 0.15 : X - 0.95;
+        g.beginPath();
+        g.roundRect(tx, bot - 0.4, 0.8, th - 0.15, [0, 0, 0.35, 0.35]);
+        g.fill();
+      }
       g.fillStyle = "rgba(255,226,180,0.35)";
-      g.fillRect(-hb * 0.86, bot + th - 0.8, hb * 1.72, 0.15);
+      g.fillRect(-X + 0.9, bot + th - 0.8, X * 2 - 1.8, 0.15);
       g.strokeStyle = "rgba(14,32,48,0.45)";
       g.lineWidth = 0.35;
       g.beginPath();
@@ -46478,8 +46491,8 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       g.globalAlpha = 1;
       g.restore();
     }
-    const lx0 = x + 0.5 * s, lx1 = x + (A2.w - 0.5) * s, lR = (lx1 - lx0) / 2, yT = lipB - 9 * s;
-    drum(lx0, yT, lx1, lipB, 3 * s);
+    const lx0 = x + 0.5 * s, lx1 = x + (A2.w - 0.5) * s, lR = (lx1 - lx0) / 2, yT = lipB - 5.5 * s;
+    drum(lx0, yT, lx1, lipB, 2.2 * s);
     g.strokeStyle = STRIPE.mid;
     g.lineWidth = Math.max(1, 0.8 * s);
     g.beginPath();
@@ -46491,9 +46504,9 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     marks3(3, lR * 0.9, Math.PI / 6, (px, c) => {
       const w = Math.max(1, 3.2 * s * c);
       g.fillStyle = "#05070D";
-      g.fillRect(px - w / 2, yT + 2.2 * s, w, lipB - yT - 4.2 * s);
+      g.fillRect(px - w / 2, yT + 1.3 * s, w, lipB - yT - 2.6 * s);
       g.fillStyle = "#8C96B8";
-      g.fillRect(px - w / 2 - Math.max(0.6, 0.5 * s), yT + 2.2 * s, Math.max(0.6, 0.5 * s), lipB - yT - 4.2 * s);
+      g.fillRect(px - w / 2 - Math.max(0.6, 0.5 * s), yT + 1.3 * s, Math.max(0.6, 0.5 * s), lipB - yT - 2.6 * s);
     });
     g.restore();
   }
