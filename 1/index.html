@@ -5272,7 +5272,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("a24f517") : "dev";
+  var BUILD = true ? String("88984f8") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -46009,9 +46009,9 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     for (let m = 0; m < 3; m++) {
       const th = SPOOL.ang + m * 2.0944, c = Math.cos(th);
       if (c <= 0.12) continue;
-      const p = (level2 ? cy : cx) + r * 0.9 * Math.sin(th), w = Math.max(3 / px, 3.2 * u * c), hi = Math.max(1.5 / px, 1.2 * u * c);
-      g.globalAlpha = 0.45 + 0.5 * c;
-      g.fillStyle = "#1E2226";
+      const p = (level2 ? cy : cx) + r * 0.9 * Math.sin(th), w = Math.max(2 / px, 1.6 * u * c), hi = Math.max(1 / px, 0.8 * u * c);
+      g.globalAlpha = 0.3 + 0.35 * c;
+      g.fillStyle = T3.deep;
       if (level2) g.fillRect(a0, p - w / 2, a1 - a0, w);
       else g.fillRect(p - w / 2, a0, w, a1 - a0);
       g.fillStyle = T3.hi;
@@ -46024,11 +46024,11 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     for (let m = 0; m < 4; m++) {
       const th = SPOOL.ang + m * Math.PI / 2, c = Math.cos(th);
       if (c <= 0.15) continue;
-      const yy = cy + R4 * 0.86 * Math.sin(th), h = Math.max(2, 3 * u * c), X = Math.round(x), W6 = Math.max(2, Math.round(w));
-      g.fillStyle = "#16181B";
-      g.fillRect(X - 1, Math.round(yy - h / 2) - 1, W6 + 2, Math.round(h) + 2);
+      const yy = cy + R4 * 0.86 * Math.sin(th), h = Math.max(1.5, 2 * u * c), X = Math.round(x), W6 = Math.max(1.5, Math.round(w * 0.8));
+      g.globalAlpha = 0.55 + 0.4 * c;
       g.fillStyle = m === 0 ? "#E4935A" : col2;
       g.fillRect(X, Math.round(yy - h / 2), W6, Math.round(h));
+      g.globalAlpha = 1;
     }
   }
   var DARKER = { hi: "base", base: "sh", sh: "deep", deep: "deep" };
@@ -46303,7 +46303,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
           spinTracers(g, 0, cyL, rr2, fx0 + 4 * s2, fx1 - 4 * s2, u, rgb3, true);
           g.restore();
         }
-        for (const fx of [fx0 + 2 * s2, fx1 - 4 * s2]) flangeBolts(g, fx, Math.max(1, 2 * s2), (fy0 + fy1) / 2, (fy1 - fy0) / 2, s2, key === "tiagra" ? "#5A4012" : "#D8DEE2");
+        for (const fx of [fx0 + 2 * s2, fx1 - 4 * s2]) flangeBolts(g, fx, Math.max(1, 2 * s2), (fy0 + fy1) / 2, (fy1 - fy0) / 2, s2, key === "tiagra" ? "#5A4012" : key === "talica" ? "#8A6420" : "#7C848C");
         g.imageSmoothingEnabled = false;
         g.drawImage(spoolCanvas(Rf), x, y0, WW, HH);
         g.restore();
@@ -83714,6 +83714,8 @@ ${POINT_CSS}`;
     });
     loop2.start();
     return Object.assign(api, {
+      drawSpoolDev: drawSpool,
+      /* (dev: one spool on its own, for the check sheets) */
       state,
       runtime,
       controls,
