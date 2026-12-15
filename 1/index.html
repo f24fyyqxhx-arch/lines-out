@@ -5272,7 +5272,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("dcf422d") : "dev";
+  var BUILD = true ? String("526c5f81") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -26979,7 +26979,11 @@ void main() {
     birdsN: [2, 7],
     fadeS: 40,
     castLift: { main: 0.8, second: 0.35, reachM: 40 },
-    troll: { reachM: 150, fullM: 50, lean: 0.5 }
+    troll: { reachM: 150, fullM: 50, lean: 0.5 },
+    // (his note, 15 Dec evening: 'all bait balls should get scared by the boat at about 5–20 m distance, randomly'): each ball its own nerve —
+    // the boat's hull (hullM from her middle) within scareM [5, 20] of its edge and it bolts away from her (fleeV m/s, easing over fleeS), goes
+    // down and thin (sunkA of it seen) and the fish on it go quiet for spookS; then it comes back up and drifts back to its way over backS
+    scare: { m: [5, 20], hullM: 5, fleeV: 2.2, fleeS: 3, spookS: [40, 90], sunkA: 0.2, backS: 60 }
   };
   var cfgRuns = () => ({ ...BAIT_RUNS, ...CFG.baitRuns ?? {} });
   var mix = (a, u) => a[0] + (a[1] - a[0]) * u;
@@ -27195,12 +27199,49 @@ void main() {
     }
     for (const o of R4.on) {
       const near = Math.hypot((o.x ?? o.ball.home.x) - b.x, (o.y ?? o.ball.home.y) - b.y) < 2500;
-      if (o.x == null || near || t - (o.posT ?? -9) > 1) {
-        Object.assign(o, ballPos(o.ball, o.w, tau));
+      if (o.wayX == null || near || t - (o.posT ?? -9) > 1) {
+        const q = ballPos(o.ball, o.w, tau);
+        o.wayX = q.x;
+        o.wayY = q.y;
+        o.wayVx = q.vx;
+        o.wayVy = q.vy;
         o.posT = t;
       }
-      o.alpha = clamp(Math.min((tau - o.w.t0) / C8.fadeS, (o.w.t1 - tau) / C8.fadeS), 0, 1);
-      o.busy = o.feed && busyAt(o.ball, o.w, tau, C8);
+      o.x = o.wayX;
+      o.y = o.wayY;
+      o.vx = o.wayVx;
+      o.vy = o.wayVy;
+      {
+        const SC = C8.scare, nerve = SC.m[0] + (SC.m[1] - SC.m[0]) * hash8(o.key, 3, 9);
+        o.ox = o.ox ?? 0;
+        o.oy = o.oy ?? 0;
+        o.fvx = o.fvx ?? 0;
+        o.fvy = o.fvy ?? 0;
+        const bx = o.wayX + o.ox - b.x, by = o.wayY + o.oy - b.y, bd = Math.hypot(bx, by) || 1;
+        if (bd - SC.hullM - o.ball.r < nerve && !(t < (o.spookT ?? -1e9))) {
+          o.spookT = t + SC.spookS[0] + (SC.spookS[1] - SC.spookS[0]) * hash8(o.key, Math.floor(t), 11);
+          o.fvx = bx / bd * SC.fleeV;
+          o.fvy = by / bd * SC.fleeV;
+        }
+        const k = Math.exp(-dt / SC.fleeS);
+        o.ox += o.fvx * dt;
+        o.oy += o.fvy * dt;
+        o.fvx *= k;
+        o.fvy *= k;
+        if (!(t < (o.spookT ?? -1e9))) {
+          const back = 1 - Math.exp(-dt / SC.backS);
+          o.ox -= o.ox * back;
+          o.oy -= o.oy * back;
+        }
+        o.x += o.ox;
+        o.y += o.oy;
+        o.vx += o.fvx;
+        o.vy += o.fvy;
+        o.spooked = t < (o.spookT ?? -1e9);
+      }
+      o.sa = (o.sa ?? 1) + ((o.spooked ? C8.scare.sunkA : 1) - (o.sa ?? 1)) * (1 - Math.exp(-dt / (o.spooked ? 0.8 : 8)));
+      o.alpha = clamp(Math.min((tau - o.w.t0) / C8.fadeS, (o.w.t1 - tau) / C8.fadeS), 0, 1) * o.sa;
+      o.busy = o.feed && !o.spooked && busyAt(o.ball, o.w, tau, C8);
       if (o.w.birds) {
         let B2 = R4.birds.get(o.key);
         if (!B2) {
@@ -27238,7 +27279,7 @@ void main() {
   function feedingNear(state, x, y, reachM) {
     const out = [];
     for (const o of state.baitRuns?.on ?? []) {
-      if (!o.feed || !(o.alpha > 0)) continue;
+      if (!o.feed || o.spooked || !(o.alpha > 0)) continue;
       const d = Math.hypot(o.x - x, o.y - y) - o.ball.r;
       if (d < reachM) out.push({ o, d: Math.max(0, d) });
     }
@@ -42444,7 +42485,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   }
   var KNOB_SPAN = Math.PI * 1.5;
   function knobGeom(r) {
-    const R4 = Math.max(26, Math.min(r.w * 0.36, (r.h - 64) * 0.42)), cx = r.x + r.w / 2, cy = r.y + 46 + R4 + 6;
+    const R4 = Math.max(26, Math.min(r.w * 0.36, (r.h - 84) * 0.42)), cx = r.x + r.w / 2, cy = r.y + 66 + R4 + 6;
     return { cx, cy, R: R4 };
   }
   var knobAngle = (v) => -KNOB_SPAN / 2 + KNOB_SPAN * Math.max(0, Math.min(1, v));
@@ -42515,8 +42556,8 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     const mid = r.x + r.w / 2, hot = o.on ? ON_PAPER.hot : ON_PAPER.ink;
     if (o.head !== false) chip(g, o.word, mid, r.y + 14, 11, hot, "center", o.on ? ON_PAPER.hi : ON_PAPER.edge);
     {
-      const [tx, ty] = at3(knobAngle(o.strike), R4 + 24);
-      chip(g, "strike", tx, ty + 3, 8, o.drag >= (o.strikeAt ?? o.strike) ? ON_PAPER.hi : ON_PAPER.dim);
+      const [tx, ty] = at3(knobAngle(o.strike), R4 + 27);
+      chip(g, "strike", tx, ty + 2, 8, o.drag >= (o.strikeAt ?? o.strike) ? ON_PAPER.hi : ON_PAPER.dim);
     }
     {
       const [lx, ly] = at3(knobAngle(0), R4 + 14), [fx, fy] = at3(knobAngle(1), R4 + 14);
@@ -42677,8 +42718,8 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     const mid = r.x + r.w / 2, hot = o.on ? ON_PAPER.hot : ON_PAPER.ink;
     if (o.head !== false) chip(g, o.word, mid, r.y + 14, 11, hot, "center", o.on ? ON_PAPER.hi : ON_PAPER.edge);
     {
-      const [tx, ty] = at3(knobAngle(o.strike), R4 + 24);
-      chip(g, "strike", tx, ty + 3, 8, o.drag >= (o.strikeAt ?? o.strike) ? ON_PAPER.hi : ON_PAPER.dim);
+      const [tx, ty] = at3(knobAngle(o.strike), R4 + 27);
+      chip(g, "strike", tx, ty + 2, 8, o.drag >= (o.strikeAt ?? o.strike) ? ON_PAPER.hi : ON_PAPER.dim);
     }
     {
       const [lx, ly] = at3(knobAngle(0), R4 + 14), [fx, fy] = at3(knobAngle(1), R4 + 14);
@@ -48390,7 +48431,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       this._placeMenu();
       {
         const cw = H9 < 600 ? Math.round(Math.max(112, Math.min(150, H9 * 0.32))) : this._desk ? Math.round(Math.max(220, Math.min(300, H9 * 0.3))) : 210;
-        Object.assign(this.chartRect, { x: pad, y: pad + 46, w: cw, h: Math.round(cw * 216 / 288) });
+        Object.assign(this.chartRect, { x: pad, y: pad + 46, w: cw, h: Math.round(cw * gh / gw) });
       }
       ROOM.chart = this.chartRect;
       ROOM.panelsHidden = this.panelHidden;
