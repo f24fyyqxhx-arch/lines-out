@@ -5272,7 +5272,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("0f61eea") : "dev";
+  var BUILD = true ? String("dcf422d") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -18090,6 +18090,10 @@ void main() {
     const b = state.boat, tw = towPoints(b, b.rigOut ?? 1, state.t ?? 0)[towKey(ln ?? {}, spec)];
     return tw ? Math.max(0, ownLen(b) / 2 - ((tw.x - b.x) * -Math.sin(b.hdg) + (tw.y - b.y) * Math.cos(b.hdg))) : 0;
   }
+  function wetOfLine(lenM) {
+    const A2 = CFG.view?.lineAir ?? {};
+    return Math.max(0, lenM - Math.min(lenM, (A2.m ?? 9) + (A2.k ?? 0.18) * lenM));
+  }
   var lineLenM = (ln, i) => SPREAD[i].kind === "teaser" ? ln.lifted ? 0 : ln.len : ln.inWater === false ? 0 : SPREAD[i].lenBL * boatLen() * ln.out + (ln.extra ?? 0);
   function stepSpread(state, dt) {
     if (!state.spread) initSpread(state);
@@ -18293,7 +18297,8 @@ void main() {
         const k = len / dist;
         ln.x = tw.x + dx * k;
         ln.y = tw.y + dy * k;
-        ln.load += (loadK * (ln.worn ? CFG.bait?.slackK ?? 0.12 : 1) - ln.load) * (1 - Math.exp(-6 * dt));
+        const wetK = 1 + (CFG.view?.lineAir?.dragK ?? 0.3) * Math.min(1.5, wetOfLine(lineLenM(ln, i)) / 50);
+        ln.load += (Math.min(1, loadK * wetK) * (ln.worn ? CFG.bait?.slackK ?? 0.12 : 1) - ln.load) * (1 - Math.exp(-6 * dt));
         ln.slack += (0 - ln.slack) * (1 - Math.exp(-4 * dt));
       } else {
         ln.load += (0 - ln.load) * (1 - Math.exp(-3 * dt));
@@ -34961,7 +34966,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
           pts.push({ x: m * m * a.x + 2 * m * u * cx + u * u * b.x, y: m * m * a.y + 2 * m * u * cy + u * u * b.y });
         }
       }
-      const wetM = spec.kind === "teaser" ? 0 : (CFG.view.wetM ?? 3) + (CFG.view.wetPerM ?? 4) * Math.max(0, ln.lureDepth ?? 0), u1 = wetM > 0 ? Math.max(0, 1 - wetM / Math.max(0.1, dl)) : 1;
+      const wetM = spec.kind === "teaser" ? 0 : Math.max((CFG.view.wetM ?? 3) + (CFG.view.wetPerM ?? 4) * Math.max(0, ln.lureDepth ?? 0), wetOfLine(dl)), u1 = wetM > 0 ? Math.max(0, 1 - wetM / Math.max(0.1, dl)) : 1;
       const DVL = CFG.view.divers ?? {}, down2 = ln.hooked == null && !inMouth && !ln.bare && diverLine(state, i) ? smooth3(DVL.fadeFromM ?? 0.3, DVL.lineFullM ?? 2.5, Math.max(0, ln.lureDepth ?? 0)) * (1 - Math.min(1, Math.max(0, slackNow ?? 0))) : 0;
       if (SK("lines")) {
       } else if (down2 > 0) strokeDiver(g, pts, u0, lineRgb, lineAl, dl, down2, u1);
