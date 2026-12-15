@@ -5274,7 +5274,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("d2db743") : "dev";
+  var BUILD = true ? String("9c7a781") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -26109,8 +26109,8 @@ void main() {
 
   // src/sim/cast-bite.js
   var HOT = { cellM: 120, refPull: 0.25, fromPull: 0.13, boost: 3, drop: 0.5, floor: 0.2, recoverS: 1500 };
-  var CONC = { pow: 2.6, k: 2, max: 4.5, floor: 0.06 };
-  var DRY = { fromS: 240, fullS: 600, rateK: 6, thrK: 0.5, hookK: 0.3, sureK: 40, poorPull: 0.08, goodPull: 0.26 };
+  var CONC = { pow: 2.3, k: 2, max: 4.5, floor: 0.14 };
+  var DRY = { fromS: 240, fullS: 600, rateK: 6, thrK: 0.5, hookK: 0.3, sureK: 40, poorPull: 8e-3, goodPull: 0.2 };
   var dryHook = (state) => {
     const D2 = { ...DRY, ...CFG.castDry ?? {} };
     return Math.max(0, Math.min(1, ((state.castNoHookS ?? 0) - D2.fromS) / (D2.fullS - D2.fromS))) * (state.castWaterQ ?? 1);
@@ -26119,11 +26119,11 @@ void main() {
     const D2 = { ...DRY, ...CFG.castDry ?? {} }, B2 = cfg2();
     let p = 0;
     for (const [sp, S5] of Object.entries(B2.blind)) if (S5.perMin) p += S5.perMin * relHere(state, sp, x, y);
-    return Math.max(0, Math.min(1, (p - D2.poorPull) / (D2.goodPull - D2.poorPull)));
+    return p <= D2.poorPull ? 0 : Math.max(D2.poorQ ?? 0.35, Math.min(1, (p - D2.poorPull) / (D2.goodPull - D2.poorPull)));
   }
   var concRel = (rel3) => {
     const C8 = { ...CONC, ...CFG.castConc ?? {} };
-    return rel3 > 0.05 ? Math.max(Math.min(C8.floor, rel3), Math.min(C8.max, C8.k * Math.pow(rel3, C8.pow))) : 0;
+    return rel3 > 0.015 ? Math.max(Math.min(C8.floor, rel3), Math.min(C8.max, C8.k * Math.pow(rel3, C8.pow))) : 0;
   };
   var hotCfg = () => ({ ...HOT, ...CFG.castHot ?? {} });
   var hotKey = (x, y, H9) => Math.floor(x / H9.cellM) * 100003 + Math.floor(y / H9.cellM);
