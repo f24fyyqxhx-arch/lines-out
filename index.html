@@ -3118,7 +3118,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("d12a444") : "dev";
+  var BUILD = true ? String("c1c6bcd") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -42906,7 +42906,8 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     walkStepM: 1.2,
     walkFwdM: 0.6,
     walkEaseS: 0.2,
-    wiggleHz: 9,
+    wiggleHz: 13,
+    wiggleMaxHz: 14,
     walkTau: 0.07,
     twitchMaxU: 0.45,
     flickBack: 0.08,
@@ -43583,7 +43584,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     if (C8.mode === "run" || plug2 && (C8.mode === "dive" || C8.mode === "dart")) {
       const sp = Math.min(1.6, Math.max(C8.mode === "dart" ? 0.9 : 0, pullV / (A2.fullPullV ?? P7.fullPullV)));
       C8.wigK = sp;
-      C8.wigPh = (C8.wigPh ?? 0) + dt * (A2.wiggleHz ?? P7.wiggleHz) * (0.35 + 0.65 * sp) * 6.2832;
+      C8.wigPh = (C8.wigPh ?? 0) + dt * Math.min(P7.wiggleMaxHz, (A2.wiggleHz ?? P7.wiggleHz) * (0.35 + 0.65 * sp)) * 6.2832;
     } else C8.wigK = (C8.wigK ?? 0) * Math.exp(-dt / 0.15);
     if (C8.mode === "dive") {
       C8.zzPh = (C8.zzPh ?? 0) + dt * (A2.zzHz ?? P7.zzHz) * 6.2832;
