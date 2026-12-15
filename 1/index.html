@@ -3118,7 +3118,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("5ff9222") : "dev";
+  var BUILD = true ? String("285b4c2") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -75906,7 +75906,8 @@ ${POINT_CSS}`;
     }
     for (const [key, S5] of SCHOOLS) if (!S5.seen) SCHOOLS.delete(key);
   }
-  function drawSignFx(g, cam, state) {
+  function drawSignFx(g, cam, state, part = "all") {
+    const under = part !== "over", over2 = part !== "under";
     const G3 = state.signs;
     if (!G3?.fx?.length) return;
     const k = cam.heroPxPerM, t = state.t;
@@ -75918,17 +75919,17 @@ ${POINT_CSS}`;
       if (p.x < -80 || p.y < -80 || p.x > cam.W + 80 || p.y > cam.H + 80) continue;
       const S22 = Math.max(10, k * (2.4 + 1.2 * Math.min(1.6, q.size ?? 1))) * (q.boil ? 0.8 : 1), u = Math.min(1, age / 0.8), sd = q.seed * 97.1;
       const dir = (q.dir ?? 0) - (cam.hdg ?? 0), dx = Math.sin(dir), dy = -Math.cos(dir);
-      for (let i = 0; i < 7; i++) {
-        const a = hh4(sd, i, 1) * 6.283, off3 = S22 * (0.05 + 0.3 * u) * hh4(sd, i, 3), rr2 = S22 * (0.12 + 0.28 * u) * (0.55 + 0.8 * hh4(sd, i, 2));
-        g.globalAlpha = 0.75 * (1 - age / 2.2) * (0.55 + 0.45 * hh4(sd, i, 6));
+      if (under) for (let i = 0; i < 7; i++) {
+        const a = hh4(sd, i, 1) * 6.283, off3 = S22 * (0.16 + 0.3 * u) * (0.55 + 0.45 * hh4(sd, i, 3)), rr2 = S22 * (0.1 + 0.22 * u) * (0.55 + 0.8 * hh4(sd, i, 2));
+        g.globalAlpha = 0.36 * (1 - age / 2.2) * (0.55 + 0.45 * hh4(sd, i, 6));
         g.fillStyle = "#F2F8FA";
         g.beginPath();
         g.ellipse(p.x + Math.cos(a) * off3 + dx * S22 * 0.2 * u, p.y + (Math.sin(a) * off3 + dy * S22 * 0.2 * u) * 0.75, rr2, rr2 * 0.6, 0, 0, 6.283);
         g.fill();
       }
-      if (age < 0.85) {
+      if (over2 && age < 0.85) {
         const uu = age / 0.85, n = q.boil ? 14 : 34, spread = q.boil ? 6.283 : 2.2;
-        g.globalAlpha = 0.95 * (1 - uu);
+        g.globalAlpha = 0.7 * (1 - uu);
         g.fillStyle = "#F8FCFE";
         for (let i = 0; i < n; i++) {
           const r12 = hh4(sd, i, 8), r22 = hh4(sd, i, 9), a = spread > 6 ? r12 * 6.283 : Math.atan2(dy, dx) + (r12 - 0.5) * spread;
@@ -75936,10 +75937,10 @@ ${POINT_CSS}`;
           g.fillRect(Math.round(p.x + Math.cos(a) * reach), Math.round(p.y + Math.sin(a) * reach * 0.75 - lift), i < 10 ? 2 : 1, i < 10 ? 2 : 1);
         }
       }
-      g.globalAlpha = 0.55 * (1 - age / 2.2);
+      g.globalAlpha = 0.42 * (1 - age / 2.2);
       g.strokeStyle = "#EEF6F8";
       g.lineWidth = 1.5;
-      for (let i = 0; i < 6; i++) {
+      if (under) for (let i = 0; i < 6; i++) {
         if (hh4(sd, i, 4) < 0.3) continue;
         const a0 = i / 6 * 6.283 + (hh4(sd, i, 5) - 0.5), a1 = a0 + 0.3 + 0.5 * hh4(sd, i, 6), rr2 = S22 * (0.3 + 0.9 * age) * (0.7 + 0.6 * hh4(sd, i, 7));
         g.beginPath();
@@ -80172,8 +80173,9 @@ void main() {
         } catch {
         }
         if (!off3("signs")) drawSignBait(g, cam, state);
+        if (!off3("signs")) drawSignFx(g, cam, state, "under");
         if (!off3("fish")) drawFishes(g, cam, state, sea, school);
-        if (!off3("signs")) drawSignFx(g, cam, state);
+        if (!off3("signs")) drawSignFx(g, cam, state, "over");
         perf.lap("d.fish");
         jigHaptics(state);
         perf.lap("d.sound");
