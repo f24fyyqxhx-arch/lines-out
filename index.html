@@ -5274,7 +5274,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("37efeca") : "dev";
+  var BUILD = true ? String("d2db743") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -26108,9 +26108,9 @@ void main() {
   }
 
   // src/sim/cast-bite.js
-  var HOT = { cellM: 120, refPull: 0.25, boost: 1.8, drop: 0.4, floor: 0.2, recoverS: 1500 };
-  var CONC = { pow: 2.2, k: 2, max: 4.5, floor: 0.08 };
-  var DRY = { fromS: 240, fullS: 600, rateK: 6, thrK: 0.5, hookK: 0.3, sureK: 40, poorPull: 0.06, goodPull: 0.18 };
+  var HOT = { cellM: 120, refPull: 0.25, fromPull: 0.13, boost: 3, drop: 0.5, floor: 0.2, recoverS: 1500 };
+  var CONC = { pow: 2.6, k: 2, max: 4.5, floor: 0.06 };
+  var DRY = { fromS: 240, fullS: 600, rateK: 6, thrK: 0.5, hookK: 0.3, sureK: 40, poorPull: 0.08, goodPull: 0.26 };
   var dryHook = (state) => {
     const D2 = { ...DRY, ...CFG.castDry ?? {} };
     return Math.max(0, Math.min(1, ((state.castNoHookS ?? 0) - D2.fromS) / (D2.fullS - D2.fromS))) * (state.castWaterQ ?? 1);
@@ -26128,7 +26128,7 @@ void main() {
   var hotCfg = () => ({ ...HOT, ...CFG.castHot ?? {} });
   var hotKey = (x, y, H9) => Math.floor(x / H9.cellM) * 100003 + Math.floor(y / H9.cellM);
   function spotHeat(state, x, y, pull) {
-    const H9 = hotCfg(), S5 = state.castSpots?.get(hotKey(x, y, H9)), q = Math.min(1, Math.max(0, pull / H9.refPull));
+    const H9 = hotCfg(), S5 = state.castSpots?.get(hotKey(x, y, H9)), q = Math.min(1, Math.max(0, (pull - H9.fromPull) / (H9.refPull - H9.fromPull)));
     let fresh2 = 1;
     if (S5) {
       const back = Math.min(1, (state.t - S5.t) / H9.recoverS);
