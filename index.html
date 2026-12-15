@@ -3118,7 +3118,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("c02ec29") : "dev";
+  var BUILD = true ? String("2f7df1b") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -42332,6 +42332,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     readyM: 2.5,
     // the lure this close to the tip: up and ready to cast again
     // her actions (retrieve): a drag is the tip going away from her faster than dragV m/s for dragS s; a twitch a snap of the tip on the
+    // (his note, 14 Dec: "too frequent — I want one twitch to happen and two go through": twitchGap 0.14 → 0.32 s, one flick one step)
     // pad past twitchU units a second (at most one each twitchGap s); the walk's kick walkV m/s across the line, held walkHoldS; the
     // skate's wander wanderV; the dive's zig-zag zzV m/s at zzHz; rollTau how soon a roll goes flat (the lure's action overrides these)
     // (his note, 21 Nov: the pull 'needs to start sooner and stop sooner … work when the player pulls the rod at a good rate, not just full
@@ -42343,7 +42344,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     // across to the other side of her line (right, left, right, left), there in about walkTau
     walkStepM: 1.2,
     walkFwdM: 0.6,
-    walkEaseS: 0.3,
+    walkEaseS: 0.2,
     wiggleHz: 9,
     walkTau: 0.07,
     twitchMaxU: 0.45,
@@ -42367,7 +42368,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     dragOffS: 0.06,
     fullPullV: 1,
     twitchU: 1.4,
-    twitchGap: 0.14,
+    twitchGap: 0.32,
     walkV: 1.3,
     walkHoldS: 0.6,
     wanderV: 0.18,
