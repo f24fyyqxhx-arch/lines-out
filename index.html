@@ -5272,7 +5272,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("88984f8") : "dev";
+  var BUILD = true ? String("dacd3cd") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -31111,7 +31111,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     vesselAnchors.stamp = state?.t ?? null;
     marks = null;
   }
-  var WHITE = [226, 224, 214];
+  var WHITE = [228, 233, 232];
   var SNAP = /* @__PURE__ */ new Map();
   function snapTable(levels) {
     let T3 = SNAP.get(levels);
@@ -31364,6 +31364,20 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     g.rotate(a);
     g.fillStyle = "rgba(4,16,26,0.25)";
     g.fillRect(-w / 2 + h * 0.6, -h / 2 + h * 0.8, w, h);
+    if (GLOSS < 1) {
+      g.fillStyle = "#7F9098";
+      g.beginPath();
+      g.roundRect(-w * 0.22, -h * 0.9, w * 0.44, h * 1.8, h * 0.4);
+      g.fill();
+      g.fillStyle = "#9EADB4";
+      g.beginPath();
+      g.roundRect(-w / 2, -h / 2, w, h, h / 2);
+      g.fill();
+      g.fillStyle = "#E4ECEE";
+      g.fillRect(-w * 0.4, -h * 0.3, w * 0.8, h * 0.28);
+      g.restore();
+      return;
+    }
     g.fillStyle = C2.chrome;
     g.beginPath();
     g.roundRect(-w / 2, -h / 2, w, h, h / 2);
@@ -31372,6 +31386,30 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   }
   function holder(g, x, y, L2) {
     const r = Math.max(0.45, L2 / 110);
+    if (GLOSS < 1) {
+      const u = shadeDir();
+      g.fillStyle = "rgba(4,16,26,0.22)";
+      g.beginPath();
+      g.arc(x + u.x * r * 0.35, y + u.y * r * 0.35, r * 1.08, 0, 6.2832);
+      g.fill();
+      g.fillStyle = "#AEBBC1";
+      g.beginPath();
+      g.arc(x, y, r, 0, 6.2832);
+      g.fill();
+      g.fillStyle = "#E4ECEE";
+      g.beginPath();
+      g.arc(x - u.x * r * 0.18, y - u.y * r * 0.18, r * 0.86, 0, 6.2832);
+      g.fill();
+      g.fillStyle = "#0B141C";
+      g.beginPath();
+      g.arc(x, y, r * 0.55, 0, 6.2832);
+      g.fill();
+      g.fillStyle = "rgba(120,140,150,0.6)";
+      g.beginPath();
+      g.arc(x - u.x * r * 0.2, y - u.y * r * 0.2, r * 0.3, 0, 6.2832);
+      g.fill();
+      return;
+    }
     g.fillStyle = C2.chrome;
     g.beginPath();
     g.arc(x, y, r, 0, 6.2832);
@@ -31380,6 +31418,102 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     g.beginPath();
     g.arc(x, y, r * 0.55, 0, 6.2832);
     g.fill();
+  }
+  function shadeDir() {
+    const l = Math.hypot(SHADOW_OFF.x, SHADOW_OFF.y) || 1;
+    return { x: SHADOW_OFF.x / l, y: SHADOW_OFF.y / l };
+  }
+  function flushHatch(g, cx, cy, w, h, { lid = "#EEF2F1", panel = null, teak = false, r = 0.6, pull = 1, hinges = true } = {}) {
+    const u = shadeDir(), e = Math.max(0.22, Math.min(w, h) * 0.05), gw2 = Math.max(0.28, Math.min(w, h) * 0.06);
+    const rr2 = (x, y, ww, hh5, rad) => {
+      g.beginPath();
+      g.roundRect(x - ww / 2, y - hh5 / 2, ww, hh5, rad);
+    };
+    if (teak) {
+      g.strokeStyle = "rgba(30,18,8,0.75)";
+      g.lineWidth = gw2;
+      rr2(cx, cy, w + gw2, h + gw2, r + gw2 / 2);
+      g.stroke();
+      g.save();
+      rr2(cx, cy, w, h, r);
+      g.clip();
+      g.lineWidth = e * 0.9;
+      g.strokeStyle = "rgba(255,222,170,0.35)";
+      rr2(cx - u.x * e * 0.5, cy - u.y * e * 0.5, w, h, r);
+      g.stroke();
+      g.strokeStyle = "rgba(40,20,6,0.3)";
+      rr2(cx + u.x * e * 0.5, cy + u.y * e * 0.5, w, h, r);
+      g.stroke();
+      g.restore();
+    } else {
+      g.fillStyle = "rgba(14,32,48,0.5)";
+      rr2(cx, cy, w + gw2 * 2, h + gw2 * 2, r + gw2);
+      g.fill();
+      g.fillStyle = "rgba(14,32,48,0.28)";
+      rr2(cx + u.x * e, cy + u.y * e, w, h, r);
+      g.fill();
+      g.fillStyle = "rgba(255,255,255,0.7)";
+      rr2(cx - u.x * e, cy - u.y * e, w, h, r);
+      g.fill();
+      g.fillStyle = lid;
+      rr2(cx, cy, w - e, h - e, r);
+      g.fill();
+    }
+    if (!teak && panel) {
+      g.fillStyle = panel;
+      rr2(cx, cy, w - e - gw2 * 3, h - e - gw2 * 3, r * 0.6);
+      g.fill();
+    }
+    if (pull) {
+      const px = cx, py = cy + h / 2 - Math.max(0.7, h * 0.16), pw = Math.max(1.1, w * 0.22), ph = Math.max(0.45, h * 0.09);
+      g.fillStyle = "rgba(14,32,48,0.6)";
+      rr2(px, py, pw, ph, ph / 2);
+      g.fill();
+      g.fillStyle = "#C8D2D6";
+      rr2(px, py - ph * 0.12, pw * 0.8, ph * 0.42, ph * 0.2);
+      g.fill();
+    }
+    if (hinges) {
+      g.fillStyle = "#9AA8AE";
+      for (const s of [-1, 1]) g.fillRect(cx + s * w * 0.3 - 0.4, cy - h / 2 - gw2 * 0.6, 0.8, gw2 * 1.2);
+    }
+  }
+  function lineCoil(g, x, y, r, tail = null) {
+    const u = shadeDir();
+    g.fillStyle = "rgba(4,16,26,0.18)";
+    g.beginPath();
+    g.ellipse(x + u.x * r * 0.25, y + u.y * r * 0.25, r * 1.08, r * 0.98, 0, 0, 6.2832);
+    g.fill();
+    g.lineWidth = r * 0.24;
+    g.lineCap = "round";
+    for (const [k, c] of [[0.86, "#2E5272"], [0.6, "#36607F"], [0.36, "#2E5272"]]) {
+      g.strokeStyle = c;
+      g.beginPath();
+      g.ellipse(x, y, r * k, r * k * 0.92, 0.3, 0, 6.2832);
+      g.stroke();
+    }
+    g.strokeStyle = "rgba(210,226,236,0.55)";
+    g.lineWidth = r * 0.08;
+    g.beginPath();
+    g.ellipse(x, y, r * 0.86, r * 0.79, 0.3, 3.6, 5.2);
+    g.stroke();
+    if (tail) {
+      g.strokeStyle = "#2E5272";
+      g.lineWidth = r * 0.22;
+      g.beginPath();
+      g.moveTo(x + r * 0.8, y - r * 0.2);
+      g.quadraticCurveTo((x + tail.x) / 2 + r * 0.4, (y + tail.y) / 2 - r * 0.3, tail.x, tail.y);
+      g.stroke();
+    }
+    g.lineCap = "butt";
+  }
+  function wetMarks(g, pts, col2) {
+    g.fillStyle = col2;
+    for (const [x, y, rx, ry, a] of pts) {
+      g.beginPath();
+      g.ellipse(x, y, rx, ry, a ?? 0, 0, 6.2832);
+      g.fill();
+    }
   }
   function navLights(g, x, y, L2) {
     const r = Math.max(0.45, L2 / 120);
@@ -31834,7 +31968,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   function jigFaceIn(b, L2) {
     return (CFG.view.jigWallH ?? 0.6) * 0.8 * (L2 / hullM(b).len);
   }
-  function jigFace(g, path, b, L2, railW, cols) {
+  function jigFace(g, path, b, L2, railW, cols, { pad = null } = {}) {
     const st = jigStance(b);
     if (!st) return;
     const fx = st.side ? st.side : 0, fy = st.side ? 0 : st.bow ? -1 : 1;
@@ -31871,6 +32005,24 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       g.fillStyle = cols[i];
       g.fill(within(k), "evenodd");
     });
+    if (pad) {
+      const r0 = railW / d, at3 = (k) => r0 + (1 - r0) * k, seam = (k, col2, w, dash) => {
+        g.save();
+        g.translate(-fx * d * at3(k), -fy * d * at3(k));
+        g.strokeStyle = col2;
+        g.lineWidth = w;
+        if (dash) g.setLineDash(dash);
+        g.stroke(P7);
+        g.restore();
+      };
+      g.fillStyle = pad[0];
+      g.fill(within(at3(0.72)), "evenodd");
+      g.fillStyle = pad[1];
+      g.fill(within(at3(0.4)), "evenodd");
+      seam(0.56, "rgba(225,235,240,0.5)", Math.max(0.12, L2 / 600), [L2 / 160, L2 / 220]);
+      seam(0.74, "rgba(8,18,26,0.35)", Math.max(0.2, L2 / 380));
+      seam(0.02, "rgba(8,18,26,0.4)", Math.max(0.25, L2 / 300));
+    }
     g.strokeStyle = "rgba(14,32,48,0.7)";
     g.lineWidth = Math.max(0.35, L2 / 220);
     g.save();
@@ -32030,7 +32182,9 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     g.fillStyle = "rgba(4,16,26,0.5)";
     g.fillRect(X(-0.25), Y(1), X(0.5), L2 * 0.105);
     nonSkid(g, hullPathCat, L2, CAT2.deck);
-    if (loads.jig) jigFace(g, (p) => catHullPath(p, L2, hb), b, L2, railW, ["#97A4A3", "#B9C4C3", "#D6DDDC", "#EDF1F0"]);
+    const dress = GLOSS < 1;
+    if (dress) wetMarks(g, [[X(-0.16), Y(0.05), hb * 0.09, L2 * 0.012, 0.3], [X(0.22), Y(0.043), hb * 0.06, L2 * 8e-3, -0.2], [X(0.05), Y(0.155), hb * 0.11, L2 * 0.01, 0.1], [X(-0.3), Y(0.27), hb * 0.07, L2 * 0.012, 0.6], [X(0.62), Y(0.13), hb * 0.05, L2 * 0.016, 0]], "rgba(40,62,74,0.07)");
+    if (loads.jig) jigFace(g, (p) => catHullPath(p, L2, hb), b, L2, railW, ["#97A4A3", "#B9C4C3", "#D6DDDC", "#EDF1F0"], { pad: dress ? ["#3B566F", "#4F6C86"] : null });
     g.save();
     hullPathCat();
     g.clip();
@@ -32059,13 +32213,37 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     navLights(g, X(0.56), Y(0.03), L2);
     {
       const back = loads.jig && jigStance(b)?.bow ? jigFaceIn(b, L2) / L2 : 0;
-      for (const sd of [-1, 1]) box2(sd * 0.35, 0.075 + back, 0.43, 0.052, L2 * 8e-3, CAT2.top);
+      if (dress) for (const sd of [-1, 1]) flushHatch(g, X(sd * 0.35), Y(0.075 + back), hb * 0.43, L2 * 0.052, { lid: CAT2.top, panel: "#DCE3E2", r: L2 * 8e-3, pull: 1 });
+      else for (const sd of [-1, 1]) box2(sd * 0.35, 0.075 + back, 0.43, 0.052, L2 * 8e-3, CAT2.top);
     }
-    cleat(g, 0, Y(0.04), L2);
-    for (const sd of [-1, 1]) {
-      box2(sd * 0.4, 0.2, 0.4, 0.11, L2 * 0.01, null, "rgba(14,32,48,0.42)");
-      g.fillStyle = C2.chrome;
-      g.fillRect(X(sd * 0.4) - hb * 0.06, Y(0.245), hb * 0.12, Math.max(0.3, L2 / 160));
+    if (dress) {
+      for (const sd of [-1, 1]) {
+        const y = 0.05, x = sd * (catHalf(y) - 0.09);
+        cleat(g, X(x), Y(y), L2, sd * 1.1);
+      }
+      lineCoil(g, X(-0.69), Y(0.128), hb * 0.085, { x: X(-0.62), y: Y(0.06) });
+      g.fillStyle = "rgba(4,16,26,0.22)";
+      g.beginPath();
+      g.arc(X(0.02), Y(0.032), hb * 0.05, 0, 6.2832);
+      g.fill();
+      g.fillStyle = "#AEBBC1";
+      g.beginPath();
+      g.arc(0, Y(0.03), hb * 0.045, 0, 6.2832);
+      g.fill();
+      g.fillStyle = "#E4ECEE";
+      g.beginPath();
+      g.arc(-hb * 8e-3, Y(0.029), hb * 0.034, 0, 6.2832);
+      g.fill();
+      g.fillStyle = "#26323A";
+      g.fillRect(-hb * 0.02, Y(0.03) - L2 * 2e-3, hb * 0.04, L2 * 4e-3);
+      for (const sd of [-1, 1]) flushHatch(g, X(sd * 0.4), Y(0.2), hb * 0.4, L2 * 0.11, { lid: "#D4DBDA", panel: "#C6CFCE", r: L2 * 0.01, pull: 1 });
+    } else {
+      cleat(g, 0, Y(0.04), L2);
+      for (const sd of [-1, 1]) {
+        box2(sd * 0.4, 0.2, 0.4, 0.11, L2 * 0.01, null, "rgba(14,32,48,0.42)");
+        g.fillStyle = C2.chrome;
+        g.fillRect(X(sd * 0.4) - hb * 0.06, Y(0.245), hb * 0.12, Math.max(0.3, L2 / 160));
+      }
     }
     box2(-0.57, 0.963, 0.55, 0.052, L2 * 0.01, CAT2.top);
     box2(-0.57, 0.963, 0.36, 0.03, L2 * 8e-3, "#2E7FA8", null);
@@ -32759,7 +32937,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     g.beginPath();
     g.roundRect(w * 0.2, L2 * 0.115, w * 0.8, 2.6, 1);
     g.fill();
-    if (CFG.view.boatCrisp !== false || ZOOM >= CLOSE_ROD) cockpitClose(g, L2, hb, top, bot, w);
+    if (CFG.view.boatCrisp !== false || ZOOM >= CLOSE_ROD) cockpitClose(g, L2, hb, top, bot, w, { dress: GLOSS < 1 });
     else {
       g.fillStyle = C2.teak;
       g.beginPath();
@@ -32811,6 +32989,31 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       g.fillRect(-hb * 0.86, bot + 0.35, hb * 1.72, 0.3);
       g.fillStyle = "rgba(30,50,60,0.18)";
       g.fillRect(-hb * 0.88, bot + L2 * 0.035 - 0.5, hb * 1.76, 0.5);
+    }
+    if (GLOSS < 1 && (CFG.view.boatCrisp !== false || ZOOM >= CLOSE_ROD)) {
+      const th = L2 * 0.035, gr = g.createLinearGradient(0, bot, 0, bot + th);
+      gr.addColorStop(0, "rgba(120,140,150,0.32)");
+      gr.addColorStop(0.35, "rgba(120,140,150,0)");
+      gr.addColorStop(0.8, "rgba(255,255,255,0)");
+      gr.addColorStop(1, "rgba(255,255,255,0.4)");
+      g.fillStyle = gr;
+      g.beginPath();
+      g.roundRect(-hb * 0.9, bot, hb * 1.8, th, 1.5);
+      g.fill();
+      g.fillStyle = "#B57E46";
+      g.beginPath();
+      g.roundRect(-hb * 0.88, bot + th - 0.85, hb * 1.76, 0.6, 0.3);
+      g.fill();
+      g.fillStyle = "rgba(255,226,180,0.35)";
+      g.fillRect(-hb * 0.86, bot + th - 0.8, hb * 1.72, 0.15);
+      g.strokeStyle = "rgba(14,32,48,0.45)";
+      g.lineWidth = 0.35;
+      g.beginPath();
+      g.moveTo(w * 0.35, bot + 0.4);
+      g.lineTo(w * 0.35, bot + th - 0.9);
+      g.moveTo(w * 0.85, bot + 0.4);
+      g.lineTo(w * 0.85, bot + th - 0.9);
+      g.stroke();
     }
     cockpitGear(g, L2, hb, roll, loads, t, b, top, bot, w);
   }
@@ -32986,7 +33189,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       }
     }
   }
-  function cockpitClose(g, L2, hb, top, bot, w, { outer = 0.97, holderOff = 1.9 } = {}) {
+  function cockpitClose(g, L2, hb, top, bot, w, { outer = 0.97, holderOff = 1.9, dress = false } = {}) {
     const PL = 1.15, seam = 0.16;
     g.save();
     g.beginPath();
@@ -33006,6 +33209,12 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       g.fillRect(x + PL * 0.3, top + 1.2, 0.12, bot - top - 2.4);
       g.fillStyle = `rgba(60,30,10,${(0.12 * (0.5 + 0.5 * GLOSS)).toFixed(3)})`;
       g.fillRect(x + PL * 0.68, top + 1.2, 0.1, bot - top - 2.4);
+    }
+    if (dress) {
+      const H9 = bot - top;
+      flushHatch(g, 0, top + H9 * 0.17, w * 1.1, H9 * 0.16, { lid: "#B27B45", teak: true, r: 0.5 });
+      flushHatch(g, 0, bot - 3.4, w * 0.8, 2.6, { lid: "#B27B45", teak: true, r: 0.4, hinges: false });
+      wetMarks(g, [[-w * 0.5, bot - 2.2, 2.4, 0.9, 0.1], [w * 0.35, bot - 1.8, 1.8, 0.7, -0.2], [w * 0.62, bot - 4.6, 1.2, 0.6, 0.4], [-w * 0.18, bot - 6.2, 1.1, 0.5, 0], [-w * 0.75, bot - 7.5, 0.9, 1.6, 0]], "rgba(70,36,12,0.16)");
     }
     g.strokeStyle = "#C08A52";
     g.lineWidth = 1.1;
@@ -33027,8 +33236,24 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       const x0 = s < 0 ? -hb * outer : w, x1 = s < 0 ? -w : hb * outer;
       g.fillStyle = "#F4F7F8";
       g.fillRect(Math.min(x0, x1), top - 0.5, Math.abs(x1 - x0), bot - top + 1);
-      g.fillStyle = `rgba(255,255,255,${(0.9 * GLOSS).toFixed(3)})`;
-      g.fillRect(Math.min(x0, x1) + Math.abs(x1 - x0) * 0.35, top, 0.35, bot - top);
+      if (dress) {
+        const xi = Math.min(x0, x1), wd = Math.abs(x1 - x0), gr = g.createLinearGradient(s < 0 ? x1 : x0, 0, s < 0 ? x0 : x1, 0);
+        gr.addColorStop(0, "rgba(110,130,140,0.3)");
+        gr.addColorStop(0.3, "rgba(110,130,140,0.06)");
+        gr.addColorStop(0.55, "rgba(255,255,255,0)");
+        gr.addColorStop(1, "rgba(110,130,140,0.12)");
+        g.fillStyle = gr;
+        g.fillRect(xi, top - 0.5, wd, bot - top + 1);
+        const tx = s < 0 ? -hb * outer + 0.15 : hb * outer - 0.95;
+        g.fillStyle = "#B57E46";
+        g.beginPath();
+        g.roundRect(tx, top - 0.3, 0.8, bot - top + 0.6, 0.35);
+        g.fill();
+        g.fillStyle = "rgba(255,226,180,0.4)";
+        g.fillRect(tx + 0.12, top, 0.16, bot - top);
+        g.fillStyle = "rgba(60,30,10,0.4)";
+        g.fillRect(s < 0 ? tx + 0.8 : tx - 0.12, top - 0.3, 0.12, bot - top + 0.6);
+      } else g.fillStyle = `rgba(255,255,255,${(0.9 * GLOSS).toFixed(3)})`, g.fillRect(Math.min(x0, x1) + Math.abs(x1 - x0) * 0.35, top, 0.35, bot - top);
       g.fillStyle = "rgba(120,140,150,0.25)";
       g.fillRect(s < 0 ? x0 : x1 - 0.3, top, 0.3, bot - top);
       const bx = s < 0 ? -w - 0.95 : w - 0.05;
@@ -33050,6 +33275,13 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     for (let k2 = 0; k2 < 3; k2++) {
       const y = top + 5 + k2 * ((bot - top - 10) / 2);
       for (const x of [-w - holderOff, w + holderOff]) {
+        if (dress) {
+          const u = shadeDir();
+          g.fillStyle = "rgba(4,16,26,0.2)";
+          g.beginPath();
+          g.arc(x + u.x * 0.35, y + u.y * 0.35, 1.08, 0, 6.2832);
+          g.fill();
+        }
         g.fillStyle = "#C8D2D6";
         g.beginPath();
         g.arc(x, y, 1, 0, 6.2832);
@@ -33072,6 +33304,28 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       g.beginPath();
       g.roundRect(s * (w - 2.2) - 0.7, bot - 2, 1.4, 0.6, 0.3);
       g.fill();
+    }
+    if (dress) {
+      g.fillStyle = "#AEBBC1";
+      for (const s of [-1, 1]) for (const dx of [-0.35, 0, 0.35]) g.fillRect(s * (w - 2.2) + dx - 0.06, bot - 1.95, 0.12, 0.5);
+      const bw = hb * outer - w;
+      for (const s of [-1, 1]) {
+        const cx = s * (w + bw * 0.45), cy = bot - 1.9, u = shadeDir();
+        g.fillStyle = "rgba(4,16,26,0.25)";
+        g.beginPath();
+        g.roundRect(cx - 0.3 + u.x * 0.3, cy - 1.15 + u.y * 0.3, 0.6, 2.3, 0.3);
+        g.fill();
+        g.fillStyle = "#8FA2AA";
+        g.fillRect(cx - 0.45, cy - 0.3, 0.9, 0.6);
+        g.fillStyle = "#AEBBC1";
+        g.beginPath();
+        g.roundRect(cx - 0.3, cy - 1.15, 0.6, 2.3, 0.3);
+        g.fill();
+        g.fillStyle = "#E4ECEE";
+        g.beginPath();
+        g.roundRect(cx - 0.18, cy - 1, 0.24, 2, 0.12);
+        g.fill();
+      }
     }
   }
   function house(g, L2, hb, roll, A2, loads, tower = true, enclosed = false) {
@@ -42128,6 +42382,18 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     const G3 = reelGeom(r), a = leverAngle(drag);
     return Math.hypot(p.x - (G3.cx + G3.L * Math.cos(a)), p.y - (G3.cy - G3.L * Math.sin(a))) < 20;
   }
+  function hudWord(g, text3, x, y, px, col2 = "#F2EEDF", align = "center") {
+    g.save();
+    g.font = type(px);
+    g.textAlign = align;
+    g.lineJoin = "round";
+    g.strokeStyle = "rgba(4,14,18,0.75)";
+    g.lineWidth = Math.max(2.5, px * 0.22);
+    g.strokeText(text3, x, y);
+    g.fillStyle = col2;
+    g.fillText(text3, x, y);
+    g.restore();
+  }
   function chip(g, text3, x, y, px, col2, align = "center", edge = ON_PAPER.edge) {
     g.font = type(px);
     const w = g.measureText(text3).width, h = px + 7;
@@ -42503,7 +42769,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   }
   var KNOB_SPAN = Math.PI * 1.5;
   function knobGeom(r) {
-    const top = 66, R4 = Math.max(20, Math.min(r.w * 0.36, (r.h - top - 6 - 34) / 1.75)), cx = r.x + r.w / 2, cy = r.y + top + R4 + 6;
+    const top = 40, R4 = Math.max(22, Math.min(r.w * 0.36, (r.h - top - 6 - 24) / 1.75)), cx = r.x + r.w / 2, cy = r.y + top + R4 + 6;
     return { cx, cy, R: R4 };
   }
   var knobAngle = (v) => -KNOB_SPAN / 2 + KNOB_SPAN * Math.max(0, Math.min(1, v));
@@ -42512,38 +42778,27 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     return Math.max(0, Math.min(1, (a + KNOB_SPAN / 2) / KNOB_SPAN));
   }
   function knobMarks(g, at3, R4) {
-    const ph = smallTouch(), halo = "rgba(236,226,200,0.78)";
     for (let i = 0; i <= 20; i++) {
       const a = knobAngle(i / 20), big = i % 2 === 0, [x0, y0] = at3(a, R4 + 3), [x1, y1] = at3(a, R4 + (i % 10 === 0 ? 11 : big ? 8 : 6)), lw = i % 10 === 0 ? 2.2 : big ? 1.5 : 1;
-      if (ph) {
-        g.strokeStyle = halo;
-        g.lineWidth = lw + 2;
-        g.beginPath();
-        g.moveTo(x0, y0);
-        g.lineTo(x1, y1);
-        g.stroke();
-      }
-      g.strokeStyle = INK3;
+      g.strokeStyle = "rgba(4,14,18,0.7)";
+      g.lineWidth = lw + 2;
+      g.beginPath();
+      g.moveTo(x0, y0);
+      g.lineTo(x1, y1);
+      g.stroke();
+      g.strokeStyle = "rgba(242,238,223,0.9)";
       g.lineWidth = lw;
       g.beginPath();
       g.moveTo(x0, y0);
       g.lineTo(x1, y1);
       g.stroke();
     }
-    g.fillStyle = INK3;
-    g.font = `600 ${Math.max(ph ? 10 : 8, Math.round(R4 * 0.2))}px Georgia, serif`;
-    g.textAlign = "center";
-    g.textBaseline = "middle";
-    if (ph) {
-      g.strokeStyle = halo;
-      g.lineWidth = 3;
-      g.lineJoin = "round";
-    }
-    for (let i = 2; i <= 8; i += 2) {
-      const [tx, ty] = at3(knobAngle(i / 10), R4 + 19);
-      if (ph) g.strokeText(String(i), tx, ty);
-      g.fillText(String(i), tx, ty);
-    }
+  }
+  function knobWords(g, r, o, at3, R4) {
+    const [, topY] = at3(0, R4 + 14), [lx, ly] = at3(knobAngle(0), R4 + 13), [fx, fy] = at3(knobAngle(1), R4 + 13);
+    hudWord(g, `${Math.round((o.drag ?? 0) * 100)}%`, r.x + r.w / 2, Math.min(topY - 6, r.y + 30), 16, o.drag >= (o.breakAt ?? 2) ? "#FF8A6A" : "#F2EEDF");
+    hudWord(g, "light", lx - 4, ly + 13, 11, "#DCE4E6");
+    hudWord(g, "full", fx + 4, fy + 13, 11, o.drag >= 1 ? "#FF8A6A" : "#DCE4E6");
   }
   function drawDragKnob(g, r, o) {
     const { cx, cy, R: R4 } = knobGeom(r), at3 = (a, rad) => [cx + Math.sin(a) * rad, cy - Math.cos(a) * rad];
@@ -42571,17 +42826,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     }
     const rot = knobAngle(o.drag);
     paintKnob(g, cx, cy, R4, rot);
-    const mid = r.x + r.w / 2, hot = o.on ? ON_PAPER.hot : ON_PAPER.ink;
-    if (o.head !== false) chip(g, o.word, mid, r.y + 14, 11, hot, "center", o.on ? ON_PAPER.hi : ON_PAPER.edge);
-    {
-      const [tx, ty] = at3(knobAngle(o.strike), R4 + 27);
-      chip(g, "strike", tx, ty + 2, 8, o.drag >= (o.strikeAt ?? o.strike) ? ON_PAPER.hi : ON_PAPER.dim);
-    }
-    {
-      const [lx, ly] = at3(knobAngle(0), R4 + 14), [fx, fy] = at3(knobAngle(1), R4 + 14);
-      chip(g, "light", lx - 6, ly + 10, 8, ON_PAPER.dim);
-      chip(g, "full", fx + 6, fy + 10, 8, o.drag >= 1 ? ON_PAPER.hot : ON_PAPER.dim);
-    }
+    knobWords(g, r, o, at3, R4);
     g.restore();
   }
   function paintKnob(g, cx, cy, R4, rot) {
@@ -42733,17 +42978,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     g.arc(0, 0, R4 * 0.1, 0, 6.2832);
     g.fill();
     g.restore();
-    const mid = r.x + r.w / 2, hot = o.on ? ON_PAPER.hot : ON_PAPER.ink;
-    if (o.head !== false) chip(g, o.word, mid, r.y + 14, 11, hot, "center", o.on ? ON_PAPER.hi : ON_PAPER.edge);
-    {
-      const [tx, ty] = at3(knobAngle(o.strike), R4 + 27);
-      chip(g, "strike", tx, ty + 2, 8, o.drag >= (o.strikeAt ?? o.strike) ? ON_PAPER.hi : ON_PAPER.dim);
-    }
-    {
-      const [lx, ly] = at3(knobAngle(0), R4 + 14), [fx, fy] = at3(knobAngle(1), R4 + 14);
-      chip(g, "light", lx - 6, ly + 10, 8, ON_PAPER.dim);
-      chip(g, "full", fx + 6, fy + 10, 8, o.drag >= 1 ? ON_PAPER.hot : ON_PAPER.dim);
-    }
+    knobWords(g, r, o, at3, R4);
     g.restore();
   }
   var onFree = (r, p, wide = false) => p.y > r.y + r.h - (wide ? 46 : 22) && p.x < r.x + r.w * (wide ? 0.9 : 0.75);
@@ -46243,22 +46478,22 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       g.globalAlpha = 1;
       g.restore();
     }
-    const lx0 = x + 0.5 * s, lx1 = x + (A2.w - 0.5) * s, lR = (lx1 - lx0) / 2;
-    drum(lx0, y + 0.5 * s, lx1, lipB, 4 * s);
+    const lx0 = x + 0.5 * s, lx1 = x + (A2.w - 0.5) * s, lR = (lx1 - lx0) / 2, yT = lipB - 9 * s;
+    drum(lx0, yT, lx1, lipB, 3 * s);
     g.strokeStyle = STRIPE.mid;
     g.lineWidth = Math.max(1, 0.8 * s);
     g.beginPath();
-    g.moveTo(lx0 + 4 * s, y + 1.6 * s);
-    g.lineTo(lx1 - 4 * s, y + 1.6 * s);
+    g.moveTo(lx0 + 4 * s, yT + 1.1 * s);
+    g.lineTo(lx1 - 4 * s, yT + 1.1 * s);
     g.stroke();
     g.fillStyle = "rgba(160,170,200,0.25)";
-    g.fillRect(lx0 + 2 * s, (y + lipB) / 2, lx1 - lx0 - 4 * s, Math.max(1, 0.6 * s));
+    g.fillRect(lx0 + 2 * s, (yT + lipB) / 2, lx1 - lx0 - 4 * s, Math.max(1, 0.6 * s));
     marks3(3, lR * 0.9, Math.PI / 6, (px, c) => {
       const w = Math.max(1, 3.2 * s * c);
       g.fillStyle = "#05070D";
-      g.fillRect(px - w / 2, y + 3 * s, w, lipB - y - 5.5 * s);
+      g.fillRect(px - w / 2, yT + 2.2 * s, w, lipB - yT - 4.2 * s);
       g.fillStyle = "#8C96B8";
-      g.fillRect(px - w / 2 - Math.max(0.6, 0.5 * s), y + 3 * s, Math.max(0.6, 0.5 * s), lipB - y - 5.5 * s);
+      g.fillRect(px - w / 2 - Math.max(0.6, 0.5 * s), yT + 2.2 * s, Math.max(0.6, 0.5 * s), lipB - yT - 4.2 * s);
     });
     g.restore();
   }
