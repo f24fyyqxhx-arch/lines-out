@@ -5272,7 +5272,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("5477fbd") : "dev";
+  var BUILD = true ? String("146339b") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -42499,7 +42499,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   }
   var KNOB_SPAN = Math.PI * 1.5;
   function knobGeom(r) {
-    const R4 = Math.max(26, Math.min(r.w * 0.36, (r.h - 84) * 0.42)), cx = r.x + r.w / 2, cy = r.y + 66 + R4 + 6;
+    const top = 66, R4 = Math.max(20, Math.min(r.w * 0.36, (r.h - top - 6 - 34) / 1.75)), cx = r.x + r.w / 2, cy = r.y + top + R4 + 6;
     return { cx, cy, R: R4 };
   }
   var knobAngle = (v) => -KNOB_SPAN / 2 + KNOB_SPAN * Math.max(0, Math.min(1, v));
@@ -48852,7 +48852,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         word: drag === 0 ? "Free spool" : drag >= 1 ? "Full \xB7 100%" : `${drag < strike2 - 1.5 / N2 ? "light" : "strike"} ${notch} \xB7 ${Math.round(drag * 100)}%`,
         rod: (this._full?.jig ?? this._full?.jigOn)?.line === sel ? "jigging rod" : SPREAD[sel].id.replace(/([A-Z])/g, " $1").toLowerCase()
       };
-      seeThrough(g, "drag", d.x - 44, d.y - 6, d.w + 88, d.h + 12, CFG.view.dragAlpha ?? 0.8, (g2) => {
+      seeThrough(g, "drag", d.x - 44, d.y - 6, d.w + 88, d.h + 12, spin ? 1 : CFG.view.dragAlpha ?? 0.8, (g2) => {
         if (spin) (star ? drawStarDrag : drawDragKnob)(g2, d, reelO);
         else drawReel(g2, d, reelO);
       }, `${spin ? star ? "star" : "knob" : "reel"}|${d.w}|${d.h}|${JSON.stringify(reelO)}`);
