@@ -3118,7 +3118,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("3d3bf2a") : "dev";
+  var BUILD = true ? String("d12a444") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -23414,7 +23414,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     c.midY = oy;
     const X = (x) => ox + x * S5, Y = (y) => oy - y * S5;
     const T3 = M2.tail, P7 = M2.peduncle;
-    const bodyPath2 = () => {
+    const bodyPath3 = () => {
       g.beginPath();
       g.moveTo(X(0), Y(topAt(0)));
       for (let x = 5e-3; x <= T3.base + 1e-6; x += 5e-3) g.lineTo(X(x), Y(topAt(x)));
@@ -23560,7 +23560,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       }
     }
     g.save();
-    bodyPath2();
+    bodyPath3();
     g.clip();
     const fine = S5 >= DETAIL_PX;
     const bands = fine ? [
@@ -23672,7 +23672,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     g.restore();
     const J = M2.jaw, G3 = M2.gill, E = M2.eye, j0 = jawTop();
     g.save();
-    bodyPath2();
+    bodyPath3();
     g.clip();
     g.fillStyle = C8.silver;
     g.beginPath();
@@ -26279,7 +26279,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       g.closePath();
       g.fill();
     };
-    const bodyPath2 = () => {
+    const bodyPath3 = () => {
       g.beginPath();
       g.moveTo(X(0), Y(topAt2(0)));
       for (let x = 2e-3; x <= PX + 1e-6; x += 2e-3) g.lineTo(X(x), Y(topAt2(x)));
@@ -26343,7 +26343,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     g.lineTo(X(T3.tip + fx * 0.8 - 8e-3), Y(-T3.spread + 4e-3));
     g.stroke();
     g.save();
-    bodyPath2();
+    bodyPath3();
     g.clip();
     const bands0 = [[C8.back, 0], [C8.upper, 0.12], [C8.mid, 0.33], [C8.silver, 0.48], [C8.belly, 0.8]];
     const bands = fineBands(bands0, S5);
@@ -26465,7 +26465,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       g.closePath();
       g.fill();
     };
-    const bodyPath2 = () => {
+    const bodyPath3 = () => {
       g.beginPath();
       g.moveTo(X(0), Y(topAt2(0)));
       for (let x = 2e-3; x <= PX + 1e-6; x += 2e-3) g.lineTo(X(x), Y(topAt2(x)));
@@ -26530,7 +26530,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     g.closePath();
     g.fill();
     g.save();
-    bodyPath2();
+    bodyPath3();
     g.clip();
     const bands0 = [[C8.back, 0], [C8.upper, 0.2], [C8.mid, 0.4], [C8.silver, 0.55], [C8.belly, 0.8]];
     const bands = fineBands(bands0, S5);
@@ -26658,7 +26658,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       g.closePath();
       g.fill();
     };
-    const bodyPath2 = () => {
+    const bodyPath3 = () => {
       g.beginPath();
       g.moveTo(X(0), Y(topAt2(0)));
       for (let x = 3e-3; x <= PX + 1e-6; x += 3e-3) g.lineTo(X(x), Y(topAt2(x)));
@@ -26766,7 +26766,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       }
     }
     g.save();
-    bodyPath2();
+    bodyPath3();
     g.clip();
     const bands0 = [[C8.back, 0], [C8.upper, 0.18], [C8.mid, 0.36], [C8.silver, 0.5], [C8.belly, 0.78]];
     const bands = fineBands(bands0, S5);
@@ -26991,7 +26991,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       const t = topAt2(x), b = botAt2(x);
       return t - (t - b) * f;
     };
-    const bodyPath2 = () => {
+    const bodyPath3 = () => {
       g.beginPath();
       g.moveTo(X(0), Y(topAt2(0)));
       for (let x = 2e-3; x <= PX + 1e-6; x += 2e-3) g.lineTo(X(x), Y(topAt2(x)));
@@ -27171,7 +27171,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       g.lineCap = "butt";
     }
     g.save();
-    bodyPath2();
+    bodyPath3();
     g.clip();
     const bands0 = [[C8.back, 0], [C8.upper, M4.scales ? 0.16 : 0.18], [C8.mid, M4.scales ? 0.3 : 0.36], [C8.silver, 0.52], [C8.belly, 0.8]];
     const bands = fineBands(bands0, S5);
@@ -27258,7 +27258,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       g.lineTo(X(Lt.into + fx * 0.6), Y(P7[P7.length - 1][1]));
       g.stroke();
       g.save();
-      bodyPath2();
+      bodyPath3();
       g.clip();
     }
     if (M4.headPatch) {
@@ -28557,6 +28557,33 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     g.arc(a.x, a.y, wa, an - Math.PI / 2, an - Math.PI * 1.5, true);
     g.closePath();
   }
+  function bodyPath2(g, P7, W6, k, grow2 = 0) {
+    const [n, j1, j2, e] = P7.pts, D2 = P7.dirs, segs = [[n, j1, 0], [j1, j2, 1], [j2, e, 2]], L2 = [], R4 = [];
+    for (const [a, b, i] of segs) {
+      const N2 = 6;
+      for (let s = i === 0 ? 0 : 1; s <= N2; s++) {
+        const u = s / N2, x = a.x + (b.x - a.x) * u, y = a.y + (b.y - a.y) * u;
+        let dx = D2[i].x, dy = D2[i].y;
+        if (s === N2 && i < 2) {
+          dx += D2[i + 1].x;
+          dy += D2[i + 1].y;
+        } else if (s === 0 && i > 0) {
+          dx += D2[i - 1].x;
+          dy += D2[i - 1].y;
+        }
+        const l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, w = W6 * k * (WID[i][0] + (WID[i][1] - WID[i][0]) * u) + grow2;
+        L2.push([x + nx * w, y + ny * w]);
+        R4.push([x - nx * w, y - ny * w]);
+      }
+    }
+    const h = D2[0], t = D2[2], w0 = W6 * k * WID[0][0] + grow2, w1 = W6 * k * WID[2][1] + grow2, an0 = Math.atan2(h.y, h.x), an1 = Math.atan2(t.y, t.x);
+    g.moveTo(L2[0][0], L2[0][1]);
+    for (const q of L2) g.lineTo(q[0], q[1]);
+    g.arc(e.x, e.y, w1, an1 + Math.PI / 2, an1 - Math.PI / 2, true);
+    for (let i = R4.length - 1; i >= 0; i--) g.lineTo(R4[i][0], R4[i][1]);
+    g.arc(n.x, n.y, w0, an0 - Math.PI / 2, an0 - Math.PI * 1.5, true);
+    g.closePath();
+  }
   function drawJointed(g, P7, L2, { depth = 0, flash = 0, alpha = 1 } = {}) {
     const look = L2?.look ?? {}, UL = depth > 0.03 ? underLook(depth) : null, tint = UL?.tint ?? 0;
     const col2 = (h, k = 0) => mixed(h, WATER2, Math.min(0.85, tint + k));
@@ -28580,18 +28607,18 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     g.strokeStyle = g.fillStyle;
     g.lineWidth = 1.2;
     g.beginPath();
-    ends.forEach(([a, b], i) => capsule(g, a, b, W6 * WID[i][0] + 0.7, W6 * WID[i][1] + 0.7));
+    bodyPath2(g, P7, W6, 1, 0.7);
     g.fill();
     fin();
     g.fill();
     g.stroke();
     g.fillStyle = side2;
     g.beginPath();
-    ends.forEach(([a, b], i) => capsule(g, a, b, W6 * WID[i][0], W6 * WID[i][1]));
+    bodyPath2(g, P7, W6, 1);
     g.fill();
     g.fillStyle = back;
     g.beginPath();
-    ends.forEach(([a, b], i) => capsule(g, a, b, W6 * WID[i][0] * 0.5, W6 * WID[i][1] * 0.5));
+    bodyPath2(g, P7, W6, 0.5);
     g.fill();
     fin();
     g.fill();
@@ -58367,7 +58394,7 @@ ${POINT_CSS}`;
       const u = (x - x0) / (ped - x0);
       return u < 0.25 ? 3.2 + 3.8 * Math.sin(u / 0.25 * Math.PI / 2) : u < 0.75 ? 7 : 7 - 4.6 * (u - 0.75) / 0.25;
     };
-    const bodyPath2 = (fromK, toK) => {
+    const bodyPath3 = (fromK, toK) => {
       g.beginPath();
       for (let x = x0; x <= ped; x++) {
         const h = hAt(x), y = cy - h + 2 * h * fromK;
@@ -58413,13 +58440,13 @@ ${POINT_CSS}`;
     g.closePath();
     g.fill();
     g.fillStyle = BELLY;
-    bodyPath2(0, 1);
+    bodyPath3(0, 1);
     g.fill();
     g.fillStyle = SILVER3;
-    bodyPath2(0, 0.5);
+    bodyPath3(0, 0.5);
     g.fill();
     g.fillStyle = BACK3;
-    bodyPath2(0, 0.28);
+    bodyPath3(0, 0.28);
     g.fill();
     g.fillStyle = LINE2;
     for (let x = x0 + 18; x < ped - 6; x++) g.fillRect(x, Math.round(cy - hAt(x) + 2 * hAt(x) * 0.5), 1, 1);
