@@ -5272,7 +5272,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("40373b2") : "dev";
+  var BUILD = true ? String("0f61eea") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -13309,10 +13309,10 @@ void main() {
   var fmtLon = (lon, dec2 = 0) => `${dm(lon, dec2)}${lon >= 0 ? "E" : "W"}`;
   var POS_DEC = 1;
   function gridLines(widthM2, heightM2, step2 = 0.25) {
-    const X03 = WORLD.x0 ?? 0, Y03 = WORLD.y0 ?? 0, out = { lon: [], lat: [] }, major = (v) => Math.abs(v / (step2 * 2) - Math.round(v / (step2 * 2))) < 1e-6;
-    const lon0 = Math.ceil(lonAt(X03) / step2) * step2, lat0 = Math.floor(latAt(Y03) / step2) * step2;
-    for (let v = lon0; xAtLon(v) - X03 < widthM2; v += step2) out.lon.push({ v, x: xAtLon(v) - X03, major: major(v) });
-    for (let v = lat0; yAtLat(v) - Y03 < heightM2; v -= step2) out.lat.push({ v, y: yAtLat(v) - Y03, major: major(v) });
+    const X04 = WORLD.x0 ?? 0, Y04 = WORLD.y0 ?? 0, out = { lon: [], lat: [] }, major = (v) => Math.abs(v / (step2 * 2) - Math.round(v / (step2 * 2))) < 1e-6;
+    const lon0 = Math.ceil(lonAt(X04) / step2) * step2, lat0 = Math.floor(latAt(Y04) / step2) * step2;
+    for (let v = lon0; xAtLon(v) - X04 < widthM2; v += step2) out.lon.push({ v, x: xAtLon(v) - X04, major: major(v) });
+    for (let v = lat0; yAtLat(v) - Y04 < heightM2; v -= step2) out.lat.push({ v, y: yAtLat(v) - Y04, major: major(v) });
     return out;
   }
 
@@ -27135,9 +27135,9 @@ void main() {
     for (const A2 of anchors) (pools[_a4 = A2.type] ?? (pools[_a4] = [])).push(A2);
     for (const [type2, sh] of Object.entries(C8.typeShare)) if (pools[type2]) draw(pools[type2], Math.round(nA * sh));
     draw(Object.values(pools).flat(), nA - homes.length);
-    const X03 = WORLD.x0 ?? 0, Y03 = WORLD.y0 ?? 0, Wm = WORLD.gw * WORLD.cellM, Hm = WORLD.gh * WORLD.cellM;
+    const X04 = WORLD.x0 ?? 0, Y04 = WORLD.y0 ?? 0, Wm = WORLD.gw * WORLD.cellM, Hm = WORLD.gh * WORLD.cellM;
     for (let tries = 0; tries < 3e4 && homes.length < n; tries++) {
-      const x = X03 + rand() * Wm, y = Y03 + rand() * Hm;
+      const x = X04 + rand() * Wm, y = Y04 + rand() * Hm;
       if (!okAt(x, y) || !far(x, y)) continue;
       const { tot: t2 } = feedWeights(state, x, y, C8);
       if (rand() >= C8.randFloor + (1 - C8.randFloor) * Math.min(1, t2 / C8.refPull)) continue;
@@ -28947,6 +28947,8 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   // src/ui/weather-secret.js
   var logsNow = (o) => placeLogs({ day: o.day, t: 0, weather: { rough: weatherOf(o.day).rough } }, o);
   var linesNow = (o) => currentLines({ day: o.day }, o);
+  var X02 = WORLD.x0 ?? 0;
+  var Y02 = WORLD.y0 ?? 0;
   var W = 192;
   var H2 = Math.round(W * WORLD.heightM / WORLD.widthM);
   var STEP2 = WORLD.widthM / W;
@@ -29012,6 +29014,47 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     ONE.set(key, k);
     return k;
   }
+  function baitBallMarks(g, o, cur) {
+    const FS = { day: o.day, t: 0 }, plan = baitPlan(FS), tau = seaClock(FS), colOf2 = (sp) => o.SPECIES.find((q) => q.id === (MODEL_KEY[sp] ?? sp))?.col ?? "#FFFFFF";
+    for (const b of plan) {
+      const w = b.windows.find((q) => tau >= q.t0 && tau <= q.t1), mine2 = (q) => q.feed && Object.keys(q.by).some((sp) => (MODEL_KEY[sp] ?? sp) === cur);
+      if (cur !== "all" && cur !== "bait" && !(w ? mine2(w) : b.windows.some(mine2))) continue;
+      const p = w ? ballPos(b, w, tau) : b.home, px = Math.round((p.x - X02) / STEP2), py = Math.round((p.y - Y02) / STEP_Y), r = b.cls === "big" ? 3 : 2;
+      const dia = (rr2) => {
+        g.beginPath();
+        g.moveTo(px, py - rr2);
+        g.lineTo(px + rr2, py);
+        g.lineTo(px, py + rr2);
+        g.lineTo(px - rr2, py);
+        g.closePath();
+      };
+      g.fillStyle = "#10222C";
+      dia(r + 1.5);
+      g.fill();
+      if (w) {
+        g.fillStyle = "#9BE7FF";
+        dia(r + 0.5);
+        g.fill();
+        if (w.feed) {
+          g.fillStyle = colOf2(w.main);
+          dia(Math.max(1, r - 0.8));
+          g.fill();
+        }
+        if (w.birds) {
+          g.strokeStyle = "#F2EEDF";
+          g.lineWidth = 1;
+          g.beginPath();
+          g.arc(px + 0.5, py + 0.5, r + 3.5, 0, 6.2832);
+          g.stroke();
+        }
+      } else {
+        g.strokeStyle = "#9BE7FF";
+        g.lineWidth = 1;
+        dia(r + 0.2);
+        g.stroke();
+      }
+    }
+  }
   function todayPage(o) {
     const holder2 = { title: "Fish today", status: "secret, for now", say: "Zzt. I should not be showing you this. Every fish, where it is today, stronger colour for more of them.", secret: true };
     const c = chart(() => null), paint = () => {
@@ -29037,10 +29080,11 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       };
       const g = c.getContext("2d");
       g.drawImage(chart(put), 0, 0);
-      if (cur === "bait") {
+      {
         const FS = { day: o.day, t: 0 }, all = frenziesOf(FS, o), up2 = new Set(FS.frenzies ?? []);
         for (const F2 of all) {
-          const px = Math.round(F2.x / STEP2), py = Math.round(F2.y / STEP2), col2 = F2.species === "yellowfin" ? "#FFFFFF" : "#FF5A4A";
+          if (cur !== "all" && cur !== "bait" && (MODEL_KEY[F2.species] ?? F2.species) !== cur) continue;
+          const px = Math.round((F2.x - X02) / STEP2), py = Math.round((F2.y - Y02) / STEP_Y), col2 = F2.species === "yellowfin" ? "#FFFFFF" : F2.species === "jack" ? "#FFB347" : "#FF5A4A";
           g.fillStyle = "#10222C";
           g.fillRect(px - 3, py - 3, 7, 7);
           g.fillStyle = col2;
@@ -29061,7 +29105,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
           const tr = () => {
             g.beginPath();
             CL.pts.forEach((p, i) => {
-              const x = p.x / STEP2, y = p.y / STEP2;
+              const x = (p.x - X02) / STEP2, y = (p.y - Y02) / STEP_Y;
               if (i) g.lineTo(x, y);
               else g.moveTo(x, y);
             });
@@ -29078,12 +29122,13 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         g.restore();
       }
       if (cur === "bait") for (const L2 of logsNow(o)) {
-        const px = Math.round(L2.x / STEP2), py = Math.round(L2.y / STEP2);
+        const px = Math.round((L2.x - X02) / STEP2), py = Math.round((L2.y - Y02) / STEP_Y);
         g.fillStyle = "#10222C";
         g.fillRect(px - 3, py - 2, 7, 4);
         g.fillStyle = "#A8743A";
         g.fillRect(px - 2, py - 1, 5, 2);
       }
+      baitBallMarks(g, o, cur);
       holder2.legend = legend();
       if (holder2.legendEl) holder2.legendEl.innerHTML = holder2.legend;
     };
@@ -29092,7 +29137,10 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       if (cur === "bait") return `<span>Bait: only the top concentrations, a hard edge at each patch</span><span>${o.baitCentres.length} patches today, ${(() => {
         const FS = { day: o.day, t: 0 }, n2 = frenziesOf(FS, o).length;
         return `${n2} with a frenzy, ${(FS.frenzies ?? []).length} up right now`;
-      })()} (white for yellowfin, red for skipjack or bonito; a hollow one has sounded for now and comes back later)</span><span>${(() => {
+      })()} (white for yellowfin, red for skipjack or bonito, orange for jacks; a hollow one has sounded for now and comes back later)</span><span>${(() => {
+        const FS = { day: o.day, t: 0 }, pl = baitPlan(FS), tau = seaClock(FS), up2 = pl.filter((b) => b.windows.some((q) => tau >= q.t0 && tau <= q.t1)).length;
+        return `${pl.length} bait balls along the coast today, ${up2} up now (light-blue diamonds: filled with the main fish's colour while they feed, a ring when birds are over it; hollow: down for now, at its home)`;
+      })()}</span><span>${(() => {
         const n2 = logsNow(o).length;
         return n2 ? `${n2} log${n2 === 1 ? "" : "s"} adrift (brown), most with dorado under them, now and then wahoo` : "no logs adrift today";
       })()}</span><span>${(() => {
@@ -29601,9 +29649,9 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   var NET = null;
   function net() {
     if (NET) return NET;
-    const G3 = 70, X03 = Math.floor((WORLD.x0 ?? 0) / G3) * G3, Y03 = Math.floor((WORLD.y0 ?? 0) / G3) * G3, gw2 = Math.ceil(((WORLD.x0 ?? 0) + WORLD.widthM - X03) / G3), gh2 = Math.ceil(((WORLD.y0 ?? 0) + WORLD.heightM - Y03) / G3), N2 = gw2 * gh2, wet = new Uint8Array(N2), dist = new Int32Array(N2).fill(-1);
+    const G3 = 70, X04 = Math.floor((WORLD.x0 ?? 0) / G3) * G3, Y04 = Math.floor((WORLD.y0 ?? 0) / G3) * G3, gw2 = Math.ceil(((WORLD.x0 ?? 0) + WORLD.widthM - X04) / G3), gh2 = Math.ceil(((WORLD.y0 ?? 0) + WORLD.heightM - Y04) / G3), N2 = gw2 * gh2, wet = new Uint8Array(N2), dist = new Int32Array(N2).fill(-1);
     for (let j = 0; j < gh2; j++) for (let i = 0; i < gw2; i++) {
-      const x = X03 + (i + 0.5) * G3, y = Y03 + (j + 0.5) * G3;
+      const x = X04 + (i + 0.5) * G3, y = Y04 + (j + 0.5) * G3;
       wet[j * gw2 + i] = wetAt(x, y) ? 1 : 0;
     }
     const M4 = WORLD.start;
@@ -29611,7 +29659,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     for (let j = 0; j < gh2; j++) for (let i = 0; i < gw2; i++) {
       const k = j * gw2 + i;
       if (!wet[k]) continue;
-      const d = Math.hypot(X03 + (i + 0.5) * G3 - M4.x, Y03 + (j + 0.5) * G3 - M4.y);
+      const d = Math.hypot(X04 + (i + 0.5) * G3 - M4.x, Y04 + (j + 0.5) * G3 - M4.y);
       if (d < best2) {
         best2 = d;
         s0 = k;
@@ -29632,7 +29680,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         q.push(n);
       }
     }
-    NET = { G: G3, X0: X03, Y0: Y03, gw: gw2, gh: gh2, dist, start: { x: WORLD.start.x, y: WORLD.start.y } };
+    NET = { G: G3, X0: X04, Y0: Y04, gw: gw2, gh: gh2, dist, start: { x: WORLD.start.x, y: WORLD.start.y } };
     return NET;
   }
   var cellOf2 = (x, y) => {
@@ -34615,11 +34663,11 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         g.drawImage(img2, ...D0);
       } else if (UL && UL.tint > 0) {
         img2 = inWater(img2, `${gkey}:${UL.pix}`, UL.tint);
-        const [X03, Y03, W6, H9] = D0, n = Math.max(4, Math.round(W6 / 3)), sw = img2.width / n, dw = W6 / n;
+        const [X04, Y04, W6, H9] = D0, n = Math.max(4, Math.round(W6 / 3)), sw = img2.width / n, dw = W6 / n;
         const headU = spec.kind === "bait" ? 0.32 : spec.L.cast?.style === "plug" ? 1 : Math.min(0.6, (3 + Math.min(0.5, spec.L.headFrac ?? 0.26) * 80) / 84 + 0.02);
         for (let k = 0; k < n; k++) {
           const soft = Math.pow(Math.max(0, Math.min(1, ((k + 0.5) / n - headU) / (1 - headU))), 1.2);
-          g.drawImage(img2, k * sw, 0, sw + 0.5, img2.height, X03 + k * dw, Y03 + Math.sin(t * 7.5 + k * 0.9 + i * 1.7) * UL.wob * soft, dw + 0.5, H9);
+          g.drawImage(img2, k * sw, 0, sw + 0.5, img2.height, X04 + k * dw, Y04 + Math.sin(t * 7.5 + k * 0.9 + i * 1.7) * UL.wob * soft, dw + 0.5, H9);
         }
       } else g.drawImage(img2, ...D0);
       if (!SKL("lureOwnFx")) L2.fx?.(g, { s, load: load7, t, i, layer: "over", teaser: spec.kind === "teaser" });
@@ -43153,10 +43201,10 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     g.clip();
     g.imageSmoothingEnabled = true;
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
-      const X03 = Math.round(F2.ox + i * TM * s), Y03 = Math.round(F2.oy + j * TM * s), X12 = Math.round(F2.ox + (i + 1) * TM * s), Y12 = Math.round(F2.oy + (j + 1) * TM * s);
+      const X04 = Math.round(F2.ox + i * TM * s), Y04 = Math.round(F2.oy + j * TM * s), X12 = Math.round(F2.ox + (i + 1) * TM * s), Y12 = Math.round(F2.oy + (j + 1) * TM * s);
       const T3 = ready2(l, i, j);
       if (T3) {
-        g.drawImage(T3.canvas, 1, 1, L.RP, L.RP, X03, Y03, X12 - X03, Y12 - Y03);
+        g.drawImage(T3.canvas, 1, 1, L.RP, L.RP, X04, Y04, X12 - X04, Y12 - Y04);
         here.push(T3);
         continue;
       }
@@ -43165,7 +43213,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         const TA = tileM(m), ia = Math.floor(i * TM / TA), ja = Math.floor(j * TM / TA), A2 = tiles2.get(keyOf4(m, ia, ja));
         if (!A2) continue;
         const k = L.RP / TA, sx = 1 + (i * TM - ia * TA) * k, sy = 1 + (j * TM - ja * TA) * k;
-        g.drawImage(A2.canvas, sx, sy, TM * k, TM * k, X03, Y03, X12 - X03, Y12 - Y03);
+        g.drawImage(A2.canvas, sx, sy, TM * k, TM * k, X04, Y04, X12 - X04, Y12 - Y04);
         break;
       }
     }
@@ -46417,10 +46465,10 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     a.imageSmoothingEnabled = false;
     for (let j1 = mh; j1 > 0; ) {
       let j0 = j1 - 1;
-      const X03 = rowX(j0), Y03 = rowY(j0);
-      while (j0 > 0 && rowX(j0 - 1) === X03 && rowY(j0 - 1) === Y03) j0--;
-      if (j1 < mh) for (let q2 = 0; q2 < -Y03; q2++) a.drawImage(man, 0, j1 - 1, mw, 1, mx + X03, my + j1 - 1 - q2, mw, 1);
-      a.drawImage(man, 0, j0, mw, j1 - j0, mx + X03, my + j0 + Y03, mw, j1 - j0);
+      const X04 = rowX(j0), Y04 = rowY(j0);
+      while (j0 > 0 && rowX(j0 - 1) === X04 && rowY(j0 - 1) === Y04) j0--;
+      if (j1 < mh) for (let q2 = 0; q2 < -Y04; q2++) a.drawImage(man, 0, j1 - 1, mw, 1, mx + X04, my + j1 - 1 - q2, mw, 1);
+      a.drawImage(man, 0, j0, mw, j1 - j0, mx + X04, my + j0 + Y04, mw, j1 - j0);
       j1 = j0;
     }
     if (!o.jig) {
@@ -59208,16 +59256,16 @@ ${POINT_CSS}`;
     let best2 = null;
     for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) {
       const la2 = la0 + a * Q, lo2 = lo0 + b * Q, px = xAtLon(lo2), py = yAtLat(la2);
-      if (px < X02 || py < Y02 || px > X02 + WORLD.widthM || py > Y02 + WORLD.heightM || isLand(px, py)) continue;
+      if (px < X03 || py < Y03 || px > X03 + WORLD.widthM || py > Y03 + WORLD.heightM || isLand(px, py)) continue;
       const d = Math.hypot(px - x, py - y);
       if (!best2 || d < best2.d) best2 = { d, la: la2, lo: lo2 };
     }
     const { la, lo } = best2 ?? { la: la0, lo: lo0 };
     return `around ${fmtLat(la)} ${fmtLon(lo)}`;
   };
-  var X02 = WORLD.x0 ?? 0;
-  var Y02 = WORLD.y0 ?? 0;
-  var cell = (o, i, j) => ({ x: X02 + (i + 0.5) * WORLD.cellM, y: Y02 + (j + 0.5) * WORLD.cellM, k: j * o.GW + i });
+  var X03 = WORLD.x0 ?? 0;
+  var Y03 = WORLD.y0 ?? 0;
+  var cell = (o, i, j) => ({ x: X03 + (i + 0.5) * WORLD.cellM, y: Y03 + (j + 0.5) * WORLD.cellM, k: j * o.GW + i });
   var nearTown = (x, y) => WORLD.towns.reduce((b, t) => {
     const d = Math.hypot(t.x - x, t.y - y);
     return d < b.d ? { name: t.name, d } : b;
@@ -59246,7 +59294,7 @@ ${POINT_CSS}`;
     const memo3 = within ? null : PRES.get(o);
     if (memo3?.n === o.day.n) return memo3.v;
     const GW = o.GW, GH = o.GH, S5 = 2, R4 = 2, C8 = WORLD.cellM;
-    const inside2 = within ? (ci, cj) => Math.hypot(X02 + (ci * S5 + 0.5) * C8 - within.x, Y02 + (cj * S5 + 0.5) * C8 - within.y) <= within.r : null;
+    const inside2 = within ? (ci, cj) => Math.hypot(X03 + (ci * S5 + 0.5) * C8 - within.x, Y03 + (cj * S5 + 0.5) * C8 - within.y) <= within.r : null;
     const ids = o.SPECIES.map((q) => q.id), runs = ids.map((id) => o.runs.runs[id] ?? 1);
     const cw = Math.ceil(GW / S5), chh = Math.ceil(GH / S5), rate = ids.map(() => new Float32Array(cw * chh));
     for (let cj = 0; cj < chh; cj++) for (let ci = 0; ci < cw; ci++) {
@@ -59299,8 +59347,8 @@ ${POINT_CSS}`;
     let tot = 0;
     for (let q2 = 0; q2 < w.length; q2++) {
       if (!(s[q2] > 0)) continue;
-      const x = X02 + (q2 % G3.cw + 0.5) * G3.S * C8, y = Y02 + (Math.floor(q2 / G3.cw) + 0.5) * G3.S * C8;
-      if (x < X02 + e || y < Y02 + e || x > X02 + WORLD.widthM - e || y > Y02 + WORLD.heightM - e) continue;
+      const x = X03 + (q2 % G3.cw + 0.5) * G3.S * C8, y = Y03 + (Math.floor(q2 / G3.cw) + 0.5) * G3.S * C8;
+      if (x < X03 + e || y < Y03 + e || x > X03 + WORLD.widthM - e || y > Y03 + WORLD.heightM - e) continue;
       w[q2] = Math.pow(s[q2] / max, pow);
       tot += w[q2];
     }
@@ -59311,7 +59359,7 @@ ${POINT_CSS}`;
       if (u <= 0) break;
     }
     const ci = q % G3.cw, cj = Math.floor(q / G3.cw);
-    return { x: X02 + (ci * G3.S + G3.S * rand()) * C8, y: Y02 + (cj * G3.S + G3.S * rand()) * C8, good: s[q] / max };
+    return { x: X03 + (ci * G3.S + G3.S * rand()) * C8, y: Y03 + (cj * G3.S + G3.S * rand()) * C8, good: s[q] / max };
   }
   var FIELD = /* @__PURE__ */ new WeakMap();
   function spotField(o, kinds) {
@@ -59343,7 +59391,7 @@ ${POINT_CSS}`;
   function spotGood(o, kinds, x, y) {
     const F2 = spotField(o, kinds);
     if (!F2) return 0;
-    const C8 = WORLD.cellM, ci = Math.max(0, Math.min(F2.G.cw - 1, Math.floor((x - X02) / C8 / F2.G.S))), cj = Math.max(0, Math.min(F2.G.chh - 1, Math.floor((y - Y02) / C8 / F2.G.S)));
+    const C8 = WORLD.cellM, ci = Math.max(0, Math.min(F2.G.cw - 1, Math.floor((x - X03) / C8 / F2.G.S))), cj = Math.max(0, Math.min(F2.G.chh - 1, Math.floor((y - Y03) / C8 / F2.G.S)));
     return F2.s[cj * F2.G.cw + ci] / F2.max;
   }
   function luresFor(o, id, n = 10) {
@@ -70561,18 +70609,18 @@ ${POINT_CSS}`;
         HIT.push({ x, y, w, h, key });
         return on2 ? { x: x + w / 2, y: y + h / 2 } : null;
       };
-      const RED = "#B8322A", BLK = "#22201E", GRN = "#2E8A4A", CWID = 30, RH2 = 42, L0 = bx + 34, Y03 = 88;
-      let chipAt = cell2(bx, Y03, 34, RH2 * 3, GRN, "0", "n0", 18);
+      const RED = "#B8322A", BLK = "#22201E", GRN = "#2E8A4A", CWID = 30, RH2 = 42, L0 = bx + 34, Y04 = 88;
+      let chipAt = cell2(bx, Y04, 34, RH2 * 3, GRN, "0", "n0", 18);
       for (let c = 0; c < 12; c++) for (let r = 0; r < 3; r++) {
-        const n2 = 3 * c + 3 - r, at3 = cell2(L0 + c * CWID, Y03 + r * RH2, CWID, RH2, colourOf(n2) === "red" ? RED : BLK, String(n2), `n${n2}`, 15);
+        const n2 = 3 * c + 3 - r, at3 = cell2(L0 + c * CWID, Y04 + r * RH2, CWID, RH2, colourOf(n2) === "red" ? RED : BLK, String(n2), `n${n2}`, 15);
         chipAt ?? (chipAt = at3);
       }
       ["d1", "d2", "d3"].forEach((k, i) => {
-        const at3 = cell2(L0 + i * CWID * 4, Y03 + RH2 * 3, CWID * 4, 32, "rgba(16,40,28,0.55)", ["1st 12", "2nd 12", "3rd 12"][i], k, 15);
+        const at3 = cell2(L0 + i * CWID * 4, Y04 + RH2 * 3, CWID * 4, 32, "rgba(16,40,28,0.55)", ["1st 12", "2nd 12", "3rd 12"][i], k, 15);
         chipAt ?? (chipAt = at3);
       });
       [["low", "1-18"], ["even", "EVEN"], ["red", ""], ["black", ""], ["odd", "ODD"], ["high", "19-36"]].forEach(([k, lab], i) => {
-        const x = L0 + i * CWID * 2, y = Y03 + RH2 * 3 + 32, at3 = cell2(x, y, CWID * 2, 32, "rgba(16,40,28,0.55)", lab, k, 13);
+        const x = L0 + i * CWID * 2, y = Y04 + RH2 * 3 + 32, at3 = cell2(x, y, CWID * 2, 32, "rgba(16,40,28,0.55)", lab, k, 13);
         chipAt ?? (chipAt = at3);
         if (k === "red" || k === "black") {
           g.beginPath();
@@ -70590,10 +70638,10 @@ ${POINT_CSS}`;
       });
       const stakeNow = spin ? staked : rl.get();
       if (chipAt) chip3(g, chipAt.x, chipAt.y - 2, "#2A5AA8");
-      plaque(g, bx, Y03 + RH2 * 3 + 100, `${number != null ? `Number ${number}` : bet.name} \xB7 ${number != null ? "pays 35 to 1" : bet.back === 3 ? "pays 2 to 1" : "pays even"} \xB7 $${stakeNow.toLocaleString("en-US")} on it`, 18);
-      text2(g, "Last numbers", bx, Y03 + RH2 * 3 + 146, 16, "#C8B88A", "left");
+      plaque(g, bx, Y04 + RH2 * 3 + 100, `${number != null ? `Number ${number}` : bet.name} \xB7 ${number != null ? "pays 35 to 1" : bet.back === 3 ? "pays 2 to 1" : "pays even"} \xB7 $${stakeNow.toLocaleString("en-US")} on it`, 18);
+      text2(g, "Last numbers", bx, Y04 + RH2 * 3 + 146, 16, "#C8B88A", "left");
       hist.slice(0, 10).forEach((v, i) => {
-        const r0 = i === 0 ? 24 : 16, x = bx + 24 + (i === 0 ? 0 : 26 + i * 36), y = Y03 + RH2 * 3 + 184;
+        const r0 = i === 0 ? 24 : 16, x = bx + 24 + (i === 0 ? 0 : 26 + i * 36), y = Y04 + RH2 * 3 + 184;
         g.beginPath();
         g.arc(x, y, r0, 0, 6.283);
         g.fillStyle = colourOf(v) === "green" ? GRN : colourOf(v) === "red" ? RED : BLK;
@@ -71884,24 +71932,24 @@ ${POINT_CSS}`;
     const rec2 = recordOf(R4.id).m, top = Math.max(rec2, ...list.map((q) => q.lengthM)) * 1.04, low2 = Math.min(R4.m * 0.4, ...list.map((q) => q.lengthM)) * 0.9;
     const step2 = rec2 > 2.5 ? 0.1 : rec2 > 1.2 ? 0.05 : 0.025, bins = Math.max(1, Math.ceil((top - low2) / step2)), n = new Array(bins).fill(0);
     for (const q of list) n[Math.min(bins - 1, Math.max(0, Math.floor((q.lengthM - low2) / step2)))]++;
-    const X = (m) => 30 + (m - low2) / (top - low2) * (W6 - 44), maxN = Math.max(1, ...n), Y03 = H9 - 24;
+    const X = (m) => 30 + (m - low2) / (top - low2) * (W6 - 44), maxN = Math.max(1, ...n), Y04 = H9 - 24;
     g.fillStyle = "rgba(242,235,218,0.5)";
     g.fillRect(0, 0, W6, H9);
     g.strokeStyle = "#241A10";
     g.lineWidth = 2;
     g.beginPath();
     g.moveTo(30, 8);
-    g.lineTo(30, Y03);
-    g.lineTo(W6 - 10, Y03);
+    g.lineTo(30, Y04);
+    g.lineTo(W6 - 10, Y04);
     g.stroke();
     for (let i = 0; i < bins; i++) if (n[i]) {
-      const x0 = X(low2 + i * step2), x1 = X(low2 + (i + 1) * step2), h = (Y03 - 22) * n[i] / maxN;
+      const x0 = X(low2 + i * step2), x1 = X(low2 + (i + 1) * step2), h = (Y04 - 22) * n[i] / maxN;
       g.fillStyle = COL3[key] === "#F4F4F4" ? "#5A4A32" : "#5A4A32";
-      g.fillRect(x0 + 1, Y03 - h, Math.max(2, x1 - x0 - 2), h);
+      g.fillRect(x0 + 1, Y04 - h, Math.max(2, x1 - x0 - 2), h);
       g.fillStyle = "#241A10";
       g.font = "11px Georgia";
       g.textAlign = "center";
-      g.fillText(n[i], (x0 + x1) / 2, Y03 - h - 3);
+      g.fillText(n[i], (x0 + x1) / 2, Y04 - h - 3);
     }
     const mark2 = (m, col2) => {
       const x = X(m);
@@ -71910,7 +71958,7 @@ ${POINT_CSS}`;
       g.setLineDash([5, 4]);
       g.beginPath();
       g.moveTo(x, 6);
-      g.lineTo(x, Y03);
+      g.lineTo(x, Y04);
       g.stroke();
       g.setLineDash([]);
     };
@@ -71929,8 +71977,8 @@ ${POINT_CSS}`;
     const g = c.getContext("2d");
     g.imageSmoothingEnabled = false;
     g.drawImage(img2, 0, 0, W6, H9);
-    const SW = WORLD.ground?.w ?? WORLD.widthM, X03 = WORLD.x0 ?? 0, Y03 = WORLD.y0 ?? 0;
-    all = all.map((q) => q.x == null ? q : { ...q, x: q.x * SW / (q.w ?? 11234.5) - X03, y: q.y * SW / (q.w ?? 11234.5) - Y03 });
+    const SW = WORLD.ground?.w ?? WORLD.widthM, X04 = WORLD.x0 ?? 0, Y04 = WORLD.y0 ?? 0;
+    all = all.map((q) => q.x == null ? q : { ...q, x: q.x * SW / (q.w ?? 11234.5) - X04, y: q.y * SW / (q.w ?? 11234.5) - Y04 });
     const sx = W6 / WORLD.widthM, sy = H9 / WORLD.heightM;
     const mine2 = all.filter((q) => q.x != null && (!key || bookKey(q.speciesId) === key)), rest = key ? all.filter((q) => q.x != null && bookKey(q.speciesId) !== key) : [];
     for (const q of rest) {
@@ -71957,8 +72005,8 @@ ${POINT_CSS}`;
     g.fillStyle = "rgba(230,238,240,0.8)";
     g.font = "11px Georgia";
     for (const t of WORLD.towns) if (t.big) {
-      g.fillRect((t.x - X03) * sx - 1, (t.y - Y03) * sy - 1, 2, 2);
-      g.fillText(t.name, (t.x - X03) * sx + 3, (t.y - Y03) * sy + 3);
+      g.fillRect((t.x - X04) * sx - 1, (t.y - Y04) * sy - 1, 2, 2);
+      g.fillText(t.name, (t.x - X04) * sx + 3, (t.y - Y04) * sy + 3);
     }
     if (!mine2.length) {
       g.fillStyle = "rgba(4,14,18,0.6)";
@@ -78660,10 +78708,10 @@ ${POINT_CSS}`;
       }
     }
     {
-      const E = EDGE3, W6 = WORLD.widthM, H9 = WORLD.heightM, X03 = WORLD.x0 ?? 0, Y03 = WORLD.y0 ?? 0;
+      const E = EDGE3, W6 = WORLD.widthM, H9 = WORLD.heightM, X04 = WORLD.x0 ?? 0, Y04 = WORLD.y0 ?? 0;
       if (W6 && H9) {
-        nx = clamp(nx, X03 + E.stop, X03 + W6 - E.stop);
-        ny = clamp(ny, Y03 + E.stop, Y03 + H9 - E.stop);
+        nx = clamp(nx, X04 + E.stop, X04 + W6 - E.stop);
+        ny = clamp(ny, Y04 + E.stop, Y04 + H9 - E.stop);
       }
     }
     if (!RIVER_OK.has(boatOf(b).id) && shallowRiver(nx, ny) && !shallowRiver(b.x, b.y)) {
@@ -78744,9 +78792,9 @@ ${POINT_CSS}`;
     if (state.calls.length > 6) state.calls.shift();
   }
   function edgeTurn(state) {
-    const b = state.boat, W6 = WORLD.widthM, H9 = WORLD.heightM, X03 = WORLD.x0 ?? 0, Y03 = WORLD.y0 ?? 0;
+    const b = state.boat, W6 = WORLD.widthM, H9 = WORLD.heightM, X04 = WORLD.x0 ?? 0, Y04 = WORLD.y0 ?? 0;
     if (!W6 || !H9 || state.jig) return null;
-    const ds = [[b.x - X03, -1, 0], [X03 + W6 - b.x, 1, 0], [b.y - Y03, 0, -1], [Y03 + H9 - b.y, 0, 1]].sort((p, q) => p[0] - q[0])[0], d = ds[0];
+    const ds = [[b.x - X04, -1, 0], [X04 + W6 - b.x, 1, 0], [b.y - Y04, 0, -1], [Y04 + H9 - b.y, 0, 1]].sort((p, q) => p[0] - q[0])[0], d = ds[0];
     if (d > EDGE3.warn) {
       b.edgeSaid = false;
       return null;
