@@ -534,6 +534,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       // a fish drawn tiny under the water (deep, or the camera far out): her shadow fades out between shadowPx[0] and [1] px long (it was cut
       // at 3 px, and came and went), her tail beat eased under beatPx, both put on whole pixels (render/fish/fish.js; his note, 14 Dec)
       tinyFish: { shadowPx: [1.5, 4], beatPx: 16 },
+      phoneFish: { k: 1.15, minPx: 16, vis: 1.3, tint: 0.75, shadow: 1.25 },
+      /* (his note, 15 Dec night: 'the fish are a bit hard to see on the phone'): on a phone a fish k bigger (drawn on the canvas's own pixels was tried: twice her cost, left out), never much under minPx long, under the water vis plainer and tint less washed, her shadow darker (render/fish/fish.js) */
       // (his note, 4 Nov: on the lure she looked small next to the same fish at the boat, and it wanted a bit of emotion) a
       // fish after a lure is drawn up to `size` bigger the hotter she is (looking about half, attacking all of it), the water
       // between less in the way (clear) and less tinting her (tint), lit up more (lit), her tail working harder (beat, bend),
@@ -611,7 +613,10 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       // (hard: the hard-bodied lures — the Coralline minnows, the stickbaits, the plugs — × √(their cm / 20): his note, 24 Nov, 'hard body baits were not tuned down in sizes for trolling, they look massive')
       // (21 Nov again, his note: 'still smaller on the skirts and teaser, they are massive next to the boat; the ballyhoo about half the size': skirt 0.81 → 0.57, teaser 0.85 → 0.6, the rigged ballyhoo 0.5)
       // (skirt: a skirted lure 5% smaller again, 21 Nov; 0.95 → 0.81 and the teaser 0.85, his note 21 Nov: 'skirts and teaser still look too big, about 15% smaller')   // the lures in the water 5% smaller, the big ones (16-inch skirts) 10% (his note, 20 Nov); render/spread.js
-      phoneLureK: { aft: 0.64, fore: 0.82 },
+      phoneLure: { fine: true, edgeA: 0.75, tintK: 0.6, castK: 1.3 },
+      /* (his note, 15 Dec night: 'the lures are a bit hard to see on the phone'): on a phone a lure's cells one canvas pixel, an edge round it this strong — pale beside its dark parts, dark beside its light ones — and the water over it just under the top tintK as thick (render/lure.js atGrain, drawLure); the cast lure castK as long (render/cast.js) */
+      phoneLureK: { aft: 0.8, fore: 1 },
+      /* (0.64/0.82 -> 0.8/1, his note 15 Dec night: 'the lures are a bit hard to see on the phone' — at 0.64 a skirt was 13 px, 18 now; still smaller beside the boat than the 5 Dec 'massive') */
       // (on a phone the floors above shrink with its camera, which sits further out: his note 5 Dec, the lures 'massive again' beside the boat — render/lure.js)
       teaserMinPx: 11,
       teaserAftMinPx: 26,
@@ -3118,7 +3123,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("ce23272") : "dev";
+  var BUILD = true ? String("5f354f1") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -24770,13 +24775,17 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   );
   var grainCache = /* @__PURE__ */ new Map();
   var palCache = /* @__PURE__ */ new WeakMap();
+  var phoneLook = () => smallTouch() ? CFG.view.phoneLure ?? null : null;
+  var phoneCastLureK = () => phoneLook()?.castK ?? 1;
   function atGrain(src, key, w, h, pix = null, grainK = 1) {
-    const dpr = screenDpr();
+    const dpr = screenDpr(), PL = phoneLook();
     let G3 = pix != null ? Math.max(1, pix / dpr) : Math.max(1, (CFG.water.pixel || 1) / dpr);
     if (grainK < 1) G3 = Math.max(1, Math.round(G3 * grainK * dpr)) / dpr;
+    if (PL?.fine && (pix == null || pix <= 1)) G3 = 1 / dpr;
     const cw = Math.max(6, Math.round(w / G3 / 2) * 2), ch = Math.max(3, Math.round(cw * src.height / src.width));
-    if (cw >= src.width) return src;
-    const k = `${key}:${cw}:${G3}`;
+    const edgeA = PL?.edgeA ?? 0;
+    if (cw >= src.width && !edgeA) return src;
+    const k = `${key}:${cw}:${G3}:${edgeA}:${PL?.edge ?? ""}:${PL?.pale ?? ""}:${PL?.cut ?? ""}:${PL?.paleK ?? ""}`;
     {
       const hit = grainCache.get(k);
       if (hit) {
@@ -24793,21 +24802,61 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       }
     }
     if (!palCache.has(src)) {
-      const d = src.getContext("2d").getImageData(0, 0, src.width, src.height).data, seen = /* @__PURE__ */ new Set();
-      for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) seen.add("#" + [d[i], d[i + 1], d[i + 2]].map((v) => v.toString(16).padStart(2, "0")).join(""));
+      const d2 = src.getContext("2d").getImageData(0, 0, src.width, src.height).data, seen = /* @__PURE__ */ new Set();
+      for (let i = 0; i < d2.length; i += 4) if (d2[i + 3] > 200) seen.add("#" + [d2[i], d2[i + 1], d2[i + 2]].map((v) => v.toString(16).padStart(2, "0")).join(""));
       palCache.set(src, [...seen]);
     }
+    if (!edgeA) {
+      const c2 = document.createElement("canvas");
+      c2.width = cw;
+      c2.height = ch;
+      const g2 = c2.getContext("2d");
+      g2.imageSmoothingEnabled = true;
+      g2.imageSmoothingQuality = "high";
+      g2.drawImage(src, 0, 0, cw, ch);
+      posterise(g2, cw, ch, palCache.get(src), null);
+      grainCache.set(k, c2);
+      return c2;
+    }
+    const iw = Math.min(cw, src.width), ih = cw > src.width ? src.height : ch, W22 = iw + 2, H22 = ih + 2;
     const c = document.createElement("canvas");
-    c.width = cw;
-    c.height = ch;
-    const g = c.getContext("2d");
+    c.width = W22;
+    c.height = H22;
+    const g = c.getContext("2d", { willReadFrequently: true });
     g.imageSmoothingEnabled = true;
     g.imageSmoothingQuality = "high";
-    g.drawImage(src, 0, 0, cw, ch);
-    posterise(g, cw, ch, palCache.get(src), null);
+    g.drawImage(src, 1, 1, iw, ih);
+    posterise(g, W22, H22, palCache.get(src), null);
+    const img2 = g.getImageData(0, 0, W22, H22), d = img2.data, a = Math.round(255 * Math.min(1, edgeA)), solid = (i) => d[i * 4 + 3] === 255;
+    const lum = (i) => (0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2]) / 255;
+    const [dr, dg, db] = PL.edge ?? [6, 14, 20], [pr, pg, pb] = PL.pale ?? [208, 228, 232], cut = PL.cut ?? 0.4, ring2 = [];
+    for (let y = 0; y < H22; y++) for (let x = 0; x < W22; x++) {
+      const i = y * W22 + x;
+      if (solid(i)) continue;
+      let n = 0, L2 = 0;
+      for (const j of [x > 0 ? i - 1 : -1, x < W22 - 1 ? i + 1 : -1, y > 0 ? i - W22 : -1, y < H22 - 1 ? i + W22 : -1]) if (j >= 0 && solid(j)) {
+        n++;
+        L2 += lum(j);
+      }
+      if (n) ring2.push([i, L2 / n]);
+    }
+    for (const [i, L2] of ring2) {
+      const pale = L2 < cut;
+      d[i * 4] = pale ? pr : dr;
+      d[i * 4 + 1] = pale ? pg : dg;
+      d[i * 4 + 2] = pale ? pb : db;
+      d[i * 4 + 3] = Math.round(a * (pale ? PL.paleK ?? 0.8 : 1));
+    }
+    g.putImageData(img2, 0, 0);
+    c.pad = 1;
     grainCache.set(k, c);
     return c;
   }
+  var destOf = (img2, x0, y0, w, h) => {
+    if (!img2.pad) return [x0, y0, w, h];
+    const ex = w / (img2.width - 2 * img2.pad) * img2.pad, ey = h / (img2.height - 2 * img2.pad) * img2.pad;
+    return [x0 - ex, y0 - ey, w + 2 * ex, h + 2 * ey];
+  };
   function drawJigTop(g, x, y, ang, J, scale2 = 1, alpha = 1, wet = 0, lenPx2 = null) {
     const L2 = J?.look ?? { model: "Streaker", grams: 200, back: "#5A6670", side: "#C8D2DA", belly: "#E8EEF2", bars: "#2B3440", eye: "#E8C83A" };
     const M4 = jigModel(L2.model) ?? {}, fast = (J?.jig?.action ?? M4.action) === "fast";
@@ -24951,6 +25000,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     g.translate(x, y);
     g.rotate(ang);
     const UL = depth != null ? underLook(depth) : null;
+    if (UL && phoneLook()?.tintK != null) UL.tint *= phoneLook().tintK;
     g.globalAlpha = Math.max(0, Math.min(1, alpha)) * (plain ? 1 : 0.55 + 0.45 * Math.min(1, load7 * 2.5)) * (UL ? UL.vis : 1 - 0.55 * under);
     const px = scale2 * GLYPH_PX;
     if (spec.kind === "bait" || spec.kind === "lure" || !spec.kind || L2.art) {
@@ -24984,18 +25034,19 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       const gkey = `${spec.kind}:${spec.L.id}:${frame3}:${open5}:${spec.roll ?? 0}`;
       let img2 = fine ? sprite2 : atGrain(sprite2, gkey, dims.W * s, dims.H * s, UL ? UL.pix : null, grainK);
       if (!SKL("lureOwnFx")) L2.fx?.(g, { s, load: load7, t, i, layer: "under", teaser: spec.kind === "teaser" });
+      const D0 = destOf(img2, -dims.NOSE * s, -dims.H / 2 * s, dims.W * s, dims.H * s);
       if (UL && UL.tint > 0 && SKL("lureStrips")) {
         img2 = inWater(img2, `${gkey}:${UL.pix}`, UL.tint);
-        g.drawImage(img2, -dims.NOSE * s, -dims.H / 2 * s, dims.W * s, dims.H * s);
+        g.drawImage(img2, ...D0);
       } else if (UL && UL.tint > 0) {
         img2 = inWater(img2, `${gkey}:${UL.pix}`, UL.tint);
-        const W6 = dims.W * s, H9 = dims.H * s, n = Math.max(4, Math.round(W6 / 3)), sw = img2.width / n, dw = W6 / n;
+        const [X03, Y03, W6, H9] = D0, n = Math.max(4, Math.round(W6 / 3)), sw = img2.width / n, dw = W6 / n;
         const headU = spec.kind === "bait" ? 0.32 : spec.L.cast?.style === "plug" ? 1 : Math.min(0.6, (3 + Math.min(0.5, spec.L.headFrac ?? 0.26) * 80) / 84 + 0.02);
         for (let k = 0; k < n; k++) {
           const soft = Math.pow(Math.max(0, Math.min(1, ((k + 0.5) / n - headU) / (1 - headU))), 1.2);
-          g.drawImage(img2, k * sw, 0, sw + 0.5, img2.height, -dims.NOSE * s + k * dw, -H9 / 2 + Math.sin(t * 7.5 + k * 0.9 + i * 1.7) * UL.wob * soft, dw + 0.5, H9);
+          g.drawImage(img2, k * sw, 0, sw + 0.5, img2.height, X03 + k * dw, Y03 + Math.sin(t * 7.5 + k * 0.9 + i * 1.7) * UL.wob * soft, dw + 0.5, H9);
         }
-      } else g.drawImage(img2, -dims.NOSE * s, -dims.H / 2 * s, dims.W * s, dims.H * s);
+      } else g.drawImage(img2, ...D0);
       if (!SKL("lureOwnFx")) L2.fx?.(g, { s, load: load7, t, i, layer: "over", teaser: spec.kind === "teaser" });
       g.restore();
       return;
@@ -28772,7 +28823,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     const S5 = CFG.view.fishShadow ?? {};
     if (S5.inMap || f2.depth < 0) return;
     const e = Math.exp(-f2.depth / (6 * (sea.clarity ?? 0.8) + 1)), deep = S5.deep ?? 0.6;
-    const a = (S5.a ?? 0.42) * (bl ? bl.plain ? bl.shadow : bl.shadow * e : deep + (1 - deep) * e);
+    const a = (S5.a ?? 0.42) * (bl ? bl.plain ? bl.shadow : bl.shadow * e : deep + (1 - deep) * e) * (smallTouch() ? CFG.view.phoneFish?.shadow ?? 1 : 1);
     const Ls = f2.sizeM * hp * perspective(f2.depth) * (CFG.view.shadowK ?? 0.92) * (anatomyOf(f2.species).shadowK ?? 1);
     const T3 = CFG.view.tinyFish, fade2 = T3 ? clamp01((Ls - T3.shadowPx[0]) / (T3.shadowPx[1] - T3.shadowPx[0])) : Ls < 3 ? 0 : 1;
     if (a * fade2 < 0.01) return;
@@ -28839,7 +28890,12 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   }
   function drawFish(g, cam, f2, sea, state) {
     if (unseenFish(state, f2)) return;
-    const hp = cam.pxPerM * heroFish(f2);
+    const PF = smallTouch() ? CFG.view.phoneFish : null, dry = 1 - Math.min(1, f2.awash ?? 0);
+    let hp = cam.pxPerM * heroFish(f2) * (PF?.k ? 1 + (PF.k - 1) * dry : 1);
+    if (PF?.minPx && f2.sizeM > 0) {
+      const L0 = f2.sizeM * hp, m = PF.minPx * dry;
+      if (m > 0) hp *= Math.pow(L0 ** 4 + m ** 4, 0.25) / Math.max(1e-6, L0);
+    }
     if (cam.W && !onLine(f2, state) && state?.tutorFish !== f2.id) {
       const sp0 = cam.toScreen(f2.x, f2.y), m = f2.sizeM * hp * 1.6 + 60;
       if (sp0.x < -m || sp0.y < -m || sp0.x > cam.W + m || sp0.y > cam.H + m) return;
@@ -28901,6 +28957,10 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       w.vis = Math.min(1, w.vis * blind.vis);
       w.tint = Math.max(0, w.tint + (1 - w.tint) * blind.tint);
       w.pix = Math.max(w.pix, blind.pix);
+    }
+    if (PF?.vis) {
+      w.vis = Math.min(1, w.vis * PF.vis);
+      w.tint *= PF.tint ?? 1;
     }
     const cols = tinted(M4.colours, sea, w.tint * (1 - (1 - (NT.tint ?? 1)) * nr), lit, nr, M4.glow ?? 1, M4.vivid ?? 0);
     const tb = tinyBeat(L2);
@@ -42342,10 +42402,26 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         q.fillStyle = "rgba(230,238,240,0.85)";
         q.font = type(8);
         q.textAlign = "left";
+        const ph = !!ROOM.corners, used = [];
+        if (ph) {
+          q.strokeStyle = "rgba(4,14,18,0.8)";
+          q.lineWidth = 2.2;
+          q.lineJoin = "round";
+        }
         for (const t of WORLD.towns) {
           if (!t.big) continue;
           const px = xw + t.x * sx, py = yw + t.y * sy;
           q.fillRect(px - 1, py - 1, 2, 2);
+          if (ph) {
+            const tw = q.measureText(t.name).width, hit = (r) => used.some((u) => r.x0 < u.x1 && r.x1 > u.x0 && r.y0 < u.y1 && r.y1 > u.y0);
+            const spots = [[px + 3, py + 3], [px - 3 - tw, py + 3], [px - tw / 2, py + 12], [px - tw / 2, py - 5]].map(([lx, ly]) => ({ lx, ly, r: { x0: lx - 1, x1: lx + tw + 1, y0: ly - 8, y1: ly + 2 } }));
+            const sp = spots.find((o) => !hit(o.r));
+            if (!sp) continue;
+            used.push(sp.r);
+            q.strokeText(t.name, sp.lx, sp.ly);
+            q.fillText(t.name, sp.lx, sp.ly);
+            continue;
+          }
           q.fillText(t.name, px + 3, py + 3);
         }
         PANEL.key = key;
@@ -42361,15 +42437,28 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     drawTrack(g, state, (px, py) => [xw + px * sx, yw + py * sy], 1.2);
     g.restore();
     const bx = xw + b.x * sx, by = yw + b.y * sy;
+    const bP = !!ROOM.corners, bR = bP ? 3.2 : 2.4, bL = bP ? 11 : 9;
+    if (bP) {
+      g.strokeStyle = "rgba(4,14,18,0.85)";
+      g.lineWidth = 3.5;
+      g.beginPath();
+      g.moveTo(bx, by);
+      g.lineTo(bx + Math.sin(b.hdg) * bL, by - Math.cos(b.hdg) * bL);
+      g.stroke();
+      g.fillStyle = "rgba(4,14,18,0.85)";
+      g.beginPath();
+      g.arc(bx, by, bR + 1.2, 0, 6.2832);
+      g.fill();
+    }
     g.strokeStyle = PALETTE.amber;
     g.fillStyle = PALETTE.amber;
     g.lineWidth = 1.5;
     g.beginPath();
-    g.arc(bx, by, 2.4, 0, 6.2832);
+    g.arc(bx, by, bR, 0, 6.2832);
     g.fill();
     g.beginPath();
     g.moveTo(bx, by);
-    g.lineTo(bx + Math.sin(b.hdg) * 9, by - Math.cos(b.hdg) * 9);
+    g.lineTo(bx + Math.sin(b.hdg) * bL, by - Math.cos(b.hdg) * bL);
     g.stroke();
     const f2 = state.fight ? state.fish?.find((q) => q.id === state.fight.fishId && !q.gone) : null;
     if (f2) {
@@ -76990,7 +77079,7 @@ ${POINT_CSS}`;
     const rgb3 = rgbOfLine(state, C8.line);
     const lureSpec2 = { kind: "lure", lure: C8.rig?.lureId ?? "tpOrca145", cast: true };
     const Lc = C8.lure, trueFrac = Lc?.hard ? Math.max(16, Math.round((Lc.sizeCm ?? 18) * 2)) / 80 : 1;
-    const sizeK = Lc?.hard ? (Lc.sizeCm ?? 15) / 15 : 1, lurePx = (CFG.view.castLurePx ?? 10) * sizeK;
+    const sizeK = Lc?.hard ? (Lc.sizeCm ?? 15) / 15 : 1, lurePx = (CFG.view.castLurePx ?? 10) * sizeK * phoneCastLureK();
     const scale0 = Math.max(lureScale(cam0), lurePx / GLYPH_PX / trueFrac, (CFG.view.castLureMinPx ?? 16) / GLYPH_PX);
     g.lineCap = "round";
     if (C8.stage === "flight" || C8.stage === "water") {
