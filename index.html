@@ -3118,7 +3118,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("d24971b") : "dev";
+  var BUILD = true ? String("32eabaa") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -42666,6 +42666,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     // at most one each gGapS (and the pull's own only gSettleS after the last); over gS it goes gM metres across for a 15 cm lure (√ with
     // its length), its body turned gYaw into it, each section gLag after the one ahead
     backS: 1.2,
+    holdS: 0.9,
     gTrig: 0.35,
     uFastS: 0.08,
     uSlowS: 0.5,
@@ -42752,6 +42753,8 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     }
     J.tipUWas = tipU;
     const cmd = space ? P7.ringPace[C8.ring ?? 2] : 0, changed = J.cmd != null && cmd > J.cmd + 0.05;
+    if (cmd > 0 && !(J.cmd > 0)) J.onT = t;
+    if (!(cmd > 0)) J.onT = null;
     J.cmd = cmd;
     if (changed) J.want = t || 1e-6;
     if (J.want && t - J.want > 1.2) J.want = false;
@@ -42785,7 +42788,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       off3 += K8.side * A2.kSideM * (smooth6(s / 0.2) - smooth6((s - dt) / 0.2));
     }
     if (!swimming && !J.gls.length) off3 += A2.driftV * Math.sin(t * 0.7 + (C8.casts ?? 0)) * dt;
-    else if (swimming && !J.gls.length && t - J.twT > A2.kickS) off3 += (0 - off3) * Math.min(1, dt / A2.backS);
+    else if (swimming && !J.gls.length && t - J.twT > A2.kickS && J.onT != null && t - J.onT > A2.holdS) off3 += (0 - off3) * Math.min(1, dt / A2.backS);
     C8.at.x += nx * (off3 - J.off);
     C8.at.y += ny * (off3 - J.off);
     C8.lat = (off3 - J.off) / dt;
