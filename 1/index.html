@@ -3118,7 +3118,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("fe4921f") : "dev";
+  var BUILD = true ? String("58423f4") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -32436,6 +32436,20 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         s.next = null;
         continue;
       }
+      if (s.forced && s.attackS) {
+        const ix = Math.round(s.id - 7e9);
+        if (s.next == null) {
+          s.next = t + 1 + ix % 2 * s.attackS / 2;
+          s.turn = ix * 2 - 1;
+        }
+        if (t >= s.next) {
+          s.next = t + s.attackS;
+          const ks = S5.bigKinds.filter((k) => s.by[k]);
+          s.turn = ((s.turn ?? -1) + 1) % Math.max(1, ks.length);
+          blowUp(state, G3, s, rand, S5, ks[s.turn], true);
+        }
+        continue;
+      }
       const perMin = S5.blowPerMin * Math.pow(s.q, S5.pullPow) * (s.ep ? 1 : S5.loneK);
       if (perMin < 0.01) continue;
       if (s.wasOn !== !!s.ep) {
@@ -32459,11 +32473,11 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       state.signFish = L2.filter((f) => t - f.born < 4.5);
     }
   }
-  function blowUp(state, G3, s, rand, S5) {
-    const big = !!s.ep?.fishOnly || !s.ep, by = big ? Object.fromEntries(Object.entries(s.by).filter(([k]) => S5.bigKinds.includes(k))) : s.by, tot = Object.values(by).reduce((a2, v) => a2 + v, 0);
+  function blowUp(state, G3, s, rand, S5, spForce = null, bigForce = false) {
+    const big = bigForce || !!s.ep?.fishOnly || !s.ep, by = big ? Object.fromEntries(Object.entries(s.by).filter(([k]) => S5.bigKinds.includes(k))) : s.by, tot = Object.values(by).reduce((a2, v) => a2 + v, 0);
     if (tot <= 0) return;
-    let q = rand() * tot, sp = null;
-    for (const [k, v] of Object.entries(by)) {
+    let q = rand() * tot, sp = spForce;
+    if (!sp) for (const [k, v] of Object.entries(by)) {
       q -= v;
       if (q <= 0) {
         sp = k;
