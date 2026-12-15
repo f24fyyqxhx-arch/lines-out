@@ -3125,7 +3125,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("b1ad6b9") : "dev";
+  var BUILD = true ? String("748d311") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -11061,15 +11061,15 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       const t = clamp012(v);
       return t * t * (3 - 2 * t);
     };
-    const NEAR3 = boxBlur2(STRUCT2, 6);
-    const SLOPE_FROM = kmFrom((k) => G3[k] >= 300 && G3[k] <= 1200 && SHORE[k] < 55);
+    let NEAR3 = boxBlur2(STRUCT2, 6);
+    let SLOPE_FROM = kmFrom((k) => G3[k] >= 300 && G3[k] <= 1200 && SHORE[k] < 55);
     const BAND_IN = 9, BAND_OUT = 18;
     const BAND2 = Float32Array.from(G3, (d, k) => {
       if (d <= 0) return 0;
       const reach = d < 300 ? BAND_IN : BAND_OUT;
       return 1 - smooth01((SLOPE_FROM[k] - reach * 0.25) / reach);
     });
-    const MOUNT = (() => {
+    let MOUNT = (() => {
       const M4 = new Float32Array(GW * GH);
       for (const m of (MAP.structure ?? []).filter((q) => q.kind === "seamount" || q.kind === "mount")) {
         const cx = cellX(m.lon), cy = cellY(m.lat), R4 = (m.kind === "mount" ? m.km ?? 15 : 15) / KM, s = m.kind === "mount" ? m.k ?? 1 : 1;
@@ -11079,7 +11079,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       }
       return M4;
     })();
-    const WATER_MASK = Float32Array.from(G3, (d) => d > 0 ? 1 : 0), MASK_BLUR = boxBlur2(WATER_MASK, 2);
+    let WATER_MASK = Float32Array.from(G3, (d) => d > 0 ? 1 : 0), MASK_BLUR = boxBlur2(WATER_MASK, 2);
     const BANK = (() => {
       const R4 = Math.round(12 / KM), dep = boxBlur2(Float32Array.from(G3, (d) => d > 0 ? d : 0), R4), msk = boxBlur2(WATER_MASK, R4), B2 = new Float32Array(GW * GH);
       for (let k = 0; k < B2.length; k++) {
@@ -11110,7 +11110,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       ...mouths
     ];
     const GOLFITO = [-83.17, 8.63], GULF_MID = [-83.27, 8.6];
-    const LAND_NEAR = boxBlur2(Float32Array.from(G3, (d) => d > 0 ? 0 : 1), Math.round(5 / KM)), ISLES = (MAP.structure ?? []).filter((q) => q.kind === "island");
+    let LAND_NEAR = boxBlur2(Float32Array.from(G3, (d) => d > 0 ? 0 : 1), Math.round(5 / KM)), ISLES = (MAP.structure ?? []).filter((q) => q.kind === "island");
     const ROCKS_ALL = [[-84.3569, 9.286, 284.9], [-84.3944, 9.3036, 278.3], [-84.4128, 9.3194, 263.5], [-84.7888, 9.2293, 195.3], [-84.7846, 9.26, 182.2], [-83.2163, 8.3406, 161.7], [-84.1169, 9.1491, 111.1], [-84.0923, 9.131, 104.2], [-84.079, 9.1429, 101], [-83.8967, 8.7412, 27.4], [-83.8768, 8.74, 18.5], [-83.8588, 8.7639, 36.5], [-84.2031, 9.0509, 150.2], [-84.2061, 9.011, 162.7], [-84.7263, 9.3727, 130], [-84.733, 9.3911, 160.9], [-84.6937, 9.382, 73], [-84.7111, 9.3268, 112.3], [-84.7434, 9.311, 154.7], [-85.0912, 9.5185, 161.8], [-83.1549, 8.1749, 244.4], [-84.2514, 9.1561, 211.7], [-84.2663, 9.1429, 282], [-84.7713, 9.8768, 21.9], [-83.5002, 8.367, 277], [-83.463, 8.3921, 179.5], [-83.4957, 8.3808, 242.4], [-84.086, 8.9427, 90.1], [-84.1105, 8.9234, 109.3], [-83.7874, 9.0175, 70.5], [-83.8147, 9.006, 75.7], [-83.7755, 9.002, 74.9], [-84.5614, 9.2462, 105.8], [-84.5461, 9.2572, 102.4], [-84.5266, 9.2256, 127.5], [-84.6143, 9.1198, 124.9], [-84.4948, 9.1544, 169.3], [-83.9416, 8.8906, 64], [-83.6834, 8.7972, 23.6], [-83.7214, 8.7673, 32.5], [-83.6688, 8.8351, 26], [-83.6578, 8.822, 11.5], [-84.2176, 8.911, 163.8], [-84.2148, 8.9334, 223.4], [-84.2229, 8.9619, 231.8], [-84.2025, 8.9128, 193.9], [-84.1911, 8.8936, 162.5], [-84.0869, 9.2912, 46.9], [-84.1055, 9.2999, 64.7], [-85.5483, 9.7985, 84.8], [-85.5264, 9.7732, 103.8], [-85.5286, 9.7982, 54.5], [-83.2267, 8.4712, 29.2], [-84.7221, 9.4909, 176.6], [-83.3792, 8.6199, 21.4], [-83.8434, 9.1418, 60.9], [-83.883, 9.1362, 87.6], [-85.0144, 9.6081, 85.3], [-85.0355, 9.586, 64.9], [-85.0227, 9.5934, 92.3], [-85.8584, 10.0631, 205.8], [-85.6565, 9.883, 18.3], [-83.8114, 8.493, 248.1], [-83.7763, 8.4996, 206.4], [-83.8135, 8.5205, 160.8], [-82.9841, 8.1852, 92.2], [-84.5295, 9.3814, 77.9], [-84.5545, 9.3778, 69.8], [-84.5114, 9.3357, 76.8], [-84.5653, 9.3527, 67.1], [-84.5667, 9.3915, 54.4], [-83.7472, 8.7069, 22.8], [-85.8895, 10.237, 40.7], [-85.8655, 10.208, 25], [-85.87, 10.2305, 22.9], [-85.3749, 9.7004, 266.7], [-84.3984, 9.4505, 31.8], [-84.4237, 9.4676, 26.5], [-83.6427, 8.9395, 12.5], [-83.6534, 8.9589, 19.3], [-84.7667, 9.6613, 89.8], [-84.7708, 9.6278, 130], [-84.7521, 9.6785, 89.6], [-85.2865, 9.4994, 263.2], [-85.2668, 9.5022, 210.8], [-85.2695, 9.4726, 288.7], [-85.2793, 9.6453, 45.1], [-84.1854, 9.3317, 71.6], [-84.0042, 9.1533, 88.2], [-83.82, 8.8601, 89], [-84.9163, 9.7245, 97.2], [-84.8851, 9.7271, 97.7], [-84.8768, 9.7067, 95.1], [-84.874, 9.6886, 101], [-84.8583, 9.6722, 119.2], [-83.929, 8.6404, 97.2], [-83.8798, 8.6332, 75.2], [-83.9022, 8.596, 107], [-83.8216, 8.6084, 82.2], [-83.8172, 8.575, 94.3], [-83.8066, 8.5986, 84.1], [-83.8131, 8.637, 62.9], [-83.8263, 8.588, 92.8], [-84.7634, 9.0704, 228.4], [-84.6259, 9.334, 65.8]];
     const JIG_ROCKS = ROCKS_ALL.filter((q) => q[2] <= 180).map((q) => [q[0], q[1]]);
     const INSHORE_WIDE = { snook: 1.5, tarpon: 1.38, rooster: 2.3, cubera: 1.43, jack: 1.75, amberjack: 1.28, sierra: 2.4, broomtail: 1.25, mangrove: 1.4, corvina: 1.5 };
@@ -11136,7 +11136,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     function inshoreAt(s, k, d) {
       const fit2 = depthFit(d, s);
       if (!(fit2 > 0)) return 0;
-      const i = k % GW, j = (k - i) / GW, km = (lon2, lat3) => Math.hypot(i - cellX(lon2), j - cellY(lat3)) * KM / (INSHORE_WIDE[s.id] ?? 1), WD = INSHORE_WIDE[s.id] ?? 1, SH = SHORE[k] / (INSHORE_WIDE[s.id] ?? 1), beach = 1 - smooth01((SH - 1.5) / 2.5);
+      const i = k % GW, j = (k - i) / GW, km = (lon2, lat3) => Math.hypot(i - cellX(lon2), j - cellY(lat3)) * KM / (INSHORE_WIDE[s.id] ?? 1), WD = INSHORE_WIDE[s.id] ?? 1, SH2 = SHORE[k] / (INSHORE_WIDE[s.id] ?? 1), beach = 1 - smooth01((SH2 - 1.5) / 2.5);
       if (s.home === "mangrove") {
         let v = 0;
         for (const [, lo, la, , , mg] of RIVER_MOUTHS) {
@@ -11145,7 +11145,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         }
         v = Math.max(v, 0.8 * Math.exp(-((km(...GOLFITO) / 8) ** 2)), 0.35 * Math.exp(-((km(...GULF_MID) / 14) ** 2)));
         let rock = pullOf(P_R30, i, j, WD, 2.5, 0.5);
-        return fit2 * clamp012(Math.max(v, rock, (1 - smooth01((SH - 1.5) / 3)) * smooth01((STRUCT2[k] - 0.15) / 0.4) * 0.3));
+        return fit2 * clamp012(Math.max(v, rock, (1 - smooth01((SH2 - 1.5) / 3)) * smooth01((STRUCT2[k] - 0.15) / 0.4) * 0.3));
       }
       if (s.home === "corvina") {
         let v = 0;
@@ -11154,7 +11154,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
           v = Math.max(v, w * Math.max(Math.exp(-((m / 4) ** 2)), 0.45 * beach * Math.exp(-((m / 12) ** 2))));
         }
         let rock = pullOf(P_R50, i, j, WD, 3, 0.6);
-        return fit2 * clamp012(Math.max(v, rock, (1 - smooth01((SH - 2) / 4)) * smooth01((STRUCT2[k] - 0.15) / 0.4) * 0.4));
+        return fit2 * clamp012(Math.max(v, rock, (1 - smooth01((SH2 - 2) / 4)) * smooth01((STRUCT2[k] - 0.15) / 0.4) * 0.4));
       }
       if (s.home === "river") {
         let v = 0;
@@ -11179,34 +11179,34 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         let isle2 = 0;
         for (const q of ISLES) isle2 = Math.max(isle2, 0.8 * Math.exp(-((km(q.lon, q.lat) / 6) ** 2)));
         let mo = pullOf(P_MOUTH, i, j, WD, 4, 0.55);
-        const near = (1 - smooth01((SH - 2) / 4)) * (0.25 + 0.6 * STRUCT2[k] + 0.3 * smooth01((0.5 - LAND_NEAR[k]) / 0.25));
+        const near = (1 - smooth01((SH2 - 2) / 4)) * (0.25 + 0.6 * STRUCT2[k] + 0.3 * smooth01((0.5 - LAND_NEAR[k]) / 0.25));
         return fit2 * clamp012(Math.max(rock, isle2, mo, 0.5 * near));
       }
       const pt = smooth01((0.5 - LAND_NEAR[k]) / 0.25);
       if (s.home === "cruise") {
         let lift = Math.max(pullOf(P_MOUTH, i, j, WD, 5, 0.85), pullOf(P_JIG, i, j, WD, 3, 0.75));
         for (const q of ISLES) lift = Math.max(lift, 0.75 * Math.exp(-((km(q.lon, q.lat) / 6) ** 2)));
-        return fit2 * clamp012(Math.max((1 - smooth01((SH - 4) / 8)) * (0.4 + 0.25 * STRUCT2[k] + 0.2 * pt), lift));
+        return fit2 * clamp012(Math.max((1 - smooth01((SH2 - 4) / 8)) * (0.4 + 0.25 * STRUCT2[k] + 0.2 * pt), lift));
       }
       if (s.home === "shore") {
         let mo = pullOf(P_MOUTH, i, j, WD, 5, 0.3);
-        return fit2 * clamp012(Math.max((1 - smooth01((SH - 2.5) / 5)) * (0.55 + 0.2 * pt), mo));
+        return fit2 * clamp012(Math.max((1 - smooth01((SH2 - 2.5) / 5)) * (0.55 + 0.2 * pt), mo));
       }
       if (s.home === "deeprock") {
         let rock = pullOf(P_R330, i, j, WD, 3.5, 1);
         for (const q of MAP.structure ?? []) if (q.kind === "rocks" || q.kind === "seamount") rock = Math.max(rock, (q.kind === "seamount" ? 0.5 : 1) * Math.exp(-((km(q.lon, q.lat) / (q.km * 0.7)) ** 2)));
         let isle2 = 0;
         for (const q of ISLES) isle2 = Math.max(isle2, 0.5 * Math.exp(-((km(q.lon, q.lat) / 6) ** 2)));
-        return fit2 * clamp012(Math.max(rock, isle2, (1 - smooth01((SH - 2) / 4)) * 0.35 * STRUCT2[k]));
+        return fit2 * clamp012(Math.max(rock, isle2, (1 - smooth01((SH2 - 2) / 4)) * 0.35 * STRUCT2[k]));
       }
       if (s.home === "grouper") {
         let rock = pullOf(P_R135, i, j, WD, 2.5, 1);
         for (const q of MAP.structure ?? []) if (q.kind === "rocks") rock = Math.max(rock, Math.exp(-((km(q.lon, q.lat) / (q.km * 0.6)) ** 2)));
         let isle2 = 0;
         for (const q of ISLES) isle2 = Math.max(isle2, 0.8 * Math.exp(-((km(q.lon, q.lat) / 5) ** 2)));
-        return fit2 * clamp012(Math.max(rock, isle2, (1 - smooth01((SH - 1.5) / 3)) * smooth01((STRUCT2[k] - 0.15) / 0.4) * 0.6));
+        return fit2 * clamp012(Math.max(rock, isle2, (1 - smooth01((SH2 - 1.5) / 3)) * smooth01((STRUCT2[k] - 0.15) / 0.4) * 0.6));
       }
-      const coast = (1 - smooth01((SH - 3) / 4)) * (1 - 0.85 * mouth), point = smooth01((0.5 - LAND_NEAR[k]) / 0.25);
+      const coast = (1 - smooth01((SH2 - 3) / 4)) * (1 - 0.85 * mouth), point = smooth01((0.5 - LAND_NEAR[k]) / 0.25);
       let isle = 0;
       for (const q of ISLES) isle = Math.max(isle, Math.exp(-((km(q.lon, q.lat) / 7) ** 2)));
       return fit2 * clamp012(Math.max(coast * (0.45 + 0.4 * point + 0.3 * STRUCT2[k]), isle));
@@ -11371,7 +11371,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) if (G3[j * GW + i] > 0) M4[j * GW + i] = Math.exp(-(((i - cx) ** 2 + (j - cy) ** 2) / (R4 * R4)));
       return M4;
     };
-    const SPOTS3 = Object.fromEntries((MAP.structure ?? []).filter((q) => q.kind !== "island").map((q) => [q.kind, gaussAt(q.lon, q.lat, q.kind === "seamount" ? 16 : 10)]));
+    let SPOTS3 = Object.fromEntries((MAP.structure ?? []).filter((q) => q.kind !== "island").map((q) => [q.kind, gaussAt(q.lon, q.lat, q.kind === "seamount" ? 16 : 10)]));
     const SPOT_AT = Object.fromEntries((MAP.structure ?? []).filter((q) => q.kind !== "island").map((q) => [q.kind, { cx: cellX(q.lon), cy: cellY(q.lat), km: q.kind === "seamount" ? 15 : 9 }]));
     function regularShape(at4, day, seed4) {
       const P7 = SPOT_AT[at4], R4 = P7.km / KM, out = new Float32Array(GW * GH), box2 = R4 * 3.2, cu = WATER_.cu, cv = WATER_.cv;
@@ -11384,6 +11384,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       return out;
     }
     const STEADY = Float32Array.from(G3, (d, k) => Math.max(SPOTS3.seamount?.[k] ?? 0, (SPOTS3.rocks?.[k] ?? 0) * 0.8));
+    NEAR3 = SLOPE_FROM = MOUNT = WATER_MASK = MASK_BLUR = LAND_NEAR = SPOTS3 = null;
     const REGULARS = [{ fish: "yellowfin", at: "seamount", often: 0.8, seed: 71 }, { fish: "wahoo", at: "rocks", often: 0.3, seed: 72 }];
     function regularsOf(day) {
       return REGULARS.map((q) => {
@@ -11552,6 +11553,25 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       const v = clamp012(base2 * (st + (1 - st) * Fk * terr));
       KEEP3.now += v;
       return v;
+    }
+    function fishTodayOf(s, day, W_, B2) {
+      const POS2 = POSSIBLE[s.id], river = s.home === "river", P7 = schoolsOf(day).get(s.id), m = schoolMean(s.clump);
+      const grp = WATERS_OF[s.id] ?? "bill", TW = territoryOf(day)[grp], tie = TERRITORY.tie[grp] ?? 1, run = RUNS4.runs[s.id], st = TERRITORY.stray[grp] ?? STRAY3;
+      const sst = W_.sst, chl = W_.chl, warmS = W_.warmSide, front = W_.front, edge = W_.edge, bait = B2.bait, spread = B2.spread;
+      return (k, i, j) => {
+        const H9 = POS2[k] * (river ? mouthAt2(k, day, W_) : 1);
+        if (H9 <= 0) return 0;
+        const t = sst[k], tf = tempFit(t, s.temp), cm = Math.max(0.3, 1 - Math.abs(chl[k] - s.chl) / 0.7), warm = 0.35 + 0.65 * warmS[k], blueOnly = s.chl <= 0.1 ? 1 - 0.75 * clamp012((chl[k] - 0.22) / 0.25) : 1;
+        const taste = tf * (0.72 + 0.28 * cm) * blueOnly * (0.82 + 0.18 * clamp012(s.front * front[k] * warm + s.edge * edge[k]));
+        const q = schoolNoise(i, j, P7.seed, P7.c, P7.sn), school = Math.exp(P7.lean * (2 * q - 1)) * P7.k;
+        const terr = TW ? TW[k] : 1;
+        const F2 = Math.max(bait[k] * m, Math.pow(Math.max(0, spread[k]), 0.7) * 0.3 * (0.55 + 0.45 * m)), Fk = s.inshore ? INSHORE_FEED + (1 - INSHORE_FEED) * F2 : tie >= 1 ? F2 : (1 - tie) * flatOf(B2, m) + tie * F2;
+        const base2 = H9 * taste * school * SCHOOL_GAIN * s.abund * 1.25 * run;
+        KEEP3.was += clamp012(base2 * (STRAY3 + (1 - STRAY3) * F2));
+        const v = clamp012(base2 * (st + (1 - st) * Fk * terr));
+        KEEP3.now += v;
+        return v;
+      };
     }
     function baitCentres() {
       const R4 = 9, out = [];
@@ -12196,9 +12216,10 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         const V = new Float32Array(GW * GH);
         KEEP3.was = 0;
         KEEP3.now = 0;
+        const ft2 = fishTodayOf(s, DAY, WATER_, BAIT_);
         for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
           const k = j * GW + i;
-          V[k] = fishToday(s, k, i, j, DAY, WATER_, BAIT_);
+          V[k] = ft2(k, i, j);
         }
         if (!s.inshore) keepTotal(V, s);
         TODAY[s.id] = V;
@@ -13247,9 +13268,9 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
           const cj0 = Math.max(0, Math.floor((Math.min(a.y, b.y) - hwMax - oy) / mCell2) - j0), cj1 = Math.min(h - 1, Math.floor((Math.max(a.y, b.y) + hwMax - oy) / mCell2) - j0);
           for (let j = cj0; j <= cj1; j++) for (let i = ci0; i <= ci1; i++) {
             const x = ox + (i0 + i + 0.5) * mCell2, y = oy + (j0 + j + 0.5) * mCell2, f2 = Math.min(1, Math.max(0, ((x - a.x) * ex + (y - a.y) * ey) / L2));
-            const px = a.x + ex * f2, py = a.y + ey * f2, d = Math.hypot(x - px, y - py), s = a.s + (b.s - a.s) * f2;
-            const side2 = ex * (y - a.y) - ey * (x - a.x) > 0 ? 1 : 2;
+            const px = a.x + ex * f2, py = a.y + ey * f2, d = Math.hypot(x - px, y - py);
             if (d > hwMax) continue;
+            const s = a.s + (b.s - a.s) * f2, side2 = ex * (y - a.y) - ey * (x - a.x) > 0 ? 1 : 2;
             let hw = c.hw(s) * (1 + c.wob * (2 * fbm1(s / 46, c.seed + side2 * 977) - 1));
             if (cap2) hw = Math.min(hw, cap2[q], cap2[q + 1]);
             if (d < hw && hw > 2.6) {
@@ -14171,9 +14192,44 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     }
     return out;
   }
+  var SB_W = Math.ceil(MW / 64);
+  var SB_H = Math.ceil(MH / 64);
+  function sparseBits() {
+    const blocks = new Array(SB_W * SB_H).fill(null);
+    return {
+      get(i, j) {
+        const b = blocks[(j >> 6) * SB_W + (i >> 6)];
+        if (b === null) return 0;
+        const q = (j & 63) << 6 | i & 63;
+        return b[q >> 3] >> (q & 7) & 1;
+      },
+      set(i, j) {
+        const n = (j >> 6) * SB_W + (i >> 6), b = blocks[n] ?? (blocks[n] = new Uint8Array(512)), q = (j & 63) << 6 | i & 63;
+        b[q >> 3] |= 1 << (q & 7);
+      }
+    };
+  }
+  function decodeSparse(b642) {
+    const S5 = sparseBits();
+    if (!b642) return S5;
+    const bin = atob(b642), u8 = new Uint8Array(bin.length);
+    for (let i2 = 0; i2 < bin.length; i2++) u8[i2] = bin.charCodeAt(i2);
+    const runs = new Uint16Array(u8.buffer, 0, u8.length >> 1);
+    let i = 0, v = 0;
+    for (let k = 0; k < runs.length; k++) {
+      const len = runs[k];
+      if (v) for (let a = i, e = i + len; a < e; a++) {
+        const j = a / MW | 0;
+        S5.set(a - j * MW, j);
+      }
+      i += len;
+      v ^= 1;
+    }
+    return S5;
+  }
   var MASK = decodeBits(M.rle, MW * MH);
-  var STRUCT = decodeBits(M.structRle, MW * MH);
-  var NOSAND = M.noSandRle ? decodeBits(M.noSandRle, MW * MH) : new Uint8Array(MW * MH + 7 >> 3);
+  var STRUCT = decodeSparse(M.structRle);
+  var NOSAND = decodeSparse(M.noSandRle);
   var bit = (B2, i) => B2[i >> 3] >> (i & 7) & 1;
   var landCell = (i, j) => i < 0 || j < 0 || i >= MW || j >= MH ? 0 : bit(MASK, j * MW + i);
   function chamfer(w, h, isSrc) {
@@ -14183,9 +14239,16 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     return d;
   }
   function sweep(d, w, h) {
+    sweepDown(d, w, h, 0, h);
+    sweepUp(d, w, h, h - 1, -1);
+  }
+  function sweepDown(d, w, h, ya, yb) {
     let t, v;
-    for (let x = 1; x < w; x++) if ((t = d[x - 1] + 3) < d[x]) d[x] = t;
-    for (let y = 1; y < h; y++) {
+    if (ya === 0) {
+      for (let x = 1; x < w; x++) if ((t = d[x - 1] + 3) < d[x]) d[x] = t;
+      ya = 1;
+    }
+    for (let y = ya; y < yb; y++) {
       const r = y * w;
       v = d[r];
       if ((t = d[r - w] + 3) < v) v = t;
@@ -14212,11 +14275,15 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         d[i] = v;
       }
     }
-    {
+  }
+  function sweepUp(d, w, h, ya, yb) {
+    let t, v;
+    if (ya === h - 1) {
       const r = (h - 1) * w;
       for (let i = r + w - 2; i >= r; i--) if ((t = d[i + 1] + 3) < d[i]) d[i] = t;
+      ya = h - 2;
     }
-    for (let y = h - 2; y >= 0; y--) {
+    for (let y = ya; y > yb; y--) {
       const r = y * w, e = r + w - 1;
       v = d[e];
       if ((t = d[e + w] + 3) < v) v = t;
@@ -14342,10 +14409,18 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   var PAD = 32;
   var KEEP = 40;
   var tiles = /* @__PURE__ */ new Map();
+  var KEEP_FULL = KEEP;
+  function shoreTilesKeep(n) {
+    if (KEEP_FULL === n) return;
+    KEEP_FULL = n;
+    trimTiles();
+  }
+  var tilesFull = 0;
   var PATCHES = CFG.world?.shorePatch === false ? [] : SHORE_PATCH;
   var NOTILE = { none: true };
   var lastKey = -1;
   var lastT = null;
+  var pendingTiles = /* @__PURE__ */ new Map();
   function tileAt(ti, tj) {
     const key = tj * 1024 + ti;
     if (key === lastKey) return lastT;
@@ -14357,7 +14432,51 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       lastT = T3;
       return T3;
     }
-    const x0 = ti * TILE - PAD, y0 = tj * TILE - PAD, n = TILE + 2 * PAD;
+    const G3 = pendingTiles.get(key) ?? tileSteps(ti, tj);
+    pendingTiles.delete(key);
+    let r;
+    while (!(r = G3.next()).done) ;
+    keepTile(key, r.value);
+    lastKey = key;
+    lastT = r.value;
+    return r.value;
+  }
+  function keepTile(key, T3) {
+    tiles.set(key, T3);
+    if (!T3.none) tilesFull++;
+    trimTiles();
+  }
+  function trimTiles() {
+    while (tiles.size > KEEP || tilesFull > KEEP_FULL) {
+      const k0 = tiles.keys().next().value;
+      if (!tiles.get(k0).none) tilesFull--;
+      tiles.delete(k0);
+      if (k0 === lastKey) lastKey = -1;
+    }
+  }
+  function shoreWindowTiles(W6, ms = 2) {
+    const t02 = performance.now();
+    const ti0 = Math.max(0, W6.i0) >> 9, ti1 = Math.min(MW - 1, W6.i0 + W6.w - 1) >> 9, tj0 = Math.max(0, W6.j0) >> 9, tj1 = Math.min(MH - 1, W6.j0 + W6.h - 1) >> 9;
+    for (let tj = tj0; tj <= tj1; tj++) for (let ti = ti0; ti <= ti1; ti++) {
+      const key = tj * 1024 + ti;
+      if (tiles.has(key)) continue;
+      let G3 = pendingTiles.get(key);
+      if (!G3) pendingTiles.set(key, G3 = tileSteps(ti, tj));
+      for (; ; ) {
+        if (performance.now() - t02 >= ms) return false;
+        const r = G3.next();
+        if (r.done) {
+          pendingTiles.delete(key);
+          keepTile(key, r.value);
+          break;
+        }
+      }
+    }
+    return true;
+  }
+  function* tileSteps(ti, tj) {
+    let T3;
+    const x0 = ti * TILE - PAD, y0 = tj * TILE - PAD, n = TILE + 2 * PAD, RS = 48;
     const reg = new Uint8Array(n * n);
     let lands = 0;
     for (let y = 0; y < n; y++) {
@@ -14372,11 +14491,21 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     }
     if (lands === 0 || lands === n * n) T3 = NOTILE;
     else {
+      yield;
       const toLand = new Float32Array(n * n), toWater = new Float32Array(n * n), s = new Float32Array(TILE * TILE), far = PAD * 3;
       for (let i = 0; i < n * n; i++) if (reg[i]) toWater[i] = 1e9;
       else toLand[i] = 1e9;
-      sweep(toLand, n, n);
-      sweep(toWater, n, n);
+      for (const D2 of [toLand, toWater]) {
+        for (let y = 0; y < n; y += RS) {
+          yield;
+          sweepDown(D2, n, n, y, Math.min(n, y + RS));
+        }
+        for (let y = n - 1; y >= 0; y -= RS) {
+          yield;
+          sweepUp(D2, n, n, y, Math.max(-1, y - RS));
+        }
+      }
+      yield;
       for (let y = 0; y < TILE; y++) for (let x = 0; x < TILE; x++) {
         const i = (y + PAD) * n + x + PAD, land2 = reg[i] === 1, d = land2 ? toWater[i] : toLand[i];
         s[y * TILE + x] = d > far ? NaN : (land2 ? d : -d) / 3 * mCell + (land2 ? -0.5 : 0.5) * mCell;
@@ -14393,10 +14522,6 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       }
       T3 = { s };
     }
-    tiles.set(key, T3);
-    if (tiles.size > KEEP) tiles.delete(tiles.keys().next().value);
-    lastKey = key;
-    lastT = T3;
     return T3;
   }
   function fineCell(i, j) {
@@ -14438,7 +14563,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   }
   var structAt = (x, y) => {
     const i = Math.floor((x - MX0) / mCell), j = Math.floor((y - MY0) / mCell);
-    return i < 0 || j < 0 || i >= MW || j >= MH ? 0 : bit(STRUCT, j * MW + i);
+    return i < 0 || j < 0 || i >= MW || j >= MH ? 0 : STRUCT.get(i, j);
   };
   function marinaSolid(x, y) {
     const M4 = WORLD.marina;
@@ -14462,7 +14587,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   }
   var NOSAND_X = null;
   function noSandAround(points, radiusM) {
-    NOSAND_X ?? (NOSAND_X = new Uint8Array(MW * MH + 7 >> 3));
+    NOSAND_X ?? (NOSAND_X = sparseBits());
     const hsh = (a, b) => {
       const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453;
       return v - Math.floor(v);
@@ -14480,22 +14605,20 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         if (d2 > R4 * R4 * f2 * f2) continue;
         const x = ci + i, y = cj + j;
         if (x < 0 || y < 0 || x >= MW || y >= MH) continue;
-        const k = y * MW + x;
-        NOSAND_X[k >> 3] |= 1 << (k & 7);
+        NOSAND_X.set(x, y);
       }
     }
   }
   var BEACH_X = null;
   function beachAround(list) {
-    BEACH_X ?? (BEACH_X = new Uint8Array(MW * MH + 7 >> 3));
+    BEACH_X ?? (BEACH_X = sparseBits());
     for (const E of list) {
       const ci = Math.floor((E.x - MX0) / mCell), cj = Math.floor((E.y - MY0) / mCell), R4 = Math.ceil(E.halfM / mCell);
       for (let j = -R4; j <= R4; j++) for (let i = -R4; i <= R4; i++) {
         if (i * i + j * j > R4 * R4) continue;
         const x = ci + i, y = cj + j;
         if (x < 0 || y < 0 || x >= MW || y >= MH) continue;
-        const k = y * MW + x;
-        BEACH_X[k >> 3] |= 1 << (k & 7);
+        BEACH_X.set(x, y);
       }
     }
   }
@@ -14511,10 +14634,10 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         const ci = W6.i0 + i, cj = W6.j0 + j, o = (j * N2 + i) * 4;
         let v = fineCell(ci, cj);
         if (v !== v) v = shoreCoarse(MX0 + (ci + 0.5) * mCell, MY0 + (cj + 0.5) * mCell);
-        const k = cj * MW + ci, inMap = ci < MW && cj < MH;
+        const inMap = ci < MW && cj < MH;
         out[o] = clamp(Math.round(128 + v * 2), 0, 255);
-        out[o + 1] = inMap && bit(STRUCT, k) ? 255 : 0;
-        out[o + 2] = inMap && bit(NOSAND, k) ? 255 : inMap && NOSAND_X && bit(NOSAND_X, k) ? 128 : inMap && BEACH_X && bit(BEACH_X, k) ? 64 : 0;
+        out[o + 1] = inMap && STRUCT.get(ci, cj) ? 255 : 0;
+        out[o + 2] = inMap && NOSAND.get(ci, cj) ? 255 : inMap && NOSAND_X && NOSAND_X.get(ci, cj) ? 128 : inMap && BEACH_X && BEACH_X.get(ci, cj) ? 64 : 0;
         let rv = 0;
         for (const Z of Zs) if (ci >= Z.i0 && ci < Z.i1) {
           const z = Z.rv[(cj - Z.j0) * Z.w + (ci - Z.i0)];
@@ -24239,6 +24362,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     const pal = paletteHex.map(hex3), out = outlineHex ? hex3(outlineHex) : null;
     const img2 = g.getImageData(0, 0, W6, H9), d = img2.data;
     const solid = new Uint8Array(W6 * H9);
+    let lr = -1, lg = -1, lb2 = -1, best2 = 0;
     for (let i = 0; i < W6 * H9; i++) {
       const a = d[i * 4 + 3];
       if (a < minA) {
@@ -24246,13 +24370,19 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         continue;
       }
       const r = d[i * 4], gg = d[i * 4 + 1], b = d[i * 4 + 2];
-      let best2 = 0, bd = 1e9;
-      for (let k = 0; k < pal.length; k++) {
-        const p = pal[k], dd = (p[0] - r) ** 2 + (p[1] - gg) ** 2 + (p[2] - b) ** 2;
-        if (dd < bd) {
-          bd = dd;
-          best2 = k;
+      if (r !== lr || gg !== lg || b !== lb2) {
+        let bd = 1e9;
+        best2 = 0;
+        for (let k = 0; k < pal.length; k++) {
+          const p = pal[k], dd = (p[0] - r) ** 2 + (p[1] - gg) ** 2 + (p[2] - b) ** 2;
+          if (dd < bd) {
+            bd = dd;
+            best2 = k;
+          }
         }
+        lr = r;
+        lg = gg;
+        lb2 = b;
       }
       d[i * 4] = pal[best2][0];
       d[i * 4 + 1] = pal[best2][1];
@@ -26427,6 +26557,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     return [a[0] / l, a[1] / l, a[2] / l];
   };
   var EYE = norm2([0, 0.95, 1]);
+  var SH = [0, 2 * Math.PI, -2 * Math.PI];
   var BANDS = {
     mahiBull: [0, 0.12, 0.33, 0.48, 0.8],
     mahiCow: [0, 0.12, 0.33, 0.48, 0.8],
@@ -26664,15 +26795,19 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       const s = s0 + (s1 - s0) * Math.pow(k / N2, 1.7), S5 = sec(s);
       stations.push({ s, S: S5, phi: vis(S5) });
     }
+    const atSurf = (s, S5, th) => {
+      const k1 = S5.m + S5.hh * Math.cos(th), k2 = S5.w * Math.sin(th), v0 = D2[0] * k1 + Lt[0] * k2, v1 = D2[1] * k1 + Lt[1] * k2, v2 = D2[2] * k1 + Lt[2] * k2, q1 = v1 - 0.95 * v2;
+      return { x: (v0 * nx + q1 * ny) * L2, y: (s - 0.5) * L2 - (v0 * ax + q1 * ay) * L2 / fore };
+    };
     const arc = (st, t02, t1, sgn) => {
       let lo = sgn > 0 ? t02 : -t1, hi = sgn > 0 ? t1 : -t02;
       const c0 = st.phi - Math.PI / 2, c1 = st.phi + Math.PI / 2;
-      for (const sh of [0, 2 * Math.PI, -2 * Math.PI]) {
-        const a = Math.max(lo, c0 + sh), b = Math.min(hi, c1 + sh);
+      for (let n = 0; n < 3; n++) {
+        const sh = SH[n], a = Math.max(lo, c0 + sh), b = Math.min(hi, c1 + sh);
         if (b > a) {
           lo = a;
           hi = b;
-          return [at3(st.s, surf2(st.s, st.S, lo)), at3(st.s, surf2(st.s, st.S, hi))];
+          return [atSurf(st.s, st.S, lo), atSurf(st.s, st.S, hi)];
         }
       }
       return null;
@@ -26698,8 +26833,10 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       const t02 = ths[i], t1 = i + 1 < bands.length ? ths[i + 1] : Math.PI;
       if (t1 - t02 < 1e-3) continue;
       for (const sgn of [1, -1]) {
+        let b = arc(stations[0], t02, t1, sgn);
         for (let k = 0; k < stations.length - 1; k++) {
-          const a = arc(stations[k], t02, t1, sgn), b = arc(stations[k + 1], t02, t1, sgn);
+          const a = b;
+          b = arc(stations[k + 1], t02, t1, sgn);
           if (a && b) poly([a[0], a[1], b[1], b[0]], bands[i][0]);
         }
       }
@@ -40292,23 +40429,36 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   var BIG4 = [["blue", "blueMarlin"], ["black", "blackMarlin"], ["striped", "stripedMarlin"], ["yellowfin", "yellowfin"], ["bigeye", "bigeye"]];
   var bigFishy = (x, y, day) => BIG4.reduce((a, [k]) => a + fishiness(x, y, day, k), 0);
   var BAR = { n: null };
-  function barsOf(day) {
+  var BARW = null;
+  function barsStep(day, k) {
     if (BAR.n === day.n) return BAR;
-    const C8 = WORLD.cellM, fs = [], sl = [], q = (a, p) => {
+    if (!BARW || BARW.n !== day.n) BARW = { n: day.n, i: 2, j: 2, fs: [], sl: [] };
+    const W6 = BARW;
+    for (let c = 0; c < k && W6.j < WORLD.gh - 2; c++) {
+      const x = cellMidX(W6.i), y = cellMidY(W6.j);
+      if (depthAt(x, y) >= 60) {
+        W6.fs.push(bigFishy(x, y, day));
+        W6.sl.push(slopeAt(x, y));
+      }
+      W6.i += 4;
+      if (W6.i >= WORLD.gw - 2) {
+        W6.i = 2;
+        W6.j += 4;
+      }
+    }
+    if (W6.j < WORLD.gh - 2) return null;
+    const q = (a, p) => {
       const b = a.sort((x, y) => x - y);
       return b[Math.floor(p * (b.length - 1))] ?? Infinity;
     };
-    for (let j = 2; j < WORLD.gh - 2; j += 4) for (let i = 2; i < WORLD.gw - 2; i += 4) {
-      const x = cellMidX(i), y = cellMidY(j);
-      if (depthAt(x, y) < 60) continue;
-      fs.push(bigFishy(x, y, day));
-      sl.push(slopeAt(x, y));
-    }
-    BAR = { n: day.n, fish: q(fs, P5().topQ), slope: q(sl, P5().slopeQ) };
+    BAR = { n: day.n, fish: q(W6.fs, P5().topQ), slope: q(W6.sl, P5().slopeQ) };
+    BARW = null;
     return BAR;
   }
+  var barsOf = (day) => barsStep(day, Infinity);
   function stepMarks(state, rt, dt) {
     if (!state.day || !state.spread || state.fight || state.landing || state.jig) return;
+    if (BAR.n !== state.day.n) barsStep(state.day, 40);
     const S5 = P5(), b = state.boat, M4 = state.marks ?? (state.marks = { list: [], checkT: 0 });
     for (const m of [...M4.list]) {
       const away2 = Math.hypot(m.x - b.x, m.y - b.y);
@@ -44772,7 +44922,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
      *  (one out: through all of them; two out: through the pairs; then the driving page); the driving page puts the plotter and the sounder
      *  large side by side along the top. Returns the screens' foot. */
     _deskScreens(W6, H9, pad) {
-      const SH = 16, FR = 6, boat = this._full?.boat, S5 = screensOf(boat), cw = this.chartRect.w, ch = Math.round(cw * gh / gw), x0 = pad, y0 = this.chartRect.y + SH, y1 = y0 + ch + 2 * FR + 10;
+      const SH2 = 16, FR = 6, boat = this._full?.boat, S5 = screensOf(boat), cw = this.chartRect.w, ch = Math.round(cw * gh / gw), x0 = pad, y0 = this.chartRect.y + SH2, y1 = y0 + ch + 2 * FR + 10;
       this.chartRect.h = ch;
       this.chartRect.y = y0;
       const twoFit = H9 - pad - (y1 + ch + 40) >= 150;
@@ -44788,7 +44938,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       if (drive) {
         const xr = W6 - pad - 168 - 18, gw2 = Math.round((xr - x0 - 14) / 2), dh = Math.round(Math.min(gw2 * 0.8, H9 * 0.44, H9 - pad - 300 - y0));
         Object.assign(this.chartRect, { x: x0, y: y0, w: gw2, h: dh });
-        Object.assign(this.sonarRect, { x: x0 + gw2 + 14, y: y0 + SH, w: gw2, h: dh - SH });
+        Object.assign(this.sonarRect, { x: x0 + gw2 + 14, y: y0 + SH2, w: gw2, h: dh - SH2 });
         Object.assign(this.panelTabRect, off3);
         Object.assign(this.panelTab2Rect, off3);
         ROOM.deskDrive = { x: x0, y: y0, w: xr - x0, h: dh };
@@ -44803,7 +44953,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       const C8 = at3("chart"), So = at3("sonar"), Ra = at3("radar");
       if (C8) Object.assign(this.chartRect, C8);
       ROOM.deskNoChart = !C8;
-      Object.assign(this.sonarRect, So && hasSonar(boat) ? { x: So.x, y: So.y + SH, w: So.w, h: So.h - SH } : { x: x0, y: y1, w: cw, h: 0 });
+      Object.assign(this.sonarRect, So && hasSonar(boat) ? { x: So.x, y: So.y + SH2, w: So.w, h: So.h - SH2 } : { x: x0, y: y1, w: cw, h: 0 });
       if (Ra && boat?.radar) {
         this._deskRadarSlot = Ra;
         ROOM.deskRadar = { ...Ra };
@@ -50993,10 +51143,10 @@ A cup face: more marlin and dorado.`,
     return out.map((r) => rel2(r, o)).filter(Boolean);
   }
   function noteSpots(env, size, targets2) {
-    const { stage: stage2, game, menu, screen: screen3 } = env, SW = stage2.clientWidth, SH = stage2.clientHeight, w = size.w, h = size.h;
+    const { stage: stage2, game, menu, screen: screen3 } = env, SW = stage2.clientWidth, SH2 = stage2.clientHeight, w = size.w, h = size.h;
     const names = new Set(targets2.map((t) => t.name));
     if (screen3 === "sea") {
-      const C8 = game.controls, o = offsetOf2(C8.canvas, stage2), W6 = C8._W ?? SW, H9 = C8._H ?? SH, pad = padOf(W6, H9);
+      const C8 = game.controls, o = offsetOf2(C8.canvas, stage2), W6 = C8._W ?? SW, H9 = C8._H ?? SH2, pad = padOf(W6, H9);
       const top = pad + 34 + o.y, bottom = C8.rodRects[0].y - 6 + o.y, left = pad + o.x, right = C8.optRect.x - 6 + o.x;
       const chartT = names.has("ctl:chart") || names.has("ctl:sonar");
       const centreS = { x: o.x + W6 / 2 - w / 2, y: top }, rightS = { x: right - w, y: top }, leftS = { x: left, y: top };
@@ -51025,7 +51175,7 @@ A cup face: more marlin and dorado.`,
       return { spots: up2 || !t02 ? [lowSpot, highSpot] : [highSpot, lowSpot], hard, soft, maxH: o.y + ch - 8 - topY };
     }
     if (screen3 === "room") {
-      const body2 = domRect(stage2, ".tp-back .tp-body")[0] ?? { x: 0, y: 0, w: SW, h: SH };
+      const body2 = domRect(stage2, ".tp-back .tp-body")[0] ?? { x: 0, y: 0, w: SW, h: SH2 };
       const corner = (B2, k) => ({ x: k.includes("r") ? B2.x + B2.w - w - 8 : B2.x + 8, y: k.includes("b") ? B2.y + B2.h - h - 8 : B2.y + 8 });
       const spots = [];
       if (/^weather:/.test(env.page ?? "") && env.page !== "weather:welcome") {
@@ -51037,14 +51187,14 @@ A cup face: more marlin and dorado.`,
       const soft = [".wr-bubble", ".wr-title", ".wr-legend", ".cn-head", ".wr-box", ".wr-box"].flatMap((s) => domRect(stage2, `.tp-back ${s}`));
       return { spots, hard, soft, maxH: body2.h - 16 };
     }
-    return { spots: [{ x: SW - w - 12, y: 56 }, { x: 12, y: 56 }], hard: [], soft: [], maxH: SH - 70 };
+    return { spots: [{ x: SW - w - 12, y: 56 }, { x: 12, y: 56 }], hard: [], soft: [], maxH: SH2 - 70 };
   }
   function placeNote(env, size, targets2) {
     const { spots, hard, soft, maxH, maxH2 } = noteSpots(env, size, targets2);
-    const SW = env.stage.clientWidth, SH = env.stage.clientHeight;
+    const SW = env.stage.clientWidth, SH2 = env.stage.clientHeight;
     const T3 = targets2.map((t) => grow(t, 8));
     const I = safeInsets(), eL = Math.max(6, (I.l ?? 0) + 6), eR = Math.max(6, (I.r ?? 0) + 6), eT = Math.max(6, (I.t ?? 0) + 6), eB = Math.max(6, (I.b ?? 0) + 6);
-    const fit2 = (p) => ({ x: Math.max(eL, Math.min(SW - size.w - eR, p.x)), y: Math.max(eT, Math.min(SH - size.h - eB, p.y)), w: size.w, h: size.h });
+    const fit2 = (p) => ({ x: Math.max(eL, Math.min(SW - size.w - eR, p.x)), y: Math.max(eT, Math.min(SH2 - size.h - eB, p.y)), w: size.w, h: size.h });
     const cands = spots.map(fit2);
     const hits = (r, list) => list.reduce((a, q) => a + area(r, q), 0);
     const clear2 = cands.filter((r) => !hits(r, hard) && !hits(r, T3));
@@ -54829,9 +54979,21 @@ ${POINT_CSS}`;
       const x = i / 127.5 - 1;
       return Math.tanh(2.2 * x) / Math.tanh(2.2);
     });
+    const VOICE_KEEP = 24, voiceKept = [];
+    const keepVoice = (v, buf) => {
+      v.buf = buf;
+      const i = voiceKept.indexOf(v);
+      if (i >= 0) voiceKept.splice(i, 1);
+      voiceKept.push(v);
+      while (voiceKept.length > VOICE_KEEP) voiceKept.shift().buf = null;
+      return buf;
+    };
     const voicesReady = Promise.all(Object.entries(VOICES).map(async ([k, list]) => {
       const stale = CAPTAIN[k]?.stale ?? [];
-      voices[k] = await Promise.all(list.filter((_, i) => !stale.includes(i)).map(decode64));
+      voices[k] = await Promise.all(list.filter((_, i) => !stale.includes(i)).map(async (b642) => {
+        const buf = await decode64(b642);
+        return { b64: b642, duration: buf.duration, buf: null };
+      }));
     })).catch((e) => console.warn("voices:", e?.message ?? e));
     const recsReady = Promise.all(Object.entries(REEL_RECORDINGS).map(async ([k, R4]) => {
       const bin = atob(R4.data), u8 = new Uint8Array(bin.length);
@@ -54976,7 +55138,7 @@ ${POINT_CSS}`;
       for (const [f2, a, d] of partials) tone(t, { f: f2, a: 5e-4, d, peak: peak * a, dest });
     }
     const lastSaid = {};
-    let speaking = null;
+    let speaking = null, sayTok = null;
     const play = {
       /** The outrigger's release clip letting go: crisp, almost a nail struck — a sharp edge, high metal dying fast, and the
        * spring snapping back a hair after (his ear, 2 Nov: the low pop was a balloon). Nothing under 3 kHz. */
@@ -55092,16 +55254,24 @@ ${POINT_CSS}`;
             speaking.stop();
           } catch {
           }
+          speaking = null;
         }
-        const s = ctx.createBufferSource();
-        s.buffer = list[k];
-        s.connect(bus("say." + kind, bus("crew", raw)));
-        s.start();
-        speaking = s;
-        s.onended = () => {
-          if (speaking === s) speaking = null;
+        const v = list[k], tok = sayTok = {};
+        const go = (buf) => {
+          if (sayTok !== tok) return;
+          const s = ctx.createBufferSource();
+          s.buffer = buf;
+          s.connect(bus("say." + kind, bus("crew", raw)));
+          s.start();
+          speaking = s;
+          s.onended = () => {
+            if (speaking === s) speaking = null;
+          };
         };
-        return list[k].duration;
+        if (v.buf) go(keepVoice(v, v.buf));
+        else decode64(v.b64).then((buf) => go(keepVoice(v, buf))).catch(() => {
+        });
+        return v.duration;
       },
       /** The captain when she is gone. */
       captainLost() {
@@ -74047,8 +74217,11 @@ ${POINT_CSS}`;
       }
       raf = requestAnimationFrame(frame3);
     }
-    addEventListener("resize", resize);
-    addEventListener("orientationchange", () => setTimeout(resize, 120));
+    const resizeLive = () => {
+      if (!stopped) resize();
+    };
+    addEventListener("resize", resizeLive);
+    addEventListener("orientationchange", () => setTimeout(resizeLive, 120));
     resize();
     raf = requestAnimationFrame(frame3);
     canvas2.focus();
@@ -74115,6 +74288,11 @@ ${POINT_CSS}`;
         closePanel();
         cancelAnimationFrame(raf);
         canvas2.style.display = "none";
+        for (const c of [canvas2, ob, sb, layers.far, layers.back, layers.main, WATER_ROWS.c]) {
+          c.width = 0;
+          c.height = 0;
+        }
+        WATER_ROWS.key = "";
       },
       get error() {
         return lastErr;
@@ -75985,7 +76163,7 @@ ${POINT_CSS}`;
     b.clearRect(0, 0, size, size);
     b.translate(size / 2, size / 2);
     b.rotate(rot + Math.PI / 2);
-    const span = L2 * (0.98 + 0.08 * beat), SH = "rgba(6,16,22,0.32)", SHW = "rgba(6,16,22,0.2)";
+    const span = L2 * (0.98 + 0.08 * beat), SH2 = "rgba(6,16,22,0.32)", SHW = "rgba(6,16,22,0.2)";
     const wing = (sd, x0, y0, reach, back, w, col2, edge, rays) => {
       const tx = sd * reach, ty = y0 + back, rx = sd * reach * 0.82, ry = ty + w;
       b.fillStyle = col2;
@@ -76017,7 +76195,7 @@ ${POINT_CSS}`;
       wing(sd, L2 * 0.05, -L2 * 0.17, span * 0.5, L2 * 0.2, L2 * 0.17, shade5 ? SHW : "rgba(206,230,244,0.88)", "rgba(250,253,255,0.95)", "rgba(70,104,140,0.55)");
       wing(sd, L2 * 0.04, L2 * 0.1, span * 0.24, L2 * 0.13, L2 * 0.09, shade5 ? SHW : "rgba(196,222,238,0.82)", "rgba(244,250,253,0.9)", "rgba(70,104,140,0.5)");
     }
-    b.fillStyle = shade5 ? SH : "#1E3C6E";
+    b.fillStyle = shade5 ? SH2 : "#1E3C6E";
     b.beginPath();
     b.moveTo(-L2 * 0.03, L2 * 0.34);
     b.lineTo(-L2 * 0.13, L2 * 0.52);
@@ -76026,7 +76204,7 @@ ${POINT_CSS}`;
     b.lineTo(L2 * 0.03, L2 * 0.34);
     b.closePath();
     b.fill();
-    b.fillStyle = shade5 ? SH : "#C8D6E0";
+    b.fillStyle = shade5 ? SH2 : "#C8D6E0";
     b.beginPath();
     b.ellipse(0, 0, Math.max(1.2, L2 * 0.075), L2 * 0.4, 0, 0, 6.283);
     b.fill();
@@ -76368,9 +76546,12 @@ ${POINT_CSS}`;
   }
   var GEN = /* @__PURE__ */ new Map();
   var GEN_MAX = 180;
+  var GEN_BYTES = 48 << 20;
   var LAST = /* @__PURE__ */ new Map();
   var REMAKE = 2;
   var remade = 0;
+  var genBytes = 0;
+  var bytesOf = (c) => c ? c.width * c.height * 4 : 0;
   function rockOf(key, opts) {
     const k = key + "|" + LIGHT.key;
     let c = GEN.get(k);
@@ -76389,11 +76570,17 @@ ${POINT_CSS}`;
     }
     GEN.set(k, c);
     LAST.set(key, c);
-    if (GEN.size > GEN_MAX) {
+    genBytes += bytesOf(c);
+    while (GEN.size > GEN_MAX || genBytes > GEN_BYTES && GEN.size > 1) {
       const [k0, c0] = GEN.entries().next().value;
       GEN.delete(k0);
+      genBytes -= bytesOf(c0);
       const b = k0.slice(0, k0.lastIndexOf("|"));
       if (LAST.get(b) === c0) LAST.delete(b);
+      if (c0 && LAST.get(b) !== c0) {
+        c0.width = 0;
+        c0.height = 0;
+      }
     }
     return c;
   }
@@ -78269,6 +78456,7 @@ uniform sampler2D uGround;    // the map's own picture: the relief of the bottom
 uniform sampler2D uShore;     // R signed distance to the shoreline (2 per metre about 128), G harbour structures, B no beach, A 1 less how far it is river: a window round the camera
 uniform vec4 uShoreW;         // its corner (world m) and size (m)
 uniform sampler2D uShoreC;    // the coarse shore for the whole map, where the window does not reach (R only)
+uniform sampler2D uBNear;     // over the window, a texel a 16-cell block: 1 where a no-sand mark (the window's B) lies within a block (render/gl/water-gl.js putWin)
 uniform float uGroundOn;
 uniform vec2  uReliefR;       // the relief high-pass radius, in texture units
 uniform float uReliefAmt;     // how much the relief shows through
@@ -78314,11 +78502,20 @@ float hash(vec2 p) {
   return fract((p3.x + p3.y) * p3.z);
 }
 
+// (the speed pass, 15 Dec night \u2014 his note: 'run lighter on the phone\u2026 without losing performance'): the four corners' hashes share their
+// rows and columns \u2014 each corner's fract(mod(x) * 0.1031) worked out once for its column and once for its row, not four times over (as
+// treeNoise below already does): the same numbers, op for op, as hash() at each corner; the land's pass is mostly this
+float hashOf(vec2 q) {   // (hash() after its first line: q = fract(mod(p, 4096.0) * 0.1031), per axis)
+  vec3 p3 = q.xyx;
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
 float noise(vec2 p) {
   vec2 i = floor(p), f = fract(p);
   vec2 u = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x),
-             mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
+  vec2 lo = fract(mod(i, 4096.0) * 0.1031), hi = fract(mod(i + 1.0, 4096.0) * 0.1031);
+  return mix(mix(hashOf(lo), hashOf(vec2(hi.x, lo.y)), u.x),
+             mix(hashOf(vec2(lo.x, hi.y)), hashOf(hi), u.x), u.y);
 }
 
 /* Rotated-octave fBm. The rotation between octaves stops the layers lining up
@@ -79552,7 +79749,7 @@ float bushDens(float sdf, float cov, float edge, float lead) {
 // quay, b no sand, a 255 less the river's bank)
 // how far inland, to the nearest water of any kind (m; the coarse field's G, 20 m cells, bilinear)
 vec2 shoreCUv(vec2 world) { return (world - uShoreCF.xy) / uShoreCF.zw; }
-float farM(vec2 world) { return texture2D(uShoreC, shoreCUv(world)).g * 2550.0; }
+float farM(vec2 world) { return texture2D(uShoreC, shoreCUv(world)).a * 2550.0; }   // (its G, sent as alpha since 15 Dec night: render/gl/world-texture.js)
 vec4 landShore(vec2 world) {
   vec2 lsu = (world - uShoreW.xy) / uShoreW.zw;
   float linS = step(0.0, lsu.x) * step(lsu.x, 1.0) * step(0.0, lsu.y) * step(lsu.y, 1.0);
@@ -79568,6 +79765,10 @@ float harbourNoSand(vec2 p, float b) {
   return uMarOn > 0.5 ? step(uMarA.x + 2.0, dot(p - uMarO, uMarT)) : 1.0;
 }
 float gHarbZ;   // the harbour's no-beach zone, graded with the cliff's (set by cliffZoneAt)
+// (the speed pass, 15 Dec night): whether any no-sand mark is near enough for cliffZoneAt to find one (its four reads lie within some 30 m;
+// the blocks are 80 m, each marked with its neighbours). Off the window: as if there were (b is 0 there anyway). Where none is near
+// cliffZoneAt gives 0 and the harbour's zone 0, so they are set so without its eight reads and four noises
+float bNearAt(vec2 world) { vec2 u = (world - uShoreW.xy) / uShoreW.zw; return (u.x < 0.0 || u.y < 0.0 || u.x > 1.0 || u.y > 1.0) ? 1.0 : texture2D(uBNear, u).r; }
 float cliffZoneAt(vec2 world) {
   vec2 w = (vec2(noise(world * 0.07 + 3.1), noise(world * 0.07 + 7.7)) - 0.5) * 18.0 + (vec2(noise(world * 0.3 + 1.3), noise(world * 0.3 + 4.4)) - 0.5) * 5.0;
   // and graded over ~30 m (four reads spread round it), so the beach narrows into the cliff's foot instead of stopping at a line
@@ -79654,16 +79855,25 @@ vec3 landLook(vec2 world, float sdf, float quay, float noSand, float rv, vec2 gS
   float inK = smoothstep(90.0, 160.0, sdfT);   // (deep in: the odd palm fewer)
   float cB = (sdf - bw - 0.3 * gB) / 7.0, cR = min(cB, kr);
   if (cR > cov) { cov = cR; gc = cB < kr ? gS / 7.0 : gKr; }
-  float S = setAt(world, uTime) * (1.0 - kb);
-  float swash = 0.6 + 2.6 * S * (0.6 + 0.4 * sin(uTime * 0.9 + fbm(world * 0.03) * 6.0));   // the last wave up the sand: further in a big set
   vec3 sandL = vec3(0.95, 0.88, 0.68), sandM = vec3(0.90, 0.81, 0.60), sandWrack = vec3(0.80, 0.70, 0.52);
   vec3 sandWet = vec3(0.70, 0.62, 0.47), sandDamp = vec3(0.80, 0.72, 0.55);
   vec3 grassL = vec3(0.56, 0.70, 0.33), grassD = vec3(0.42, 0.57, 0.26);
   vec3 frondD = vec3(0.13, 0.36, 0.19), frondL = vec3(0.33, 0.60, 0.28), trunk = vec3(0.45, 0.32, 0.19);
   vec3 rockL = vec3(0.64, 0.60, 0.54), rockM = vec3(0.49, 0.46, 0.41), rockD = vec3(0.31, 0.29, 0.27);
+  // the trees, standing on their own out at the edge, closing up behind it
+  // (toward a mangrove they thin out whole, MB above: its reach taken off their cover, and its slope off theirs; the mangrove between them)
+  float covF = min(cov, 1.1) - 1.4 * mgK; vec2 gcF = gc - 1.4 * gM * 0.5;   // (14 Dec: from a canopy capped just closed, so it thins across the whole band, not at its far side)
+  bool crown = false, inShade = false;
+  // (the speed pass, 15 Dec night \u2014 his note: 'run lighter on the phone\u2026 without losing performance'): the crowns are asked first \u2014 where one
+  // stands, the ground under it (sand, grass, bushes) never shows, so none of it is worked out there; the same pixels, most of a forest's cost
+  bool treesNear = covF + 8.0 * length(gcF) > 0.08;
+  float fs = 0.0; vec4 fo = vec4(0.0);
+  if (treesNear) { fo = forestAt(world, sunD, max(uTreeStyle, 1.0), covF, gcF, fs); crown = fo.a > 0.5; }
+  vec3 ground;
+  if (crown) ground = fo.rgb;
+  else {
   // the grass over the back of the beach in patches, closing up behind it
   bool grassy = sdf > 2.0 && fbm(world * 0.11 + 17.0) < mix(0.08, 0.95, max(smoothstep(edge - 8.0 * (1.0 - 0.75 * kb), edge + 2.0, sdf), smoothstep(0.05, 0.7, cov)));
-  vec3 ground;
   if (rS > 0.3 + 0.4 * noise(world * 0.12 + 5.0) && sdf < edge) {
     float slabShadow, rim;
     vec4 slab = shoreSlabs(world, SHORE_SLAB_CELL, SHORE_SLAB_KEEP, sunD, slabShadow, rim);
@@ -79707,6 +79917,8 @@ vec3 landLook(vec2 world, float sdf, float quay, float noSand, float rv, vec2 gS
       }
 #endif
       if (kb < 0.5) {
+        // (the set's size here, read only on the sand that uses it: the speed pass, 15 Dec night \u2014 it was worked out for every pixel of land)
+        float S = setAt(world, uTime) * (1.0 - kb);
         float wr = 1.0 + 3.4 * S + 0.6 * fbm(world * 0.2);                              // the high-water line: a band of wrack
         if (abs(sdf - (wr + 1.3)) < 0.35 * (0.6 + fbm(world * 0.5)) && fbm(world * 0.08 + 40.0) > 0.42) ground = sandWrack;   // (in stretches, not a drawn line)
         if (sdf < wr) ground = mix(sandDamp, ground, smoothstep(wr - 1.0, wr, sdf));     // damp below it
@@ -79739,6 +79951,7 @@ vec3 landLook(vec2 world, float sdf, float quay, float noSand, float rv, vec2 gS
           }
         }
 #else
+        float swash = 0.6 + 2.6 * S * (0.6 + 0.4 * sin(uTime * 0.9 + fbm(world * 0.03) * 6.0));   // the last wave up the sand: further in a big set
         if (sdf < swash) ground = sandWet;                                                // wet where the last wave ran
         if (sdf < swash && sdf > swash - 0.45 * (0.7 + fbm(world * 0.9))) ground = mix(uFoam, vec3(1.0), 0.15);   // its lace, clean
 #endif
@@ -79786,14 +79999,8 @@ vec3 landLook(vec2 world, float sdf, float quay, float noSand, float rv, vec2 gS
       if (bu.a > 0.5) ground = bu.rgb;
     }
   }
-  // the trees, standing on their own out at the edge, closing up behind it
-  // (toward a mangrove they thin out whole, MB above: its reach taken off their cover, and its slope off theirs; the mangrove between them)
-  float covF = min(cov, 1.1) - 1.4 * mgK; vec2 gcF = gc - 1.4 * gM * 0.5;   // (14 Dec: from a canopy capped just closed, so it thins across the whole band, not at its far side)
-  bool crown = false, inShade = false;
-  if (covF + 8.0 * length(gcF) > 0.08) {
-    float fs; vec4 fo = forestAt(world, sunD, max(uTreeStyle, 1.0), covF, gcF, fs);
-    if (fo.a > 0.5) { ground = fo.rgb; crown = true; }
-    else if (fs > 0.0) { ground *= vec3(0.68, 0.70, 0.80); inShade = true; }
+  // a crown's shadow on the ground between them
+  if (treesNear && fs > 0.0) { ground *= vec3(0.68, 0.70, 0.80); inShade = true; }
   }
   if (!crown && mgK > 0.01 && Mv <= MB) { float st; vec3 mc = mangroveAny(world, sdf, sunD, gS, Mv, gMf, edgeMg, st); if (st > 0.5) return mc * (inShade ? 0.78 : 1.0); if (st < -0.5) return vec3(-1.0); }   // (in a tree's shadow, darker)
   // the palms: a fringe along the back of the beach and among the first trees, a few out on the sand, the odd one in the forest
@@ -79863,7 +80070,10 @@ void main() {
     if (lsdf < 0.0) discard;
 #endif
     // (his note, 14 Dec): further from any water than the boat can ever show, nothing is made \u2014 a plain far canopy, its tone wandering
-    if (uEmptyM > 0.0 && farM(world) + 30.0 * (noise(world * 0.012 + 3.0) - 0.5) > uEmptyM) {
+    // (the speed pass, 15 Dec night: the wander's noise is at most 1, so its 30 m add at most 15 \u2014 nearer than that to the empty line it can't
+    // cross it, and the noise is not worked out: the same test)
+    float fmE = farM(world);
+    if (uEmptyM > 0.0 && fmE + 15.0 > uEmptyM && fmE + 30.0 * (noise(world * 0.012 + 3.0) - 0.5) > uEmptyM) {
       float t = noise(world * 0.004 + 11.0) * 0.6 + noise(world * 0.02 + 5.0) * 0.4;
       gl_FragColor = vec4(dayGrade(mix(vec3(0.13, 0.27, 0.11), vec3(0.19, 0.35, 0.14), t)), 1.0);
       return;
@@ -79872,7 +80082,8 @@ void main() {
     vec4 lx = landShore(world + vec2(4.0, 0.0)), ly = landShore(world + vec2(0.0, 4.0));
     vec2 gS = vec2(lx.r - lsh.r, ly.r - lsh.r) * (255.0 * 0.5 / 4.0), gR = vec2(lsh.a - lx.a, lsh.a - ly.a) / 4.0;
     gHarbZ = harbourNoSand(world, lsh.b);
-    gCliffZ = (lsh.b > 0.01 || lsdf < 90.0) ? cliffZoneAt(world) : 0.0; gBeachZ = step(0.12, lsh.b) * step(lsh.b, 0.32);
+    gCliffZ = 0.0; if (lsh.b > 0.01 || lsdf < 90.0) { if (bNearAt(world) > 0.5) gCliffZ = cliffZoneAt(world); else gHarbZ = 0.0; }
+    gBeachZ = step(0.12, lsh.b) * step(lsh.b, 0.32);
     vec3 landC = landLook(world, lsdf, smoothstep(0.4, 0.6, lsh.g), max(gHarbZ, gCliffZ), 1.0 - lsh.a, gS, gR);
     if (landC.r < 0.0) discard;   // (the swamp's water: the sea pass draws it, as the river's \u2014 his pins 14 Dec)
     gl_FragColor = vec4(dayGrade(landC), 1.0);
@@ -79950,7 +80161,8 @@ void main() {
       sdf = (sh.r * 255.0 - 128.0) * 0.5;
       quay = smoothstep(0.4, 0.6, sh.g);
       gHarbZ = harbourNoSand(world, sh.b);
-      gCliffZ = sdf > -12.0 ? cliffZoneAt(world) : 0.0; noSand = max(gHarbZ, gCliffZ); gBeachZ = step(0.12, sh.b) * step(sh.b, 0.32);
+      gCliffZ = 0.0; if (sdf > -12.0) { if (bNearAt(world) > 0.5) gCliffZ = cliffZoneAt(world); else gHarbZ = 0.0; }
+      noSand = max(gHarbZ, gCliffZ); gBeachZ = step(0.12, sh.b) * step(sh.b, 0.32);
       relief *= clamp((-sdf - 20.0) / 140.0, 0.0, 1.0) * (1.0 - rvW);   // the picture's shading stops short of the shore (and is not in a river)
     }
   }
@@ -80456,7 +80668,8 @@ void main() {
     "uGradeM",
     "uGradeA",
     "uShadowL",
-    "uTwoPass"
+    "uTwoPass",
+    "uBNear"
   ];
   var rgb2 = (h) => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
   function compile(gl, type2, src, label) {
@@ -80557,11 +80770,14 @@ void main() {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       return t;
     };
-    const worldTex = makeTex(1), groundTex = makeTex(2), shoreTex = makeTex(3), shoreCTex = makeTex(5);
+    const worldTex = makeTex(1), groundTex = makeTex(2), shoreTex = makeTex(3), shoreCTex = makeTex(5), bNearTex = makeTex(7);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     gl.uniform1i(loc.uWorld, 1);
     gl.uniform1i(loc.uGround, 2);
     gl.uniform1i(loc.uShore, 3);
     gl.uniform1i(loc.uShoreC, 5);
+    gl.uniform1i(loc.uBNear, 7);
     let daySeen = null, shoreSeen = null, groundSeen = null, win = null, next = null;
     const rivA = new Float32Array(16), rivB = new Float32Array(16), rivC = new Float32Array(16);
     let rivKey = "";
@@ -80608,6 +80824,38 @@ void main() {
       held.x1 = K8 ? K8.x1 : Infinity;
       held.y1 = K8 ? K8.y1 : Infinity;
     };
+    const WB = 32;
+    let texHas = null, wbN = 0;
+    const inkBlocks = (K8, n) => K8 && K8.x1 > K8.x0 && K8.y1 > K8.y0 ? [Math.max(0, Math.floor((K8.x0 - 1) / WB)), Math.max(0, Math.floor((K8.y0 - 1) / WB)), Math.min(n - 1, Math.floor((K8.x1 + 1) / WB)), Math.min(n - 1, Math.floor((K8.y1 + 1) / WB))] : null;
+    const putWakeBlocks = (wake, px, x0, y0, x1, y1) => {
+      const K8 = wake.inked, n = Math.ceil(px / WB);
+      if (wbN !== n || !texHas) {
+        wbN = n;
+        texHas = new Uint8Array(n * n).fill(1);
+      }
+      const kb3 = inkBlocks(K8, n), inK = (i, j) => kb3 !== null && i >= kb3[0] && i <= kb3[2] && j >= kb3[1] && j <= kb3[3];
+      const bi0 = Math.max(0, Math.floor(x0 / WB)), bj0 = Math.max(0, Math.floor(y0 / WB)), bi1 = Math.min(n - 1, Math.floor((x1 - 1) / WB)), bj1 = Math.min(n - 1, Math.floor((y1 - 1) / WB));
+      let a0 = Infinity, b0 = Infinity, a1 = -Infinity, b1 = -Infinity;
+      for (let j = bj0; j <= bj1; j++) for (let i = bi0; i <= bi1; i++) if (texHas[j * n + i] || inK(i, j)) {
+        if (i < a0) a0 = i;
+        if (i > a1) a1 = i;
+        if (j < b0) b0 = j;
+        if (j > b1) b1 = j;
+      }
+      if (a1 < 0) {
+        wakeShare = 0;
+        return true;
+      }
+      const rx0 = Math.max(x0, a0 * WB), ry0 = Math.max(y0, b0 * WB), rx1 = Math.min(x1, (a1 + 1) * WB), ry1 = Math.min(y1, (b1 + 1) * WB);
+      wakeShare = (rx1 - rx0) * (ry1 - ry0) / (px * px);
+      if (wakeShare >= 0.7) return false;
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, rx0, ry0, gl.RGBA, gl.UNSIGNED_BYTE, wake.canvas.getContext("2d").getImageData(rx0, ry0, rx1 - rx0, ry1 - ry0));
+      for (let j = Math.floor(ry0 / WB); j <= Math.floor((ry1 - 1) / WB); j++) for (let i = Math.floor(rx0 / WB); i <= Math.floor((rx1 - 1) / WB); i++) {
+        const whole = i * WB >= rx0 && j * WB >= ry0 && Math.min(px, (i + 1) * WB) <= rx1 && Math.min(px, (j + 1) * WB) <= ry1, k = j * n + i;
+        texHas[k] = whole ? inK(i, j) ? 1 : 0 : texHas[k] || (inK(i, j) ? 1 : 0);
+      }
+      return true;
+    };
     const putWake = (wake, cam) => {
       if (wake.skipped) return;
       const px = wake.canvas.width, L2 = CFG.view.light;
@@ -80625,64 +80873,93 @@ void main() {
         y0 = Math.max(0, Math.floor(y0 - M4));
         x1 = Math.min(px, Math.ceil(x1 + M4));
         y1 = Math.min(px, Math.ceil(y1 + M4));
-        const K8 = L2?.wakeBox !== false ? wake.inked : null;
-        let whole = true;
-        if (K8) {
-          const ux0 = Math.max(0, Math.floor(Math.min(K8.x0, held.x0)) - 1), uy0 = Math.max(0, Math.floor(Math.min(K8.y0, held.y0)) - 1), ux1 = Math.min(px, Math.ceil(Math.max(K8.x1, held.x1)) + 1), uy1 = Math.min(px, Math.ceil(Math.max(K8.y1, held.y1)) + 1);
-          whole = !(ux1 > ux0 && uy1 > uy0) || x0 <= ux0 && y0 <= uy0 && x1 >= ux1 && y1 >= uy1;
-          x0 = Math.max(x0, ux0);
-          y0 = Math.max(y0, uy0);
-          x1 = Math.min(x1, ux1);
-          y1 = Math.min(y1, uy1);
-        }
-        const keep5 = () => {
-          if (!K8) holdAll(null);
-          else if (whole) holdAll(K8);
-          else {
-            held.x0 = Math.min(held.x0, K8.x0);
-            held.y0 = Math.min(held.y0, K8.y0);
-            held.x1 = Math.max(held.x1, K8.x1);
-            held.y1 = Math.max(held.y1, K8.y1);
+        if (L2?.wakeBox !== false && L2?.wakeBlocks !== false && wake.inked) {
+          if (x1 <= x0 || y1 <= y0 || putWakeBlocks(wake, px, x0, y0, x1, y1)) return;
+        } else {
+          texHas = null;
+          const K8 = L2?.wakeBox !== false ? wake.inked : null;
+          let whole = true;
+          if (K8) {
+            const ux0 = Math.max(0, Math.floor(Math.min(K8.x0, held.x0)) - 1), uy0 = Math.max(0, Math.floor(Math.min(K8.y0, held.y0)) - 1), ux1 = Math.min(px, Math.ceil(Math.max(K8.x1, held.x1)) + 1), uy1 = Math.min(px, Math.ceil(Math.max(K8.y1, held.y1)) + 1);
+            whole = !(ux1 > ux0 && uy1 > uy0) || x0 <= ux0 && y0 <= uy0 && x1 >= ux1 && y1 >= uy1;
+            x0 = Math.max(x0, ux0);
+            y0 = Math.max(y0, uy0);
+            x1 = Math.min(x1, ux1);
+            y1 = Math.min(y1, uy1);
           }
-        };
-        wakeShare = Math.max(0, x1 - x0) * Math.max(0, y1 - y0) / (px * px);
-        if (!(x1 > x0 && y1 > y0)) {
-          keep5();
-          return;
-        }
-        if (wakeShare < 0.7) {
-          gl.texSubImage2D(gl.TEXTURE_2D, 0, x0, y0, gl.RGBA, gl.UNSIGNED_BYTE, wake.canvas.getContext("2d").getImageData(x0, y0, x1 - x0, y1 - y0));
-          keep5();
-          return;
+          const keep5 = () => {
+            if (!K8) holdAll(null);
+            else if (whole) holdAll(K8);
+            else {
+              held.x0 = Math.min(held.x0, K8.x0);
+              held.y0 = Math.min(held.y0, K8.y0);
+              held.x1 = Math.max(held.x1, K8.x1);
+              held.y1 = Math.max(held.y1, K8.y1);
+            }
+          };
+          wakeShare = Math.max(0, x1 - x0) * Math.max(0, y1 - y0) / (px * px);
+          if (!(x1 > x0 && y1 > y0)) {
+            keep5();
+            return;
+          }
+          if (wakeShare < 0.7) {
+            gl.texSubImage2D(gl.TEXTURE_2D, 0, x0, y0, gl.RGBA, gl.UNSIGNED_BYTE, wake.canvas.getContext("2d").getImageData(x0, y0, x1 - x0, y1 - y0));
+            keep5();
+            return;
+          }
         }
       }
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, wake.canvas);
       wakeSized = px;
       wakeShare = 1;
       holdAll(L2?.wakeBox !== false ? wake.inked ?? null : null);
+      if (wake.inked && L2?.wakeBox !== false) {
+        const n = Math.ceil(px / WB), kb3 = inkBlocks(wake.inked, n);
+        wbN = n;
+        texHas = new Uint8Array(n * n);
+        if (kb3) for (let j = kb3[1]; j <= kb3[3]; j++) texHas.fill(1, j * n + kb3[0], j * n + kb3[2] + 1);
+      } else texHas = null;
+    };
+    const scanRows = (W6, ja, jb) => {
+      const d = W6.data, N2 = W6.w, BB = 16, nbx = Math.ceil(N2 / BB), nby = Math.ceil(W6.h / BB);
+      const S5 = W6.scan ?? (W6.scan = { i0: 1e9, j0: 1e9, i1: -1, j1: -1, bm: new Uint8Array(nbx * nby), lm: new Uint8Array(nbx * nby), row: 0 });
+      for (let j = ja; j < jb; j++) {
+        const rb = (j / BB | 0) * nbx;
+        for (let i = 0, o = j * N2 * 4; i < N2; i++, o += 4) {
+          if (d[o + 2]) S5.bm[rb + (i / BB | 0)] = 1;
+          if (d[o] >= 123) {
+            S5.lm[rb + (i / BB | 0)] = 1;
+            if (i < S5.i0) S5.i0 = i;
+            if (i > S5.i1) S5.i1 = i;
+            if (j < S5.j0) S5.j0 = j;
+            if (j > S5.j1) S5.j1 = j;
+          }
+        }
+      }
+      S5.row = Math.max(S5.row, jb);
     };
     const putWin = (W6) => {
       if (W6.land == null) {
-        let i0 = 1e9, j0 = 1e9, i1 = -1, j1 = -1;
-        const d = W6.data, N2 = W6.w;
-        for (let j = 0; j < W6.h; j++) for (let i = 0, o = j * N2 * 4; i < N2; i++, o += 4) if (d[o] >= 123) {
-          if (i < i0) i0 = i;
-          if (i > i1) i1 = i;
-          if (j < j0) j0 = j;
-          if (j > j1) j1 = j;
-        }
-        W6.land = i1 >= 0;
-        W6.landBox = W6.land ? { i0, j0, i1, j1 } : null;
-        if (W6.land) {
-          const B2 = 16, nb = Math.ceil(N2 / B2), m = new Uint8Array(nb * Math.ceil(W6.h / B2));
-          for (let j = j0; j <= j1; j++) for (let i = i0, o = (j * N2 + i0) * 4; i <= i1; i++, o += 4) if (d[o] >= 123) m[(j / B2 | 0) * nb + (i / B2 | 0)] = 1;
-          W6.landBlocks = { B: B2, nb, m };
-        }
+        scanRows(W6, W6.scan?.row ?? 0, W6.h);
+        const S5 = W6.scan, N2 = W6.w, BB = 16, nbx = Math.ceil(N2 / BB), nby = Math.ceil(W6.h / BB);
+        const bn = new Uint8Array(nbx * nby);
+        for (let bj = 0; bj < nby; bj++) for (let bi = 0; bi < nbx; bi++) if (S5.bm[bj * nbx + bi]) for (let y = Math.max(0, bj - 1); y <= Math.min(nby - 1, bj + 1); y++) for (let x = Math.max(0, bi - 1); x <= Math.min(nbx - 1, bi + 1); x++) bn[y * nbx + x] = 255;
+        W6.bNear = { w: nbx, h: nby, data: bn };
+        W6.land = S5.i1 >= 0;
+        W6.landBox = W6.land ? { i0: S5.i0, j0: S5.j0, i1: S5.i1, j1: S5.j1 } : null;
+        if (W6.land) W6.landBlocks = { B: BB, nb: nbx, m: S5.lm };
+        W6.scan = null;
       }
       gl.activeTexture(gl.TEXTURE3);
       gl.bindTexture(gl.TEXTURE_2D, shoreTex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W6.w, W6.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, W6.data);
+      gl.activeTexture(gl.TEXTURE7);
+      gl.bindTexture(gl.TEXTURE_2D, bNearTex);
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, W6.bNear.w, W6.bNear.h, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, W6.bNear.data);
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
       win = W6;
+      shoreTilesKeep(16);
     };
     let portOn = 0;
     if (CFG.view?.portCrisp !== false) {
@@ -80708,6 +80985,7 @@ void main() {
       gl.uniform1i(loc.uGround, 2);
       gl.uniform1i(loc.uShore, 3);
       gl.uniform1i(loc.uShoreC, 5);
+      gl.uniform1i(loc.uBNear, 7);
       if (portOn) {
         gl.uniform1i(loc.uPort, 4);
         gl.uniform4f(loc.uPortR, PORT.U0, PORT.V0, PORT.W * PORT.RES, PORT.H * PORT.RES);
@@ -80796,8 +81074,12 @@ void main() {
         if (world && world.shoreCoarse && world.shoreCoarse !== shoreSeen) {
           gl.activeTexture(gl.TEXTURE5);
           gl.bindTexture(gl.TEXTURE_2D, shoreCTex);
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, world.shoreCoarse.w, world.shoreCoarse.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, world.shoreCoarse.data);
-          shoreSeen = world.shoreCoarse;
+          const SC = world.shoreCoarse, F2 = SC.la ? gl.LUMINANCE_ALPHA : gl.RGBA;
+          gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+          gl.texImage2D(gl.TEXTURE_2D, 0, F2, SC.w, SC.h, 0, F2, gl.UNSIGNED_BYTE, SC.data);
+          gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+          SC.drop?.();
+          shoreSeen = SC;
         }
         if (world) {
           const r = cam.reachM ?? 600, same = (W6) => {
@@ -80812,18 +81094,30 @@ void main() {
             putWin(W6);
             next = null;
           } else if (!next && off3(win, 650)) next = shoreWindowStart(cam.x, cam.y);
-          if (next && shoreWindowRows(next, 64)) {
-            putWin(next);
-            next = null;
+          if (next && shoreWindowTiles(next, 1)) {
+            const t02 = performance.now();
+            let done = false;
+            do {
+              const r0 = next.row;
+              done = shoreWindowRows(next, 8);
+              scanRows(next, r0, next.row);
+            } while (!done && performance.now() - t02 < 1);
+            if (done) {
+              putWin(next);
+              next = null;
+            }
           }
           gl.uniform4f(loc.uShoreW, win.x0, win.y0, win.size, win.size);
         }
+        if (world?.ground && world.ground !== groundSeen && world.ground.dropped && world.groundAgain) world.ground = world.groundAgain();
         const img2 = world?.ground;
         if (img2 && img2 !== groundSeen && img2.complete && img2.naturalWidth > 0) {
           gl.activeTexture(gl.TEXTURE2);
           gl.bindTexture(gl.TEXTURE_2D, groundTex);
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img2);
           groundSeen = img2;
+          img2.dropped = true;
+          img2.removeAttribute?.("src");
         }
         gl.uniform1f(loc.uWorldOn, world ? 1 : 0);
         gl.uniform1f(loc.uGroundOn, world && groundSeen === img2 && shoreSeen && win ? 1 : 0);
@@ -81048,6 +81342,7 @@ void main() {
     let covWant = null;
     const cover = { canvas: cov, ctx: cg, px: CPX, scale: covScale, centre: centre2, used: false };
     const inked = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+    let BEHIND = new Float64Array(256);
     const ink = (x0, y0, x1, y1) => {
       if (x0 < inked.x0) inked.x0 = x0;
       if (y0 < inked.y0) inked.y0 = y0;
@@ -81060,6 +81355,7 @@ void main() {
         alpha *= CFG.wake.foamK ?? 1;
         radiusM *= CFG.wake.sizeK ?? 1;
       }
+      if (alpha < 0.25 / 255) return;
       const x = (wx2 - centre2.x) * scale2 + px / 2;
       const y = (wy - centre2.y) * scale2 + px / 2;
       const d = radiusM * scale2 * 2;
@@ -81101,8 +81397,17 @@ void main() {
         cg.globalCompositeOperation = "lighter";
         cover.used = true;
       }
+      const behindOf = (w) => {
+        if (BEHIND.length < w.length) BEHIND = new Float64Array(Math.max(w.length, BEHIND.length * 2));
+        const d = BEHIND.subarray(0, w.length);
+        d[w.length - 1] = 0;
+        for (let i = w.length - 2; i >= 0; i--) d[i] = d[i + 1] + Math.hypot(w[i + 1].x - w[i].x, w[i + 1].y - w[i].y);
+        return d;
+      };
       const boatMarks = (b2, view4, w) => {
         const spd = b2.spd, drive = Math.min(1, spd / 9);
+        let behindW = null;
+        const behind0 = () => behindW ?? (behindW = behindOf(w));
         const boatM = b2.kind ? hullM(b2.kind) : boatM0;
         const SZ = Math.max(0.3, Math.min(1, boatM.len / REF_LEN_M()));
         const hd = view4.hdg + (b2.drift ?? 0);
@@ -81124,9 +81429,7 @@ void main() {
           );
         }
         if (w.length > 1) {
-          const behind = new Float64Array(w.length);
-          for (let i = w.length - 2; i >= 0; i--)
-            behind[i] = behind[i + 1] + Math.hypot(w[i + 1].x - w[i].x, w[i + 1].y - w[i].y);
+          const behind = behind0();
           for (let i = 0; i < w.length; i++) {
             const p = w[i];
             const age = (state.t - p.t) / CFG.wake.life;
@@ -81193,9 +81496,7 @@ void main() {
           const v = spd * 0.5144;
           const lambda = Math.max(4.5, 6.2832 * v * v / 9.81);
           const push = Math.min(1, Math.max(0.12, (spd - 5) / 8));
-          const behind = new Float64Array(w.length);
-          for (let i = w.length - 2; i >= 0; i--)
-            behind[i] = behind[i + 1] + Math.hypot(w[i + 1].x - w[i].x, w[i + 1].y - w[i].y);
+          const behind = behind0();
           const trailStart = Math.hypot(view4.x - w[w.length - 1].x, view4.y - w[w.length - 1].y);
           const pointAt2 = (d) => {
             for (let i = w.length - 2; i >= 0; i--) {
@@ -81242,8 +81543,7 @@ void main() {
         }
         const ST = CFG.wake.steps;
         if (ST && w.length > 2 && !aloft) {
-          const bh = new Float64Array(w.length);
-          for (let i = w.length - 2; i >= 0; i--) bh[i] = bh[i + 1] + Math.hypot(w[i + 1].x - w[i].x, w[i + 1].y - w[i].y);
+          const bh = behind0();
           const t02 = Math.hypot(view4.x - w[w.length - 1].x, view4.y - w[w.length - 1].y);
           const th = (ST.angle ?? 35) * Math.PI / 180, cs = Math.cos(th), sn = Math.sin(th), reachM = (ST.reachM ?? 55) * SZ;
           for (let i = 0; i < w.length; i++) {
@@ -81691,6 +81991,21 @@ void main() {
 
   // src/render/gl/world-texture.js
   var COARSE2 = null;
+  var COARSE_LA = null;
+  var coarseLA = (C8) => {
+    const n = C8.w * C8.h, out = new Uint8Array(n * 2), d = C8.data;
+    for (let i = 0; i < n; i++) {
+      out[i * 2] = d[i * 4];
+      out[i * 2 + 1] = d[i * 4 + 1];
+    }
+    return out;
+  };
+  var groundPicture = () => {
+    if (typeof Image === "undefined") return null;
+    const im = new Image();
+    im.src = GROUND2;
+    return im;
+  };
   function buildWorldTexture(day) {
     const d = new Uint8Array(gw * gh * 4);
     for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) {
@@ -81705,12 +82020,19 @@ void main() {
       d[i * 4 + 2] = Math.round(green2 * 255);
       d[i * 4 + 3] = land2 ? 128 : Math.round(128 + 127 * coastClarity(wx2, wy, day));
     }
-    const ground = typeof Image !== "undefined" ? new Image() : null;
-    if (ground) ground.src = GROUND2;
-    COARSE2 ?? (COARSE2 = shoreCoarseBytes());
+    const ground = groundPicture();
+    COARSE2 ?? (COARSE2 = (() => {
+      const C8 = shoreCoarseBytes();
+      COARSE_LA = coarseLA(C8);
+      return { w: C8.w, h: C8.h, cell: C8.cell, la: true, get data() {
+        return COARSE_LA ?? (COARSE_LA = coarseLA(shoreCoarseBytes()));
+      }, drop() {
+        COARSE_LA = null;
+      } };
+    })());
     const G3 = WORLD.ground ?? { x0: 0, y0: 0, w: WORLD.widthM, h: WORLD.heightM }, ck = COARSE2.cell ?? mCell * 4;
     const frames2 = { x0: X0, y0: Y0, shoreC: { x: MX0, y: MY0, w: COARSE2.w * ck, h: COARSE2.h * ck }, ground: { x: G3.x0, y: G3.y0, w: G3.w, h: G3.h } };
-    return { day: { data: d, w: gw, h: gh }, shoreCoarse: COARSE2, ground, widthM: WORLD.widthM, heightM: WORLD.heightM, frames: frames2, rolled: day };
+    return { day: { data: d, w: gw, h: gh }, shoreCoarse: COARSE2, ground, groundAgain: groundPicture, widthM: WORLD.widthM, heightM: WORLD.heightM, frames: frames2, rolled: day };
   }
 
   // src/ui/look-settings.js
