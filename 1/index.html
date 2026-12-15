@@ -3118,7 +3118,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("06c574d") : "dev";
+  var BUILD = true ? String("c9253cc") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -12307,6 +12307,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       dep: 3.2,
       lagoon: { n: 230, t: 60, a: 190, b: 105 },
       creeks: 3,
+      estuary: { at: 90, L: 620, W: 300, lobes: 3, arms: 2, esteros: 2, isles: 4 },
       mangrove: 1,
       mTo: 9e9,
       mud: 0.25,
@@ -12327,9 +12328,10 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       shoal: { kind: "crescent", len: 1.6, off: 95 },
       lagoon: { n: 210, t: -40, a: 230, b: 120 },
       creeks: 1,
-      mangrove: 0.15,
+      estuary: { at: 80, L: 700, W: 320, lobes: 4, arms: 2, esteros: 3, isles: 5, side: -1 },
+      mangrove: 0.7,
       mgShape: 0.7,
-      mTo: 900,
+      mTo: 1500,
       mud: 0.55,
       plume: 300,
       bankW: 3,
@@ -12348,6 +12350,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       shoal: { kind: "crescent", len: 0.7, islets: 2 },
       islands: 2,
       creeks: 2,
+      estuary: { at: 120, L: 650, W: 380, lobes: 4, arms: 2, esteros: 2, isles: 4 },
       mangrove: 0.95,
       mTo: 9e9,
       mud: 0.45,
@@ -12366,9 +12369,10 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       estL: 650,
       dep: 6,
       shoal: { islets: 4 },
-      mangrove: 0.12,
+      estuary: { at: 150, L: 1100, W: 520, lobes: 4, arms: 3, esteros: 4, isles: 8, dep: 4 },
+      mangrove: 0.75,
       mgShape: 0.6,
-      mTo: 1900,
+      mTo: 2300,
       mud: 1,
       plume: 650,
       bankW: 7,
@@ -12387,7 +12391,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       shoal: { kind: "tongue", len: 110 },
       spit: { side: "n", len: 380, w: 55 },
       creeks: 2,
-      mangrove: 0.2,
+      estuary: { at: 110, L: 700, W: 320, lobes: 4, arms: 2, esteros: 3, isles: 5 },
+      mangrove: 0.75,
       mgShape: 0.85,
       mTo: 1500,
       mud: 0.7,
@@ -12410,9 +12415,10 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       islands: 2,
       creeks: 1,
       creekLen: 900,
-      mangrove: 0.25,
+      estuary: { at: 160, L: 900, W: 460, lobes: 4, arms: 3, esteros: 3, isles: 5, dep: 3.6 },
+      mangrove: 0.75,
       mgShape: 0.75,
-      mTo: 1600,
+      mTo: 1800,
       mud: 1,
       plume: 650,
       bankW: 6,
@@ -12430,7 +12436,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       dep: 4,
       shoal: { kind: "tongue", len: 120 },
       spit: { side: "w", len: 720, w: 60 },
-      mangrove: 0.15,
+      estuary: { at: 110, L: 800, W: 380, lobes: 4, arms: 2, esteros: 3, isles: 5 },
+      mangrove: 0.8,
       mgShape: 0.55,
       mTo: 1700,
       mud: 0.8,
@@ -12450,6 +12457,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       dep: 4,
       creeks: 6,
       islands: 1,
+      estuary: { at: 110, L: 700, W: 340, lobes: 3, arms: 2, esteros: 2, isles: 4 },
       mangrove: 1,
       mTo: 9e9,
       mud: 0.3,
@@ -12531,6 +12539,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       side: "n",
       islands: 3,
       link: { to: "sierpe", at: 600, toAt: 650, w: 40 },
+      estuary: { at: 160, L: 1200, W: 560, lobes: 5, arms: 3, esteros: 4, isles: 6, dep: 4 },
       mangrove: 1,
       mTo: 2700,
       mud: 0.9,
@@ -12551,6 +12560,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       shoal: { kind: "tongue", len: 170, islets: 3 },
       islands: 4,
       creeks: 2,
+      estuary: { at: 180, L: 1200, W: 560, lobes: 5, arms: 3, esteros: 4, isles: 7, dep: 4 },
       mangrove: 1,
       mTo: 2800,
       mud: 0.55,
@@ -12571,6 +12581,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       creeks: 3,
       creekLen: 800,
       fan: true,
+      estuary: { at: 140, L: 800, W: 420, lobes: 4, arms: 2, esteros: 2, isles: 5 },
       mangrove: 1,
       mTo: 2e3,
       mud: 0.4,
@@ -12590,7 +12601,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       dep: 3.5,
       creeks: 2,
       creekLen: 300,
-      mangrove: 0.2,
+      estuary: { at: 110, L: 700, W: 340, lobes: 4, arms: 2, esteros: 3, isles: 5 },
+      mangrove: 0.85,
       mgShape: 0.9,
       mTo: 9e9,
       mud: 0.5,
@@ -12612,6 +12624,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       islands: 2,
       creeks: 2,
       creekLen: 700,
+      estuary: { at: 160, L: 1100, W: 520, lobes: 5, arms: 3, esteros: 4, isles: 6, dep: 4 },
       mangrove: 0.95,
       mTo: 2600,
       mud: 0.7,
@@ -12748,7 +12761,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       }
     }
   }
-  function roundOff(w, h, water, isle, dep, orig, chamfer2, thin2) {
+  function roundOff(w, h, water, isle, dep, orig, chamfer2, thin2, keep5) {
     const n = w * h, F2 = new Uint8Array(n);
     for (let k = 0; k < n; k++) F2[k] = isle[k] ? 1 : water[k] ? 0 : orig[k];
     const cap2 = 3 * ROUND.r * ROUND.passes * 2, dW = chamfer2(w, h, (k) => F2[k] === 0), dL = chamfer2(w, h, (k) => F2[k] === 1), dC = chamfer2(w, h, (k) => F2[k] !== orig[k]);
@@ -12761,6 +12774,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       const L2 = sd[k] > 0 ? 1 : 0;
       if (L2 === F2[k] || L2 === 1 && thin2[k]) continue;
       if (L2 === 0) {
+        if (keep5?.[k]) continue;
         water[k] = 1;
         isle[k] = 0;
         opened2.push(k);
@@ -12775,7 +12789,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       const cap22 = 3 * ROUND.tipR * ROUND.tipPasses * 2, dW2 = chamfer2(w, h, (k) => F2[k] === 0), dL2 = chamfer2(w, h, (k) => F2[k] === 1);
       for (let k = 0; k < n; k++) sd[k] = F2[k] ? Math.min(cap22, dW2[k]) : -Math.min(cap22, dL2[k]);
       for (let q = 0; q < ROUND.tipPasses; q++) boxBlur(sd, w, h, ROUND.tipR);
-      for (let k = 0; k < n; k++) if (F2[k] === 1 && sd[k] <= 0 && dC[k] <= ROUND.near * 3) {
+      for (let k = 0; k < n; k++) if (F2[k] === 1 && sd[k] <= 0 && dC[k] <= ROUND.near * 3 && !keep5?.[k]) {
         water[k] = 1;
         isle[k] = 0;
         opened2.push(k);
@@ -12851,7 +12865,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     for (const R4 of list) {
       const raw = R4.course ?? RIVER_COURSES[R4.id];
       if (!raw) continue;
-      const rnd6 = rngOf(R4.seed * 7919 + 1);
+      const rnd6 = rngOf(R4.seed * 7919 + 1), rnd0 = rnd6;
       let course = raw.filter(([x, y]) => inMap(x, y, 160));
       let P7 = pathOf(course), k = 0;
       while (k < P7.length - 12 && !allLand(P7, k, 12)) k++;
@@ -12907,7 +12921,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         return 0.06 + 0.94 * sstep(0, Lt, sEnd - s);
       };
       const main = { P: P7, hw: (s) => wAt(s) / 2 * endTaper(s), dep: (s) => s > len ? 1.1 : s < 70 ? barDep : R4.dep, wob, seed: R4.seed * 31, clamp: true };
-      const channels = [main], blobs = [];
+      const channels = [main], blobs = [], opens = [[M4.x, M4.y, R4.wMouth / 2 + 90]];
       const rot = (a, x, y) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
       if (R4.lagoon) {
         const L2 = R4.lagoon;
@@ -12925,13 +12939,13 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         for (let q = 0; q < R4.islands; q++) islandAt(a + (b - a) * (q + 0.3 + rnd6() * 0.4) / R4.islands, "isle");
       }
       if (R4.bars) for (let s = 220 + rnd6() * 80; s < len - 250; s += 150 + rnd6() * 110) islandAt(s, "bar");
-      const creekFrom = (s, side2, cl, w, back) => {
-        const p = pointAt(P7, s), base2 = Math.atan2(p.ty, p.tx), turn = 0.65 + rnd6() * 0.6;
+      const creekFrom = (s, side2, cl, w, back, rnd7 = rnd0) => {
+        const p = pointAt(P7, s), base2 = Math.atan2(p.ty, p.tx), turn = 0.65 + rnd7() * 0.6;
         if (!back && Math.cos(base2 + side2 * turn) * -nx + Math.sin(base2 + side2 * turn) * -ny > 0.2) side2 = -side2;
         const ang = base2 + side2 * turn;
         const pts = [[p.x, p.y]];
         if (back) {
-          const q = pointAt(P7, s + cl * 0.75), ox2 = -p.ty * side2, oy2 = p.tx * side2, bow = cl * (0.28 + rnd6() * 0.15);
+          const q = pointAt(P7, s + cl * 0.75), ox2 = -p.ty * side2, oy2 = p.tx * side2, bow = cl * (0.28 + rnd7() * 0.15);
           const cs = R4.seed * 59 + s;
           for (const f2 of [0.12, 0.25, 0.4, 0.55, 0.7, 0.85]) {
             const b = bow * Math.pow(Math.sin(Math.PI * f2), 0.6) * (1.05 - 0.15 * f2) * (0.7 + 0.6 * noise1(f2 * 5, cs)), along2 = (noise1(f2 * 4 + 9, cs + 3) - 0.5) * 0.14;
@@ -12979,7 +12993,100 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
           const pts0 = [[sp.x, sp.y], [sp.x + dx * 0.3 - dy / L2 * wig * 0.6, sp.y + dy * 0.3 + dx / L2 * wig * 0.6], [mx - dy / L2 * wig, my + dx / L2 * wig], [C8[0] + nx * 70, C8[1] + ny * 70], C8, [C8[0] - nx * SEA_OUT, C8[1] - ny * SEA_OUT]];
           const as = R4.seed * 67 + channels.length, pts = [...meander(pts0.slice(0, 4), Math.min(70, L2 * 0.06), as, 140, 160), ...pts0.slice(4)];
           const A2 = pathOf(pts, 3), aL = A2[A2.length - 1].s;
+          opens.push([C8[0], C8[1], arm.w / 2 + 90]);
           channels.push({ P: A2, hw: (t) => arm.w / 2 * (1 + 0.5 * sstep(aL - 220, aL - SEA_OUT, t)) * (1 + (0.3 * fbm1(t / 130, as + 3) - 0.08) * (1 - sstep(aL - 420, aL - 260, t))), dep: (t) => t > aL - SEA_OUT - 70 ? barDep : 3.5, wob, seed: R4.seed * 41 + channels.length });
+        }
+      }
+      if (R4.estuary) {
+        const E = R4.estuary, er = rngOf(R4.seed * 7919 + 23), s02 = E.at ?? Math.max(60, R4.wMouth * 0.9), L2 = Math.min(E.L, len * 0.8), n = E.lobes ?? 4, eDep = E.dep ?? Math.min(R4.dep, 3.2);
+        const shoreM = E.shoreM ?? 75, side2 = E.side ?? 0, lobes = [];
+        for (let q = 0; q < n; q++) {
+          const f2 = (q + 0.5 + (er() - 0.5) * 0.45) / n;
+          const sd = q === 0 ? 0 : side2 && er() < 0.65 ? side2 : er() < 0.5 ? -1 : 1;
+          const wide = E.W * (0.55 + 0.45 * Math.sin(Math.PI * Math.min(1, 0.2 + f2 * 0.95)));
+          const b = wide * (0.34 + 0.12 * er()), a = Math.max(b * 1.15, L2 / n * (0.85 + 0.5 * er())), off3 = sd * wide * (0.16 + 0.24 * er());
+          const s = Math.max(s02 + L2 * f2, s02 + a * 0.9), p = pointAt(P7, s), ang0 = Math.atan2(p.ty, p.tx);
+          const o = { x: p.x - p.ty * off3, y: p.y + p.tx * off3, a, b, ang: ang0 + sd * (0.1 + 0.45 * er()), wob: 0.27, seed: R4.seed * 71 + blobs.length, water: true, dep: eDep * (0.85 + 0.15 * er()), shoreM, est: true };
+          blobs.push(o);
+          lobes.push(o);
+        }
+        for (let q = 0, na = E.arms ?? 2; q < na; q++)
+          creekFrom(s02 + L2 * (0.2 + 0.65 * (q + er()) / na), side2 && q === 0 ? side2 : q % 2 ? -1 : 1, E.W * (0.6 + 0.5 * er()) * (E.armLen ?? 1), (E.armW ?? 44) + 20 * er(), false, er);
+        for (let q = 0, ne = E.esteros ?? 3; q < ne; q++)
+          creekFrom(s02 + L2 * (0.2 + 0.75 * (q + 0.3 + er() * 0.4) / ne), (q + (side2 > 0 ? 0 : 1)) % 2 ? -1 : 1, (E.esteroLen ?? 440) * (0.6 + 0.7 * er()), 26 + er() * 10, er() < 0.3, er);
+        for (let q = 0, nl = E.lagoons ?? 0; q < nl; q++) for (let t = 0; t < 6; t++) {
+          const s = s02 + L2 * (0.25 + 0.6 * (q + er()) / nl), p = pointAt(P7, s);
+          let sd = (q + t) % 2 ? -1 : 1;
+          if (-p.ty * sd * -nx + p.tx * sd * -ny > 0) sd = -sd;
+          const R0 = (E.lagR ?? 160) * (0.8 + 0.4 * er()), D2 = main.hw(s) + E.W * 0.5 + R0 * 1.35 + 80 * er(), along2 = (er() - 0.5) * R0;
+          const cx = p.x - p.ty * sd * D2 + p.tx * along2, cy = p.y + p.tx * sd * D2 + p.ty * along2;
+          if (seaDist(cx, cy, shoreM + R0 * 1.4 + 20) <= shoreM + R0 * 1.4 + 10) continue;
+          const o = { x: cx, y: cy, a: R0 * (1.2 + 0.5 * er()), b: R0, ang: Math.atan2(p.ty, p.tx) + (er() - 0.5) * 1.2, wob: 0.3, seed: R4.seed * 83 + blobs.length, water: true, dep: eDep * 0.9, shoreM, est: true };
+          blobs.push(o);
+          lobes.push(o);
+          const lw = (E.lagW ?? 60) * (0.85 + 0.3 * er()), cs = R4.seed * 89 + q, J = meander([[p.x, p.y], [(p.x + cx) / 2, (p.y + cy) / 2], [cx, cy]], Math.min(70, D2 * 0.18), cs, 60, 60), Cp = pathOf(J, 3);
+          channels.push({ P: Cp, hw: (t2) => lw / 2 * (0.9 + 0.3 * fbm1(t2 / 120, cs + 1)), dep: () => eDep, wob: wob * 1.2, seed: cs });
+          break;
+        }
+        const cq = /* @__PURE__ */ new Map(), cqAt = (x, y) => Math.floor(x / 100) * 100003 + Math.floor(y / 100);
+        for (const c of channels) if (c !== main) c.P.forEach((p, k2) => {
+          if (k2 % 3) return;
+          const key = cqAt(p.x, p.y);
+          if (!cq.has(key)) cq.set(key, []);
+          cq.get(key).push([p.x, p.y, c.hw(p.s)]);
+        });
+        for (let k2 = 0; k2 < P7.length; k2 += 3) {
+          const p = P7[k2];
+          if (p.s > s02 + L2 + 500) break;
+          const key = cqAt(p.x, p.y);
+          if (!cq.has(key)) cq.set(key, []);
+          cq.get(key).push([p.x, p.y, 20]);
+        }
+        const clear2 = (x, y, a, b, ang) => {
+          const c = Math.cos(ang), si = Math.sin(ang), R5 = a * 1.27 + 90;
+          for (let gx = Math.floor((x - R5) / 100); gx <= Math.floor((x + R5) / 100); gx++) for (let gy = Math.floor((y - R5) / 100); gy <= Math.floor((y + R5) / 100); gy++)
+            for (const [px, py, hw] of cq.get(gx * 100003 + gy) ?? []) {
+              const dx = px - x, dy = py - y, u = dx * c + dy * si, v = -dx * si + dy * c;
+              if ((u / (a * 1.27 + hw + 12)) ** 2 + (v / (b * 1.27 + hw + 12)) ** 2 <= 1) return false;
+            }
+          return true;
+        };
+        const Pe = P7.filter((p, k2) => k2 % 2 === 0 && p.s < s02 + L2 + 500), sNear = (x, y) => {
+          let bd = 1e9, bs = 0;
+          for (const p of Pe) {
+            const d = (p.x - x) ** 2 + (p.y - y) ** 2;
+            if (d < bd) {
+              bd = d;
+              bs = p.s;
+            }
+          }
+          return [Math.sqrt(bd), bs];
+        };
+        const seaNear = (x, y, r) => {
+          for (const f2 of [0.34, 0.67, 1]) for (let k2 = 0; k2 < 24; k2++) {
+            const t = k2 * 0.2618;
+            if (!land2(x + Math.cos(t) * r * f2, y + Math.sin(t) * r * f2)) return true;
+          }
+          return false;
+        };
+        const isl = [], big = Math.max(0.85, Math.min(1.2, E.W / 420));
+        for (let t = 0, want = E.isles ?? 2; t < 300 && isl.length < want; t++) {
+          const o = lobes[Math.floor(er() * lobes.length)], th = er() * 6.2832, rn = 0.35 + 0.6 * er();
+          const u = Math.cos(th) * rn * o.a, v = Math.sin(th) * rn * o.b, x = o.x + u * Math.cos(o.ang) - v * Math.sin(o.ang), y = o.y + u * Math.sin(o.ang) + v * Math.cos(o.ang);
+          const [d, sn] = sNear(x, y), Pn = pointAt(P7, sn), ang = Math.atan2(Pn.ty, Pn.tx) + (er() - 0.5) * 0.9;
+          let bi = (42 + 45 * er()) * big, ai = 0, ok2 = false;
+          const el23 = 1.3 + 1 * er(), moat = 40 + 20 * er();
+          for (let tr = 0; tr < 3 && !ok2; tr++, bi = Math.max(38, bi * 0.8)) {
+            ai = bi * el23;
+            ok2 = d >= bi * 0.8 && !isl.some((q) => Math.hypot(q.x - x, q.y - y) < (q.a + ai) * 0.7 + 45) && clear2(x, y, ai, bi, ang);
+          }
+          if (!ok2) continue;
+          bi = ai / el23;
+          if (seaNear(x, y, shoreM * 1.25 + ai + moat + 6)) continue;
+          blobs.push({ x, y, a: ai + moat, b: bi + moat, ang, wob: 0.2, seed: R4.seed * 79 + blobs.length, water: true, dep: eDep * 0.85, shoreM, est: true });
+          const I = { x, y, a: ai, b: bi, ang, wob: 0.24, seed: R4.seed * 73 + blobs.length, water: false, kind: "isle", shoreM: shoreM * 0.6, soft: true };
+          blobs.push(I);
+          isl.push(I);
         }
       }
       if (R4.shoal) {
@@ -13014,7 +13121,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
           sand(M4.x - nx * out + tx * across, M4.y - ny * out + ty * across, 14 + rnd6() * 26, 7 + rnd6() * 7, tAng + (rnd6() - 0.5) * 0.8);
         }
       }
-      built.set(R4.id, { R: R4, M: M4, nx, ny, tx, ty, P: P7, len, channels, blobs, group: R4.id });
+      built.set(R4.id, { R: R4, M: M4, nx, ny, tx, ty, P: P7, len, channels, blobs, opens, group: R4.id });
     }
     for (const B2 of built.values()) {
       const L2 = B2.R.link;
@@ -13067,6 +13174,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       const water = new Uint8Array(w * h), isle = new Uint8Array(w * h), dep = new Float32Array(w * h), orig = new Uint8Array(w * h);
       const thin2 = new Uint8Array(w * h);
       for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) orig[j * w + i] = get(i0 + i, j0 + j);
+      const est = bs.some((B2) => B2.R.estuary), creekW = est ? new Uint8Array(w * h) : null;
       for (const B2 of bs) for (const c of B2.channels) {
         const CH4 = 4, P7 = c.P.filter((p, q) => q % CH4 === 0 || q === c.P.length - 1), clampW = c.clamp;
         const cap2 = clampW ? P7.map((p) => p.s > 60 ? Math.max(8, seaDist(p.x, p.y, c.hw(p.s) * 1.25 + 40) - 24) : 1e9) : null;
@@ -13087,27 +13195,97 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
               water[k] = 1;
               dep[k] = Math.max(dep[k], c.dep(s));
               if (hw < 15) thin2[k] = 1;
+              if (creekW && !c.clamp) creekW[k] = 1;
             }
           }
         }
       }
+      const w2 = w + 1 >> 1, h2 = h + 1 >> 1, seaH = new Uint8Array(w2 * h2);
+      for (let k = 0; k < w * h; k++) if (!orig[k]) seaH[(Math.floor(k / w) >> 1) * w2 + (k % w >> 1)] = 1;
+      const fromSea2 = chamfer2(w2, h2, (k) => seaH[k] === 1), dSea = (i, j) => fromSea2[(j >> 1) * w2 + (i >> 1)] * mCell2 * 2 / 3;
       for (const B2 of bs) for (const o of B2.blobs) {
-        const r = Math.max(o.a, o.b) * (1 + o.wob) + 2, ca = Math.cos(o.ang), sa = Math.sin(o.ang), rr2 = rngOf(o.seed), ph = [rr2() * 6.28, rr2() * 6.28, rr2() * 6.28];
-        const ci0 = Math.max(0, Math.floor((o.x - r - ox) / mCell2) - i0), ci1 = Math.min(w - 1, Math.floor((o.x + r - ox) / mCell2) - i0), cj0 = Math.max(0, Math.floor((o.y - r - oy) / mCell2) - j0), cj1 = Math.min(h - 1, Math.floor((o.y + r - oy) / mCell2) - j0);
+        const ca = Math.cos(o.ang), sa = Math.sin(o.ang), rr2 = rngOf(o.seed), ph = [rr2() * 6.28, rr2() * 6.28, rr2() * 6.28];
+        const rx = Math.hypot(o.a * ca, o.b * sa) * (1 + o.wob) + 2, ry = Math.hypot(o.a * sa, o.b * ca) * (1 + o.wob) + 2;
+        const ci0 = Math.max(0, Math.floor((o.x - rx - ox) / mCell2) - i0), ci1 = Math.min(w - 1, Math.floor((o.x + rx - ox) / mCell2) - i0), cj0 = Math.max(0, Math.floor((o.y - ry - oy) / mCell2) - j0), cj1 = Math.min(h - 1, Math.floor((o.y + ry - oy) / mCell2) - j0);
+        const lo2 = (1 - o.wob) ** 2, hi2 = (1 + o.wob) ** 2;
+        const LUT2 = o.est || o.soft ? Float32Array.from({ length: 257 }, (_, q) => {
+          const th = q / 256 * 6.2832 - 3.1416;
+          return (1 + o.wob * (0.5 * Math.sin(2 * th + ph[0]) + 0.3 * Math.sin(3 * th + ph[1]) + 0.2 * Math.sin(5 * th + ph[2]))) ** 2;
+        }) : null;
+        const oa = o.a, ob = o.b, oxx = o.x, oyy = o.y, wb = o.wob, soft = !!o.soft, shoreM = o.shoreM ?? 0, isWater = !!o.water, odep = o.dep;
         for (let j = cj0; j <= cj1; j++) for (let i = ci0; i <= ci1; i++) {
-          const x = ox + (i0 + i + 0.5) * mCell2 - o.x, y = oy + (j0 + j + 0.5) * mCell2 - o.y, u = x * ca + y * sa, v = -x * sa + y * ca, th = Math.atan2(v / o.b, u / o.a);
-          const edge = 1 + o.wob * (0.5 * Math.sin(2 * th + ph[0]) + 0.3 * Math.sin(3 * th + ph[1]) + 0.2 * Math.sin(5 * th + ph[2]));
-          if ((u / o.a) ** 2 + (v / o.b) ** 2 < edge * edge) {
+          const x = ox + (i0 + i + 0.5) * mCell2 - oxx, y = oy + (j0 + j + 0.5) * mCell2 - oyy, u = x * ca + y * sa, v = -x * sa + y * ca, r22 = (u / oa) ** 2 + (v / ob) ** 2;
+          if (r22 >= hi2) continue;
+          let inside2 = r22 < lo2;
+          if (!inside2 && LUT2) {
+            const f2 = (Math.atan2(v / ob, u / oa) + 3.1416) / 6.2832 * 256, q = Math.min(255, Math.max(0, f2 | 0));
+            inside2 = r22 < LUT2[q] + (LUT2[q + 1] - LUT2[q]) * (f2 - q);
+          } else if (!inside2) {
+            const th = Math.atan2(v / ob, u / oa), edge = 1 + wb * (0.5 * Math.sin(2 * th + ph[0]) + 0.3 * Math.sin(3 * th + ph[1]) + 0.2 * Math.sin(5 * th + ph[2]));
+            inside2 = r22 < edge * edge;
+          }
+          if (inside2) {
             const k = j * w + i;
-            if (o.water) {
+            if (soft && creekW[k]) continue;
+            if (shoreM) {
+              const ds = dSea(i, j);
+              if (ds < shoreM * 1.25 && ds < shoreM * (0.75 + 0.5 * noise2((x + oxx) / 110, (y + oyy) / 110, 61))) continue;
+            }
+            if (isWater) {
               water[k] = 1;
-              dep[k] = Math.max(dep[k], o.dep);
+              dep[k] = Math.max(dep[k], odep);
             } else isle[k] = 1;
           }
         }
       }
-      roundOff(w, h, water, isle, dep, orig, chamfer2, thin2);
-      pass.push({ bs, i0, j0, w, h, water, isle, dep, orig, belt });
+      let keep5 = null;
+      if (est) {
+        keep5 = new Uint8Array(w * h);
+        const op = bs.flatMap((B2) => B2.opens), near = 45 / (mCell2 * 2 / 3);
+        const eb = bs.flatMap((B2) => B2.blobs.filter((o) => o.est || o.soft)), byEst = (x, y) => eb.some((o) => {
+          const dx = x - o.x, dy = y - o.y, c = Math.cos(o.ang), si = Math.sin(o.ang), u = dx * c + dy * si, v = -dx * si + dy * c;
+          return (u / (o.a * (1 + o.wob) + 120)) ** 2 + (v / (o.b * (1 + o.wob) + 120)) ** 2 < 1;
+        });
+        let ex0 = 1e9, ey0 = 1e9, ex1 = -1e9, ey1 = -1e9;
+        for (const B2 of bs) for (const o of B2.blobs) if (o.est || o.soft) {
+          const r = Math.max(o.a, o.b) * 1.3 + 150;
+          ex0 = Math.min(ex0, o.x - r);
+          ey0 = Math.min(ey0, o.y - r);
+          ex1 = Math.max(ex1, o.x + r);
+          ey1 = Math.max(ey1, o.y + r);
+        }
+        const a0 = Math.max(0, Math.floor((ex0 - ox) / mCell2 - i0) >> 1), a1 = Math.min(w2 - 1, Math.floor((ex1 - ox) / mCell2 - i0) >> 1), b0 = Math.max(0, Math.floor((ey0 - oy) / mCell2 - j0) >> 1), b1 = Math.min(h2 - 1, Math.floor((ey1 - oy) / mCell2 - j0) >> 1);
+        for (let b = b0; b <= b1; b++) for (let a = a0; a <= a1; a++) {
+          if (fromSea2[b * w2 + a] > near) continue;
+          for (let j = 2 * b; j < Math.min(h, 2 * b + 2); j++) for (let i = 2 * a; i < Math.min(w, 2 * a + 2); i++) {
+            const k = j * w + i;
+            if (!orig[k]) continue;
+            const x = ox + (i0 + i + 0.5) * mCell2, y = oy + (j0 + j + 0.5) * mCell2;
+            if (!op.some(([mx, my, r]) => Math.hypot(x - mx, y - my) < r) && byEst(x, y)) keep5[k] = 1;
+          }
+        }
+      }
+      {
+        const M4 = Math.ceil(240 / mCell2), a0 = Math.max(0, Math.floor((x0 - ox) / mCell2) - i0 - M4), b0 = Math.max(0, Math.floor((y0 - oy) / mCell2) - j0 - M4);
+        const a1 = Math.min(w, Math.ceil((x1 - ox) / mCell2) - i0 + M4), b1 = Math.min(h, Math.ceil((y1 - oy) / mCell2) - j0 + M4), cw = a1 - a0, chh = b1 - b0;
+        if (a0 === 0 && b0 === 0 && cw === w && chh === h) roundOff(w, h, water, isle, dep, orig, chamfer2, thin2, keep5);
+        else {
+          const cut = (A2, T3) => {
+            const o = new T3(cw * chh);
+            for (let j = 0; j < chh; j++) o.set(A2.subarray((b0 + j) * w + a0, (b0 + j) * w + a0 + cw), j * cw);
+            return o;
+          };
+          const put = (A2, o) => {
+            for (let j = 0; j < chh; j++) A2.set(o.subarray(j * cw, (j + 1) * cw), (b0 + j) * w + a0);
+          };
+          const Wc = cut(water, Uint8Array), Ic = cut(isle, Uint8Array), Dc = cut(dep, Float32Array);
+          roundOff(cw, chh, Wc, Ic, Dc, cut(orig, Uint8Array), chamfer2, cut(thin2, Uint8Array), keep5 && cut(keep5, Uint8Array));
+          put(water, Wc);
+          put(isle, Ic);
+          put(dep, Dc);
+        }
+      }
+      pass.push({ bs, i0, j0, w, h, water, isle, dep, orig, belt, fromSea2 });
     }
     for (const Z of pass) {
       const { i0, j0, w, h, water, isle, orig } = Z;
@@ -13117,7 +13295,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       }
     }
     for (const Z of pass) {
-      const { i0, j0, w, h, water, isle, dep, orig, belt, bs } = Z, n = w * h, toM = mCell2 / 3;
+      const { i0, j0, w, h, water, isle, dep, orig, belt, bs, fromSea2 } = Z, n = w * h, toM = mCell2 / 3;
       const carved = new Uint8Array(n);
       for (let k = 0; k < n; k++) carved[k] = orig[k] === 1 && water[k] && !isle[k] ? 1 : 0;
       const w2 = w + 1 >> 1, h2 = h + 1 >> 1, half = (src) => {
@@ -13125,16 +13303,15 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         for (let k = 0; k < n; k++) if (src[k]) o[(Math.floor(k / w) >> 1) * w2 + (k % w >> 1)] = 1;
         return o;
       };
-      const seaH = half(orig.map((v) => 1 - v)), rivH = half(carved);
-      const fromSea2 = chamfer2(w2, h2, (k) => seaH[k] === 1), fromRiver2 = chamfer2(w2, h2, (k) => rivH[k] === 1), toM2 = toM * 2;
-      const rv = new Uint8Array(n), dd = new Uint8Array(n);
+      const rivH = half(carved), fromRiver2 = chamfer2(w2, h2, (k) => rivH[k] === 1), toM2 = toM * 2;
+      const rv = new Uint8Array(n), dd = new Uint8Array(n), far = Math.max(belt, 200) * 1.5;
       for (let k = 0; k < n; k++) {
         const k2 = (Math.floor(k / w) >> 1) * w2 + (k % w >> 1), inland = orig[k] ? Math.max(mCell2, fromSea2[k2] * toM2) : 0, fromRiverM = fromRiver2[k2] * toM2;
         let r = 0;
         if (carved[k]) {
           r = sstep(15, 90, inland);
           dd[k] = Math.max(1, Math.min(255, Math.round(dep[k] * 10)));
-        } else if (isle[k] || orig[k] === 1 && !water[k]) {
+        } else if ((isle[k] || orig[k] === 1 && !water[k]) && fromRiverM < far && inland > 45) {
           const wx2 = ox + (i0 + k % w + 0.5) * mCell2, wy = oy + (j0 + Math.floor(k / w) + 0.5) * mCell2;
           const kR = 0.7 + noise2(wx2 / 280, wy / 280, 51) * 0.55 + noise2(wx2 / 90, wy / 90, 52) * 0.25, kS = 1 + noise2(wx2 / 160, wy / 160, 53) * 0.7;
           r = (1 - sstep(Math.max(belt * 0.35, 120) * kR, Math.max(belt, 200) * kR, fromRiverM)) * sstep(45 * kS, 150 * kS, inland);
@@ -13159,7 +13336,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
           len: B2.len,
           // for the chart: each channel as points with their width, every 30 m or so; the lagoons
           lines: B2.channels.map((c) => c.P.filter((p, q) => q % 5 === 0).map((p) => [Math.round(p.x), Math.round(p.y), Math.round(c.hw(p.s) * 2)])),
-          lagoons: B2.blobs.filter((o) => o.water).map((o) => ({ x: o.x, y: o.y, a: o.a, b: o.b, ang: o.ang }))
+          lagoons: B2.blobs.filter((o) => o.water && !o.est).map((o) => ({ x: o.x, y: o.y, a: o.a, b: o.b, ang: o.ang }))
         });
       }
     }
@@ -13405,7 +13582,10 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     // ---- his pins of 14 Dec: the coast in the new waters (Guanacaste)
     { pin: 17, kind: "beach", x: 2097, y: -4363, halfM: 230, note: "here sand" },
     // (behind his beach, pin 17: the estuary's water at his pin, its mouth on the coast straight west of it, so his pin 17 is the sand on its
-    // south-east side)
+    // south-east side; 14 Dec, his 'we need more estuaries — almost all are rivers now': 'big' as he asked, the wide water behind the mouth,
+    // its islands and esteros, data/rivers.js estuary; his pin 3 of 15 Dec at 2346, -4485, 'estuary needs to be wider, more channels, big
+    // channels and lagoons to the sides': wider, six broad arms, three lagoons to the sides off broad channels, the mouth's throat kept
+    // narrow through the sand)
     {
       pin: 18,
       kind: "estuary",
@@ -13425,6 +13605,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         islands: 2,
         creeks: 2,
         creekLen: 600,
+        estuary: { at: 160, L: 1e3, W: 380, lobes: 4, arms: 6, armW: 70, armLen: 1.6, esteros: 3, isles: 6, lagoons: 3, lagR: 145, lagW: 65 },
         mangrove: 0.9,
         mTo: 9e9,
         mud: 0.35,
@@ -13435,6 +13616,35 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       },
       fish: { snook: 0.7, tarpon: 0.1, mangrove: 0.85 },
       course: [[1960, -4472], [2036, -4470], [2105, -4462], [2169, -4458], [2260, -4500], [2370, -4545], [2480, -4590], [2600, -4660], [2700, -4740], [2820, -4790], [2960, -4860], [3080, -4960], [3230, -5030], [3380, -5100]]
+    },
+    // (his pin 4 of 15 Dec, 'tiny estuary here': on the bay's south-facing shore — about 10.89 N 85.80 W, the head of Bahía Santa Elena, which
+    // has its little mangrove — a small mouth, a short reach of wide water behind it, an island and two esteros)
+    {
+      pin: 4,
+      kind: "estuary",
+      x: 976,
+      y: -5022,
+      note: "tiny estuary here",
+      river: {
+        id: "santaElena",
+        name: "Estero Santa Elena",
+        style: "creek",
+        len: 520,
+        wMouth: 44,
+        wRiver: 34,
+        estL: 120,
+        dep: 3.2,
+        estuary: { at: 60, L: 330, W: 220, lobes: 3, arms: 1, armW: 36, esteros: 2, esteroLen: 280, isles: 0, shoreM: 55 },
+        mangrove: 0.85,
+        mTo: 9e9,
+        mud: 0.3,
+        plume: 140,
+        bankW: 2,
+        bankSand: 0.2,
+        seed: 28
+      },
+      fish: { snook: 0.5, tarpon: 0.05, mangrove: 0.75 },
+      course: [[976, -4935], [976, -4975], [980, -5022], [995, -5090], [1020, -5160], [1045, -5240], [1060, -5320], [1085, -5400], [1110, -5480]]
     },
     { pin: 19, kind: "whiteRock", x: 1947, y: -4360, r: 15, note: "add rock white about here" },
     { pin: 20, kind: "cliff", x: 2199, y: -3905, halfM: 160, note: "here cliff" },
