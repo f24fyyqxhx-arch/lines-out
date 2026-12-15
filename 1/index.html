@@ -534,8 +534,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       // a fish drawn tiny under the water (deep, or the camera far out): her shadow fades out between shadowPx[0] and [1] px long (it was cut
       // at 3 px, and came and went), her tail beat eased under beatPx, both put on whole pixels (render/fish/fish.js; his note, 14 Dec)
       tinyFish: { shadowPx: [1.5, 4], beatPx: 16 },
-      phoneFish: { k: 1.15, minPx: 16, vis: 1.3, tint: 0.75, shadow: 1.25 },
-      /* (his note, 15 Dec night: 'the fish are a bit hard to see on the phone'): on a phone a fish k bigger (drawn on the canvas's own pixels was tried: twice her cost, left out), never much under minPx long, under the water vis plainer and tint less washed, her shadow darker (render/fish/fish.js) */
+      phoneFish: { k: 1.15, minPx: 16, vis: 1.3, tint: 0.75, shadow: 1.25, wide: 1.6, wideFromPx: 50, wideToPx: 90, raiseLit: 0.25 },
+      /* (his note, 15 Dec night: 'the fish are a bit hard to see on the phone'): on a phone a fish k bigger (drawn on the canvas's own pixels was tried: twice her cost, left out), never much under minPx long, under the water vis plainer and tint less washed, her shadow darker (render/fish/fish.js); and a small one under the water wide times as wide across her back, fading out from wideFromPx to wideToPx long, and a raised fish never under raiseLit lit (round 2: the raised billfish a thin dark sliver; wideOf) */
       // (his note, 4 Nov: on the lure she looked small next to the same fish at the boat, and it wanted a bit of emotion) a
       // fish after a lure is drawn up to `size` bigger the hotter she is (looking about half, attacking all of it), the water
       // between less in the way (clear) and less tinting her (tint), lit up more (lit), her tail working harder (beat, bend),
@@ -613,8 +613,10 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       // (hard: the hard-bodied lures — the Coralline minnows, the stickbaits, the plugs — × √(their cm / 20): his note, 24 Nov, 'hard body baits were not tuned down in sizes for trolling, they look massive')
       // (21 Nov again, his note: 'still smaller on the skirts and teaser, they are massive next to the boat; the ballyhoo about half the size': skirt 0.81 → 0.57, teaser 0.85 → 0.6, the rigged ballyhoo 0.5)
       // (skirt: a skirted lure 5% smaller again, 21 Nov; 0.95 → 0.81 and the teaser 0.85, his note 21 Nov: 'skirts and teaser still look too big, about 15% smaller')   // the lures in the water 5% smaller, the big ones (16-inch skirts) 10% (his note, 20 Nov); render/spread.js
-      phoneLure: { fine: true, edgeA: 0.75, tintK: 0.6, castK: 1.3 },
-      /* (his note, 15 Dec night: 'the lures are a bit hard to see on the phone'): on a phone a lure's cells one canvas pixel, an edge round it this strong — pale beside its dark parts, dark beside its light ones — and the water over it just under the top tintK as thick (render/lure.js atGrain, drawLure); the cast lure castK as long (render/cast.js) */
+      phoneCanvasDpr: null,
+      /* (round 2, his note 15 Dec night, 'more detail … less strain on memory'): on a phone the game's 2D layer at up to this density (3: as sharp as the screen; the sea stays at its 2) — the iPhone app's 2D layer is stretched half again and the pixel art goes soft; +6.7 MB a 3x layer over a 2x one (ui/scale.js screenDpr). null: as before */
+      phoneLure: { fine: true, edgeA: 0.75, tintK: 0.6, castK: 1.3, castEdge: true },
+      /* (his note, 15 Dec night: 'the lures are a bit hard to see on the phone'): on a phone a lure's cells one canvas pixel, an edge round it this strong — pale beside its dark parts, dark beside its light ones — and the water over it just under the top tintK as thick (render/lure.js atGrain, drawLure); the cast lure castK as long (render/cast.js), and with the same edge (castEdge, render/lure.js fineEdged) */
       phoneLureK: { aft: 0.8, fore: 1 },
       /* (0.64/0.82 -> 0.8/1, his note 15 Dec night: 'the lures are a bit hard to see on the phone' — at 0.64 a skirt was 13 px, 18 now; still smaller beside the boat than the 5 Dec 'massive') */
       // (on a phone the floors above shrink with its camera, which sits further out: his note 5 Dec, the lures 'massive again' beside the boat — render/lure.js)
@@ -3123,13 +3125,39 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("5f354f1") : "dev";
+  var BUILD = true ? String("b1ad6b9") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
   var LOOK_TRY = typeof __LOOK__ !== "undefined" && __LOOK__ === true;
   var APP = true;
   var VERTICAL = typeof __VERTICAL__ !== "undefined" && __VERTICAL__ === true;
+
+  // src/ui/safe-area.js
+  var probe = null;
+  var ZERO = { l: 0, r: 0, t: 0, b: 0 };
+  function safeInsets() {
+    if (globalThis.__safeInsets) return { ...ZERO, ...globalThis.__safeInsets };
+    if (typeof document === "undefined" || !document.body || typeof getComputedStyle !== "function") return ZERO;
+    if (!probe) {
+      probe = document.createElement("div");
+      probe.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)";
+      document.body.append(probe);
+    }
+    const s = getComputedStyle(probe), n = (v) => Math.round(parseFloat(v) || 0);
+    return { t: n(s.paddingTop), r: n(s.paddingRight), b: n(s.paddingBottom), l: n(s.paddingLeft) };
+  }
+  var small = null;
+  function smallTouch() {
+    if (small == null) {
+      const read = () => {
+        small = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches && Math.min(globalThis.innerWidth ?? 1e4, globalThis.innerHeight ?? 1e4) < 500;
+      };
+      read();
+      globalThis.addEventListener?.("resize", read);
+    }
+    return small;
+  }
 
   // src/core/graphics.js
   var KEY = "fishon.graphics.v1";
@@ -3197,10 +3225,15 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     }
     globalThis.dispatchEvent?.(new Event("resize"));
   }
-  var screenDpr = () => Math.min(globalThis.devicePixelRatio || 1, APP ? sharpness() : 3, CFG.view.dprCap ?? 9);
+  var glDpr = () => Math.min(globalThis.devicePixelRatio || 1, APP ? sharpness() : 3, CFG.view.dprCap ?? 9, CFG.view.seaDprCap ?? 9);
+  var screenDpr = () => {
+    const d = glDpr(), P7 = CFG.view.phoneCanvasDpr;
+    if (!P7 || d < 2 || !smallTouch()) return d;
+    return Math.min(CFG.view.dprCap ?? 9, Math.max(d, Math.min(globalThis.devicePixelRatio || 1, P7)));
+  };
   var K = 1;
   var uiK = () => K;
-  var dprK = () => Math.min(6, screenDpr() * K);
+  var dprK = () => Math.min(6, glDpr() * K);
   function fitStage(stage2) {
     const iw = innerWidth, ih = innerHeight;
     const k = Math.max(1, Math.min(3, Math.floor(Math.min(iw / BASE_W, ih / BASE_H) * 20) / 20));
@@ -23735,32 +23768,6 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   }
   var trollLineW = (state, i) => lineWidthOf(state?.tackle?.lines?.[i] ?? OUTFITS[state?.tackle?.outfit ?? CFG.tackle?.outfit ?? "130b"] ?? OUTFITS["130b"]);
 
-  // src/ui/safe-area.js
-  var probe = null;
-  var ZERO = { l: 0, r: 0, t: 0, b: 0 };
-  function safeInsets() {
-    if (globalThis.__safeInsets) return { ...ZERO, ...globalThis.__safeInsets };
-    if (typeof document === "undefined" || !document.body || typeof getComputedStyle !== "function") return ZERO;
-    if (!probe) {
-      probe = document.createElement("div");
-      probe.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)";
-      document.body.append(probe);
-    }
-    const s = getComputedStyle(probe), n = (v) => Math.round(parseFloat(v) || 0);
-    return { t: n(s.paddingTop), r: n(s.paddingRight), b: n(s.paddingBottom), l: n(s.paddingLeft) };
-  }
-  var small = null;
-  function smallTouch() {
-    if (small == null) {
-      const read = () => {
-        small = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches && Math.min(globalThis.innerWidth ?? 1e4, globalThis.innerHeight ?? 1e4) < 500;
-      };
-      read();
-      globalThis.addEventListener?.("resize", read);
-    }
-    return small;
-  }
-
   // src/render/fish/marlin-side.js
   var sm2 = (u) => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
   var mixHex = (a, b, t) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("");
@@ -24802,8 +24809,8 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       }
     }
     if (!palCache.has(src)) {
-      const d2 = src.getContext("2d").getImageData(0, 0, src.width, src.height).data, seen = /* @__PURE__ */ new Set();
-      for (let i = 0; i < d2.length; i += 4) if (d2[i + 3] > 200) seen.add("#" + [d2[i], d2[i + 1], d2[i + 2]].map((v) => v.toString(16).padStart(2, "0")).join(""));
+      const d = src.getContext("2d").getImageData(0, 0, src.width, src.height).data, seen = /* @__PURE__ */ new Set();
+      for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) seen.add("#" + [d[i], d[i + 1], d[i + 2]].map((v) => v.toString(16).padStart(2, "0")).join(""));
       palCache.set(src, [...seen]);
     }
     if (!edgeA) {
@@ -24827,7 +24834,13 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     g.imageSmoothingQuality = "high";
     g.drawImage(src, 1, 1, iw, ih);
     posterise(g, W22, H22, palCache.get(src), null);
-    const img2 = g.getImageData(0, 0, W22, H22), d = img2.data, a = Math.round(255 * Math.min(1, edgeA)), solid = (i) => d[i * 4 + 3] === 255;
+    edgeRing(g, W22, H22, PL, 255);
+    c.pad = 1;
+    grainCache.set(k, c);
+    return c;
+  }
+  function edgeRing(g, W22, H22, PL, minA) {
+    const img2 = g.getImageData(0, 0, W22, H22), d = img2.data, a = Math.round(255 * Math.min(1, PL.edgeA ?? 0)), solid = (i) => d[i * 4 + 3] >= minA;
     const lum = (i) => (0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2]) / 255;
     const [dr, dg, db] = PL.edge ?? [6, 14, 20], [pr, pg, pb] = PL.pale ?? [208, 228, 232], cut = PL.cut ?? 0.4, ring2 = [];
     for (let y = 0; y < H22; y++) for (let x = 0; x < W22; x++) {
@@ -24845,9 +24858,38 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       d[i * 4] = pale ? pr : dr;
       d[i * 4 + 1] = pale ? pg : dg;
       d[i * 4 + 2] = pale ? pb : db;
-      d[i * 4 + 3] = Math.round(a * (pale ? PL.paleK ?? 0.8 : 1));
+      d[i * 4 + 3] = Math.max(d[i * 4 + 3], Math.round(a * (pale ? PL.paleK ?? 0.8 : 1)));
     }
     g.putImageData(img2, 0, 0);
+  }
+  function fineEdged(src, key, w, h) {
+    const PL = phoneLook();
+    if (!PL?.edgeA || !PL.castEdge) return src;
+    const dpr = screenDpr(), cw = Math.max(6, Math.round(w * dpr)), ch = Math.max(3, Math.round(cw * src.height / src.width));
+    const k = `${key}:fine:${cw}:${PL.edgeA}:${PL.edge ?? ""}:${PL.pale ?? ""}:${PL.cut ?? ""}:${PL.paleK ?? ""}`;
+    {
+      const hit = grainCache.get(k);
+      if (hit) {
+        grainCache.delete(k);
+        grainCache.set(k, hit);
+        return hit;
+      }
+    }
+    if (grainCache.size > 1500) {
+      let n = 300;
+      for (const old of grainCache.keys()) {
+        grainCache.delete(old);
+        if (--n <= 0) break;
+      }
+    }
+    const c = document.createElement("canvas");
+    c.width = cw + 2;
+    c.height = ch + 2;
+    const g = c.getContext("2d", { willReadFrequently: true });
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = "high";
+    g.drawImage(src, 1, 1, cw, ch);
+    edgeRing(g, cw + 2, ch + 2, PL, 128);
     c.pad = 1;
     grainCache.set(k, c);
     return c;
@@ -25032,7 +25074,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       g.imageSmoothingEnabled = !!fine;
       if (fine) g.imageSmoothingQuality = "high";
       const gkey = `${spec.kind}:${spec.L.id}:${frame3}:${open5}:${spec.roll ?? 0}`;
-      let img2 = fine ? sprite2 : atGrain(sprite2, gkey, dims.W * s, dims.H * s, UL ? UL.pix : null, grainK);
+      let img2 = fine ? fineEdged(sprite2, gkey, dims.W * s, dims.H * s) : atGrain(sprite2, gkey, dims.W * s, dims.H * s, UL ? UL.pix : null, grainK);
       if (!SKL("lureOwnFx")) L2.fx?.(g, { s, load: load7, t, i, layer: "under", teaser: spec.kind === "teaser" });
       const D0 = destOf(img2, -dims.NOSE * s, -dims.H / 2 * s, dims.W * s, dims.H * s);
       if (UL && UL.tint > 0 && SKL("lureStrips")) {
@@ -28813,6 +28855,12 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     g.restore();
   }
   var clamp01 = (v) => Math.max(0, Math.min(1, v));
+  var wideOf = (Lpx, awash = 0) => {
+    const F2 = smallTouch() ? CFG.view.phoneFish : null;
+    if (!F2?.wide) return 1;
+    const k = clamp01(((F2.wideToPx ?? 90) - Lpx) / Math.max(1, (F2.wideToPx ?? 90) - (F2.wideFromPx ?? 50))) * (1 - clamp01(awash));
+    return 1 + (F2.wide - 1) * k;
+  };
   var tinyBeat = (Lpx) => {
     const T3 = CFG.view.tinyFish;
     return T3 ? Math.max(0.25, clamp01((Lpx - 4) / Math.max(1, T3.beatPx - 4))) : 1;
@@ -28842,6 +28890,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       shg.translate(size / 2, size / 2);
       shg.scale(1 / pix, 1 / pix);
       shg.rotate(f2.hdg + r - cam.hdg);
+      shg.scale(wideOf(f2.sizeM * hp, f2.awash), 1);
       drawMarlinTop(shg, { ...pose, L: Ls * k });
       let x = p.x - size * pix / 2, y = p.y - size * pix / 2;
       if (pix === CFG.water.pixel) {
@@ -28949,7 +28998,8 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       w.shine += (0.6 - w.shine) * aw;
       if (aw > 0.5) w.pix = 1;
     }
-    const lit = f2.lit * (litShows(f2) ? 0.6 + (SK2?.lit ?? 0) * heat - 0.15 * aw : 0);
+    let lit = f2.lit * (litShows(f2) ? 0.6 + (SK2?.lit ?? 0) * heat - 0.15 * aw : 0);
+    if (PF?.raiseLit && f2.strike && f2.strike.stage !== "fade" && !anatomyOf(f2.species).noLit && f2.lit != null) lit = Math.max(lit, PF.raiseLit * (1 - aw));
     const M4 = anatomyOf(f2.species), nr = w.near ?? 0, NT = M4.near ?? {};
     if (nr > 0 && NT.vis) w.vis += (NT.vis - w.vis) * nr;
     const blind = glare(f2, state, D2, heat);
@@ -28965,7 +29015,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     const cols = tinted(M4.colours, sea, w.tint * (1 - (1 - (NT.tint ?? 1)) * nr), lit, nr, M4.glow ?? 1, M4.vivid ?? 0);
     const tb = tinyBeat(L2);
     const o = { L: L2, ph: f2.ph, amp: f2.amp * (1 + (SK2?.beat ?? 0) * heat) * tb, bend: f2.bend * (1 + (SK2?.bend ?? 0) * heat) * tb, roll: f2.roll, lit, shine: w.shine, colours: cols, species: f2.species, sailK: f2.sailK ?? 1, tag: !!f2.tag };
-    const yaw = f2.hdg - cam.hdg;
+    const yaw = f2.hdg - cam.hdg, wd = wideOf(f2.sizeM * hp, aw);
     const rf = refractOf(f2, state);
     const sp = cam.toScreen(f2.x + rf.x + (blind?.ox ?? 0), f2.y + rf.y + (blind?.oy ?? 0));
     {
@@ -28987,6 +29037,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
             fishGrain(L2),
             (c) => {
               c.rotate(yaw);
+              c.scale(wd, 1);
               drawMarlinTop(c, oc);
             },
             oc.colours,
@@ -28994,6 +29045,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
             true,
             { wash: { L: L2, sizeM: f2.sizeM, depth: Math.max(0, D2), species: f2.species, water, wetMin: CFG.view.underWet?.[f2.species] ?? 0 }, rot: yaw, after: (c) => {
               c.rotate(yaw);
+              c.scale(wd, 1);
               drawMarlinDorsal(c, oc);
             } }
           );
@@ -29005,6 +29057,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
           og3.translate(size / 2, size / 2);
           og3.scale(1 / pix, 1 / pix);
           og3.rotate(yaw);
+          og3.scale(wd, 1);
           drawMarlinTop(og3, o);
           let x = sp.x - size * pix / 2, y = sp.y - size * pix / 2;
           if (pix === CFG.water.pixel) {
@@ -29030,6 +29083,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       const sp2 = cam.toScreen(f2.x, f2.y), os = { ...o, L: f2.sizeM * hp, colours: M4.colours, depthPx, finLift: 1, up: upIn(yaw), minLine: fishGrain(f2.sizeM * hp) };
       pixelated(g, sp2.x, sp2.y, os.L * 0.72, fishGrain(os.L), (c) => {
         c.rotate(yaw);
+        c.scale(wd, 1);
         drawMarlinSurface(c, os);
       }, M4.colours, 1, false);
     }
@@ -81819,7 +81873,7 @@ void main() {
     landscapeOnly();
     let W6 = 0, H9 = 0, wakeT = -1e9;
     function resize() {
-      const dpr = screenDpr(), d2 = Math.max(1, dprK() * (CFG.view.canvasRes ?? 1));
+      const dpr = glDpr(), d2 = Math.max(1, Math.min(6, screenDpr() * uiK()) * (CFG.view.canvasRes ?? 1));
       W6 = canvas2.clientWidth;
       H9 = canvas2.clientHeight;
       canvas2.width = Math.round(W6 * d2);
