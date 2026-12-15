@@ -3118,7 +3118,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("c9253cc") : "dev";
+  var BUILD = true ? String("ce23272") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -12307,7 +12307,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       dep: 3.2,
       lagoon: { n: 230, t: 60, a: 190, b: 105 },
       creeks: 3,
-      estuary: { at: 90, L: 620, W: 300, lobes: 3, arms: 2, esteros: 2, isles: 4 },
+      estuary: { at: 90, L: 620, W: 140, lobes: 0, loops: 2, loopW: 50, loopLen: 1.9, arms: 1, esteros: 2, isles: 2, lagoons: 2, lagR: 65, lagW: 45, neck: 100 },
       mangrove: 1,
       mTo: 9e9,
       mud: 0.25,
@@ -12328,7 +12328,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       shoal: { kind: "crescent", len: 1.6, off: 95 },
       lagoon: { n: 210, t: -40, a: 230, b: 120 },
       creeks: 1,
-      estuary: { at: 80, L: 700, W: 320, lobes: 4, arms: 2, esteros: 3, isles: 5, side: -1 },
+      estuary: { at: 80, L: 700, W: 140, lobes: 0, loops: 2, loopW: 50, loopLen: 1.9, arms: 1, esteros: 3, isles: 2, lagoons: 2, lagR: 65, lagW: 45, neck: 100, side: -1 },
       mangrove: 0.7,
       mgShape: 0.7,
       mTo: 1500,
@@ -12350,7 +12350,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       shoal: { kind: "crescent", len: 0.7, islets: 2 },
       islands: 2,
       creeks: 2,
-      estuary: { at: 120, L: 650, W: 380, lobes: 4, arms: 2, esteros: 2, isles: 4 },
+      estuary: { narrow: 0.6, at: 120, L: 650, W: 170, lobes: 0, loops: 2, loopW: 50, loopLen: 1.9, arms: 1, esteros: 2, isles: 2, lagoons: 2, lagR: 65, lagW: 45, neck: 100 },
       mangrove: 0.95,
       mTo: 9e9,
       mud: 0.45,
@@ -12369,7 +12369,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       estL: 650,
       dep: 6,
       shoal: { islets: 4 },
-      estuary: { at: 150, L: 1100, W: 520, lobes: 4, arms: 3, esteros: 4, isles: 8, dep: 4 },
+      estuary: { narrow: 0.6, at: 150, L: 1100, W: 230, lobes: 0, loops: 2, loopW: 85, loopLen: 1.6, arms: 0, esteros: 2, isles: 4, lagoons: 2, lagR: 75, lagW: 45, neck: 100, dep: 4 },
       mangrove: 0.75,
       mgShape: 0.6,
       mTo: 2300,
@@ -12391,7 +12391,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       shoal: { kind: "tongue", len: 110 },
       spit: { side: "n", len: 380, w: 55 },
       creeks: 2,
-      estuary: { at: 110, L: 700, W: 320, lobes: 4, arms: 2, esteros: 3, isles: 5 },
+      estuary: { at: 110, L: 700, W: 140, lobes: 0, loops: 2, loopW: 50, loopLen: 1.9, arms: 1, esteros: 3, isles: 2, lagoons: 2, lagR: 65, lagW: 45, neck: 100 },
       mangrove: 0.75,
       mgShape: 0.85,
       mTo: 1500,
@@ -12415,7 +12415,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       islands: 2,
       creeks: 1,
       creekLen: 900,
-      estuary: { at: 160, L: 900, W: 460, lobes: 4, arms: 3, esteros: 3, isles: 5, dep: 3.6 },
+      estuary: { narrow: 0.5, at: 160, L: 900, W: 210, lobes: 0, loops: 2, loopW: 50, loopLen: 1.9, arms: 0, esteros: 2, isles: 2, lagoons: 2, lagR: 65, lagW: 45, neck: 100, dep: 3.6 },
       mangrove: 0.75,
       mgShape: 0.75,
       mTo: 1800,
@@ -12436,7 +12436,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       dep: 4,
       shoal: { kind: "tongue", len: 120 },
       spit: { side: "w", len: 720, w: 60 },
-      estuary: { at: 110, L: 800, W: 380, lobes: 4, arms: 2, esteros: 3, isles: 5 },
+      estuary: { at: 110, L: 800, W: 170, lobes: 0, loops: 2, loopW: 50, loopLen: 1.9, arms: 1, esteros: 3, isles: 2, lagoons: 2, lagR: 65, lagW: 45, neck: 100 },
       mangrove: 0.8,
       mgShape: 0.55,
       mTo: 1700,
@@ -12457,7 +12457,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       dep: 4,
       creeks: 6,
       islands: 1,
-      estuary: { at: 110, L: 700, W: 340, lobes: 3, arms: 2, esteros: 2, isles: 4 },
+      estuary: { at: 110, L: 700, W: 150, lobes: 0, loops: 2, loopW: 50, loopLen: 1.9, arms: 1, esteros: 2, isles: 2, lagoons: 2, lagR: 65, lagW: 45, neck: 100 },
       mangrove: 1,
       mTo: 9e9,
       mud: 0.3,
@@ -12539,7 +12539,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       side: "n",
       islands: 3,
       link: { to: "sierpe", at: 600, toAt: 650, w: 40 },
-      estuary: { at: 160, L: 1200, W: 560, lobes: 5, arms: 3, esteros: 4, isles: 6, dep: 4 },
+      estuary: { narrow: 0.55, at: 160, L: 1200, W: 250, lobes: 0, loops: 2, loopW: 85, loopLen: 1.6, arms: 0, esteros: 2, isles: 3, lagoons: 2, lagR: 75, lagW: 45, neck: 100, dep: 4 },
       mangrove: 1,
       mTo: 2700,
       mud: 0.9,
@@ -12560,7 +12560,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       shoal: { kind: "tongue", len: 170, islets: 3 },
       islands: 4,
       creeks: 2,
-      estuary: { at: 180, L: 1200, W: 560, lobes: 5, arms: 3, esteros: 4, isles: 7, dep: 4 },
+      estuary: { narrow: 0.45, at: 180, L: 1200, W: 250, lobes: 0, loops: 2, loopW: 85, loopLen: 1.6, arms: 0, esteros: 2, isles: 4, lagoons: 2, lagR: 75, lagW: 45, neck: 100, dep: 4 },
       mangrove: 1,
       mTo: 2800,
       mud: 0.55,
@@ -12581,7 +12581,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       creeks: 3,
       creekLen: 800,
       fan: true,
-      estuary: { at: 140, L: 800, W: 420, lobes: 4, arms: 2, esteros: 2, isles: 5 },
+      estuary: { at: 140, L: 800, W: 190, lobes: 0, loops: 2, loopW: 50, loopLen: 1.9, arms: 1, esteros: 2, isles: 2, lagoons: 2, lagR: 65, lagW: 45, neck: 100 },
       mangrove: 1,
       mTo: 2e3,
       mud: 0.4,
@@ -12601,7 +12601,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       dep: 3.5,
       creeks: 2,
       creekLen: 300,
-      estuary: { at: 110, L: 700, W: 340, lobes: 4, arms: 2, esteros: 3, isles: 5 },
+      estuary: { at: 110, L: 700, W: 150, lobes: 0, loops: 2, loopW: 50, loopLen: 1.9, arms: 1, esteros: 3, isles: 2, lagoons: 2, lagR: 65, lagW: 45, neck: 100 },
       mangrove: 0.85,
       mgShape: 0.9,
       mTo: 9e9,
@@ -12624,7 +12624,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       islands: 2,
       creeks: 2,
       creekLen: 700,
-      estuary: { at: 160, L: 1100, W: 520, lobes: 5, arms: 3, esteros: 4, isles: 6, dep: 4 },
+      estuary: { narrow: 0.5, at: 160, L: 1100, W: 230, lobes: 0, loops: 2, loopW: 85, loopLen: 1.6, arms: 0, esteros: 2, isles: 3, lagoons: 2, lagR: 75, lagW: 45, neck: 100, dep: 4 },
       mangrove: 0.95,
       mTo: 2600,
       mud: 0.7,
@@ -12863,8 +12863,9 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     const inMap = (x, y, m) => x > ox + m && y > oy + m && x < ox + W6 - m && y < oy + H9 - m;
     const built = /* @__PURE__ */ new Map();
     for (const R4 of list) {
-      const raw = R4.course ?? RIVER_COURSES[R4.id];
+      let raw = R4.course ?? RIVER_COURSES[R4.id];
       if (!raw) continue;
+      if (R4.course) raw = meander(raw, R4.wiggle ?? 55, R4.seed * 97 + 5, 150, 120);
       const rnd6 = rngOf(R4.seed * 7919 + 1), rnd0 = rnd6;
       let course = raw.filter(([x, y]) => inMap(x, y, 160));
       let P7 = pathOf(course), k = 0;
@@ -12920,7 +12921,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         const Lt = Math.min(380, Math.max(200, 5 * wAt(Math.min(s, len))));
         return 0.06 + 0.94 * sstep(0, Lt, sEnd - s);
       };
-      const main = { P: P7, hw: (s) => wAt(s) / 2 * endTaper(s), dep: (s) => s > len ? 1.1 : s < 70 ? barDep : R4.dep, wob, seed: R4.seed * 31, clamp: true };
+      const nk = R4.estuary?.narrow ?? 1, wDraw = (s) => nk === 1 ? wAt(s) : R4.wRiver + (wAt(s) - R4.wRiver) * nk;
+      const main = { P: P7, hw: (s) => wDraw(s) / 2 * endTaper(s), dep: (s) => s > len ? 1.1 : s < 70 ? barDep : R4.dep, wob, seed: R4.seed * 31, clamp: true };
       const channels = [main], blobs = [], opens = [[M4.x, M4.y, R4.wMouth / 2 + 90]];
       const rot = (a, x, y) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
       if (R4.lagoon) {
@@ -12939,13 +12941,16 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         for (let q = 0; q < R4.islands; q++) islandAt(a + (b - a) * (q + 0.3 + rnd6() * 0.4) / R4.islands, "isle");
       }
       if (R4.bars) for (let s = 220 + rnd6() * 80; s < len - 250; s += 150 + rnd6() * 110) islandAt(s, "bar");
-      const creekFrom = (s, side2, cl, w, back, rnd7 = rnd0) => {
-        const p = pointAt(P7, s), base2 = Math.atan2(p.ty, p.tx), turn = 0.65 + rnd7() * 0.6;
+      const creekFrom = (s, side2, cl, w, back, rnd7 = rnd0, on2 = P7, closeK = 0.06) => {
+        const p = pointAt(on2, s), base2 = Math.atan2(p.ty, p.tx), turn = 0.65 + rnd7() * 0.6;
         if (!back && Math.cos(base2 + side2 * turn) * -nx + Math.sin(base2 + side2 * turn) * -ny > 0.2) side2 = -side2;
         const ang = base2 + side2 * turn;
         const pts = [[p.x, p.y]];
+        let out = null;
         if (back) {
-          const q = pointAt(P7, s + cl * 0.75), ox2 = -p.ty * side2, oy2 = p.tx * side2, bow = cl * (0.28 + rnd7() * 0.15);
+          const q = pointAt(on2, s + cl * 0.75), ox2 = -p.ty * side2, oy2 = p.tx * side2;
+          out = [ox2, oy2];
+          const bow = cl * (0.28 + rnd7() * 0.15);
           const cs = R4.seed * 59 + s;
           for (const f2 of [0.12, 0.25, 0.4, 0.55, 0.7, 0.85]) {
             const b = bow * Math.pow(Math.sin(Math.PI * f2), 0.6) * (1.05 - 0.15 * f2) * (0.7 + 0.6 * noise1(f2 * 5, cs)), along2 = (noise1(f2 * 4 + 9, cs + 3) - 0.5) * 0.14;
@@ -12967,10 +12972,12 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
           if (seaDist(pts[q][0], pts[q][1], w / 2 + 50) <= w / 2 + 45) break;
           keep5.push(pts[q]);
         }
-        if (keep5.length < 3) return;
+        if (keep5.length < 3) return null;
         const C8 = pathOf(keep5, 3), cl2 = C8[C8.length - 1].s;
         const ws = R4.seed * 61 + channels.length * 7, closes = !back || keep5.length < pts.length;
-        channels.push({ P: C8, hw: (t) => w / 2 * (0.92 + 0.3 * fbm1(t / 140, ws)) * (closes ? 0.06 + 0.94 * (1 - sstep(cl2 * 0.45, cl2, t)) : 1), dep: () => 3, wob: wob * 1.2, seed: R4.seed * 37 + channels.length });
+        const ch = { out, P: C8, hw: (t) => w / 2 * (0.92 + 0.3 * fbm1(t / 140, ws)) * (closes ? closeK + (1 - closeK) * (1 - sstep(cl2 * 0.45, cl2, t)) : 1), dep: () => 3, wob: wob * 1.2, seed: R4.seed * 37 + channels.length };
+        channels.push(ch);
+        return ch;
       };
       if (R4.creeks) {
         const n = R4.creeks, cl0 = R4.creekLen ?? 420;
@@ -13010,15 +13017,32 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
           blobs.push(o);
           lobes.push(o);
         }
+        const bigs = [];
+        for (let q = 0, nb = E.loops ?? 0; q < nb; q++) {
+          const s = s02 * (0.55 + 0.45 * er()) + L2 * 0.14 * q, p = pointAt(P7, s);
+          let sd = q % 2 ? -1 : 1;
+          if (q < 2 && -p.ty * sd * -nx + p.tx * sd * -ny > 0) sd = -sd;
+          const ch = creekFrom(s, sd, L2 * (0.7 + 0.45 * er()) * (E.loopLen ?? 1), (E.loopW ?? 80) * (0.8 + 0.4 * er()), true, er, P7, 0.45);
+          if (ch) bigs.push(ch);
+        }
         for (let q = 0, na = E.arms ?? 2; q < na; q++)
           creekFrom(s02 + L2 * (0.2 + 0.65 * (q + er()) / na), side2 && q === 0 ? side2 : q % 2 ? -1 : 1, E.W * (0.6 + 0.5 * er()) * (E.armLen ?? 1), (E.armW ?? 44) + 20 * er(), false, er);
         for (let q = 0, ne = E.esteros ?? 3; q < ne; q++)
           creekFrom(s02 + L2 * (0.2 + 0.75 * (q + 0.3 + er() * 0.4) / ne), (q + (side2 > 0 ? 0 : 1)) % 2 ? -1 : 1, (E.esteroLen ?? 440) * (0.6 + 0.7 * er()), 26 + er() * 10, er() < 0.3, er);
+        for (const [q, B2] of bigs.entries()) for (let k2 = 0, ne = E.bigEsteros ?? 1; k2 < ne; k2++) {
+          const bl = B2.P[B2.P.length - 1].s;
+          creekFrom(bl * (0.2 + 0.6 * (k2 + er()) / ne), (k2 + q) % 2 ? -1 : 1, (E.esteroLen ?? 440) * (0.45 + 0.5 * er()), 24 + er() * 10, er() < 0.25, er, B2.P);
+        }
+        const hosts = [main, ...bigs];
         for (let q = 0, nl = E.lagoons ?? 0; q < nl; q++) for (let t = 0; t < 6; t++) {
-          const s = s02 + L2 * (0.25 + 0.6 * (q + er()) / nl), p = pointAt(P7, s);
+          const H10 = hosts[(q + t + (bigs.length ? 1 : 0)) % hosts.length], hl = H10.P[H10.P.length - 1].s, s = H10 === main ? s02 + L2 * (0.25 + 0.6 * (q + er()) / nl) : hl * (0.3 + 0.4 * er()), p = pointAt(H10.P, s);
           let sd = (q + t) % 2 ? -1 : 1;
           if (-p.ty * sd * -nx + p.tx * sd * -ny > 0) sd = -sd;
-          const R0 = (E.lagR ?? 160) * (0.8 + 0.4 * er()), D2 = main.hw(s) + E.W * 0.5 + R0 * 1.35 + 80 * er(), along2 = (er() - 0.5) * R0;
+          if (H10.out) {
+            sd = -p.ty * H10.out[0] + p.tx * H10.out[1] >= 0 ? 1 : -1;
+            if (-p.ty * sd * -nx + p.tx * sd * -ny > 0.3) continue;
+          }
+          const R0 = (E.lagR ?? 160) * (0.8 + 0.4 * er()), D2 = E.neck ? H10.hw(s) + R0 * 1.25 + E.neck * (0.6 + 0.8 * er()) : main.hw(s) + E.W * 0.5 + R0 * 1.35 + 80 * er(), along2 = (er() - 0.5) * R0;
           const cx = p.x - p.ty * sd * D2 + p.tx * along2, cy = p.y + p.tx * sd * D2 + p.ty * along2;
           if (seaDist(cx, cy, shoreM + R0 * 1.4 + 20) <= shoreM + R0 * 1.4 + 10) continue;
           const o = { x: cx, y: cy, a: R0 * (1.2 + 0.5 * er()), b: R0, ang: Math.atan2(p.ty, p.tx) + (er() - 0.5) * 1.2, wob: 0.3, seed: R4.seed * 83 + blobs.length, water: true, dep: eDep * 0.9, shoreM, est: true };
@@ -13070,7 +13094,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
           return false;
         };
         const isl = [], big = Math.max(0.85, Math.min(1.2, E.W / 420));
-        for (let t = 0, want = E.isles ?? 2; t < 300 && isl.length < want; t++) {
+        for (let t = 0, want = lobes.length ? E.isles ?? 2 : 0; t < 300 && isl.length < want; t++) {
           const o = lobes[Math.floor(er() * lobes.length)], th = er() * 6.2832, rn = 0.35 + 0.6 * er();
           const u = Math.cos(th) * rn * o.a, v = Math.sin(th) * rn * o.b, x = o.x + u * Math.cos(o.ang) - v * Math.sin(o.ang), y = o.y + u * Math.sin(o.ang) + v * Math.cos(o.ang);
           const [d, sn] = sNear(x, y), Pn = pointAt(P7, sn), ang = Math.atan2(Pn.ty, Pn.tx) + (er() - 0.5) * 0.9;
@@ -13313,8 +13337,17 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
           dd[k] = Math.max(1, Math.min(255, Math.round(dep[k] * 10)));
         } else if ((isle[k] || orig[k] === 1 && !water[k]) && fromRiverM < far && inland > 45) {
           const wx2 = ox + (i0 + k % w + 0.5) * mCell2, wy = oy + (j0 + Math.floor(k / w) + 0.5) * mCell2;
-          const kR = 0.7 + noise2(wx2 / 280, wy / 280, 51) * 0.55 + noise2(wx2 / 90, wy / 90, 52) * 0.25, kS = 1 + noise2(wx2 / 160, wy / 160, 53) * 0.7;
-          r = (1 - sstep(Math.max(belt * 0.35, 120) * kR, Math.max(belt, 200) * kR, fromRiverM)) * sstep(45 * kS, 150 * kS, inland);
+          const a0 = Math.max(belt * 0.35, 120), b0 = Math.max(belt, 200);
+          let f1 = 1, f2 = 1;
+          if (fromRiverM > a0 * 0.7) {
+            const kR = 0.7 + noise2(wx2 / 280, wy / 280, 51) * 0.55 + noise2(wx2 / 90, wy / 90, 52) * 0.25;
+            f1 = 1 - sstep(a0 * kR, b0 * kR, fromRiverM);
+          }
+          if (inland < 255) {
+            const kS = 1 + noise2(wx2 / 160, wy / 160, 53) * 0.7;
+            f2 = sstep(45 * kS, 150 * kS, inland);
+          }
+          r = f1 * f2;
         }
         rv[k] = Math.round(r * 255);
       }
@@ -13605,7 +13638,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         islands: 2,
         creeks: 2,
         creekLen: 600,
-        estuary: { at: 160, L: 1e3, W: 380, lobes: 4, arms: 6, armW: 70, armLen: 1.6, esteros: 3, isles: 6, lagoons: 3, lagR: 145, lagW: 65 },
+        estuary: { at: 140, L: 1e3, W: 240, lobes: 0, loops: 3, loopW: 85, loopLen: 1.7, arms: 0, esteros: 2, bigEsteros: 1, isles: 0, lagoons: 3, lagR: 75, lagW: 45, neck: 110 },
         mangrove: 0.9,
         mTo: 9e9,
         mud: 0.35,
@@ -13620,6 +13653,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     // (his pin 4 of 15 Dec, 'tiny estuary here': on the bay's south-facing shore — about 10.89 N 85.80 W, the head of Bahía Santa Elena, which
     // has its little mangrove — a small mouth, a short reach of wide water behind it, an island and two esteros)
     {
+      day: "15 Dec",
       pin: 4,
       kind: "estuary",
       x: 976,
@@ -13641,7 +13675,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
         plume: 140,
         bankW: 2,
         bankSand: 0.2,
-        seed: 28
+        seed: 28,
+        belt: 170
       },
       fish: { snook: 0.5, tarpon: 0.05, mangrove: 0.75 },
       course: [[976, -4935], [976, -4975], [980, -5022], [995, -5090], [1020, -5160], [1045, -5240], [1060, -5320], [1085, -5400], [1110, -5480]]
@@ -13663,7 +13698,127 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     { day: "15 Dec", pin: 9, kind: "jigRock", id: 119, x: 10128, y: 4581, topM: 8, form: "twin", acrossM: 260, s: 1512091, note: "jigging rock" },
     // (like the four the chart has to the south, CFG.world.mounts — 400 to 600 m up to their tops, 2,200 m across — but 'a bit of' one)
     { day: "15 Dec", pin: 8, kind: "mount", x: -2747, y: 7975, topM: 900, r: 1600, place: { km: 9, k: 0.6 }, note: "add a bit of a mount here like the other three more down" },
-    { day: "15 Dec", pin: 10, kind: "noRocks", x: 25437, y: 18484, r: 220, note: "no rocks here" }
+    { day: "15 Dec", pin: 10, kind: "noRocks", x: 25437, y: 18484, r: 220, note: "no rocks here" },
+    // ---- the gulfs' esteros (round 2 of his 'we need more estuaries — almost all are rivers now', 14 Dec: the coordinator's list of 15 Dec,
+    // the real ones that fit the coast here — on the Gulf of Nicoya's north-east shore the Abangares and the Lagarto, the Estero de
+    // Puntarenas behind the point; on Golfo Dulce the Río Rincón at the gulf's head, the Osa side). Small: a mouth, a big channel or two
+    // round mangrove, a lagoon on a neck, esteros. Not his pins: numbered 101 on, day 'gulfs'
+    {
+      day: "gulfs",
+      pin: 101,
+      kind: "estuary",
+      x: 7711,
+      y: 1510,
+      note: "Abangares: the gulf esteros, round 2",
+      river: {
+        id: "abangares",
+        name: "R\xEDo Abangares",
+        style: "creek",
+        len: 900,
+        wMouth: 60,
+        wRiver: 40,
+        estL: 160,
+        dep: 3.4,
+        estuary: { at: 70, L: 520, W: 120, lobes: 0, loops: 1, loopW: 45, loopLen: 1.8, arms: 0, esteros: 2, isles: 0, lagoons: 1, lagR: 55, lagW: 40, neck: 80, shoreM: 55 },
+        mangrove: 0.9,
+        mTo: 9e9,
+        mud: 0.7,
+        plume: 200,
+        bankW: 2,
+        bankSand: 0.1,
+        seed: 29,
+        belt: 170
+      },
+      fish: { snook: 0.6, tarpon: 0.1, mangrove: 0.85 },
+      course: [[7480, 1640], [7560, 1590], [7640, 1520], [7740, 1430], [7840, 1340], [7950, 1250], [8060, 1160], [8170, 1070], [8280, 980]]
+    },
+    {
+      day: "gulfs",
+      pin: 102,
+      kind: "estuary",
+      x: 8400,
+      y: 2002,
+      note: "Lagarto: the gulf esteros, round 2",
+      river: {
+        id: "lagarto",
+        name: "R\xEDo Lagarto",
+        style: "creek",
+        len: 750,
+        wMouth: 54,
+        wRiver: 38,
+        estL: 140,
+        dep: 3.2,
+        estuary: { at: 60, L: 420, W: 110, lobes: 0, loops: 1, loopW: 40, loopLen: 1.8, arms: 0, esteros: 2, isles: 0, lagoons: 1, lagR: 50, lagW: 36, neck: 70, shoreM: 55 },
+        mangrove: 0.85,
+        mTo: 9e9,
+        mud: 0.7,
+        plume: 180,
+        bankW: 2,
+        bankSand: 0.1,
+        seed: 30,
+        belt: 170
+      },
+      fish: { snook: 0.55, tarpon: 0.1, mangrove: 0.8 },
+      course: [[8180, 2110], [8300, 2080], [8420, 2040], [8540, 1990], [8660, 1930], [8780, 1870], [8900, 1810], [9020, 1760]]
+    },
+    {
+      day: "gulfs",
+      pin: 103,
+      kind: "estuary",
+      x: 10492,
+      y: 3309,
+      note: "Estero de Puntarenas: the gulf esteros, round 2",
+      river: {
+        id: "puntarenas",
+        name: "Estero de Puntarenas",
+        style: "creek",
+        len: 750,
+        wMouth: 56,
+        wRiver: 40,
+        estL: 160,
+        dep: 3.4,
+        estuary: { at: 60, L: 430, W: 120, lobes: 0, loops: 1, loopW: 42, loopLen: 1.8, arms: 0, esteros: 2, isles: 0, lagoons: 1, lagR: 55, lagW: 38, neck: 70, shoreM: 55 },
+        mangrove: 0.9,
+        mTo: 9e9,
+        mud: 0.45,
+        plume: 180,
+        bankW: 2,
+        bankSand: 0.15,
+        seed: 31,
+        belt: 170
+      },
+      fish: { snook: 0.6, tarpon: 0.1, mangrove: 0.85 },
+      course: [[10340, 3440], [10370, 3370], [10420, 3300], [10500, 3230], [10600, 3170], [10720, 3120], [10850, 3080], [10980, 3050]]
+    },
+    {
+      day: "gulfs",
+      pin: 104,
+      kind: "estuary",
+      x: 22629,
+      y: 15726,
+      note: "Rinc\xF3n: the gulf esteros, round 2",
+      river: {
+        id: "rincon",
+        name: "R\xEDo Rinc\xF3n",
+        style: "creek",
+        len: 900,
+        wMouth: 60,
+        wRiver: 42,
+        estL: 180,
+        dep: 3.6,
+        estuary: { at: 70, L: 520, W: 130, lobes: 0, loops: 1, loopW: 46, loopLen: 1.8, arms: 0, esteros: 2, isles: 0, lagoons: 2, lagR: 55, lagW: 40, neck: 80, shoreM: 55 },
+        mangrove: 1,
+        mTo: 9e9,
+        mud: 0.4,
+        plume: 200,
+        bankW: 2,
+        bankSand: 0.1,
+        seed: 32,
+        belt: 170
+      },
+      fish: { snook: 0.8, tarpon: 0.6, mangrove: 0.9 },
+      course: [[22900, 15620], [22790, 15640], [22700, 15660], [22600, 15690], [22490, 15730], [22380, 15780], [22270, 15840], [22160, 15910], [22050, 15990]]
+    }
   ];
   var editsOf = (kind) => MAP_EDITS.filter((e) => e.kind === kind);
 
@@ -78677,11 +78832,14 @@ vec3 drawMouthWater(vec3 col, vec3 foamColor, float u, float v, vec4 D, vec4 E,
 
   // Depth colours use the same column of water as the boat. Draw turbidity
   // afterwards so sediment hides the bottom while leaving foam at the surface.
-  float bedVisible = weight * (1.0 - mouthRamp(0.35, 2.65, depth));
+  // (round 2, 15 Dec: the delta's colours ended on the circle where its weight does \u2014 a ring round the wide mouths): drawn fading out
+  // before it, the line wandering, so no edge shows (the weight itself, the depth her keel reads, is as it was \u2014 mouth-bars.js twin)
+  float fadeC = 1.0 - mouthRamp(0.7, 1.85, x * x + y * y + 0.7 * (noise(vec2(u, v) * 0.006) - 0.5));
+  float bedVisible = weight * fadeC * (1.0 - mouthRamp(0.35, 2.65, depth));
   vec3 sand = mix(vec3(0.23, 0.45, 0.42), vec3(0.50, 0.60, 0.46),
                   1.0 - mouthRamp(0.12, 1.40, depth));
   col = mix(col, sand, 0.78 * bedVisible);
-  col = mix(col, vec3(0.12, 0.25, 0.26), weight * 0.19 * mouthRamp(1.60, 3.20, depth));
+  col = mix(col, vec3(0.12, 0.25, 0.26), weight * fadeC * 0.19 * mouthRamp(1.60, 3.20, depth));
 
   // A delayed ebb signal leaves a remnant beyond the throat at early flood.
   // The front wraps round the tongue and shears downstream as it spreads.
@@ -79752,7 +79910,10 @@ void main() {
     float inR = max(smoothstep(0.0, 0.85, rvW), smoothstep(0.0, 10.0, sdf));   // (in the swamp: the river's water whole)
     // (14 Dec, his Parrita pin: the same water in and out, 'maybe a bit darker inside'): two thirds itself at the mouth, not a third, as the
     // water spilling out of it
-    float wR = inR * mix(1.0, 0.65, 1.0 - smoothstep(0.0, 750.0, dm));
+    // (round 2, 15 Dec: with the estuaries wide, this fade drew rings round each mouth \u2014 a smooth circle cut into the colour steps): its
+    // distance wanders, big and small, so the steps fall in soft irregular patches, no ring
+    float dmW = dm + 320.0 * (noise(world * 0.0035) - 0.5) + 140.0 * (noise(world * 0.011 + vec2(7.1, 3.3)) - 0.5);
+    float wR = inR * mix(1.0, 0.65, 1.0 - smoothstep(-150.0, 900.0, dmW));
     gMouthShare = 0.65 * (1.0 - 0.5 * max(uTide.y, 0.0));
     gMouthRiver = rc * 0.92; gMouthIn = 0.0;   // (out at sea: the river's water as it shows in open water, its ripples and sheen in)
     if (rvW > 0.02) {
@@ -79811,7 +79972,7 @@ void main() {
       }
 #endif
       // the flood: the clean sea water pushing in at the mouth, the river's own colour only some way up
-      wR *= 1.0 - 0.5 * max(uTide.y, 0.0) * (1.0 - smoothstep(80.0, 650.0, dm));   // (0.7 \u2192 0.5, as gMouthShare: the same water either side of the beach)
+      wR *= 1.0 - 0.5 * max(uTide.y, 0.0) * (1.0 - smoothstep(-40.0, 760.0, dmW));   // (0.7 \u2192 0.5, as gMouthShare: the same water either side of the beach; round 2: from the wandering distance, no ring)
       col = mix(col, rcol, wR);
       gMouthRiver = rcol; gMouthIn = wR;
     }
@@ -79819,7 +79980,7 @@ void main() {
     col *= 1.0 - 0.12 * smoothstep(0.0, 24.0, sdf);
     // the mouth (his notes, 14 Dec; Codex's pass, fish-on-work/codex-rivermouth/draw.proposed.glsl): the bed's colours, the plume with a
     // front, the breakers on the shoals and the chop where the ebb jet meets the swell \u2014 on the water near the nearest mouth
-    if (gRivD.w > 1.0 && dm < gRivD.w * 2.0) {
+    if (gRivD.w > 1.0 && dm < gRivD.w * 2.65) {   // (2.65: as far as its wandering fade, below, can reach)
       vec2 rel = world - RA.xy; float u = dot(rel, RA.zw), v = -rel.x * RA.w + rel.y * RA.z, inR = step(0.3, rvW);
       float wt = mouthBedWeight(u, v, gRivD.w, inR), bed = wt > 0.0 ? mouthBed(u, v, gRivD, gRivE, inR) : 3.0;
       float dep = max(0.0, bed + uTide.x * 0.5);
@@ -79829,8 +79990,10 @@ void main() {
       // (14 Dec, the survey: the mouth's water ended in straight-edged boxes out at sea): its pass faded out in a ragged oval inside its
       // frame, and as the next mouth takes over
       float mx = u / gRivD.w, my = v / gRivD.w;
-      float mr = length(vec2((mx - 0.65) / 1.3, my / 1.85)) + 0.16 * (noise(world * 0.012 + 7.0) - 0.5);
-      col = mix(c0, col, (1.0 - smoothstep(0.62, 0.97, mr)) * (1.0 - smoothstep(1.5 * gRivD.w, 2.0 * gRivD.w, dm)));
+      // (round 2, 15 Dec: its fade by the distance from the mouth drew an arc across the wide estuaries' water): ragged as the oval's, wider
+      float mr = length(vec2((mx - 0.65) / 1.3, my / 1.85)) + 0.28 * (noise(world * 0.008 + 7.0) - 0.5) + 0.1 * (noise(world * 0.03 + 2.0) - 0.5);
+      float dmR = dm + gRivD.w * (0.9 * (noise(world * 0.004 + 11.0) - 0.5) + 0.3 * (noise(world * 0.015 + 4.0) - 0.5));
+      col = mix(c0, col, (1.0 - smoothstep(0.55, 1.05, mr)) * (1.0 - smoothstep(1.2 * gRivD.w, 2.0 * gRivD.w, dmR)));
     }
     }
   }
