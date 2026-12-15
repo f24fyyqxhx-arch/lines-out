@@ -3118,7 +3118,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("ed3a6c7") : "dev";
+  var BUILD = true ? String("3d3bf2a") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -28552,9 +28552,9 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, an = Math.atan2(dy, dx);
     g.moveTo(a.x + nx * wa, a.y + ny * wa);
     g.lineTo(b.x + nx * wb, b.y + ny * wb);
-    g.arc(b.x, b.y, wb, an - Math.PI / 2, an + Math.PI / 2);
+    g.arc(b.x, b.y, wb, an + Math.PI / 2, an - Math.PI / 2, true);
     g.lineTo(a.x - nx * wa, a.y - ny * wa);
-    g.arc(a.x, a.y, wa, an + Math.PI / 2, an + Math.PI * 1.5);
+    g.arc(a.x, a.y, wa, an - Math.PI / 2, an - Math.PI * 1.5, true);
     g.closePath();
   }
   function drawJointed(g, P7, L2, { depth = 0, flash = 0, alpha = 1 } = {}) {
