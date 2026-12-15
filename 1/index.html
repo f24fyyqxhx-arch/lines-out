@@ -534,8 +534,8 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
       // a fish drawn tiny under the water (deep, or the camera far out): her shadow fades out between shadowPx[0] and [1] px long (it was cut
       // at 3 px, and came and went), her tail beat eased under beatPx, both put on whole pixels (render/fish/fish.js; his note, 14 Dec)
       tinyFish: { shadowPx: [1.5, 4], beatPx: 16 },
-      phoneFish: { k: 1.15, minPx: 16, vis: 1.3, tint: 0.75, shadow: 1.25, wide: 1.6, wideFromPx: 50, wideToPx: 90, raiseLit: 0.25 },
-      /* (his note, 15 Dec night: 'the fish are a bit hard to see on the phone'): on a phone a fish k bigger (drawn on the canvas's own pixels was tried: twice her cost, left out), never much under minPx long, under the water vis plainer and tint less washed, her shadow darker (render/fish/fish.js); and a small one under the water wide times as wide across her back, fading out from wideFromPx to wideToPx long, and a raised fish never under raiseLit lit (round 2: the raised billfish a thin dark sliver; wideOf) */
+      phoneFish: { k: 1.15, minPx: 16, vis: 1.3, tint: 0.75, shadow: 1.25, wide: 1.6, wideFromPx: 50, wideToPx: 90, raiseLit: 0.25, crispHooked: true, crispCapPx: 80 },
+      /* (his note, 15 Dec night: 'the fish are a bit hard to see on the phone'): on a phone a fish k bigger (drawn on the canvas's own pixels was tried: twice her cost, left out), never much under minPx long, under the water vis plainer and tint less washed, her shadow darker (render/fish/fish.js); and a small one under the water wide times as wide across her back, fading out from wideFromPx to wideToPx long, and a raised fish never under raiseLit lit (round 2: the raised billfish a thin dark sliver; wideOf); the fish on the line in the water drawn on the canvas's own pixels while under crispCapPx (round 4, fishGrain) */
       // (his note, 4 Nov: on the lure she looked small next to the same fish at the boat, and it wanted a bit of emotion) a
       // fish after a lure is drawn up to `size` bigger the hotter she is (looking about half, attacking all of it), the water
       // between less in the way (clear) and less tinting her (tint), lit up more (lit), her tail working harder (beat, bend),
@@ -3125,7 +3125,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("03442bc") : "dev";
+  var BUILD = true ? String("1517f49") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -28542,7 +28542,12 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   var deepRing = ring(24);
   var pxc = document.createElement("canvas");
   var pxg = pxc.getContext("2d", { willReadFrequently: true });
-  var fishGrain = (L2) => L2 < 120 ? 1 : L2 < 260 ? 2 : 3;
+  var CRISP = false;
+  var crispPix = (L2) => {
+    const k = Math.floor(screenDpr());
+    return k >= 2 && L2 * k < (CFG.view.phoneFish?.crispCapPx ?? 120) ? 1 / k : 1;
+  };
+  var fishGrain = (L2) => L2 < 120 ? CRISP ? crispPix(L2) : 1 : L2 < 260 ? 2 : 3;
   function pixelated(g, cx, cy, ext, pix, paint, cols, alpha = 1, outline2 = true, opt = null) {
     const size = Math.ceil(2 * ext / pix) + 4;
     if (pxc.width !== size || pxc.height !== size) {
@@ -29095,6 +29100,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     return { x: sw.gx * k, y: sw.gy * k };
   }
   function drawFish(g, cam, f2, sea, state) {
+    CRISP = !!(CFG.view.phoneFish?.crispHooked && smallTouch() && f2.depth >= 0 && onLine(f2, state));
     if (unseenFish(state, f2)) return;
     const PF = smallTouch() ? CFG.view.phoneFish : null, dry = 1 - Math.min(1, f2.awash ?? 0);
     let hp = cam.pxPerM * heroFish(f2) * (PF?.k ? 1 + (PF.k - 1) * dry : 1);
