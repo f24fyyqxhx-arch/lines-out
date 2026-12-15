@@ -3118,7 +3118,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("2f7df1b") : "dev";
+  var BUILD = true ? String("9c8f504") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -13164,12 +13164,37 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     { pin: 8, kind: "jigRock", id: 107, x: 57, y: -1928, topM: 34, form: "hill", acrossM: 360, s: 1412081, note: "about here a good rock to jigg" },
     { pin: 9, kind: "jigRock", id: 108, x: 448, y: -1854, topM: 25, form: "twin", acrossM: 300, s: 1412091, note: "here also" },
     // (close to the drop-off: the shelf's edge is some 500 m west of his pin, the bottom falling from 100 to 170 m — set 260 m toward it, on the lip)
-    { pin: 10, kind: "jigRock", id: 109, x: -3150, y: -1830, topM: 55, form: "shelf", acrossM: 420, s: 1412101, note: "about here too close to the dropp off" },
+    {
+      pin: 10,
+      kind: "jigRock",
+      id: 109,
+      x: -2892,
+      y: -1830,
+      /* (his answer, 15 Dec: 'it's ok there' — at his pin, not moved to the lip) */
+      topM: 55,
+      form: "shelf",
+      acrossM: 420,
+      s: 1412101,
+      note: "about here too close to the dropp off"
+    },
     { pin: 11, kind: "jigRock", id: 110, x: -2007, y: -722, topM: 48, form: "crest", acrossM: 380, s: 1412111, note: "same" },
     { pin: 12, kind: "jigRock", id: 111, x: -2789, y: -949, topM: 52, form: "peaks", acrossM: 400, s: 1412121, note: "also here rock" },
     { pin: 13, kind: "jigRock", id: 112, x: -1493, y: -4923, topM: 26, form: "peaks", acrossM: 640, rich: true, s: 1412131, note: "here very good big jigging rock" },
     { pin: 14, kind: "jigRock", id: 113, x: -345, y: 811, topM: 26, form: "table", acrossM: 720, s: 1412141, note: "large jigging rock very wide" },
-    { pin: 15, kind: "jigRock", id: 114, x: 852, y: 4140, topM: 124, form: "hill", acrossM: 380, s: 1412151, note: "here too" },
+    {
+      pin: 15,
+      kind: "jigRock",
+      id: 114,
+      x: 852,
+      y: 4140,
+      topM: 100,
+      maxH: 90,
+      /* (his answer, 15 Dec: 'make 100 m depth': taller than the model's 60 m, so its top reaches 100 m) */
+      form: "hill",
+      acrossM: 380,
+      s: 1412151,
+      note: "here too"
+    },
     { pin: 16, kind: "jigRock", id: 115, x: -39, y: -982, topM: 27, form: "bowl", acrossM: 300, s: 1412161, note: "around here one too" },
     // ---- his pins of 14 Dec: the coast in the new waters (Guanacaste)
     { pin: 17, kind: "beach", x: 2097, y: -4363, halfM: 230, note: "here sand" },
@@ -16726,7 +16751,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     const tall = q.tall ?? tall0, steep = q.steep ?? steep0;
     const kH = tall ? LK2.tallK[0] + (LK2.tallK[1] - LK2.tallK[0]) * e2() : LK2.liftK ? LK2.liftK[0] + (LK2.liftK[1] - LK2.liftK[0]) * e2() : 1;
     const hMin = tall && LK2.tallMin ? LK2.tallMin[0] + (LK2.tallMin[1] - LK2.tallMin[0]) * e2() : 0;
-    const h = q.hand ? Math.min(h0, LK2.maxH ?? 60, q.bottomM - R.clearM) : Math.max(h0, Math.min(Math.max(h0 * kH, hMin), LK2.maxH ?? 60, q.bottomM - R.clearM));
+    const h = q.hand ? Math.min(h0, q.maxH ?? LK2.maxH ?? 60, q.bottomM - R.clearM) : Math.max(h0, Math.min(Math.max(h0 * kH, hMin), LK2.maxH ?? 60, q.bottomM - R.clearM));
     const form0 = pickForm(e()), form = q.form ?? form0;
     const [[a0, k0], [a1, k1]] = R.across, lo = a0 + k0 * h0, hi = a1 + k1 * h0;
     const u0 = e();
@@ -16840,7 +16865,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   function handRocks() {
     return editsOf("jigRock").map((E) => {
       const b = depthAt(E.x, E.y);
-      return { id: E.id, x: E.x, y: E.y, bottomM: b, heightM: Math.max(R.height[0], b - E.topM), s: E.s, form: E.form, acrossM: E.acrossM, tall: false, steep: E.steep ?? false, hand: true, pin: E.pin, topM: E.topM, ...E.rich ? { rich: true } : {}, ...E.tuna ? { tuna: true } : {} };
+      return { id: E.id, x: E.x, y: E.y, bottomM: b, heightM: Math.max(R.height[0], b - E.topM), s: E.s, form: E.form, acrossM: E.acrossM, tall: false, steep: E.steep ?? false, hand: true, maxH: E.maxH, pin: E.pin, topM: E.topM, ...E.rich ? { rich: true } : {}, ...E.tuna ? { tuna: true } : {} };
     });
   }
   function bodyAt(q, ax, ay) {
@@ -39231,11 +39256,11 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     town.wpGo = id != null && wpList(town).some((q) => q.id === id) ? id : null;
   }
   var wpGoing = (town) => town?.wpGo != null ? wpList(town).find((q) => q.id === town.wpGo) ?? null : null;
-  var ROCK_WP_V = 2;
+  var ROCK_WP_V = 3;
   var AUTO_ROCK = /^Rock \d+ · \d+ m$/;
   function wpRocks(town, rocks) {
     if (!town || town.rockWp === ROCK_WP_V) return 0;
-    if (town.rockWp) {
+    if (town.rockWp && town.rockWp < 2) {
       for (const w of [...wpList(town)]) if (w.icon === "rock" && AUTO_ROCK.test(w.name)) wpDel(town, w.id);
     }
     let n = 0;
