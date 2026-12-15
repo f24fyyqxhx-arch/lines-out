@@ -5274,7 +5274,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("9c40cd2") : "dev";
+  var BUILD = true ? String("f64f0ab") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -47576,11 +47576,14 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     // the launch: 35 degrees at the best moment, steeper the earlier (thetaK degrees a unit), flatter the later; past upAndBack it went up
     // (his note, 21 Nov: 'a bit more forgiving on timing, it's quite hard right now': thetaK 75 → 45, the timing's own loss over timingW
     // 0.35 → 0.5, the words' bands wider)
+    // (and back the other way, his note 15 Dec evening: 'make it a bit harder, it was way too easy to time'): the angle off sooner (thetaK 45 → 55),
+    // the timing's own loss bigger and narrower (down to timingMin 0.7 of the throw, over timingW 0.3 — was 0.85 over 0.5), the words' bands tighter
     thetaBest: 35,
-    thetaK: 45,
+    thetaK: 55,
     upAndBack: 78,
-    timingW: 0.5,
-    words: [0.12, 0.3, 0.6],
+    timingW: 0.3,
+    timingMin: 0.7,
+    words: [0.08, 0.2, 0.4],
     // how far an outfit throws at best (castReach): dRef metres for the reference outfit, by the rod's length, the lure against the
     // rod's weights, the line's thickness and the spool
     // (his note, 21 Nov: 'the heavier setups feel like they cast less' — the bigger, longer, stronger outfits throw further now: the rod's
@@ -47767,7 +47770,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       word = "far too late: you slapped it down";
     } else {
       const ang = Math.max(0.06, Math.sin(Math.min(Math.PI, 2 * theta * D2R * 45 / P7.thetaBest)));
-      dist = dmax * power * (0.85 + 0.15 * Math.exp(-((e / P7.timingW) ** 2))) * ang;
+      dist = dmax * power * ((P7.timingMin ?? 0.85) + (1 - (P7.timingMin ?? 0.85)) * Math.exp(-((e / P7.timingW) ** 2))) * ang;
       const [w1, w2, w3] = P7.words;
       word = ae <= w1 ? "perfect" : ae <= w2 ? e < 0 ? "a touch early" : "a touch late" : ae <= w3 ? e < 0 ? "early: high and short" : "late: low and short" : e < 0 ? "too early: way up and short" : "too late: low, slapped down";
     }
@@ -47776,7 +47779,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     const along2 = (wind.vx * ux + wind.vy * uy) / KN3, cross3 = (wind.vx * rx + wind.vy * ry) / KN3;
     const th = clamp11(theta, 0, 85);
     dist = Math.max(1.5, dist * (1 + P7.windK * along2 * (0.5 + Math.sin(th * D2R))));
-    const v0 = Math.sqrt(Math.max(1, dmax * power) * 9.81 / Math.sin(70 * D2R)) * (0.85 + 0.15 * Math.exp(-((e / P7.timingW) ** 2)));
+    const v0 = Math.sqrt(Math.max(1, dmax * power) * 9.81 / Math.sin(70 * D2R)) * (0.85 + 0.15 * Math.exp(-((e / 0.5) ** 2)));
     const apex = th < 3 ? 0.4 : Math.max(0.4, 0.75 * (v0 * Math.sin(Math.min(85, th) * D2R)) ** 2 / (2 * 9.81)), T3 = Math.max(0.35, Math.sqrt(8 * apex / 9.81));
     const drift = cross3 * P7.crossK * T3 * (0.5 + apex / 10);
     return { ok: true, aim: aim2, theta, dist, apex, T: T3, word, e, power, dx: ux * dist + rx * drift, dy: uy * dist + ry * drift };
