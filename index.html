@@ -3125,7 +3125,7 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("748d311") : "dev";
+  var BUILD = true ? String("03442bc") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -3203,6 +3203,26 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;o
     setGraphics(GFX_STEPS[(GFX_STEPS.indexOf(level) + 1) % GFX_STEPS.length]);
   }
   applyGraphics();
+  var XKEY = "fishon.xsharp.v1";
+  var xsharp = false;
+  try {
+    xsharp = globalThis.localStorage?.getItem(XKEY) === "1";
+  } catch {
+  }
+  var applyX = () => {
+    CFG.view.phoneCanvasDpr = xsharp ? 3 : null;
+  };
+  var extraSharp = () => xsharp;
+  function setExtraSharp(v) {
+    xsharp = !!v;
+    try {
+      globalThis.localStorage?.setItem(XKEY, xsharp ? "1" : "0");
+    } catch {
+    }
+    applyX();
+    globalThis.dispatchEvent?.(new Event("resize"));
+  }
+  applyX();
 
   // src/ui/scale.js
   var BASE_W = 1280;
@@ -39396,28 +39416,46 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     const G3 = knobGeom(r), a = Math.atan2(p.x - G3.cx, -(p.y - G3.cy));
     return Math.max(0, Math.min(1, (a + KNOB_SPAN / 2) / KNOB_SPAN));
   }
-  function drawDragKnob(g, r, o) {
-    const { cx, cy, R: R4 } = knobGeom(r), at3 = (a, rad) => [cx + Math.sin(a) * rad, cy - Math.cos(a) * rad];
-    g.save();
-    g.letterSpacing = "0px";
-    g.lineCap = "round";
+  function knobMarks(g, at3, R4) {
+    const ph = smallTouch(), halo = "rgba(236,226,200,0.78)";
     for (let i = 0; i <= 20; i++) {
-      const a = knobAngle(i / 20), big = i % 2 === 0, [x0, y0] = at3(a, R4 + 3), [x1, y1] = at3(a, R4 + (i % 10 === 0 ? 11 : big ? 8 : 6));
+      const a = knobAngle(i / 20), big = i % 2 === 0, [x0, y0] = at3(a, R4 + 3), [x1, y1] = at3(a, R4 + (i % 10 === 0 ? 11 : big ? 8 : 6)), lw = i % 10 === 0 ? 2.2 : big ? 1.5 : 1;
+      if (ph) {
+        g.strokeStyle = halo;
+        g.lineWidth = lw + 2;
+        g.beginPath();
+        g.moveTo(x0, y0);
+        g.lineTo(x1, y1);
+        g.stroke();
+      }
       g.strokeStyle = INK3;
-      g.lineWidth = i % 10 === 0 ? 2.2 : big ? 1.5 : 1;
+      g.lineWidth = lw;
       g.beginPath();
       g.moveTo(x0, y0);
       g.lineTo(x1, y1);
       g.stroke();
     }
     g.fillStyle = INK3;
-    g.font = `600 ${Math.max(8, Math.round(R4 * 0.2))}px Georgia, serif`;
+    g.font = `600 ${Math.max(ph ? 10 : 8, Math.round(R4 * 0.2))}px Georgia, serif`;
     g.textAlign = "center";
     g.textBaseline = "middle";
+    if (ph) {
+      g.strokeStyle = halo;
+      g.lineWidth = 3;
+      g.lineJoin = "round";
+    }
     for (let i = 2; i <= 8; i += 2) {
       const [tx, ty] = at3(knobAngle(i / 10), R4 + 19);
+      if (ph) g.strokeText(String(i), tx, ty);
       g.fillText(String(i), tx, ty);
     }
+  }
+  function drawDragKnob(g, r, o) {
+    const { cx, cy, R: R4 } = knobGeom(r), at3 = (a, rad) => [cx + Math.sin(a) * rad, cy - Math.cos(a) * rad];
+    g.save();
+    g.letterSpacing = "0px";
+    g.lineCap = "round";
+    knobMarks(g, at3, R4);
     {
       const a = knobAngle(o.strike), [x0, y0] = at3(a, R4 + 2), [x1, y1] = at3(a, R4 + 13);
       g.strokeStyle = "#E0A63A";
@@ -39535,23 +39573,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     g.save();
     g.letterSpacing = "0px";
     g.lineCap = "round";
-    for (let i = 0; i <= 20; i++) {
-      const a = knobAngle(i / 20), big = i % 2 === 0, [x0, y0] = at3(a, R4 + 3), [x1, y1] = at3(a, R4 + (i % 10 === 0 ? 11 : big ? 8 : 6));
-      g.strokeStyle = INK3;
-      g.lineWidth = i % 10 === 0 ? 2.2 : big ? 1.5 : 1;
-      g.beginPath();
-      g.moveTo(x0, y0);
-      g.lineTo(x1, y1);
-      g.stroke();
-    }
-    g.fillStyle = INK3;
-    g.font = `600 ${Math.max(8, Math.round(R4 * 0.2))}px Georgia, serif`;
-    g.textAlign = "center";
-    g.textBaseline = "middle";
-    for (let i = 2; i <= 8; i += 2) {
-      const [tx, ty] = at3(knobAngle(i / 10), R4 + 19);
-      g.fillText(String(i), tx, ty);
-    }
+    knobMarks(g, at3, R4);
     {
       const a = knobAngle(o.strike), [x0, y0] = at3(a, R4 + 2), [x1, y1] = at3(a, R4 + 13);
       g.strokeStyle = "#E0A63A";
@@ -44588,6 +44610,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       this.fpsRect = { x: 0, y: 0, w: 0, h: 0 };
       this.sharpRect = { x: 0, y: 0, w: 0, h: 0 };
       this.gfxRect = { x: 0, y: 0, w: 0, h: 0 };
+      this.xsharpRect = { x: 0, y: 0, w: 0, h: 0 };
       this.lessonBookRect = { x: 0, y: 0, w: 0, h: 0 };
       this.biteRect = { x: 0, y: 0, w: 0, h: 0 };
       this.splitRect = { x: 0, y: 0, w: 0, h: 0 };
@@ -45749,6 +45772,9 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       out.push({ id: "gfx", r: this.gfxRect, label: `Graphics: ${graphicsName()}`, set: "Graphics", value: graphicsName(), act: () => {
         nextGraphics();
       } });
+      if (this._phone && (globalThis.devicePixelRatio || 1) > glDpr() + 0.25 && glDpr() >= 2) out.push({ id: "xsharp", r: this.xsharpRect, label: `Extra sharp (uses more memory): ${extraSharp() ? "on" : "off"}`, set: "Extra sharp (more memory)", sw: extraSharp(), act: () => {
+        setExtraSharp(!extraSharp());
+      } });
       if (APP) out.push({ id: "sharp", r: this.sharpRect, label: `Sharpness: ${sharpness()}\xD7`, set: "Sharpness", value: `${sharpness()}\xD7`, act: () => {
         nextSharpness();
       } });
@@ -45762,7 +45788,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
      */
     _placeMenu() {
       const o = this.optRect;
-      for (const r of [this.viewRect, this.castRect, this.jigRect, this.boxRect, this.tripRect, this.boardRect, this.tourneyRect, this.togetherRect, this.soundRect, this.lookRect, this.glassesRect, this.splitRect, this.biteRect, this.fpsRect, this.sharpRect, this.gfxRect, this.lessonBookRect]) Object.assign(r, { x: o.x, y: o.y, w: o.w, h: o.h });
+      for (const r of [this.viewRect, this.castRect, this.jigRect, this.boxRect, this.tripRect, this.boardRect, this.tourneyRect, this.togetherRect, this.soundRect, this.lookRect, this.glassesRect, this.splitRect, this.biteRect, this.fpsRect, this.sharpRect, this.gfxRect, this.xsharpRect, this.lessonBookRect]) Object.assign(r, { x: o.x, y: o.y, w: o.w, h: o.h });
       const its = this._menuItems(), go = its.filter((i) => !i.set), st = its.filter((i) => i.set), I = ROOM.inset ?? {};
       const H9 = this._H || 800, W6 = this._W || 1280, R4 = o.x + o.w, T3 = o.y + o.h + 6, room = H9 - T3 - (I.b || 0) - 8;
       const pad = 10, gap = 6, bh = 32, rh = 30, head = 22, top = 30;
