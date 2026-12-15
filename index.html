@@ -5272,7 +5272,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("526c5f81") : "dev";
+  var BUILD = true ? String("5477fbd") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -18093,6 +18093,13 @@ void main() {
   function wetOfLine(lenM) {
     const A2 = CFG.view?.lineAir ?? {};
     return Math.max(0, lenM - Math.min(lenM, (A2.m ?? 9) + (A2.k ?? 0.18) * lenM));
+  }
+  function trollLinesOut(state) {
+    let n = 0;
+    (state.spread?.lines ?? []).forEach((ln, i) => {
+      if (SPREAD[i]?.kind === "teaser" ? !ln.lifted && (ln.len ?? 0) > 0.5 : ln.inWater !== false && ((ln.out ?? 0) > 0.02 || (ln.extra ?? 0) > 0.5)) n++;
+    });
+    return n;
   }
   var lineLenM = (ln, i) => SPREAD[i].kind === "teaser" ? ln.lifted ? 0 : ln.len : ln.inWater === false ? 0 : SPREAD[i].lenBL * boatLen() * ln.out + (ln.extra ?? 0);
   function stepSpread(state, dt) {
@@ -40202,6 +40209,13 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       call2(state, `Too fast to jig: slow her to under ${CFG.jig?.maxKn ?? 3} knots`);
       return false;
     }
+    {
+      const n = trollLinesOut(state);
+      if (n) {
+        call2(state, `Bring the trolling lines in first: ${n === 1 ? "one is" : `${n} are`} still out`);
+        return false;
+      }
+    }
     const short3 = state.jigShort?.() ?? (state.jigRig ? null : "No jigging rod made up: a jigging rod, a reel, line, a leader and a jig. B for the tackle box");
     if (short3 || !state.jigRig) {
       call2(state, short3 ?? "The jigging rod is not ready. B for the tackle box");
@@ -47272,6 +47286,13 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     if (Math.abs(b.spd ?? 0) >= castCfg().maxKn) {
       call3(state, `Too fast to cast: slow her to under ${castCfg().maxKn} knots`);
       return false;
+    }
+    {
+      const n = trollLinesOut(state);
+      if (n) {
+        call3(state, `Bring the trolling lines in first: ${n === 1 ? "one is" : `${n} are`} still out`);
+        return false;
+      }
     }
     const short3 = state.castShort?.() ?? (rigOf2(state) ? null : "No casting rod made up: a spinning rod, a spinning reel, line, a leader and a lure. B for the tackle box");
     if (short3 || !rigOf2(state)) {
