@@ -5298,7 +5298,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("f6b7bdd") : "dev";
+  var BUILD = true ? String("912426b") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -42822,7 +42822,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     straightGaps(state, dt);
     if (fishAbout(state)) G3.quietUntil = state.t + P7.afterS;
     const M4 = WORLD.marina, inMarina = M4 && Math.hypot(b.x - M4.ox, b.y - M4.oy) < P7.marinaM;
-    const busy = state.t < (G3.quietUntil ?? -1) || !!state.jig || !!state.cast || (b.spd ?? 0) < P7.minKn || inMarina;
+    const busy = state.t < (G3.quietUntil ?? -1) || !!state.jig || !!state.cast || (b.spd ?? 0) < P7.minKn || inMarina || !!state.prologue;
     if (busy) {
       G3.phase = null;
       G3.crossS = 0;
