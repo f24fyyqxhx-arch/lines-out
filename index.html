@@ -5298,7 +5298,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("912426b") : "dev";
+  var BUILD = true ? String("cdaf289") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -87271,7 +87271,7 @@ ${POINT_CSS}`;
       });
       c2d.focus();
     }
-    const PRO_RUN = { turn0: 2.2, turn1: 4.6, jumps: [[8.5, "launch"], [12, "twist"]], down: 15, off: 19.5, passM: 22 };
+    const PRO_RUN = { side: 0.45, jumps: [[8.5, "launch"], [12, "twist"]], down: 15, off: 19.5 };
     function prologue() {
       town.stop();
       soundBtn.remove();
@@ -87464,14 +87464,13 @@ ${POINT_CSS}`;
         } else if (phase === "fight") {
           const F2 = S5.fight, el23 = S5.t - t02;
           if (F2 && f2) {
-            const R4 = PRO_RUN, k = el23 < R4.turn0 ? 0 : el23 < R4.turn1 ? (el23 - R4.turn0) / (R4.turn1 - R4.turn0) : 1, down2 = el23 >= R4.down;
+            const R4 = PRO_RUN, down2 = el23 >= R4.down;
             F2.phase = down2 ? "sound" : "run";
             F2.phaseT = 0;
             F2.phaseDur = 99;
             F2.runs = Math.max(1, F2.runs ?? 0);
-            const side2 = (f2.x - B2.x) * Math.cos(H0) + (f2.y - B2.y) * Math.sin(H0), wide = k >= 1 ? Math.max(-0.6, Math.min(0.4, (side2 + R4.passM) * -0.05)) : 0;
-            F2.hdg = down2 ? H0 - 0.45 : H0 + Math.PI * (1 + k) + wide;
-            F2.spd = down2 ? 4 : el23 < R4.turn0 ? 15 : 14;
+            F2.hdg = H0 + Math.PI + R4.side;
+            F2.spd = down2 ? 4 : 15;
             F2.depthWant = down2 ? 70 : 1;
             if (!f2.jump && jumps < R4.jumps.length && el23 >= R4.jumps[jumps][0]) {
               f2.jump = makeJump(R4.jumps[jumps][1], f2, 0.95, f2.t ?? S5.t, dice);
