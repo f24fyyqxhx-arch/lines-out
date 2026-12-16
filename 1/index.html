@@ -5302,7 +5302,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("0639353") : "dev";
+  var BUILD = true ? String("8297bcc") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -36051,7 +36051,8 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     };
     const o1 = off3(R4.q1, 1 / 3), o2 = off3(R4.q2, 2 / 3), S5 = 2 * Math.sin(Math.PI / 3);
     const tightK = 1 - (CFG.view.lineBelly?.tightStraight ?? 0.85) * Tn;
-    const simBow = F2 && !F2.jig && Number.isFinite(F2.bow) ? Math.max(-lim, Math.min(lim, -F2.bow)) * tightK + side2 * bellyM : null;
+    R4.bm = (R4.bm ?? 0) + (bellyM - (R4.bm ?? 0)) * kk;
+    const simBow = F2 && !F2.jig && Number.isFinite(F2.bow) ? Math.max(-lim, Math.min(lim, -F2.bow)) * tightK + side2 * R4.bm : null;
     const a1 = simBow ?? (o1 + o2) / S5, a2 = (o1 - o2) / S5;
     const bow = (u) => a1 * Math.sin(Math.PI * u) + a2 * Math.sin(2 * Math.PI * u);
     const mouth = f2.mouthScr?.t === state.t ? f2.mouthScr : null;
@@ -36063,15 +36064,22 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     const te = cam.toScreen(E.x, E.y);
     const B2 = mouth ?? te;
     const cB = { x: B2.x - te.x, y: B2.y - (te.y - LIFT * Math.max(0, hm)) };
-    const uL = Math.min(0.7, 12 / len);
     const base2 = 0.42 + (ln.load ?? 0) * 0.3, t = state.t;
     const N2 = 40, pts = [];
+    let uw = 1;
+    if (hm > 0) {
+      for (let k2 = N2; k2 >= 0; k2--) if (depthAt2(k2 / N2) >= 0) {
+        uw = k2 / N2;
+        break;
+      }
+    }
+    const liftAt = (u) => hm > 0 && u > uw ? LIFT * hm * (u - uw) / Math.max(1e-3, 1 - uw) : 0;
     for (let k2 = 0; k2 <= N2; k2++) {
       const u = k2 / N2, d = depthAt2(u), p = straight(u), b = bow(u);
       const sp = cam.toScreen(p.x + nx * b, p.y + ny * b);
-      const kB = u, kL = smooth3(1 - uL, 1, u);
+      const kB = u;
       const th = (Math.sin(t * 23 + i * 2.1) * 0.7 * (ln.load ?? 0) + Math.sin(u * 9.4 + t * 1.3 + i) * 0.35 * cam.pxPerM * slackK) * Math.sin(Math.PI * u);
-      pts.push({ x: sp.x + cB.x * kB, y: sp.y - LIFT * Math.max(0, -d) * kL + cB.y * kB, th, d });
+      pts.push({ x: sp.x + cB.x * kB, y: sp.y - liftAt(u) + cB.y * kB, th, d });
     }
     for (let k2 = 0; k2 <= N2; k2++) {
       const p = pts[Math.max(0, k2 - 1)], q = pts[Math.min(N2, k2 + 1)], l = Math.hypot(q.x - p.x, q.y - p.y) || 1;
@@ -87501,18 +87509,33 @@ ${POINT_CSS}`;
             }
           }
           const st = f2?.strike;
+          const ready4 = f2?.hit3T != null && u > f2.hit3T + 2.2 || u > 32;
           if (st && !S5.fight) {
-            st.u = 2;
-            st.commit = null;
-            st.interest = Math.max(st.interest ?? 1, 1);
-            if (st.tempo) st.tempo.passes = 99;
-            if (st.passes != null && st.passes < 20) st.passes = 20;
+            if (!ready4) {
+              st.u = 2;
+              st.commit = null;
+              st.interest = Math.max(st.interest ?? 1, 1);
+              if (st.tempo) st.tempo.passes = 99;
+              if (st.passes != null && st.passes < 20) st.passes = 20;
+            } else {
+              st.u = 0;
+              st.interest = Math.max(st.interest ?? 1, 1);
+              if (st.passes != null && st.passes > 1) st.passes = 1;
+              if (st.tempo) st.tempo.passes = 1;
+            }
             if (st.strikes >= 1 && !f2.hit1) {
               f2.hit1 = true;
               caption2("She slashed it with her bill!", 2200);
             }
             if (st.strikes >= 3 && !f2.hit3T) f2.hit3T = u;
-            if (f2.hit3T != null && u > f2.hit3T + 2.2 || u > 32) g.hookNow(st.line);
+            const has3 = S5.spread.lines[st.line]?.held === f2.id;
+            if (has3) {
+              if (f2.hasT == null) {
+                f2.hasT = u;
+                caption2("She ate it!", 1600);
+              }
+              if (u > f2.hasT + 0.9) g.hookNow(st.line);
+            }
           }
           if (f2 && !S5.fight && (f2.gone || !st || st.stage === "fade" || st.stage === "gone" || st.result === "missed")) {
             f2 = null;
