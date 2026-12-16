@@ -5302,7 +5302,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("6640481") : "dev";
+  var BUILD = true ? String("626f157") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -87352,6 +87352,7 @@ ${POINT_CSS}`;
       });
       c2d.focus();
     }
+    const PRO_KN = 9;
     const PRO_RUN = { side: 0.45, jumps: [[8.5, "launch"], [12, "twist"]], down: 15, off: 19.5 };
     function prologue() {
       town.stop();
@@ -87453,13 +87454,13 @@ ${POINT_CSS}`;
             B2.x = TGT.x;
             B2.y = TGT.y;
             B2.hdg = hdg + 0.6;
-            B2.spd = 7.5;
-            B2.throttle = leverFor(B2, 7.5);
+            B2.spd = PRO_KN;
+            B2.throttle = leverFor(B2, PRO_KN + 0.5);
             const bite = g.controls._bite;
             for (let k = 0; k < 5; k++) {
               bite.putOut = k;
               for (let i2 = 0; i2 < 60 * 2; i2++) {
-                B2.spd = 7.5;
+                B2.spd = PRO_KN;
                 g.step(1 / 60);
               }
             }
@@ -87474,7 +87475,7 @@ ${POINT_CSS}`;
             });
             if (S5.spread.lines[1]) S5.spread.lines[1].lure = "moyesSumo";
             for (let i2 = 0; i2 < 60 * 20; i2++) {
-              B2.spd = 7.5;
+              B2.spd = PRO_KN;
               g.step(1 / 60);
             }
           }
