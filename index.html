@@ -5364,7 +5364,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("bf35444") : "dev";
+  var BUILD = true ? String("5f828dc") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -13676,7 +13676,7 @@ void main() {
       return D2.map((v) => v * KM);
     }
     const SHORE = kmFrom((k) => G3[k] <= 0);
-    const smooth01 = (v) => {
+    const smooth012 = (v) => {
       const t = clamp012(v);
       return t * t * (3 - 2 * t);
     };
@@ -13686,7 +13686,7 @@ void main() {
     const BAND2 = Float32Array.from(G3, (d, k) => {
       if (d <= 0) return 0;
       const reach = d < 300 ? BAND_IN : BAND_OUT;
-      return 1 - smooth01((SLOPE_FROM[k] - reach * 0.25) / reach);
+      return 1 - smooth012((SLOPE_FROM[k] - reach * 0.25) / reach);
     });
     let MOUNT = (() => {
       const M4 = new Float32Array(GW * GH);
@@ -13705,7 +13705,7 @@ void main() {
         const d = G3[k];
         if (d <= 0 || SHORE[k] < 12 || msk[k] < 0.9) continue;
         const round = dep[k] / msk[k], rise = (round - d) / Math.max(round, 1);
-        B2[k] = smooth01((rise - 0.12) / 0.2) * smooth01((d - 150) / 250) * (1 - smooth01((d - 650) / 350));
+        B2[k] = smooth012((rise - 0.12) / 0.2) * smooth012((d - 150) / 250) * (1 - smooth012((d - 650) / 350));
       }
       return boxBlur2(B2, 2);
     })();
@@ -13755,7 +13755,7 @@ void main() {
     function inshoreAt(s, k, d) {
       const fit2 = depthFit(d, s);
       if (!(fit2 > 0)) return 0;
-      const i = k % GW, j = (k - i) / GW, km = (lon2, lat3) => Math.hypot(i - cellX(lon2), j - cellY(lat3)) * KM / (INSHORE_WIDE[s.id] ?? 1), WD = INSHORE_WIDE[s.id] ?? 1, SH2 = SHORE[k] / (INSHORE_WIDE[s.id] ?? 1), beach = 1 - smooth01((SH2 - 1.5) / 2.5);
+      const i = k % GW, j = (k - i) / GW, km = (lon2, lat3) => Math.hypot(i - cellX(lon2), j - cellY(lat3)) * KM / (INSHORE_WIDE[s.id] ?? 1), WD = INSHORE_WIDE[s.id] ?? 1, SH2 = SHORE[k] / (INSHORE_WIDE[s.id] ?? 1), beach = 1 - smooth012((SH2 - 1.5) / 2.5);
       if (s.home === "mangrove") {
         let v = 0;
         for (const [, lo, la, , , mg] of RIVER_MOUTHS) {
@@ -13764,7 +13764,7 @@ void main() {
         }
         v = Math.max(v, 0.8 * Math.exp(-((km(...GOLFITO) / 8) ** 2)), 0.35 * Math.exp(-((km(...GULF_MID) / 14) ** 2)));
         let rock = pullOf(P_R30, i, j, WD, 2.5, 0.5);
-        return fit2 * clamp012(Math.max(v, rock, (1 - smooth01((SH2 - 1.5) / 3)) * smooth01((STRUCT2[k] - 0.15) / 0.4) * 0.3));
+        return fit2 * clamp012(Math.max(v, rock, (1 - smooth012((SH2 - 1.5) / 3)) * smooth012((STRUCT2[k] - 0.15) / 0.4) * 0.3));
       }
       if (s.home === "corvina") {
         let v = 0;
@@ -13773,7 +13773,7 @@ void main() {
           v = Math.max(v, w * Math.max(Math.exp(-((m / 4) ** 2)), 0.45 * beach * Math.exp(-((m / 12) ** 2))));
         }
         let rock = pullOf(P_R50, i, j, WD, 3, 0.6);
-        return fit2 * clamp012(Math.max(v, rock, (1 - smooth01((SH2 - 2) / 4)) * smooth01((STRUCT2[k] - 0.15) / 0.4) * 0.4));
+        return fit2 * clamp012(Math.max(v, rock, (1 - smooth012((SH2 - 2) / 4)) * smooth012((STRUCT2[k] - 0.15) / 0.4) * 0.4));
       }
       if (s.home === "river") {
         let v = 0;
@@ -13798,40 +13798,40 @@ void main() {
         let isle2 = 0;
         for (const q of ISLES) isle2 = Math.max(isle2, 0.8 * Math.exp(-((km(q.lon, q.lat) / 6) ** 2)));
         let mo = pullOf(P_MOUTH, i, j, WD, 4, 0.55);
-        const near = (1 - smooth01((SH2 - 2) / 4)) * (0.25 + 0.6 * STRUCT2[k] + 0.3 * smooth01((0.5 - LAND_NEAR[k]) / 0.25));
+        const near = (1 - smooth012((SH2 - 2) / 4)) * (0.25 + 0.6 * STRUCT2[k] + 0.3 * smooth012((0.5 - LAND_NEAR[k]) / 0.25));
         return fit2 * clamp012(Math.max(rock, isle2, mo, 0.5 * near));
       }
-      const pt = smooth01((0.5 - LAND_NEAR[k]) / 0.25);
+      const pt = smooth012((0.5 - LAND_NEAR[k]) / 0.25);
       if (s.home === "cruise") {
         let lift = Math.max(pullOf(P_MOUTH, i, j, WD, 5, 0.85), pullOf(P_JIG, i, j, WD, 3, 0.75));
         for (const q of ISLES) lift = Math.max(lift, 0.75 * Math.exp(-((km(q.lon, q.lat) / 6) ** 2)));
-        return fit2 * clamp012(Math.max((1 - smooth01((SH2 - 4) / 8)) * (0.4 + 0.25 * STRUCT2[k] + 0.2 * pt), lift));
+        return fit2 * clamp012(Math.max((1 - smooth012((SH2 - 4) / 8)) * (0.4 + 0.25 * STRUCT2[k] + 0.2 * pt), lift));
       }
       if (s.home === "shore") {
         let mo = pullOf(P_MOUTH, i, j, WD, 5, 0.3);
-        return fit2 * clamp012(Math.max((1 - smooth01((SH2 - 2.5) / 5)) * (0.55 + 0.2 * pt), mo));
+        return fit2 * clamp012(Math.max((1 - smooth012((SH2 - 2.5) / 5)) * (0.55 + 0.2 * pt), mo));
       }
       if (s.home === "deeprock") {
         let rock = pullOf(P_R330, i, j, WD, 3.5, 1);
         for (const q of MAP.structure ?? []) if (q.kind === "rocks" || q.kind === "seamount") rock = Math.max(rock, (q.kind === "seamount" ? 0.5 : 1) * Math.exp(-((km(q.lon, q.lat) / (q.km * 0.7)) ** 2)));
         let isle2 = 0;
         for (const q of ISLES) isle2 = Math.max(isle2, 0.5 * Math.exp(-((km(q.lon, q.lat) / 6) ** 2)));
-        return fit2 * clamp012(Math.max(rock, isle2, (1 - smooth01((SH2 - 2) / 4)) * 0.35 * STRUCT2[k]));
+        return fit2 * clamp012(Math.max(rock, isle2, (1 - smooth012((SH2 - 2) / 4)) * 0.35 * STRUCT2[k]));
       }
       if (s.home === "grouper") {
         let rock = pullOf(P_R135, i, j, WD, 2.5, 1);
         for (const q of MAP.structure ?? []) if (q.kind === "rocks") rock = Math.max(rock, Math.exp(-((km(q.lon, q.lat) / (q.km * 0.6)) ** 2)));
         let isle2 = 0;
         for (const q of ISLES) isle2 = Math.max(isle2, 0.8 * Math.exp(-((km(q.lon, q.lat) / 5) ** 2)));
-        return fit2 * clamp012(Math.max(rock, isle2, (1 - smooth01((SH2 - 1.5) / 3)) * smooth01((STRUCT2[k] - 0.15) / 0.4) * 0.6));
+        return fit2 * clamp012(Math.max(rock, isle2, (1 - smooth012((SH2 - 1.5) / 3)) * smooth012((STRUCT2[k] - 0.15) / 0.4) * 0.6));
       }
-      const coast = (1 - smooth01((SH2 - 3) / 4)) * (1 - 0.85 * mouth), point = smooth01((0.5 - LAND_NEAR[k]) / 0.25);
+      const coast = (1 - smooth012((SH2 - 3) / 4)) * (1 - 0.85 * mouth), point = smooth012((0.5 - LAND_NEAR[k]) / 0.25);
       let isle = 0;
       for (const q of ISLES) isle = Math.max(isle, Math.exp(-((km(q.lon, q.lat) / 7) ** 2)));
       return fit2 * clamp012(Math.max(coast * (0.45 + 0.4 * point + 0.3 * STRUCT2[k]), isle));
     }
     const INSHORE_FEED = 0.7, SHORE_GIVE = 0.7;
-    const NEARSHORE = Float32Array.from(G3, (d, k) => d > 0 ? (1 - smooth01((d - 15) / 35)) * (1 - smooth01((SHORE[k] - 1.5) / 4)) : 0);
+    const NEARSHORE = Float32Array.from(G3, (d, k) => d > 0 ? (1 - smooth012((d - 15) / 35)) * (1 - smooth012((SHORE[k] - 1.5) / 4)) : 0);
     function giveShore() {
       for (const s of SPECIES3) {
         if (s.inshore) continue;
@@ -13911,10 +13911,10 @@ void main() {
           H9[k] = inshoreAt(s, k, d);
           continue;
         }
-        const shallow = smooth01((DEEP_M - d) / 900), lift = 1 + 0.3 * s.struct * Math.min(1, NEAR3[k] * 2.2) * shallow, coast = s.coastKm ? 0.12 + 0.88 * smooth01(SHORE[k] / s.coastKm) : 1;
+        const shallow = smooth012((DEEP_M - d) / 900), lift = 1 + 0.3 * s.struct * Math.min(1, NEAR3[k] * 2.2) * shallow, coast = s.coastKm ? 0.12 + 0.88 * smooth012(SHORE[k] / s.coastKm) : 1;
         const bandFor2 = s.id === "bonito" ? BAND2[k] * 0.125 : s.id === "bigeye" && d < 90 ? 0 : BAND2[k];
-        const offs = s.outer && d >= 700 ? (1 - smooth01((SLOPE_FROM[k] - 20) / 32)) * smooth01((d - 700) / 600) : 0;
-        const near = clamp012(Math.max(depthFit(d, s), s.outer ? bandFor2 * 0.55 : bandFor2, offs) * coast * (s.outer ? 1 : lift)), out = smooth01((SHORE[k] - 80) / 40);
+        const offs = s.outer && d >= 700 ? (1 - smooth012((SLOPE_FROM[k] - 20) / 32)) * smooth012((d - 700) / 600) : 0;
+        const near = clamp012(Math.max(depthFit(d, s), s.outer ? bandFor2 * 0.55 : bandFor2, offs) * coast * (s.outer ? 1 : lift)), out = smooth012((SHORE[k] - 80) / 40);
         H9[k] = near + (s.deepLevel - near) * out;
       }
       const B2 = boxBlur2(H9, 2);
@@ -13982,7 +13982,7 @@ void main() {
         edge[k] = clamp012((ed[k] - 0.012) / 0.035);
       }
       const near = boxBlur2(sst, 11), warmSide2 = new Float32Array(N2);
-      for (let k = 0; k < N2; k++) if (G3[k] > 0) warmSide2[k] = smooth01((sst[k] - near[k]) / 0.22 + 0.5);
+      for (let k = 0; k < N2; k++) if (G3[k] > 0) warmSide2[k] = smooth012((sst[k] - near[k]) / 0.22 + 0.5);
       return { sst, chl, cu, cv, front, edge, warmSide: warmSide2 };
     }
     const gaussAt = (lon2, lat3, km) => {
@@ -14027,7 +14027,7 @@ void main() {
       for (let k = 0; k < N2; k++) {
         if (G3[k] <= 0) continue;
         const w = BAIT_WEIGHTS, warm = 0.22 + 0.78 * W_.warmSide[k];
-        const empty = smooth01((vnoise3((lonIdx(k) - I0) / (48 / KM), (latIdx(k) - J0) / (48 / KM), day.eddy + 503) - 0.3) / 0.3);
+        const empty = smooth012((vnoise3((lonIdx(k) - I0) / (48 / KM), (latIdx(k) - J0) / (48 / KM), day.eddy + 503) - 0.3) / 0.3);
         raw[k] = ((1 - BAIT_LUCK) * (w.chl * chlS[k] + w.front * W_.front[k] * warm + w.struct * STRUCT2[k] + w.conv * convS[k]) / 0.6 + BAIT_LUCK * luck[k]) * (0.36 + 0.64 * empty) + 0.16 * STEADY[k];
       }
       const smooth10 = boxBlur2(raw, 2), sorted = [];
@@ -14035,7 +14035,7 @@ void main() {
       sorted.sort((a, b) => a - b);
       const share = 0.07 + 0.17 * clamp012((day.bait - 0.4) / 0.6), th = sorted[Math.floor(sorted.length * (1 - share))], span = (sorted[sorted.length - 1] - th) * (0.75 - 0.35 * day.current);
       const bait = new Float32Array(N2);
-      for (let k = 0; k < N2; k++) if (G3[k] > 0) bait[k] = smooth01((smooth10[k] - th * 0.94) / Math.max(span, 0.02));
+      for (let k = 0; k < N2; k++) if (G3[k] > 0) bait[k] = smooth012((smooth10[k] - th * 0.94) / Math.max(span, 0.02));
       const spread = boxBlur2(boxBlur2(bait, 12), 7);
       return { bait, spread, chlS, convS, luck, share };
     }
@@ -14377,7 +14377,7 @@ void main() {
     function fishSpeedFit(kn, W6) {
       const d = kn < W6.speedLo ? W6.speedLo - kn : kn > W6.speedHi ? kn - W6.speedHi : 0, out = 0.4 + 0.6 * Math.exp(-((d / W6.speedTol) ** 2));
       if (!W6.climbs || d) return out;
-      return 0.78 + 0.22 * smooth01((kn - W6.speedLo) / ((W6.speedHi - W6.speedLo) * 0.6));
+      return 0.78 + 0.22 * smooth012((kn - W6.speedLo) / ((W6.speedHi - W6.speedLo) * 0.6));
     }
     function lureSpeedFit(L2, kn) {
       const [a, b] = L2.speedBest, [c, e] = L2.speedWorks;
@@ -14781,7 +14781,7 @@ void main() {
       const pool = [...rv].sort((a, b) => b - a).reduce((a, v, i) => a + v * (V.rank[i] ?? V.rank.at(-1)), 0) * tz, pe = E.map((e) => Math.min(0.97, V.eat.top * e.eat));
       const up2 = lures2.map((_, j) => {
         const reach = E.map((e, k) => k === j ? 0 : (V.near[ids[j]]?.includes(ids[k]) ? 1 : V.far) * e.eat), g = Math.max(0, ...reach), left = 1 - pe[j];
-        const go = g > 0 ? left * V.go * (TASTE[f2.id].commit ?? 1) * smooth01((g / Math.max(E[j].eat, 1e-9) - V.clear[0]) / (V.clear[1] - V.clear[0])) : 0, to = reach.map((x, k) => x > 0 && x >= g * 0.98 ? k : -1).filter((k) => k >= 0);
+        const go = g > 0 ? left * V.go * (TASTE[f2.id].commit ?? 1) * smooth012((g / Math.max(E[j].eat, 1e-9) - V.clear[0]) / (V.clear[1] - V.clear[0])) : 0, to = reach.map((x, k) => x > 0 && x >= g * 0.98 ? k : -1).filter((k) => k >= 0);
         return { eat: pe[j], switch: reach.map((_2, k) => to.includes(k) ? go / to.length : 0), sink: left - go };
       });
       const on2 = lures2.map(() => 0);
@@ -26748,7 +26748,10 @@ void main() {
     dryStep: 0.03,
     dryMax: 0.25,
     hook: { popper: 0.65, swim: 0.85, diver: 0.85, stick: 0.75 },
-    // (+0.1 each, his note 15 Dec evening: 'casting and not catching anything for an hour sucks') lateK: 0.7, againP: 0.65, againE: [0.2, 0.6],
+    lateK: 0.7,
+    againP: 0.65,
+    againE: [0.2, 0.6],
+    // (hook +0.1 each, his note 15 Dec evening: 'casting and not catching anything for an hour sucks') (16 Dec: lateK, againP and againE had slipped into that comment in v832 — a missed fish never came again, and the guided run's fish threw an error on a miss)
     // (his note, 9 Dec: 'when casting they very very often, almost always, miss or don't take on the first run to the lure — change it so that
     // this happens not every time but frequently'): her first strike the hooks find firstK times as well, and before it she cuts past the
     // lure firstPassK as often
@@ -31135,7 +31138,34 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   var ROD_MOVE_S = 0.9;
   var HOLD = null;
   var POSE = {};
-  var castRodLast = { t: null, butt: null, tip: null, mid: null };
+  var castRodLast = { t: null, butt: null, tip: null, mid: null, w: 2, C: null };
+  var CAST_X_S = 0.8;
+  function castCross(state) {
+    const F2 = state?.fight;
+    if (!F2?.cast || F2.jig) return null;
+    const C8 = castRodLast, t02 = state.hooked?.t ?? F2.t0;
+    if (!C8.tip || C8.t == null || t02 == null || Math.abs(C8.t - t02) > 0.1) return null;
+    const u = ((state.t ?? 0) - t02) / CAST_X_S;
+    if (u < 0 || u >= 1) return null;
+    return { u, e: u * u * (3 - 2 * u) };
+  }
+  function castCarry(state, cam) {
+    const X = castCross(state);
+    if (!X || vesselAnchors.stamp !== state.t) return null;
+    const P7 = vesselAnchors.pts, C8 = castRodLast;
+    if (!P7.chair || !P7.chairButt || !P7.chairMid) return null;
+    const lp = (w, q) => {
+      const a = cam.toScreen(w.x, w.y);
+      return { x: a.x + (q.x - a.x) * X.e, y: a.y + (q.y - a.y) * X.e };
+    };
+    return { ...X, butt: lp(C8.butt, P7.chairButt), mid: lp(C8.mid, P7.chairMid), tip: lp(C8.tip, P7.chair), w: C8.w + (1.4 - C8.w) * X.e };
+  }
+  var XC = null;
+  var smooth01 = (a, b, x) => {
+    const u = Math.max(0, Math.min(1, (x - a) / (b - a)));
+    return u * u * (3 - 2 * u);
+  };
+  var fightRodAlpha = () => XC ? smooth01(0.8, 1, XC.e) : 1;
   var lastHolds = /* @__PURE__ */ new WeakMap();
   var holdOf = (state) => {
     const F2 = state?.fight, H9 = state?.hooked, Ld = state?.landing, t = state?.t ?? 0, ease3 = (u) => {
@@ -31669,6 +31699,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     marks = {};
     POSE = {};
     HOLD = holdOf(state);
+    XC = castCross(state);
     const pix = matte ? CFG.view.jigBoatPixel ?? 2 : (CFG.water.pixel || 1) > 1 ? CFG.view.boatPixel || CFG.water.pixel : 1;
     if (!matte && (pix <= 1 || CFG.view.boatCrisp !== false || k >= CLOSE_ROD)) {
       const base2 = g.getTransform().inverse();
@@ -31908,6 +31939,10 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     midLayer(g, K8, L2, hb);
     if (!castFight && (loads.hooked || HOLD?.back)) {
       const mid = CR.mid;
+      mark(g, "chairButt", CR.butt.x, CR.butt.y);
+      mark(g, "chairMid", mid.x, mid.y);
+      g.save();
+      g.globalAlpha *= fightRodAlpha();
       if (DETAIL) detailedRod(g, CR.butt, mid, { x: tx, y: ty }, 0.62 + lift * 0.2, { reelAt: 0.12, reelW: 1.2, cast: !!loads.cast?.chair });
       else {
         g.strokeStyle = C2.rod;
@@ -31917,6 +31952,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         g.quadraticCurveTo(mid.x, mid.y, tx, ty);
         g.stroke();
       }
+      g.restore();
     }
     if (K8 === "express") riggers(g, L2, hb, b, t, roll2, A2, loads);
   }
@@ -32846,6 +32882,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   }
   var catHalf = (y) => y < 0.01 ? 0.64 : y < 0.225 ? 0.64 + 0.355 * Math.sin((y - 0.01) / 0.215 * Math.PI / 2) : y < 0.91 ? 1 - 0.025 * Math.max(0, (y - 0.72) / 0.19) : 0.975 - 0.3 * (y - 0.91);
   var HULL_PATH = null;
+  var ANG_E = /* @__PURE__ */ new WeakMap();
   function castAngler(g, L2, hb, loads, t, b, state, walk, Y, X) {
     const F2 = state.fight ?? state.landing, f2 = state.fish?.find((q) => q.id === F2?.fishId), k = L2 / (boatOf(b).drawnM ?? 16.5);
     let side2 = 1;
@@ -32869,11 +32906,23 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       ang = Math.atan2(lx * k - x0, -(ly * k - y0));
     }
     if (walk < 0.5) ang = Math.max(-2.3, Math.min(2.3, ang));
+    {
+      const E = ANG_E.get(state) ?? {}, dt = E.t == null ? 1 : Math.max(0, Math.min(0.25, (state?.t ?? 0) - E.t));
+      E.t = state?.t ?? 0;
+      E.a = E.a == null || dt >= 0.25 ? ang : E.a + Math.atan2(Math.sin(ang - E.a), Math.cos(ang - E.a)) * (1 - Math.exp(-dt / 0.16));
+      ang = E.a;
+      ANG_E.set(state, E);
+    }
     const lift = loads.lift ?? 0, rodL = k * 2.4 * (1 - 0.45 * lift), bend = fightRodBend(loads, t, 6);
     const dx = Math.sin(ang), dy = -Math.cos(ang), tx = x0 + dx * rodL + dx * bend * 0.3, ty = y0 + dy * rodL + bend * 0.6;
     const stepPh = walk > 0 && walk < 1 ? Math.sin(t * 9) : 0;
+    g.save();
+    if (XC) g.globalAlpha *= XC.e;
     standing(g, x0, y0, k, ang, stepPh);
+    g.restore();
     const mid = { x: x0 + dx * rodL * 0.6 + dx * bend * 0.15, y: y0 + dy * rodL * 0.6 + bend * 0.3 };
+    g.save();
+    g.globalAlpha *= fightRodAlpha();
     if (DETAIL) detailedRod(g, { x: x0, y: y0 }, mid, { x: tx, y: ty }, 0.55 + lift * 0.2, { reelAt: 0.14, reelW: 1.1, cast: !F2?.jig });
     else {
       g.strokeStyle = C2.rod;
@@ -32884,7 +32933,10 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       g.quadraticCurveTo(mid.x, mid.y, tx, ty);
       g.stroke();
     }
+    g.restore();
     mark(g, "chair", tx, ty);
+    mark(g, "chairButt", x0, y0);
+    mark(g, "chairMid", mid.x, mid.y);
   }
   function standing(g, x, y, k, ang, step2 = 0) {
     const K8 = k * 2.1;
@@ -33983,6 +34035,10 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       mark(g, "stinger", end2.x, end2.y);
     }
     if (loads.hooked || HOLD?.back) {
+      mark(g, "chairButt", CR.butt.x, CR.butt.y);
+      mark(g, "chairMid", CR.mid.x, CR.mid.y);
+      g.save();
+      g.globalAlpha *= fightRodAlpha();
       const rod2 = () => {
         g.beginPath();
         g.moveTo(CR.butt.x, CR.butt.y);
@@ -34008,6 +34064,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         g.arc(tx, ty, 0.9, 0, 6.2832);
         g.fill();
       }
+      g.restore();
     }
   }
   function cockpitClose(g, L2, hb, top, bot, w, { outer = 0.97, holderOff = 1.9, dress = false, hatches = true } = {}) {
@@ -36054,20 +36111,9 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         return;
       }
       let a1 = a;
-      {
-        const C8 = castRodLast, H9 = state.hooked, age = H9 && C8.tip && state.fight?.cast && Math.abs((C8.t ?? -9) - (H9.t ?? 0)) < 0.1 ? state.t - H9.t : -1;
-        if (hookedF && age >= 0 && age < 0.8) {
-          const s0 = cam.toScreen(C8.tip.x, C8.tip.y), u = age / 0.8, e = u * u * (3 - 2 * u);
-          a1 = { x: s0.x + (a.x - s0.x) * e, y: s0.y + (a.y - s0.y) * e };
-          if (!SK("lines")) {
-            g.lineWidth = trollLineW(state, i);
-            g.strokeStyle = `rgba(${rgbOfLine(state, i)},${(0.42 + (ln.load ?? 0) * 0.3).toFixed(2)})`;
-            g.beginPath();
-            g.moveTo(a.x, a.y);
-            g.lineTo(a1.x, a1.y);
-            g.stroke();
-          }
-        }
+      if (hookedF && state.fight?.cast) {
+        const X = castCarry(state, cam);
+        if (X) a1 = X.tip;
       }
       if (hookedF) {
         drawHookedLine(g, cam, state, ln, i, a1, tw, hookedF);
@@ -82019,14 +82065,24 @@ ${POINT_CSS}`;
     const C8 = state.cast;
     if (!C8) {
       const LF = state.castLeft;
-      if (!LF || state.t - LF.t > 3.5) return;
-      g.save();
-      try {
-        const far = (x, y) => cam0.toScreen(x, y), FXL = CFG.view.castFxPx ?? 20;
-        drawCastTrail(g, far, FXL, state, LF);
-        drawCastSplashes(g, far, FXL, state, LF);
-      } finally {
-        g.restore();
+      if (LF && state.t - LF.t <= 3.5) {
+        g.save();
+        try {
+          const far = (x, y) => cam0.toScreen(x, y), FXL = CFG.view.castFxPx ?? 20;
+          drawCastTrail(g, far, FXL, state, LF);
+          drawCastSplashes(g, far, FXL, state, LF);
+        } finally {
+          g.restore();
+        }
+      }
+      const X = castCross(state), R4 = X ? castCarry(state, cam0) : null;
+      if (X && castRodLast.C) {
+        g.save();
+        try {
+          castScene(g, cam0, state, castRodLast.C, { X, R: R4 });
+        } finally {
+          g.restore();
+        }
       }
       return;
     }
@@ -82037,7 +82093,7 @@ ${POINT_CSS}`;
       g.restore();
     }
   }
-  function castScene(g, cam0, state, C8) {
+  function castScene(g, cam0, state, C8, hand = null) {
     const b = state.boat, st = castStance(b), O = st.O, F2 = st.F, Rv = st.R, P0 = castCfg();
     const at3 = (y, x) => ({ x: O.x + F2.x * y + Rv.x * x, y: O.y + F2.y * y + Rv.y * x });
     const AT2 = attitude(), sc = 1 + (b.heave ?? 0) * AT2.heaveScale, scY = sc * (1 - Math.abs(b.pitch ?? 0) * AT2.pitchShorten);
@@ -82087,8 +82143,25 @@ ${POINT_CSS}`;
       midF[1] += by * B2 * ROD_M * 0.12;
     }
     const p0 = Pr(...rodF(0)), m = Pr(...midF), p1 = Pr(...tipF);
-    if (cam0.toWorld && !state.fight) Object.assign(castRodLast, { t: state.t, butt: cam0.toWorld(p0.x, p0.y), tip: cam0.toWorld(p1.x, p1.y), mid: cam0.toWorld(m.x, m.y) });
+    if (cam0.toWorld && !state.fight && !hand) Object.assign(castRodLast, { t: state.t, butt: cam0.toWorld(p0.x, p0.y), tip: cam0.toWorld(p1.x, p1.y), mid: cam0.toWorld(m.x, m.y), w: Math.max(1.6, k * 0.03 * rodW), C: C8 });
     const rgb3 = rgbOfLine(state, C8.line);
+    if (hand) {
+      const fade2 = 1 - Math.max(0, Math.min(1, hand.X.u / 0.6)), R4 = hand.R, rodAl = 1 - Math.max(0, Math.min(1, (hand.X.e - 0.8) / 0.2));
+      if (R4 && rodAl > 0.01) {
+        g.save();
+        g.globalAlpha *= rodAl;
+        detailedRod(g, R4.butt, R4.mid, R4.tip, R4.w, { reelAt, reelW: Math.max(2.5, k * 0.07) * (1 - 0.6 * hand.X.e), line: `rgb(${rgb3})`, spin: C8.rig?.outfit?.rodLook ?? { blank: "#141619", grip: "#1A1C1F", seat: "#5C636B", trim: "#B8BFC6", wrap: "#2B2F34" }, bail: false });
+        g.restore();
+      }
+      if (fade2 > 0.01) {
+        const hR2 = rodF(reelAt + 0.02), hL2 = [hR2[0] - 0.16, hR2[1] - 0.02, hR2[2] - 0.12];
+        g.save();
+        g.globalAlpha *= fade2;
+        drawJigger(g, P7, k, { handR: hR2, handL: hL2, lean: 0, fight: 0, strain: 0, pullX: 0, pullY: 0 });
+        g.restore();
+      }
+      return;
+    }
     const lureSpec2 = { kind: "lure", lure: C8.rig?.lureId ?? "tpOrca145", cast: true };
     const Lc = C8.lure, trueFrac = Lc?.hard ? Math.max(16, Math.round((Lc.sizeCm ?? 18) * 2)) / 80 : 1;
     const sizeK = Lc?.hard ? (Lc.sizeCm ?? 15) / 15 : 1, lurePx = (CFG.view.castLurePx ?? 10) * sizeK * phoneCastLureK();
