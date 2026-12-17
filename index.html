@@ -5366,7 +5366,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("de4017d") : "dev";
+  var BUILD = true ? String("c2b9fb4") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -48059,15 +48059,20 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     // pulled (turnPullK of the turn); let go it swings out the rest, each section after the one ahead (holdTau s), its way across dying
     // over coastS — then it lies as it is, turned, till the next pull. A pull that goes on past holdS is a steady wind: it straightens
     // (straightTau) and the line draws it back to the middle (backS)
+    // (his note, 17 Dec: 'the movement to the side is a bit exaggerated and doesn't really flow — it has to travel a bit more forward as well,
+    // it moves too much sideways for the little forward'): less across a metre of line (latK 0.6 -> 0.42, at most 0.6 -> 0.45 m), a turn of
+    // about 55 degrees, not 86 (turnYaw), over more line (turnM 0.6 -> 0.8), the sections following more softly (holdTau), and after the
+    // pull it glides on forward (coastFwdS) while its way across dies (coastS 0.08 -> 0.2) — not braked dead
     pullOnV: 0.08,
     pauseS: 0.12,
-    latK: 0.6,
-    latMaxM: 0.6,
-    turnM: 0.6,
-    turnYaw: [1.5, 1.4, 1.25],
+    latK: 0.42,
+    latMaxM: 0.45,
+    turnM: 0.8,
+    turnYaw: [0.95, 0.88, 0.78],
     turnPullK: 0.55,
-    holdTau: [0.06, 0.11, 0.16],
-    coastS: 0.08,
+    holdTau: [0.09, 0.15, 0.21],
+    coastS: 0.2,
+    coastFwdS: 0.35,
     holdS: 0.9,
     straightTau: 0.16,
     backS: 1.2,
@@ -48180,10 +48185,10 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         const lim = A2.latMaxM * sc, room = clamp9((lim - S5.side * off3) / lim, 0, 1);
         J.vLat = S5.side * A2.latK * e * Math.sqrt(room);
       } else {
-        const br = Math.exp(-dt / A2.coastS);
+        const br = Math.exp(-dt / A2.coastS), bf = Math.exp(-dt / A2.coastFwdS);
         J.vLat *= br;
-        C8.vx *= br;
-        C8.vy *= br;
+        C8.vx *= bf;
+        C8.vy *= bf;
       }
       off3 += J.vLat * dt;
       const f2 = smooth6(S5.pulled / (A2.turnM * sc)), hk = 1 - (1 - A2.turnPullK) * clamp9(pullV / A2.noseV, 0, 1);
