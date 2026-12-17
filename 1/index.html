@@ -5366,7 +5366,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("0eb8d28") : "dev";
+  var BUILD = true ? String("de4017d") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -26935,7 +26935,7 @@ void main() {
       }, keyed = kinds.some((k) => love[k] > 1.26);
       love.jointed = (0.75 + 0.5 * h2(1)) * (keyed ? 0.7 : 1);
       const w = h2(2);
-      feed.jointed = { way: w < 0.34 ? "steady" : w < 0.67 ? "glide" : "twitch" };
+      feed.jointed = { way: w < 0.5 ? "steady" : "side" };
     }
     if (F2) F2.feed = feed;
     return feed;
@@ -26990,6 +26990,7 @@ void main() {
     P7.was = C8.mode;
     return P7;
   }
+  var SIERPE = { swim: 1.15, slow: 0.6, side: 1.15, pauseSwim: 1.5, pauseSide: 1.22, stop: { fromS: 0.4, toS: 3 }, dayK: 1.08, offK: 0.95 };
   function popperDay(r, cond) {
     const rough3 = cond?.rough ?? 0.35, h2 = cond?.hour ?? 9, bright = h2 > 10 && h2 < 15 ? 1 : 0, low2 = h2 < 7 || h2 > 17 ? 1 : 0;
     const s = 0.5 + 0.9 * (rough3 - 0.35) + (cond?.feeding ? 0.25 : 0) - 0.12 * bright + 0.06 * low2 + (r() - 0.5) * 0.5;
@@ -27100,29 +27101,31 @@ void main() {
         base2 = 0.04;
       }
     } else if (st === "jointed") {
-      const way = feed?.jointed?.way ?? "glide";
-      if (m === "jglide" || m === "jkick") C8.workT = t;
-      const stopS = C8.workT != null ? t - C8.workT : 99;
+      const K8 = SIERPE, way = feed?.jointed?.way === "side" || feed?.jointed?.way === "glide" || feed?.jointed?.way === "twitch" ? "side" : "steady";
       if (m === "jswim") {
-        draw = 0.6;
-        base2 = 0.5;
-        q = (way === "steady" ? 1.2 : 0.95) * ((C8.ring ?? 1) >= 2 ? 0.75 : 1);
-      } else if (m === "jglide") {
-        draw = 0.75;
-        base2 = 0.65;
-        q = way === "glide" ? 1.2 : 0.95;
-      } else if (m === "jkick") {
-        draw = 0.75;
-        base2 = 0.65;
-        q = way === "twitch" ? 1.2 : 0.95;
-      } else if (stopS < 2.5) {
-        const k = Math.sqrt(clamp6(1 - stopS / 2.5, 0.2, 1));
+        C8.workT = t;
+        C8.jLast = "swim";
+        const ring2 = C8.ring ?? 2;
         draw = 0.7;
-        base2 = 0.85 * k;
-        q = way === "steady" ? 1 : 1.15;
+        base2 = 0.62;
+        q = (ring2 >= 1 ? K8.swim : K8.slow) * (way === "steady" ? K8.dayK : K8.offK);
+      } else if (m === "jglide" || m === "jkick") {
+        C8.workT = t;
+        C8.jLast = "side";
+        draw = 0.8;
+        base2 = 0.68;
+        q = K8.side * (way === "side" ? K8.dayK : K8.offK);
       } else {
-        draw = 0.15;
-        base2 = 0.05;
+        const stopS = C8.workT != null ? t - C8.workT : 99;
+        if (stopS < K8.stop.toS) {
+          const k = Math.sqrt(clamp6(1 - stopS / K8.stop.toS, 0.2, 1)), early = stopS < K8.stop.fromS ? 0.5 + 0.5 * stopS / K8.stop.fromS : 1;
+          draw = 0.8;
+          base2 = 0.95 * k * early;
+          q = C8.jLast === "side" ? K8.pauseSide : K8.pauseSwim;
+        } else {
+          draw = 0.15;
+          base2 = 0.05;
+        }
       }
     } else if (st === "swim") {
       const K8 = SCAD, F2 = feed?.swim ?? { speed: "fast", twitch: false }, running = m === "swim";
