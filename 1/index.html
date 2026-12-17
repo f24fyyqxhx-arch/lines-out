@@ -5366,7 +5366,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("616f343") : "dev";
+  var BUILD = true ? String("0eb8d28") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -26919,7 +26919,7 @@ void main() {
       undertow: undertowDay(r, cond),
       breaker: breakerDay(r, cond),
       swim: null,
-      diver: { speed: r() < 0.5 ? "fast" : "mid", jerk: roll3() },
+      diver: null,
       since: t,
       until: t + 600 + 900 * r(),
       // (the stickbait day, walk or dive, was lost behind the comment above till 15 Dec — every day a walking one; rolled last so the
@@ -26927,6 +26927,7 @@ void main() {
       stick: r() < 0.5 ? "dive" : "walk"
     };
     feed.swim = scadDay(r, cond);
+    feed.diver = slasherDay(r, cond);
     {
       const h2 = (k) => {
         const v = Math.sin((t + 1) * 12.9898 + k * 78.233) * 43758.5453;
@@ -26963,6 +26964,31 @@ void main() {
   function scadDay(r, cond) {
     const s = 0.5 + 0.8 * ((cond?.rough ?? 0.35) - 0.35) + (cond?.feeding ? 0.2 : 0) + (r() - 0.5) * 0.5;
     return { speed: s > 0.5 ? "fast" : "mid", twitch: r() < (cond?.feeding ? 0.6 : 0.45) };
+  }
+  var SLASHER = { styles: { fast: { stillS: 0.25, w: 0.6 }, mid: { stillS: 0.45, w: 0.5 }, slow: { stillS: 1.7, w: 0.4 } }, q: [0.45, 1.3], straightS: 1.8, straight: 0.08, pauseK: 1.08 };
+  function slasherDay(r, cond) {
+    const p = popperDay(r, cond);
+    return { style: p.style, stillS: SLASHER.styles[p.style].stillS * (0.85 + 0.3 * r()) };
+  }
+  function trackPulls(C8, t, dt) {
+    const P7 = C8.pulls ?? (C8.pulls = { stillT: 0, runT: 0, n: 0, was: null });
+    if (C8.mode === "run") {
+      if (P7.was !== "run") {
+        P7.cur = { still: P7.stillT, first: P7.n === 0 || P7.stillT > 4.5, t };
+        P7.n++;
+        P7.ended = true;
+      }
+      P7.runT += dt;
+      P7.stillT = 0;
+    } else {
+      if (P7.was === "run") {
+        P7.last = { ...P7.cur, runT: P7.runT };
+      }
+      P7.stillT += dt;
+      P7.runT = 0;
+    }
+    P7.was = C8.mode;
+    return P7;
   }
   function popperDay(r, cond) {
     const rough3 = cond?.rough ?? 0.35, h2 = cond?.hour ?? 9, bright = h2 > 10 && h2 < 15 ? 1 : 0, low2 = h2 < 7 || h2 > 17 ? 1 : 0;
@@ -27120,17 +27146,30 @@ void main() {
         }
       }
     } else {
-      const F2 = st === "diver" ? feed?.diver : feed?.swim, running = m === "swim" || m === "run";
-      if (running) {
-        const ring2 = C8.ring ?? 2, speed = ring2 >= 2 ? "fast" : ring2 === 1 ? "mid" : "slow";
-        draw = 0.65;
-        base2 = 0.62;
-        q = speed === "slow" ? 0.45 : speed === (F2?.speed ?? speed) ? 1.2 : 0.95;
+      const K8 = SLASHER, D2 = feed?.diver?.style ? feed.diver : { style: "mid", stillS: 0.45 }, Z = K8.styles[D2.style] ?? K8.styles.mid, c = D2.stillS ?? Z.stillS;
+      const zQ = (sv) => {
+        const x = Math.log((sv + 0.25) / (c + 0.25)) / Z.w;
+        return Math.exp(-x * x);
+      }, P7 = C8.pulls, cur = P7?.cur, last2 = P7?.last;
+      const qOf = (rec2) => rec2 ? rec2.first ? 1 : K8.q[0] + (K8.q[1] - K8.q[0]) * zQ(rec2.still ?? 0) : 1;
+      if (m === "run") {
+        if ((P7?.runT ?? 0) > K8.straightS) {
+          draw = 0.6;
+          base2 = K8.straight;
+        } else {
+          draw = 0.75;
+          base2 = 0.62;
+          q = qOf(cur);
+        }
+      } else if (last2 && (P7?.stillT ?? 99) < c * 2.2 + 3) {
+        const sNow = P7.stillT, k = Math.sqrt(clamp6(1 - sNow / (c * 2.2 + 3), 0, 1)), early = sNow < c * 0.6 ? 0.3 + 0.7 * sNow / Math.max(0.05, c * 0.6) : 1;
+        draw = 0.8;
+        base2 = 0.92 * k * early;
+        q = Math.max(qOf(last2), K8.q[0] + (K8.q[1] - K8.q[0]) * zQ(sNow)) * K8.pauseK;
       } else {
         draw = 0.15;
         base2 = 0.05;
       }
-      if (t - (C8.jerkT ?? -9) < 1.2) q *= F2?.jerk > 0 ? 1.35 : F2?.jerk < 0 ? 0.55 : 1;
     }
     const love = feed?.love?.[kind] ?? 1;
     const tempt = base2 * Math.pow(q, 0.6 + 1.4 * pk) * Math.pow(love, 0.6 + pk) * eager;
@@ -27194,6 +27233,17 @@ void main() {
     const cond = { rough: state.day ? weatherOf(state.day).rough : 0.35, hour: CFG.view?.hour != null ? +CFG.view.hour : (seaClock(state) / 3600 % 24 + 24) % 24, feeding: !!nearF };
     const feed = feedOf(nearF ?? (state.castMood ?? (state.castMood = {})), t, rand, cond), eager = nearF ? EAGER[Fn?.school?.style] ?? 1 : 1;
     const PP = trackPops(C8, t, dt, !!state.bite?.reel);
+    if (styleOf(C8) === "diver") {
+      const PL = trackPulls(C8, t, dt);
+      if (PL.ended) {
+        PL.ended = false;
+        const W1 = lureWork(C8, t, feed, eager), g = (W1.q - 1) / 0.3;
+        for (const ch of C8.chasers ?? []) {
+          if (ch.tutor || ch.forced) continue;
+          ch.e = Math.max(0, ch.e + ch.thr * (g > 0 ? POPPER.react.up * Math.min(1, g) : POPPER.react.down * Math.max(-1, g)));
+        }
+      }
+    }
     if (C8.mode === "walk" && C8.lure?.cast?.style !== "plug") {
       const Wk = C8.walks ?? (C8.walks = { n: C8.strokes ?? 0, lastT: -9, cnt: 0 });
       if ((C8.strokes ?? 0) !== Wk.n) {
@@ -48599,6 +48649,13 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     suspendRiseV: 0.01,
     plugSinkV: 0.14,
     plugSinkMaxM: 6,
+    // the Slasher (his note and recordings, 17 Dec: 'it is hard to see, looks like it dives a lot; this lure should come up again, and a wide S
+    // action, more than the Scad, on every pull, and fast; after that it floats up'): on a pull it runs at slasherDepthK of its depth (0.4 to
+    // 1 m), swinging slasherSM to each side, one S every slasherSLamM it travels; let be it floats up at slasherFloatV
+    slasherDepthK: 0.5,
+    slasherSM: 0.55,
+    slasherSLamM: 1.6,
+    slasherFloatV: 0.35,
     walkStepM: 0.8,
     walkFwdM: 0.8,
     walkEaseS: 0.2,
@@ -49369,6 +49426,14 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       C8.at.x += nx * zv * dt;
       C8.at.y += ny * zv * dt;
       C8.zzV = zv;
+    } else if (diver && C8.mode === "run" && pullV > 0.25) {
+      const amp2 = P7.slasherSM * Math.sqrt((L0.sizeCm ?? 12) / 12), w = 6.2832 * pullV / P7.slasherSLamM;
+      C8.sK = (C8.sK ?? 0) + (1 - (C8.sK ?? 0)) * Math.min(1, dt / 0.2);
+      C8.zzPh = (C8.zzPh ?? 0) + w * dt;
+      const zv = amp2 * w * Math.cos(C8.zzPh) * C8.sK;
+      C8.at.x += nx * zv * dt;
+      C8.at.y += ny * zv * dt;
+      C8.zzV = zv;
     } else if (C8.mode === "swim") {
       C8.zzPh = (C8.zzPh ?? 0) + dt / (A2.periodS ?? 0.9) * 6.2832;
       const zv = P7.swimZzV * (A2.wiggle?.amp ?? 0.5) * Math.cos(C8.zzPh);
@@ -49377,14 +49442,14 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       C8.zzV = zv;
     } else {
       C8.zzV = 0;
-      if (plug2) C8.sK = (C8.sK ?? 0) * Math.exp(-dt / 0.3);
+      if (plug2 || diver) C8.sK = (C8.sK ?? 0) * Math.exp(-dt / 0.3);
     }
     const swimD = clamp11((L0.diveM ?? 0.9) * 0.6, 0.3, 1.2);
-    const runD = plug2 ? clamp11(diveMax * P7.plugRunK, 0.12, L0.runCapM ?? 0.3) : clamp11(L0.diveM ?? L0.depthM ?? 1.5, 0.5, 3);
+    const runD = plug2 ? clamp11(diveMax * P7.plugRunK, 0.12, L0.runCapM ?? 0.3) : diver ? clamp11((L0.diveM ?? L0.depthM ?? 1.5) * P7.slasherDepthK, 0.4, 1) : clamp11(L0.diveM ?? L0.depthM ?? 1.5, 0.5, 3);
     const dWant = C8.mode === "dive" ? diveMax * clamp11(pullV / (A2.fullPullV ?? P7.fullPullV), 0.75, 1) : C8.mode === "dart" ? diveMax * P7.dartK : C8.mode === "swim" ? swimD : C8.mode === "sink" ? P7.sinkMaxM : C8.mode === "run" ? runD : C8.mode === "hang" ? Math.max(0, C8.depth - P7.hangRiseV * dt) : 0, was = C8.depth;
-    const plugB = plug2 ? L0.cast?.buoy ?? "float" : null, dWant2 = plug2 && C8.mode === "sink" ? L0.cast?.sinkMaxM ?? P7.plugSinkMaxM : plug2 && C8.mode === "hang" ? Math.max(0, C8.depth - P7.suspendRiseV * dt) : dWant;
+    const plugB = plug2 ? L0.cast?.buoy ?? "float" : null, dWant2 = plug2 && C8.mode === "sink" ? L0.cast?.sinkMaxM ?? P7.plugSinkMaxM : plug2 && C8.mode === "hang" ? Math.max(0, C8.depth - P7.suspendRiseV * dt) : diver && C8.mode === "hang" ? 0 : dWant;
     const downV = C8.mode === "sink" ? plug2 ? P7.plugSinkV : P7.sinkSlowV : C8.mode === "run" ? P7.runDownV * clamp11(pullV / 1.2, 0.25, 1) : P7.sinkV;
-    const upV = C8.mode === "hang" ? plug2 ? P7.suspendRiseV : P7.hangRiseV : plug2 ? P7.plugFloatV : P7.floatV;
+    const upV = C8.mode === "hang" ? plug2 ? P7.suspendRiseV : diver ? P7.slasherFloatV : P7.hangRiseV : plug2 ? P7.plugFloatV : P7.floatV;
     C8.depth += clamp11(dWant2 - C8.depth, -upV * dt, downV * dt);
     if (C8.mode === "rise" && was > 0.04 && C8.depth <= 0.04) {
       C8.popT = state.t;
