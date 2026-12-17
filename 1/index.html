@@ -5366,7 +5366,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("b3b0323") : "dev";
+  var BUILD = true ? String("616f343") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -26918,7 +26918,7 @@ void main() {
       popper: popperDay(r, cond),
       undertow: undertowDay(r, cond),
       breaker: breakerDay(r, cond),
-      swim: { speed: r() < 0.5 ? "fast" : "mid", jerk: roll3() },
+      swim: null,
       diver: { speed: r() < 0.5 ? "fast" : "mid", jerk: roll3() },
       since: t,
       until: t + 600 + 900 * r(),
@@ -26926,6 +26926,7 @@ void main() {
       // rest of the day rolls as it did. Since 15 Dec the walk is the Breaker's and the dive the Undertow's: the right lure earns it)
       stick: r() < 0.5 ? "dive" : "walk"
     };
+    feed.swim = scadDay(r, cond);
     {
       const h2 = (k) => {
         const v = Math.sin((t + 1) * 12.9898 + k * 78.233) * 43758.5453;
@@ -26957,6 +26958,11 @@ void main() {
     const rough3 = cond?.rough ?? 0.35, h2 = cond?.hour ?? 9, bright = h2 > 10 && h2 < 15 ? 1 : 0;
     const s = 0.5 + 0.9 * (rough3 - 0.35) + (cond?.feeding ? 0.2 : 0) - 0.1 * bright + (r() - 0.5) * 0.5, style = s > 0.62 ? "fast" : s < 0.38 ? "slow" : "mid";
     return { style, gapS: BREAKER.styles[style].gapS * (0.88 + 0.24 * r()) };
+  }
+  var SCAD = { right: 1.25, other: 1.05, slow: 0.45, twitchK: 1.3, noTwitchK: 0.92, stop: { q: 1.15, fromS: 0.3, toS: 3 } };
+  function scadDay(r, cond) {
+    const s = 0.5 + 0.8 * ((cond?.rough ?? 0.35) - 0.35) + (cond?.feeding ? 0.2 : 0) + (r() - 0.5) * 0.5;
+    return { speed: s > 0.5 ? "fast" : "mid", twitch: r() < (cond?.feeding ? 0.6 : 0.45) };
   }
   function popperDay(r, cond) {
     const rough3 = cond?.rough ?? 0.35, h2 = cond?.hour ?? 9, bright = h2 > 10 && h2 < 15 ? 1 : 0, low2 = h2 < 7 || h2 > 17 ? 1 : 0;
@@ -27091,6 +27097,27 @@ void main() {
       } else {
         draw = 0.15;
         base2 = 0.05;
+      }
+    } else if (st === "swim") {
+      const K8 = SCAD, F2 = feed?.swim ?? { speed: "fast", twitch: false }, running = m === "swim";
+      if (running) {
+        C8.swimT = t;
+        const ring2 = C8.ring ?? 2, speed = ring2 >= 2 ? "fast" : ring2 === 1 ? "mid" : "slow";
+        draw = 0.7;
+        base2 = 0.62;
+        q = speed === "slow" ? K8.slow : speed === F2.speed ? K8.right : K8.other;
+        if (t - (C8.jerkT ?? -9) < 1.2) q *= F2.twitch ? K8.twitchK : K8.noTwitchK;
+      } else {
+        const stopS = C8.swimT != null ? t - C8.swimT : 99;
+        if (stopS < K8.stop.toS) {
+          const k = Math.sqrt(clamp6(1 - stopS / K8.stop.toS, 0.2, 1)), early = stopS < K8.stop.fromS ? 0.5 + 0.5 * stopS / K8.stop.fromS : 1;
+          draw = 0.7;
+          base2 = 0.85 * k * early;
+          q = K8.stop.q;
+        } else {
+          draw = 0.15;
+          base2 = 0.05;
+        }
       }
     } else {
       const F2 = st === "diver" ? feed?.diver : feed?.swim, running = m === "swim" || m === "run";
