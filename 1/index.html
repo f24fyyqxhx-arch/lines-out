@@ -5366,7 +5366,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("c2b9fb4") : "dev";
+  var BUILD = true ? String("792fdcb") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -26949,7 +26949,7 @@ void main() {
     react: { up: 0.12, down: 0.18 }
     // a follower's keenness (of her threshold) up on a good pop, down on a bad one — at once
   };
-  var UNDERTOW = { run: 1, mid: 1.12, hi: 1.32, stopS: 3, suspendK: 1.08, favK: 1.08, offK: 0.75 };
+  var UNDERTOW = { run: 1, mid: 1.12, hi: 1.32, twitchPause: 1.42, twitchStopS: 5, stopS: 3, suspendK: 1.08, favK: 1.08, offK: 0.75 };
   function undertowDay(r, cond) {
     const s = 0.5 + 0.8 * ((cond?.rough ?? 0.35) - 0.35) + (cond?.feeding ? 0.2 : 0) + (r() - 0.5) * 0.6;
     return s > 0.5 ? "twitch" : "stop";
@@ -27059,15 +27059,17 @@ void main() {
       if (C8.lure?.cast?.style === "plug") {
         const U2 = feed?.undertow ?? "twitch", buoy = C8.lure?.cast?.buoy ?? "float", kU = UNDERTOW, fav2 = like === "dive" ? kU.favK : kU.offK;
         if (m === "dive" || m === "dart") {
+          C8.utLast = "twitch";
           draw = 0.85;
           base2 = 0.72;
           q = (U2 === "twitch" ? kU.hi : kU.mid) * fav2;
-        } else if ((m === "rise" || m === "hang" || m === "sink" || m === "rest") && stopS < kU.stopS) {
-          const kk = Math.sqrt(clamp6(1 - stopS / kU.stopS, 0.2, 1));
-          draw = 0.8;
-          base2 = 0.95 * kk;
-          q = (U2 === "stop" ? kU.hi : kU.mid) * (buoy === "suspend" ? kU.suspendK : 1) * fav2;
+        } else if ((m === "rise" || m === "hang" || m === "sink" || m === "rest") && stopS < (C8.utLast === "twitch" ? kU.twitchStopS : kU.stopS)) {
+          const kk = Math.sqrt(clamp6(1 - stopS / (C8.utLast === "twitch" ? kU.twitchStopS : kU.stopS), 0.35, 1)), early = stopS < 0.3 ? 0.6 + 0.4 * stopS / 0.3 : 1;
+          draw = 0.85;
+          base2 = 0.95 * kk * early;
+          q = (C8.utLast === "twitch" ? kU.twitchPause * (U2 === "stop" ? 1.05 : 1) : U2 === "stop" ? kU.hi : kU.mid) * (buoy === "suspend" ? kU.suspendK : 1) * fav2;
         } else if (m === "run") {
+          C8.utLast = "run";
           draw = 0.75;
           base2 = 0.6;
           q = kU.run * fav2;
