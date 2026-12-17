@@ -5366,7 +5366,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("6bb9e28") : "dev";
+  var BUILD = true ? String("0504309") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -14526,18 +14526,18 @@ void main() {
     }
     const BIG_LEAN = { eps: 0.08, upTo: 2.5, fams: { bill: ["plunger", "cupFace", "hardHead", "tube", "bait"], tuna: ["bullet", "highSpeedMinnow", "divingMinnow", "cedarPlug", "bait"], inshore: ["divingMinnow", "twitchbait", "cupFace", "plunger", "bait"], mahi: ["cupFace", "plunger", "twitchbait", "bait"], wahoo: ["highSpeedMinnow", "bullet", "divingMinnow", "bait"] } };
     let LEAN_DAY = null;
-    const LEAN = /* @__PURE__ */ new Map(), DAY_BEST = /* @__PURE__ */ new Map();
+    const LEAN2 = /* @__PURE__ */ new Map(), DAY_BEST = /* @__PURE__ */ new Map();
     function bigLean(id) {
       if (LEAN_DAY !== DAY2) {
         LEAN_DAY = DAY2;
-        LEAN.clear();
+        LEAN2.clear();
         DAY_BEST.clear();
       }
-      if (!LEAN.has(id)) {
+      if (!LEAN2.has(id)) {
         const n = SPECIES3.findIndex((q) => q.id === id), r = hash23(DAY2.n, n * 7 + 3, 977), F2 = BIG_LEAN.fams[id] ?? BIG_LEAN.fams[WATERS_OF[id] ?? "bill"];
-        LEAN.set(id, r < 0.34 ? { kind: "size" } : r < 0.67 ? { kind: "loud" } : { kind: "family", family: F2[Math.floor(hash23(DAY2.n, n * 7 + 4, 977) * F2.length)] });
+        LEAN2.set(id, r < 0.34 ? { kind: "size" } : r < 0.67 ? { kind: "loud" } : { kind: "family", family: F2[Math.floor(hash23(DAY2.n, n * 7 + 4, 977) * F2.length)] });
       }
-      return LEAN.get(id);
+      return LEAN2.get(id);
     }
     const leanOf = (L2, B2) => B2.kind === "size" ? clamp012(((L2.biteCm ?? L2.cm) - 18) / 22) : B2.kind === "loud" ? clamp012(L2.surface ?? 0) : L2.family === B2.family ? 1 : 0;
     function dayBest(s, kn, pos) {
@@ -26729,11 +26729,12 @@ void main() {
     noticeM: [6, 20],
     notice: 1.4,
     crowd: 2.2,
-    eK: 1,
-    eDown: 0.25,
-    thr: [0.7, 1.5],
-    boredA: 0.2,
-    boredS: 2.5,
+    eK: 1.2,
+    eDown: 0.15,
+    thr: [0.6, 1.25],
+    boredA: 0.15,
+    boredS: 4,
+    /* (his note, 17 Dec: 'fish hit the lure way too few times, they turn around way too often': eK 1 -> 1.2, eDown .25 -> .15, thr [.7,1.5] -> [.6,1.25], bored after 4 s not 2.5) */
     // how she takes it (his note, 21 Nov: 'the fish should sometimes come up out a bit, maybe even get on its side and show the belly — try
     // several approaches'): each strike one of these, at random — under the top only the boil and the slash
     //   boil   up from under it: her head and back break the top round it, a low hop, tail still in
@@ -26838,8 +26839,9 @@ void main() {
     // what they were — and those that do mean it more, and none starts on it in the last nearM metres, too late to make up her mind)
     // (and then: 'one in ten is super low now — leave it at about 40% giving up'): a few more come up (x1.3), less keen, giving up sooner
     blindTempt: 0.5,
-    giveUpS: [5, 11],
+    giveUpS: [8, 16],
     nearM: 15,
+    // (giving up after 8-16 s, 5-11 till 17 Dec: his 'they turn around way too often')
     // each kind's own way on to a cast lure (his note, 9 Dec): the rest circle it, pass it and charge it as the tuna do
     //   train     the chance she is a freight train: keen at once, from up to trainM away straight at it at trainV x chargeV, hits it, no
     //             looking it over, and seldom comes again if she misses (trainAgainK)
@@ -26861,6 +26863,23 @@ void main() {
   };
   BITE.hook.jointed = 0.68;
   for (const [sp, v] of Object.entries({ snook: 1.2, cubera: 1.3, roosterfish: 1.15, jack: 1.1, corvina: 1.15, mangrove: 0.85, tarpon: 1, sierra: 0.8, wahoo: 0.75, yellowfin: 0.85, mahi: 0.9 })) BITE.blind[sp].love.jointed = v;
+  var LEAN = {
+    roosterfish: { popper: 1.3, breaker: 1.3, diver: 1.18, undertow: 0.95, deep: 0.9, swim: 0.92, jointed: 0.95 },
+    jack: {},
+    sierra: {},
+    tarpon: {},
+    yellowfin: {},
+    mahi: {},
+    snook: { deep: 1.22, breaker: 1.25, jointed: 1.25, undertow: 1.12, popper: 0.95, swim: 1, diver: 1 },
+    cubera: { deep: 1.3, jointed: 1.15, undertow: 1.05, swim: 1, popper: 0.88, breaker: 0.88, diver: 0.9 },
+    mangrove: { deep: 1.3, jointed: 1.1, undertow: 1.05, swim: 1, popper: 0.88, breaker: 0.88, diver: 0.9 },
+    corvina: { deep: 1.25, jointed: 1.1, undertow: 1.05, swim: 1.05, popper: 0.85, breaker: 0.88, diver: 0.95 },
+    wahoo: { diver: 1.25, swim: 1.25, popper: 0.9, breaker: 0.9, undertow: 0.95, deep: 0.95, jointed: 0.95 }
+  };
+  var loveKind = (C8) => {
+    const s = C8.lure?.cast?.style, id = C8.lure?.id ?? "";
+    return s === "popper" ? "popper" : s === "plug" ? /Deep/.test(id) || C8.lure?.cast?.buoy === "sink" ? "deep" : "undertow" : s === "swim" || s === "diver" || s === "jointed" ? s : "breaker";
+  };
   function startDepth(B2, rand, sp, x, y) {
     const q = rand(), floor = Math.max(1, (depthAt(x, y) || 20) - 1), train = (waysOf(B2, sp)?.train ?? 0) > 0.5;
     const M4 = (B2.startMix ?? START_MIX)[sp === "mahiBull" || sp === "mahiCow" ? "mahi" : sp] ?? [0.35, 0.35, 0.3];
@@ -26946,8 +26965,8 @@ void main() {
     // how far a pop must carry it to be a full pop, from the smallest popper to the biggest (his note: 'the bigger the popper the more important longer pulls; on a smaller one a shorter pull is ok')
     q: [0.45, 1.3],
     // a pop's worth, way off .. dead on
-    react: { up: 0.12, down: 0.18 }
-    // a follower's keenness (of her threshold) up on a good pop, down on a bad one — at once
+    react: { up: 0.12, down: 0.07 }
+    // a follower's keenness (of her threshold) up on a good pop, down on a bad one — at once (down .18 -> .07, 17 Dec: fewer turning away)
   };
   var UNDERTOW = { run: 1, mid: 1.12, hi: 1.32, twitchPause: 1.42, twitchStopS: 5, stopS: 3, suspendK: 1.08, favK: 1.08, offK: 0.75 };
   function undertowDay(r, cond) {
@@ -27026,7 +27045,7 @@ void main() {
     }
     return P7;
   }
-  function lureWork(C8, t, feed, eager = 1) {
+  function lureWork0(C8, t, feed, eager = 1) {
     const m = C8.mode, st = styleOf(C8), kind = st === "stick" ? "stick" : st, pk = feed?.picky ?? 0.4;
     let draw = 0.1, base2 = 0.04, q = 1;
     if (st === "popper") {
@@ -27180,6 +27199,12 @@ void main() {
     const tempt = base2 * Math.pow(q, 0.6 + 1.4 * pk) * Math.pow(love, 0.6 + pk) * eager;
     return { draw: draw * Math.min(1.25, Math.max(0.6, love)) * Math.min(1.2, eager), tempt, q };
   }
+  var WORK = { k: 0.55, mid: 0.75 };
+  function lureWork(C8, t, feed, eager = 1) {
+    const W6 = lureWork0(C8, t, feed, eager);
+    if (W6 && W6.tempt > 0) W6.tempt = WORK.mid * Math.pow(W6.tempt / WORK.mid, WORK.k);
+    return W6;
+  }
   function schoolNear(state, x, y, R4, B2) {
     const out = [];
     for (const F2 of state.frenzies ?? []) for (const bu of F2.school?.busts ?? []) {
@@ -27278,6 +27303,10 @@ void main() {
       const k = pickySize(C8.lure?.sizeCm ?? 15);
       W6.draw *= 0.4 + 0.6 * k;
       W6.tempt *= k;
+    }
+    if ((nearF || feedingNear(state, C8.at.x, C8.at.y, 40).length) && (loveKind(C8) === "popper" || loveKind(C8) === "breaker")) {
+      W6.tempt *= 1.15;
+      W6.draw *= 1.1;
     }
     const A2 = W6.draw;
     C8.pull = A2;
@@ -27538,7 +27567,8 @@ void main() {
   }
   function prefOf(S5, C8, state = null, sp = null) {
     const kind = styleOf(C8), cm = C8.lure?.sizeCm ?? 15;
-    if (state?.day && sp) return lureToday(state.day, sp, kind, cm, S5.love) * (S5.small ? cm <= 10 ? 1.3 : cm <= 14 ? 1.2 : cm <= 17 ? 0.9 : 0.5 : 1);
+    const lean = (sp && LEAN[sp]?.[loveKind(C8)]) ?? 1;
+    if (state?.day && sp) return lureToday(state.day, sp, kind, cm, { [kind === "jointed" ? "swim" : kind]: Math.sqrt(lean) }) * (S5.small ? cm <= 10 ? 1.3 : cm <= 14 ? 1.2 : cm <= 17 ? 0.9 : 0.5 : 1);
     return (S5.love?.[kind] ?? 1) * (S5.small ? cm <= 10 ? 1.3 : cm <= 14 ? 1.2 : cm <= 17 ? 0.9 : 0.5 : 1);
   }
   var edgeK = (E, d) => d < 0 ? 1 : 1 + E.boost * Math.exp(-Math.max(0, d - (E.atM ?? 1)) / (E.fallM ?? 1.5));
