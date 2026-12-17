@@ -5366,7 +5366,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = true ? Number(1e6) : null;
-  var BUILD = true ? String("5784eb6") : "dev";
+  var BUILD = true ? String("6081ed6") : "dev";
   var ROCK_WP = true;
   var FILL_BOX = true;
   var NO_SECRET = typeof __NOSECRET__ !== "undefined" && __NOSECRET__ === true;
@@ -18862,8 +18862,28 @@ void main() {
 
   // src/sim/sea-clock.js
   var DAY_S = 86400;
+  var SHIFT_KEY = "fishon.clockShift";
+  var TEST_CLOCK = START_OVERRIDE === 1e6;
+  var shiftS = 0;
+  try {
+    if (TEST_CLOCK) shiftS = Number(globalThis.localStorage?.getItem(SHIFT_KEY)) || 0;
+  } catch {
+  }
+  var clockSettable = () => TEST_CLOCK;
+  function setClockHour(hour) {
+    if (!TEST_CLOCK) return false;
+    const now3 = Date.now() / 1e3 % DAY_S;
+    shiftS = hour == null ? 0 : ((hour * 3600 - now3) % DAY_S + DAY_S) % DAY_S;
+    try {
+      if (shiftS) globalThis.localStorage?.setItem(SHIFT_KEY, String(shiftS));
+      else globalThis.localStorage?.removeItem(SHIFT_KEY);
+    } catch {
+    }
+    return true;
+  }
+  var clockShifted = () => !!shiftS;
   function seaClock(state) {
-    const wall = globalThis.document ? Date.now() / 1e3 % DAY_S : null, t = state.t ?? 0;
+    const wall = globalThis.document ? (Date.now() / 1e3 + shiftS) % DAY_S : null, t = state.t ?? 0;
     if (state.clock0 == null) state.clock0 = (wall ?? 0) - t;
     else if (wall != null) {
       const d = ((wall - (state.clock0 + t)) % DAY_S + DAY_S * 1.5) % DAY_S - DAY_S / 2;
@@ -30311,6 +30331,127 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     return true;
   }
 
+  // src/render/daylight.js
+  var MOODS = {
+    dawn: { label: "Dawn", hour: 6.5, az: 75, low: 2, shadow: 1.55, mul: [1.07, 0.92, 0.9], lift: [0.035, 0.035, 0.05], lit: ["#5C7A90", 0.32], deep: ["#1A2C3C", 0.22], glint: 0.5 },
+    morning: { label: "Morning", hour: 9, az: 30, low: 1.35, shadow: 1.25, mul: [1.03, 1, 0.94], lift: [8e-3, 8e-3, 0.012], lit: null, deep: null, glint: 0.85 },
+    midday: { label: "Midday", hour: 12.5, az: -16, low: 1, shadow: 1, mul: [1, 1, 1], lift: [0, 0, 0], lit: null, deep: null, glint: 1 },
+    afternoon: { label: "Afternoon", hour: 15.75, az: -75, low: 1.35, shadow: 1.25, mul: [1.07, 0.98, 0.84], lift: [0.01, 6e-3, 0], lit: null, deep: null, glint: 1.2 },
+    sunset: { label: "Sunset", hour: 17.6, az: -105, low: 2.1, shadow: 1.55, mul: [1.1, 0.8, 0.64], lift: [0.03, 0.012, 0.04], lit: ["#3A5E80", 0.2], deep: ["#0C1430", 0.3], glint: 1.6 }
+  };
+  var MOOD_KEYS = Object.keys(MOODS);
+  var _a2;
+  try {
+    const q = new URLSearchParams(globalThis.location?.search ?? "").get("hour");
+    if (q != null && q !== "" && Number.isFinite(+q)) ((_a2 = CFG).view ?? (_a2.view = {})).hour = +q;
+  } catch {
+  }
+  var LINE = [[4.5, "sunset"], [5.5, "dawn"], [6.8, "dawn"], [7.8, "morning"], [10.1, "morning"], [10.9, "midday"], [14.1, "midday"], [14.9, "afternoon"], [16.6, "afternoon"], [17.4, "sunset"], [28.5, "sunset"]];
+  var hex2 = (h2) => [parseInt(h2.slice(1, 3), 16) / 255, parseInt(h2.slice(3, 5), 16) / 255, parseInt(h2.slice(5, 7), 16) / 255];
+  var lerp2 = (a, b, t) => a + (b - a) * t;
+  var ss = (t) => t * t * (3 - 2 * t);
+  function hourOf(state) {
+    const f2 = CFG.view?.hour;
+    if (f2 != null && Number.isFinite(+f2)) return (+f2 % 24 + 24) % 24;
+    return state ? seaClock(state) / 3600 : 12.5;
+  }
+  function moodsAt(hour) {
+    let h2 = (hour % 24 + 24) % 24;
+    if (h2 < LINE[0][0]) h2 += 24;
+    for (let i = 0; i < LINE.length - 1; i++) {
+      const [h0, m0] = LINE[i], [h1, m1] = LINE[i + 1];
+      if (h2 >= h0 && h2 <= h1) return [MOODS[m0], MOODS[m1], m0 === m1 ? 0 : ss((h2 - h0) / (h1 - h0))];
+    }
+    return [MOODS.sunset, MOODS.sunset, 0];
+  }
+  var LIGHT = {
+    hour: 12.5,
+    mood: "midday",
+    a: MOODS.midday,
+    b: MOODS.midday,
+    t: 0,
+    az: -16,
+    sun: { x: 0, y: -1 },
+    low: 1,
+    shadow: 1,
+    mul: [1, 1, 1],
+    lift: [0, 0, 0],
+    glint: 1,
+    wash: { a: 0, css: "" },
+    key: ""
+  };
+  function setLight(hour, rough3 = 0) {
+    const [A2, B2, t] = moodsAt(hour), L2 = LIGHT;
+    L2.hour = hour;
+    L2.a = A2;
+    L2.b = B2;
+    L2.t = t;
+    L2.mood = t < 0.5 ? keyOf3(A2) : keyOf3(B2);
+    L2.az = lerp2(A2.az, B2.az, t);
+    const r = L2.az * Math.PI / 180;
+    L2.sun.x = Math.sin(r);
+    L2.sun.y = -Math.cos(r);
+    L2.low = lerp2(A2.low, B2.low, t);
+    L2.shadow = lerp2(A2.shadow, B2.shadow, t);
+    L2.glint = lerp2(A2.glint, B2.glint, t);
+    const w = 1 - 0.45 * Math.max(0, Math.min(1, (rough3 - 0.55) / 0.45));
+    for (let i = 0; i < 3; i++) {
+      L2.mul[i] = 1 + (lerp2(A2.mul[i], B2.mul[i], t) - 1) * w;
+      L2.lift[i] = lerp2(A2.lift[i], B2.lift[i], t) * w;
+    }
+    const lum = 0.3 * L2.mul[0] + 0.59 * L2.mul[1] + 0.11 * L2.mul[2], lo = Math.min(...L2.mul), a = Math.max(0, Math.min(0.6, 1 - 0.5 * (lum + lo)));
+    if (a < 4e-3) {
+      L2.wash.a = 0;
+      L2.wash.css = "";
+    } else {
+      const T3 = L2.mul.map((m, i) => Math.round(255 * Math.max(0, Math.min(1, (L2.lift[i] + 0.5 * (m - (1 - a))) / a))));
+      L2.wash.a = a;
+      L2.wash.css = `rgba(${T3[0]},${T3[1]},${T3[2]},${a.toFixed(3)})`;
+    }
+    L2.key = keyFor2(L2.az, L2.shadow);
+    return L2;
+  }
+  var keyOf3 = (m) => MOOD_KEYS.find((k) => MOODS[k] === m) ?? "midday";
+  function keyFor2(az, shadow2) {
+    return `${Math.round(az / 12)}:${Math.round(shadow2 * 4)}`;
+  }
+  var MIDDAY_KEY = keyFor2(MOODS.midday.az, MOODS.midday.shadow);
+  function bucketSun(key = LIGHT.key) {
+    const [q, s] = (key || MIDDAY_KEY).split(":").map(Number), r = q * 12 * Math.PI / 180;
+    return { x: Math.sin(r), y: -Math.cos(r), shadow: s / 4 };
+  }
+  var SEEN = { k: "", out: null };
+  function seaColours(litHex, deepHex) {
+    const L2 = LIGHT, k = `${litHex}${deepHex}${L2.a.az}${L2.b.az}${L2.t}`;
+    if (k === SEEN.k) return SEEN.out;
+    const lit = hex2(litHex), deep = hex2(deepHex);
+    const one = (M4, base2, which) => {
+      const n = M4[which];
+      if (!n) return base2;
+      const c = hex2(n[0]);
+      return base2.map((v, i) => lerp2(v, c[i], n[1]));
+    };
+    const la = one(L2.a, lit, "lit"), lb2 = one(L2.b, lit, "lit"), da = one(L2.a, deep, "deep"), db = one(L2.b, deep, "deep");
+    SEEN.k = k;
+    SEEN.out = { lit: la.map((v, i) => lerp2(v, lb2[i], L2.t)), deep: da.map((v, i) => lerp2(v, db[i], L2.t)) };
+    return SEEN.out;
+  }
+  function shadowOnScreen(camHdg = 0) {
+    const c = Math.cos(camHdg), s = Math.sin(camHdg), x = -LIGHT.sun.x * LIGHT.shadow, y = -LIGHT.sun.y * LIGHT.shadow;
+    return { x: x * c + y * s, y: -x * s + y * c };
+  }
+  function washOverlay(g, W6, H9) {
+    if (!LIGHT.wash.a) return;
+    g.save();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = "source-atop";
+    g.fillStyle = LIGHT.wash.css;
+    g.fillRect(0, 0, g.canvas.width || W6, g.canvas.height || H9);
+    g.restore();
+  }
+  setLight(MOODS.midday.hour);
+
   // src/render/type.js
   var FACE2 = "Fondamento, 'Palatino Linotype', Palatino, Georgia, serif";
   var type = (px) => `600 ${Math.round(px + 2)}px ${FACE2}`;
@@ -31210,127 +31351,6 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
 
   // src/render/chair-art.js
   var CHAIR_ART = { "w": 64, "h": 80, "pal": ["#171E21", "#EEF0DE", "#C1CFC9", "#849593", "#4E5755", "#6D3F1D", "#1A3353", "#DEA758", "#C4853E", "#9E5E28", "#517491", "#302B23", "#0D1E3A", "#2B4C6F"], "data": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAECAgICAgICAgICAgICAgICAgICAgICAgMBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAwQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAwMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAECBQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQUDAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYCBwgICAgICAgICAgICAgICAgICAgICAgICAgJBAQFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAgEKAwoKCgkJCQkJCQkJCQkJCQoKCgkJCQkDCQEDBQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQMKCgoKCgoKCgoJCQkJCQkJCQkJCQkKCgoKCgoGAwcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEDAQoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKAQMFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAwQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAUDBQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQMGCAgICAgICAgICAgICAgICAgICAgICAkICQkGAwUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEDCgoECgoJCQkJCQkJCQkJCQkJCQkJCQkJCQQJBgMFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAwoJCQkJCQkJCQkJCQkJCQoKCgoKCgoJCQkJCQYDBQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQMFAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEFAwUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEDBwEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQMBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAwkJAQkJCQkJCQoKCgoKCgoKCgoKCgkJCQkBCQYDAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQMJCQMKCQoKCgoKCgoJCQkJCQkJCQkJCQkJBAkGBAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAQoGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYKCwQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABQMCAgICAgICAgICAgICAgICAgICAgICAgICAgQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACBAAAAAAAAAAAAAAAAAAAAAAAAAAAAwQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgQAAAAAAAAAAAAAAAAMAAAAAAAAAAMEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIEAAAAAAAADAwMDAwMDAwMDAwMDAADBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACBAAAAAAMDAwMDAwMDAwMDAwMDAwMAwQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQQAAAwMDAwMDAwMDAwMDAwMDAwMDAIBDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEEDAwMDAwMDAwMDAwMDAwMDAwMDAwCAQwMDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEAAAABBAwMDAwMDAEFAgIDAwUHDAwMDAwMAgEMDAwBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEICQkJAQAAAQQMDAwMAQIDAgICBAMDAwMBDAwMDAIBDAwMCAkJCQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEIAgMDAwoADAEEDAwMAwMDAwICAwMEAwQEBAQMDAwCAQwMCAIDAwMJAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIBQEBAQMBDAwBBAwMAgQEBAMBAgcBBAEDBAQEAwwMAgEMCwoEAQEBBAoAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAMBAQEBBAwMDQcLCwsLCwsBAwUBAQEEAQsLCwsLCwcNDAsLAQEBAQMKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgDAQEBAQQMAQsECwsLCw4OAgMBAQEBAQMODg4ODg4OBwEEBAEBAQEDCgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIBQIBAQEBDAcEBA4ODg4ODgEDAgEBAgQBDgcODg4ODg4NBAYFAQECBQoAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAkBBAQBCQwHCw4ODg4ODg4HAQsEBAUBDQ4ODg4ODg4HDQsJAQQEAQoKDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgJCQkJCQkMBwsODg4ODg4ODg4OBwcODg4ODg4ODg4OBw0ECQkJCQoKBgwAAAAAAAAAAAAAAAAAAAAAAAAAAAAICQkJCQkJBAcODg4ODg4ODg4ODg4ODg4ODg4ODg4ODgcNBQkJCQkKCgoMDAAAAAAAAAAAAAAAAAAAAAAAAAAACAkJCQkJCQIHDg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4HDQQJCQkKCgoKDAwAAAAAAAAAAAAAAAAAAAAAAAAAAAEJCQkJCQkDBw4ODg4ODgcHDg4ODg4ODg4HBw4ODg4HBw0ECQkJCQoKAQwMAAAAAAAAAAAAAAAAAAAAAAAAAAABCQkJCQkJAwcODQcHBw0EDgEHBwcHBwcHAQ4NDQcNDQcNBAkJCQkJCQEMDAwAAAAAAAAAAAAAAAAAAAAAAAAAAQgJCQkJCgMHDg4ODg4OAQEODg4ODg4ODg0BDg4ODg4HDQQICQkJCQoBDAwMAAAAAAAAAAAAAAAAAAAAAAAAAAAICgkJCQYCAw4ODg4ODgcODg4ODg4ODg4HDg4ODg4OBwMCBgkJCQkKDAwMDAAAAAAAAAAAAAAAAAAAAAAAAAAACQoJCQkGAgIODg4ODg4ODg4ODg4ODg4ODg4ODg4ODgcCAgYJCQkJCgwMDAwAAAAAAAAAAAAAAAAAAAAAAAAAAAEJCQkJBgQEDg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4HBAQGCQkJCQEMDAwMAAAAAAAAAAAAAAAAAAAAAAAAAAABCQkJCQYDBA4ODg4ODg4ODg4ODg4ODg4ODg4ODg4OBwQDBgkJCQkBDAwMDAAAAAAAAAAAAAAAAAAAAAAAAAAAAQkKCQkGCw0ODg4ODg4HBw4ODg4ODg4ODg4ODg4ODgcNBAoJCQkJAQwMDAwMAAAAAAAAAAAAAAAAAAAAAAAAAAAJCgkJBgQNDg4ODg4HAQEODg4ODg4ODg0NBw4ODgcHDQIGCQkJCQwMDAwMAAAAAAAAAAAAAAAAAAAAAAAAAAAACQoJCQYEDQ4ODgQODgsHCwsODgsLDgsNBw4ODgsLDg0CBgkJCQkMDAwMDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkJCQkGBAcODg4ODg4NBw4ODg4ODg4OBwcODg4ODgcNAgYJCQoKDAwMDAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAKCQkJBgQHDg4ODg4ODg4ODg4ODg4ODg4HDg4ODg4HDQIGCQkKBgwMDAwMAAAAAAAAAAAAAAAAAAAAAAAAAAAABgkJCQEBBw4ODg4ODg4ODg4ODg4ODg4ODg4ODg4OBw0BAQkJCgYMDAwMDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEGBgYBBAcODg4ODg4ODg4ODg4ODg4ODg4ODg4OBwcNBQUKBgYBDAwMDAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAwBAQEBBw4HBwcHBwcHBwcHBwcHBwcHBwcHBwcNAQEBAQwMDAwMDAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwMBAQMDA0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQwLAgQMDAwMDAwMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMDAMDDAwMAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQwMBAIEDAwMDAwMDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwDAwwMDAwBAwEDAwMCAgIDAwQEBAQEAgEDAQwMDAQCBAwMDAwMDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAwMMDAwMDAEDAQMDAgICAQEEBAQEBAEDAQwMDAwEAgQMDAwMDAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMEDAwMDAwMDAQDAwICAgEBBAQEBAMEDAwMDAwMBAIEDAwMDAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAgEMAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBDAEDAQwMDAwMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQMBAwcLCwsLCwsLCwsLCwsLCwsLBwsLCwsLBwQBAwEMDAwMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAgILCw4ODg4NDg4ODg4ODg4ODgcODg4ODgcCBAQMDAwMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMDCw4ODg4ODQ4ODg4ODg4ODg4NDg4ODg4HAwQFDAwMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAcHBwcHBwEHBwcHBwcHBwcHDQcHBwcHBwQFDAwMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0MDAwMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMDAwMDAwMDAwMDAwMDAwMDAwMDAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMDAwMDAwMDAwMDAwMDAwMDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMDAwMDAwMDAwMDAwMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=", "ped": [32, 49], "box": [11, 9, 53, 70] };
-
-  // src/render/daylight.js
-  var MOODS = {
-    dawn: { label: "Dawn", hour: 6.5, az: 75, low: 2, shadow: 1.55, mul: [1.07, 0.92, 0.9], lift: [0.035, 0.035, 0.05], lit: ["#5C7A90", 0.32], deep: ["#1A2C3C", 0.22], glint: 0.5 },
-    morning: { label: "Morning", hour: 9, az: 30, low: 1.35, shadow: 1.25, mul: [1.03, 1, 0.94], lift: [8e-3, 8e-3, 0.012], lit: null, deep: null, glint: 0.85 },
-    midday: { label: "Midday", hour: 12.5, az: -16, low: 1, shadow: 1, mul: [1, 1, 1], lift: [0, 0, 0], lit: null, deep: null, glint: 1 },
-    afternoon: { label: "Afternoon", hour: 15.75, az: -75, low: 1.35, shadow: 1.25, mul: [1.07, 0.98, 0.84], lift: [0.01, 6e-3, 0], lit: null, deep: null, glint: 1.2 },
-    sunset: { label: "Sunset", hour: 17.6, az: -105, low: 2.1, shadow: 1.55, mul: [1.1, 0.8, 0.64], lift: [0.03, 0.012, 0.04], lit: ["#3A5E80", 0.2], deep: ["#0C1430", 0.3], glint: 1.6 }
-  };
-  var MOOD_KEYS = Object.keys(MOODS);
-  var _a2;
-  try {
-    const q = new URLSearchParams(globalThis.location?.search ?? "").get("hour");
-    if (q != null && q !== "" && Number.isFinite(+q)) ((_a2 = CFG).view ?? (_a2.view = {})).hour = +q;
-  } catch {
-  }
-  var LINE = [[4.5, "sunset"], [5.5, "dawn"], [6.8, "dawn"], [7.8, "morning"], [10.1, "morning"], [10.9, "midday"], [14.1, "midday"], [14.9, "afternoon"], [16.6, "afternoon"], [17.4, "sunset"], [28.5, "sunset"]];
-  var hex2 = (h2) => [parseInt(h2.slice(1, 3), 16) / 255, parseInt(h2.slice(3, 5), 16) / 255, parseInt(h2.slice(5, 7), 16) / 255];
-  var lerp2 = (a, b, t) => a + (b - a) * t;
-  var ss = (t) => t * t * (3 - 2 * t);
-  function hourOf(state) {
-    const f2 = CFG.view?.hour;
-    if (f2 != null && Number.isFinite(+f2)) return (+f2 % 24 + 24) % 24;
-    return state ? seaClock(state) / 3600 : 12.5;
-  }
-  function moodsAt(hour) {
-    let h2 = (hour % 24 + 24) % 24;
-    if (h2 < LINE[0][0]) h2 += 24;
-    for (let i = 0; i < LINE.length - 1; i++) {
-      const [h0, m0] = LINE[i], [h1, m1] = LINE[i + 1];
-      if (h2 >= h0 && h2 <= h1) return [MOODS[m0], MOODS[m1], m0 === m1 ? 0 : ss((h2 - h0) / (h1 - h0))];
-    }
-    return [MOODS.sunset, MOODS.sunset, 0];
-  }
-  var LIGHT = {
-    hour: 12.5,
-    mood: "midday",
-    a: MOODS.midday,
-    b: MOODS.midday,
-    t: 0,
-    az: -16,
-    sun: { x: 0, y: -1 },
-    low: 1,
-    shadow: 1,
-    mul: [1, 1, 1],
-    lift: [0, 0, 0],
-    glint: 1,
-    wash: { a: 0, css: "" },
-    key: ""
-  };
-  function setLight(hour, rough3 = 0) {
-    const [A2, B2, t] = moodsAt(hour), L2 = LIGHT;
-    L2.hour = hour;
-    L2.a = A2;
-    L2.b = B2;
-    L2.t = t;
-    L2.mood = t < 0.5 ? keyOf3(A2) : keyOf3(B2);
-    L2.az = lerp2(A2.az, B2.az, t);
-    const r = L2.az * Math.PI / 180;
-    L2.sun.x = Math.sin(r);
-    L2.sun.y = -Math.cos(r);
-    L2.low = lerp2(A2.low, B2.low, t);
-    L2.shadow = lerp2(A2.shadow, B2.shadow, t);
-    L2.glint = lerp2(A2.glint, B2.glint, t);
-    const w = 1 - 0.45 * Math.max(0, Math.min(1, (rough3 - 0.55) / 0.45));
-    for (let i = 0; i < 3; i++) {
-      L2.mul[i] = 1 + (lerp2(A2.mul[i], B2.mul[i], t) - 1) * w;
-      L2.lift[i] = lerp2(A2.lift[i], B2.lift[i], t) * w;
-    }
-    const lum = 0.3 * L2.mul[0] + 0.59 * L2.mul[1] + 0.11 * L2.mul[2], lo = Math.min(...L2.mul), a = Math.max(0, Math.min(0.6, 1 - 0.5 * (lum + lo)));
-    if (a < 4e-3) {
-      L2.wash.a = 0;
-      L2.wash.css = "";
-    } else {
-      const T3 = L2.mul.map((m, i) => Math.round(255 * Math.max(0, Math.min(1, (L2.lift[i] + 0.5 * (m - (1 - a))) / a))));
-      L2.wash.a = a;
-      L2.wash.css = `rgba(${T3[0]},${T3[1]},${T3[2]},${a.toFixed(3)})`;
-    }
-    L2.key = keyFor2(L2.az, L2.shadow);
-    return L2;
-  }
-  var keyOf3 = (m) => MOOD_KEYS.find((k) => MOODS[k] === m) ?? "midday";
-  function keyFor2(az, shadow2) {
-    return `${Math.round(az / 12)}:${Math.round(shadow2 * 4)}`;
-  }
-  var MIDDAY_KEY = keyFor2(MOODS.midday.az, MOODS.midday.shadow);
-  function bucketSun(key = LIGHT.key) {
-    const [q, s] = (key || MIDDAY_KEY).split(":").map(Number), r = q * 12 * Math.PI / 180;
-    return { x: Math.sin(r), y: -Math.cos(r), shadow: s / 4 };
-  }
-  var SEEN = { k: "", out: null };
-  function seaColours(litHex, deepHex) {
-    const L2 = LIGHT, k = `${litHex}${deepHex}${L2.a.az}${L2.b.az}${L2.t}`;
-    if (k === SEEN.k) return SEEN.out;
-    const lit = hex2(litHex), deep = hex2(deepHex);
-    const one = (M4, base2, which) => {
-      const n = M4[which];
-      if (!n) return base2;
-      const c = hex2(n[0]);
-      return base2.map((v, i) => lerp2(v, c[i], n[1]));
-    };
-    const la = one(L2.a, lit, "lit"), lb2 = one(L2.b, lit, "lit"), da = one(L2.a, deep, "deep"), db = one(L2.b, deep, "deep");
-    SEEN.k = k;
-    SEEN.out = { lit: la.map((v, i) => lerp2(v, lb2[i], L2.t)), deep: da.map((v, i) => lerp2(v, db[i], L2.t)) };
-    return SEEN.out;
-  }
-  function shadowOnScreen(camHdg = 0) {
-    const c = Math.cos(camHdg), s = Math.sin(camHdg), x = -LIGHT.sun.x * LIGHT.shadow, y = -LIGHT.sun.y * LIGHT.shadow;
-    return { x: x * c + y * s, y: -x * s + y * c };
-  }
-  function washOverlay(g, W6, H9) {
-    if (!LIGHT.wash.a) return;
-    g.save();
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    g.globalAlpha = 1;
-    g.globalCompositeOperation = "source-atop";
-    g.fillStyle = LIGHT.wash.css;
-    g.fillRect(0, 0, g.canvas.width || W6, g.canvas.height || H9);
-    g.restore();
-  }
-  setLight(MOODS.midday.hour);
 
   // src/core/fight-screen.js
   function jigScreen(state) {
@@ -62367,6 +62387,7 @@ ${POINT_CSS}`;
 
   // src/ui/weather-room.js
   var isLand2 = (x, y) => isLand(x, y) || riverDepth(x, y) > 0;
+  var fmtHour = (h2) => `${Math.floor(h2)}:${String(Math.round(h2 % 1 * 60)).padStart(2, "0")}`;
   var pageTown = null;
   var pageSave = null;
   var el4 = (tag, cls, html) => {
@@ -62853,6 +62874,7 @@ ${POINT_CSS}`;
 .wr-opt:hover,.wr-opt:focus{border-color:#E0A63A;outline:none}
 .wr-opt b{display:block;color:#E0A63A;letter-spacing:.06em;text-transform:uppercase;font-size:12px}
 .wr-opt span{color:#B7C9CD;font-size:12px}
+.wr-time{cursor:default}.wr-time-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.wr-time-row button{font:inherit;font-size:12px;color:#DCE7E7;background:#0B2129;border:2px solid #1E3B43;padding:5px 8px;cursor:pointer}.wr-time-row button:hover,.wr-time-row button:focus{border-color:#E0A63A;outline:none}
 .wr-spacer{flex:1}
 .wr-title{align-self:flex-start;background:rgba(6,24,29,.88);padding:3px 10px;color:#E0A63A;letter-spacing:.12em;text-transform:uppercase;font-size:13px;font-weight:700}
 .wr-area{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
@@ -63032,6 +63054,27 @@ ${POINT_CSS}`;
         const nd = el4("button", "wr-opt", "<b>Change day</b><span>a new sea, new fish, everything</span>");
         nd.onclick = newDay;
         more2.append(nd);
+        if (clockSettable()) {
+          const tb = el4("div", "wr-opt wr-time");
+          tb.innerHTML = `<b>Change time</b><span>${clockShifted() ? "the clock is set" : "the true clock"}: pick the hour, the sun goes with it</span>`;
+          const row = el4("div", "wr-time-row");
+          for (const k of MOOD_KEYS) {
+            const b = el4("button", "", `${MOODS[k].label} ${fmtHour(MOODS[k].hour)}`);
+            b.onclick = () => {
+              setClockHour(MOODS[k].hour);
+              location.assign(`${location.pathname}?at=weather`);
+            };
+            row.append(b);
+          }
+          const tr = el4("button", "", "True clock");
+          tr.onclick = () => {
+            setClockHour(null);
+            location.assign(`${location.pathname}?at=weather`);
+          };
+          row.append(tr);
+          tb.append(row);
+          more2.append(tb);
+        }
         more2.hidden = true;
         const tog = el4("button", "wr-moretog", "\u22EF");
         tog.title = "more readings";
