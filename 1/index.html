@@ -5364,7 +5364,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("83dfd4a") : "dev";
+  var BUILD = true ? String("91f7c91") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -26880,7 +26880,7 @@ void main() {
     const s = C8.lure?.cast?.style;
     return s === "popper" || s === "swim" || s === "diver" || s === "jointed" ? s : "stick";
   };
-  function feedOf(F2, t, rand = Math.random) {
+  function feedOf(F2, t, rand = Math.random, cond = null) {
     const fix = CFG.castBite?.feed;
     if (fix) return fix;
     if (F2 && F2.feed && t < F2.feed.until) return F2.feed;
@@ -26898,7 +26898,7 @@ void main() {
       hookK: r() < 0.2 ? 0.55 + 0.2 * r() : 0.85 + 0.25 * r(),
       love,
       // (pullV: a firm pull over about half a second — 0.25 s is a jerk, 9 m/s; 1.3 s a drag, 2 m/s)
-      popper: { way: r() < 0.5 ? "steady" : "pause", pauseS: 0.8 + 2.2 * r(), pullV: 3.8 + 1.8 * r() },
+      popper: popperDay(r, cond),
       swim: { speed: r() < 0.5 ? "fast" : "mid", jerk: roll3() },
       diver: { speed: r() < 0.5 ? "fast" : "mid", jerk: roll3() },
       since: t,
@@ -26919,25 +26919,47 @@ void main() {
     if (F2) F2.feed = feed;
     return feed;
   }
+  var POPPER = {
+    styles: { fast: { stillS: 0.1, w: 0.6 }, mid: { stillS: 0.55, w: 0.5 }, slow: { stillS: 2.3, w: 0.38 } },
+    pull: { needM: [1, 2.6], cm: [7, 19] },
+    // how far a pop must carry it to be a full pop, from the smallest popper to the biggest (his note: 'the bigger the popper the more important longer pulls; on a smaller one a shorter pull is ok')
+    q: [0.45, 1.3],
+    // a pop's worth, way off .. dead on
+    react: { up: 0.12, down: 0.18 }
+    // a follower's keenness (of her threshold) up on a good pop, down on a bad one — at once
+  };
+  function popperDay(r, cond) {
+    const rough3 = cond?.rough ?? 0.35, h2 = cond?.hour ?? 9, bright = h2 > 10 && h2 < 15 ? 1 : 0, low2 = h2 < 7 || h2 > 17 ? 1 : 0;
+    const s = 0.5 + 0.9 * (rough3 - 0.35) + (cond?.feeding ? 0.25 : 0) - 0.12 * bright + 0.06 * low2 + (r() - 0.5) * 0.5;
+    const style = s > 0.62 ? "fast" : s < 0.38 ? "slow" : "mid", Z = POPPER.styles[style];
+    return { style, stillS: Z.stillS * (0.85 + 0.3 * r()), pullV: 3.8 + 1.8 * r() };
+  }
   var EAGER = { chaos: 1.35, groups: 1, trickle: 0.85, quiet: 0.65 };
   function trackPops(C8, t, dt, reel) {
-    const P7 = C8.pops ?? (C8.pops = { endT: -9, windT: 0, gapT: 0, peakV: 0, last: null });
+    const P7 = C8.pops ?? (C8.pops = { endT: -9, windT: 0, gapT: 0, peakV: 0, last: null, stillT: 0, n: 0 });
+    const v = Math.hypot(C8.vx ?? 0, C8.vy ?? 0);
     if (C8.mode === "chug") {
       if (!P7.on) {
         P7.on = true;
         P7.peakV = 0;
+        P7.travel = 0;
         const gap = t - P7.endT;
-        P7.cur = { gap, windFrac: gap > 0 ? clamp6(P7.windT / gap, 0, 1) : 1, first: gap > 4.5 };
+        P7.cur = { gap, still: P7.stillT, windFrac: gap > 0 ? clamp6(P7.windT / gap, 0, 1) : 1, first: gap > 4.5 || P7.n === 0 };
+        P7.n++;
       }
       P7.peakV = Math.max(P7.peakV, C8.awayVs ?? 0);
+      P7.travel += v * dt;
     } else {
       if (P7.on) {
         P7.on = false;
         P7.endT = t;
         P7.windT = 0;
-        P7.last = { ...P7.cur, v: P7.peakV, t };
+        P7.stillT = 0;
+        P7.last = { ...P7.cur, v: P7.peakV, travel: P7.travel, t };
+        P7.ended = true;
       }
       if (reel) P7.windT += dt;
+      if (v < 0.15) P7.stillT += dt;
     }
     return P7;
   }
@@ -26945,26 +26967,24 @@ void main() {
     const m = C8.mode, st = styleOf(C8), kind = st === "stick" ? "stick" : st, pk = feed?.picky ?? 0.4;
     let draw = 0.1, base2 = 0.04, q = 1;
     if (st === "popper") {
-      const P7 = C8.pops, L2 = P7?.last, since = L2 ? t - L2.t : 99, win = Math.max(2.8, (feed?.popper?.pauseS ?? 1.5) + 1.8);
-      const popQ = (v) => {
-        const v0 = feed?.popper?.pullV ?? 4.6, x = v / v0;
-        return x < 1 ? clamp6((x - 0.15) / 0.6, 0.5, 1) : clamp6(1 - (x - 1.4) / 1.8, 0.55, 1);
+      const P7 = C8.pops, L2 = P7?.last, since = L2 ? t - L2.t : 99, D2 = feed?.popper ?? { style: "mid", stillS: 0.55 }, Z = POPPER.styles[D2.style] ?? POPPER.styles.mid;
+      const c = D2.stillS ?? Z.stillS, zQ = (s) => {
+        const x = Math.log((s + 0.25) / (c + 0.25)) / Z.w;
+        return Math.exp(-x * x);
       };
-      const wayQ = (rec2) => {
-        if (!rec2 || rec2.first) return 1;
-        const way = rec2.windFrac > 0.55 ? "steady" : "pause", like = feed?.popper?.way ?? way;
-        const pauseQ = way === "pause" ? clamp6(1 - Math.abs(rec2.gap - (feed?.popper?.pauseS ?? 1.5)) / 2.6, 0.65, 1) : 1;
-        return (way === like ? 1.15 : 0.95) * pauseQ;
-      };
+      const cm = C8.lure?.sizeCm ?? 12, PU = POPPER.pull, need = PU.needM[0] + (PU.needM[1] - PU.needM[0]) * clamp6((cm - PU.cm[0]) / (PU.cm[1] - PU.cm[0]), 0, 1);
+      const pullQ = (m3) => m3 >= need ? 1 : 0.55 + 0.45 * clamp6(m3 / need, 0, 1);
+      const Qlo = POPPER.q[0], Qhi = POPPER.q[1], qOf = (rec2) => rec2 ? (rec2.first ? 1 : Qlo + (Qhi - Qlo) * zQ(rec2.still ?? 0)) * pullQ(rec2.travel ?? need) : 1;
       if (m === "chug") {
         draw = 0.5 + 0.5 * Math.min(1.3, C8.chug ?? 0);
         base2 = 0.62;
-        q = popQ(P7?.peakV ?? 0) * wayQ(P7?.cur);
-      } else if (since < win) {
-        const k = Math.sqrt(1 - since / win);
-        draw = Math.max(0.3, 0.75 * k);
-        base2 = 0.85 * k;
-        q = popQ(L2.v) * wayQ(L2);
+        q = qOf(P7?.cur ? { ...P7.cur, travel: Math.max(P7.travel ?? 0, need * 0.8) } : null);
+      } else if (L2 && since < c * 2.2 + 3) {
+        const sNow = P7.stillT ?? since, inZ = zQ(sNow), early = sNow < c * 0.6 ? 0.3 + 0.7 * sNow / Math.max(0.05, c * 0.6) : 1;
+        const k = Math.sqrt(clamp6(1 - since / (c * 2.2 + 3), 0, 1));
+        draw = Math.max(0.3, 0.8 * k);
+        base2 = 0.9 * k * early;
+        q = Math.max(qOf(L2), (Qlo + (Qhi - Qlo) * inZ) * pullQ(L2.travel ?? need));
       } else {
         draw = m === "glide" ? 0.08 : 0.05;
         base2 = m === "glide" ? 0.03 : 0.02;
@@ -27090,8 +27110,18 @@ void main() {
       }
     }
     const nearF = Fn && fd < (Fn.r ?? 30) + 90 ? Fn : null;
-    const feed = feedOf(nearF ?? (state.castMood ?? (state.castMood = {})), t, rand), eager = nearF ? EAGER[Fn?.school?.style] ?? 1 : 1;
-    trackPops(C8, t, dt, !!state.bite?.reel);
+    const cond = { rough: state.day ? weatherOf(state.day).rough : 0.35, hour: CFG.view?.hour != null ? +CFG.view.hour : (seaClock(state) / 3600 % 24 + 24) % 24, feeding: !!nearF };
+    const feed = feedOf(nearF ?? (state.castMood ?? (state.castMood = {})), t, rand, cond), eager = nearF ? EAGER[Fn?.school?.style] ?? 1 : 1;
+    const PP = trackPops(C8, t, dt, !!state.bite?.reel);
+    if (PP.ended) {
+      PP.ended = false;
+      const W0 = styleOf(C8) === "popper" ? lureWork(C8, t + 0.01, feed, eager) : null;
+      if (W0) for (const ch of C8.chasers ?? []) {
+        if (ch.tutor || ch.forced) continue;
+        const g = (W0.q - 1) / 0.3;
+        ch.e = Math.max(0, ch.e + ch.thr * (g > 0 ? POPPER.react.up * Math.min(1, g) : POPPER.react.down * Math.max(-1, g)));
+      }
+    }
     const W6 = lureWork(C8, t, feed, eager), dryK = 1 + Math.min(B2.dryMax ?? 0.25, (B2.dryStep ?? 0.03) * (state.castDry ?? 0));
     if (nearF && frenzyPicky(nearF)) {
       const k = pickySize(C8.lure?.sizeCm ?? 15);
