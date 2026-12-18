@@ -5379,7 +5379,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = true ? Number(1e6) : null;
-  var BUILD = true ? String("bd731779") : "dev";
+  var BUILD = true ? String("3d222335") : "dev";
   var ROCK_WP = true;
   var FILL_BOX = true;
   var NO_SECRET = typeof __NOSECRET__ !== "undefined" && __NOSECRET__ === true;
@@ -89032,7 +89032,15 @@ void main() {
       const n = nextStep(T3);
       if (id === "weather" && n?.place === "weather") {
         S5.chispa = true;
+        const J = MISSIONS.find((m) => m.id === "castJack")?.spot;
+        if (J && !wpList(T3).some((w) => w.from === "chispa:jacks")) wpAdd(T3, { x: J.x, y: J.y, name: "Jacks: the river mouth", icon: "fish", from: "chispa:jacks" });
         saveTown();
+        setTimeout(() => storyCard(stage2, {
+          who: "Chispa",
+          title: "Reading the water",
+          words: "Z-z-zt! Good, you came. Out there the fish go where the water suits them: warm and blue for the tuna and the dorado, the colour line where green meets blue, the bait under the birds. Close in it is different: jacks hunt where the water moves \u2014 the river mouths on a falling tide, the points, the rocks. Your next fish is a jack. The Naranjo's mouth, just south of the harbour, has them today: I put it on your chart. My pages here tell you more whenever you want. Now go and see Gordo at Tackle: he has a casting rod for you.",
+          buttons: [{ label: "Got it" }]
+        }), 600);
       }
       if (id === "tackle" && n?.place === "tackle") {
         const rig = handRod(T3);
