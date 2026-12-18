@@ -5379,7 +5379,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("c6ba469") : "dev";
+  var BUILD = true ? String("fc65241b") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -31514,6 +31514,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     const R4 = def.rules ?? {};
     if (R4.lineMaxLb && (c.lineLb ?? 0) > R4.lineMaxLb) return `${c.lineLb} lb line, over the ${R4.lineMaxLb} lb class`;
     if (R4.noBait && c.bait) return "caught on bait";
+    if (c.lureId === "liveTuna" || c.lureId === "liveSardine") return "caught on live bait";
     if (R4.method && methodOf(c) !== R4.method) return `${METHOD_NAME[methodOf(c)] ?? "caught another way"}: ${METHOD_NAME[R4.method]} only`;
     return null;
   }
@@ -87260,21 +87261,8 @@ void main() {
       if (R4.phase === "runout") return `Lines in at the start: ${mmss3(R4.linesIn - S5.t)} to go`;
       if (R4.phase === "return") return "Lines are out: back to the dock";
       if (SPREAD[k]?.kind === "teaser") return null;
-      const O = S5.tackle?.lines?.[k], rules2 = R4.def.rules ?? {}, key = SPREAD[k]?.key;
-      if (rules2.lineMaxLb && O && O.lineLb > rules2.lineMaxLb) return `Rod ${key}: ${O.lineLb} lb line, over today's ${rules2.lineMaxLb} lb class. B for the tackle box`;
-      if (rules2.noBait && S5.spread?.lines?.[k]?.kind === "bait") return `Rod ${key}: no bait today, lures only. B for the tackle box`;
-      if (isLiveBait(S5.spread?.lines?.[k]?.lure)) return `Rod ${key}: no live bait in tournaments`;
-      if (rules2.method && rules2.method !== "troll") return `${R4.def.name}: ${METHOD_NAME[rules2.method]} only, no trolling. ${rules2.method === "cast" ? "C to cast" : "J to jig"}`;
       return null;
     };
-    const origCast = S5.castShort, origJig = S5.jigShort;
-    const methodShort = (way) => {
-      const R4 = S5.tourney, m = R4?.def?.rules?.method;
-      if (!m || m === way || !R4 || R4.phase === "over") return null;
-      return `${R4.def.name}: ${METHOD_NAME[m]} only today`;
-    };
-    S5.castShort = () => origCast?.() ?? methodShort("cast");
-    S5.jigShort = () => origJig?.() ?? methodShort("jig");
     if (!document.getElementById("tz-style")) {
       const st = document.createElement("style");
       st.id = "tz-style";
@@ -87388,8 +87376,6 @@ void main() {
         offPair?.();
         box2.remove();
         S5.rigShort = orig;
-        S5.castShort = origCast;
-        S5.jigShort = origJig;
         game.controls.onBoard = null;
       }
     };
