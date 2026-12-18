@@ -5379,7 +5379,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = true ? Number(1e6) : null;
-  var BUILD = true ? String("d9f05e4d") : "dev";
+  var BUILD = true ? String("9b1821a8") : "dev";
   var ROCK_WP = true;
   var FILL_BOX = true;
   var NO_SECRET = typeof __NOSECRET__ !== "undefined" && __NOSECRET__ === true;
@@ -12557,7 +12557,9 @@ void main() {
       needs: ["cast"],
       title: "A jack on a cast lure",
       // (his note, 14 Dec): a spot on the plotter — the Naranjo's mouth, just south of the harbour, 6 m of water: the jacks there (lessons/engine.js)
-      spot: { x: 16721, y: 9353, label: "jacks: the river mouth" },
+      // (his note, 18 Dec: 'make the area where there are a lot of jacks muuuuch bigger — now it feels like you have to be exactly on the spot'): r, its
+      // reach (was 150 m round the mark), drawn on the chart as a ring of its size
+      spot: { x: 16721, y: 9353, r: 400, label: "jacks: the river mouth" },
       card: "Jacks hang about the river mouths and the rocks. The ring on the chart is the Naranjo's mouth, just south of the harbour. Stop the boat there, under 3 knots, and press C to cast. Throw toward the mouth and wind the lure back. They come in packs.",
       tips: { strike: "On! Same as trolling: let her run, wind when she stops. Keep her off the rocks." },
       // (the Undertow with the Breaker — his note, 15 Dec: the Breaker's two actions two lures, so the one blueprint is two)
@@ -47970,6 +47972,21 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         g.lineTo(mx, my);
         g.stroke();
         g.setLineDash([]);
+        if (TM.r) {
+          const [ex, ey] = at3(TM.x + TM.r, TM.y), rr2 = Math.hypot(ex - mx, ey - my);
+          if (rr2 > pr + 2) {
+            g.fillStyle = "rgba(255,214,90,0.13)";
+            g.beginPath();
+            g.arc(mx, my, rr2, 0, 6.2832);
+            g.fill();
+            g.lineWidth = 1;
+            g.globalAlpha = 0.6;
+            g.beginPath();
+            g.arc(mx, my, rr2, 0, 6.2832);
+            g.stroke();
+            g.globalAlpha = 1;
+          }
+        }
         g.lineWidth = 2.2;
         g.beginPath();
         g.arc(mx, my, pr, 0, 6.2832);
@@ -48569,6 +48586,21 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         g.lineTo(mx, my);
         g.stroke();
         g.setLineDash([]);
+        if (TM.r) {
+          const rr2 = TM.r * Math.abs(sx);
+          if (rr2 > pr + 2) {
+            g.fillStyle = "rgba(255,214,90,0.13)";
+            g.beginPath();
+            g.arc(mx, my, rr2, 0, 6.2832);
+            g.fill();
+            g.lineWidth = 1;
+            g.globalAlpha = 0.6;
+            g.beginPath();
+            g.arc(mx, my, rr2, 0, 6.2832);
+            g.stroke();
+            g.globalAlpha = 1;
+          }
+        }
         g.lineWidth = 2;
         g.beginPath();
         g.arc(mx, my, pr, 0, 6.2832);
@@ -58669,7 +58701,7 @@ ${POINT_CSS}`;
           runTutorT = now3;
           game.jigTutor?.();
         }
-        const MM = S5.missionMark, nearSpot = !MM?.spot || Math.hypot(S5.boat.x - MM.x, S5.boat.y - MM.y) < 150;
+        const MM = S5.missionMark, nearSpot = !MM?.spot || Math.hypot(S5.boat.x - MM.x, S5.boat.y - MM.y) < (MM.r ?? 150);
         if (R4.castTutor && nearSpot && !P7.runFish && S5.cast?.stage === "water" && !S5.cast.chasers?.length && !S5.fight && (P7.tour ?? 0) >= after && now3 - runTutorT > 6e3) {
           runTutorT = now3;
           game.castTutor?.(R4.castTutor);
