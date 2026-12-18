@@ -5379,7 +5379,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = true ? Number(1e6) : null;
-  var BUILD = true ? String("fc65241b") : "dev";
+  var BUILD = true ? String("e129949a") : "dev";
   var ROCK_WP = true;
   var FILL_BOX = true;
   var NO_SECRET = typeof __NOSECRET__ !== "undefined" && __NOSECRET__ === true;
@@ -18520,7 +18520,7 @@ void main() {
           const live2 = liveRefusal(state, i, spec, state.spread.lines);
           if (live2) state.liveRefused = (state.liveRefused ?? 0) + 1;
           const short3 = rodRefusal(state, i, spec, state.spread.lines) ?? live2 ?? state.rigShort?.(i), tangled = state.tangle?.phase === "locked" ? Math.ceil(state.tangle.lockUntil - state.t) : 0;
-          if (state.tourney?.phase === "return") (state.calls ?? (state.calls = [])).push({ t: state.t, text: "Lines out was called: no more fishing. Back to the dock." });
+          if (state.tourney?.phase === "return" && (state.tourney.def?.legs ?? 1) <= 1) (state.calls ?? (state.calls = [])).push({ t: state.t, text: "Lines out was called: no more fishing. Back to the dock." });
           else if (tangled > 0) (state.calls ?? (state.calls = [])).push({ t: state.t, text: `Still clearing the tangle \u2014 ${tangled > 60 ? `${Math.floor(tangled / 60)}:${String(tangled % 60).padStart(2, "0")}` : `${tangled} s`} to go.` });
           else if (short3) (state.calls ?? (state.calls = [])).push({ t: state.t, text: short3 });
           else putOut(ln, spec, lenM, tows, b);
@@ -42936,7 +42936,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       call2(state, `Too fast to jig: slow her to under ${CFG.jig?.maxKn ?? 3} knots`);
       return false;
     }
-    if (state.tourney?.phase === "return") {
+    if (state.tourney?.phase === "return" && (state.tourney.def?.legs ?? 1) <= 1) {
       call2(state, "Lines out was called: no more fishing. Back to the dock.");
       return false;
     }
@@ -50046,7 +50046,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       call3(state, `Too fast to cast: slow her to under ${castCfg().maxKn} knots`);
       return false;
     }
-    if (state.tourney?.phase === "return") {
+    if (state.tourney?.phase === "return" && (state.tourney.def?.legs ?? 1) <= 1) {
       call3(state, "Lines out was called: no more fishing. Back to the dock.");
       return false;
     }
@@ -58095,9 +58095,9 @@ ${POINT_CSS}`;
       return typeof s === "string" && s.trim() ? s : L2.title;
     }
     function noteFor(L2, c, { counted = true } = {}) {
-      const n0 = ORDER3[L2.id], forced2 = !!L2.force;
+      const n0 = ORDER3[L2.id], forced3 = !!L2.force;
       const buttons2 = [];
-      if (forced2) {
+      if (forced3) {
       } else if (L2.arm) buttons2.push({ label: "Next fish", act: () => arm(L2) });
       else if (L2.info || SEQUENTIAL && !placeOk(L2, c)) buttons2.push({ label: "Got it", act: () => finish3(L2) });
       const u = showNote({
@@ -58105,14 +58105,14 @@ ${POINT_CSS}`;
         who: L2.who,
         title: L2.title,
         words: wordsOf(L2, c),
-        quips: forced2 && !game ? [] : L2.quip,
+        quips: forced3 && !game ? [] : L2.quip,
         buttons: buttons2,
-        must: forced2 ? `Lesson ${n0 + 1} of ${FIRST_FIVE}: the boat first` : ""
+        must: forced3 ? `Lesson ${n0 + 1} of ${FIRST_FIVE}: the boat first` : ""
       }, c);
-      u.counted = counted && !forced2 && !CAP_FREE.has(L2.id);
+      u.counted = counted && !forced3 && !CAP_FREE.has(L2.id);
       if (u.counted) opening.n++;
       u.names = pointNames(L2, ctxFor(L2, c));
-      u.anywhere = SEQUENTIAL && !forced2 && !placeOk(L2, c);
+      u.anywhere = SEQUENTIAL && !forced3 && !placeOk(L2, c);
       P7.shown[L2.id] = (P7.shown[L2.id] ?? 0) + 1;
       store();
       revealIn(c);
@@ -58329,7 +58329,7 @@ ${POINT_CSS}`;
           up2.lastPlace = 0;
         }
       }
-      if (P7.phase === "skip") return forced(c);
+      if (P7.phase === "skip") return forced2(c);
       if (P7.phase === "tour") return tour(c, now3);
       if (game) {
         game.state.hold = false;
@@ -58439,7 +58439,7 @@ ${POINT_CSS}`;
       }
       fitLater(c);
     }
-    function forced(c) {
+    function forced2(c) {
       const L2 = LESSONS.find((x) => x.force && !P7.done[x.id]);
       if (!L2) {
         P7.phase = preview ? "open" : TOUR_ON ? "tour" : "wait";
@@ -62204,7 +62204,7 @@ ${POINT_CSS}`;
     const R4 = state.tourney, D2 = R4.def, out = [];
     for (const c of state.log?.catches ?? []) {
       if (c.hookT == null || c.hookT < R4.linesIn - 0.5) continue;
-      const kind = MODEL_KEY[c.speciesId] ?? c.speciesId, why = c.hookT > R4.linesOut ? "hooked after lines out" : brokenRule(D2, c);
+      const kind = MODEL_KEY[c.speciesId] ?? c.speciesId, why = c.hookT > R4.linesOut ? "hooked after lines out" : c.hookT != null && c.hookT < R4.linesIn ? "hooked before lines in" : brokenRule(D2, c);
       out.push({ kind, kg: c.kgExact ?? c.kg, kept: !!c.kept, t: (c.t ?? c.hookT) - R4.linesIn, legal: !why, why, method: methodOf(c), recap: c });
     }
     return out;
@@ -62228,6 +62228,7 @@ ${POINT_CSS}`;
     }
     (state.calls ?? (state.calls = [])).push({ t: state.t, text: "Lines out: everything in. Back to the dock." });
   }
+  var forced = (state) => !!state.tourney && (state.tourney.def?.legs ?? 1) <= 1;
   function stepTourney(state, dt) {
     const R4 = state.tourney;
     if (R4 && R4.phase === "over") {
@@ -62260,7 +62261,8 @@ ${POINT_CSS}`;
     if (R4.phase === "fishing" && t >= R4.linesOut) {
       R4.phase = "return";
       radio(state, "Control", control("linesout"), true);
-      allLinesIn(state);
+      if (forced(state)) allLinesIn(state);
+      else (state.calls ?? (state.calls = [])).push({ t: state.t, text: "Lines out: anything hooked from now on does not count. Back to the dock in time." });
       if (state.fight) R4.fightAtOut = state.fight.fishId;
     }
     if (R4.fightAtOut != null && !state.fight && !state.landing) {
@@ -87258,8 +87260,9 @@ void main() {
       if (base2) return base2;
       const R4 = S5.tourney;
       if (!R4 || R4.phase === "over") return null;
-      if (R4.phase === "runout") return `Lines in at the start: ${mmss3(R4.linesIn - S5.t)} to go`;
-      if (R4.phase === "return") return "Lines are out: back to the dock";
+      const one = (R4.def.legs ?? 1) <= 1;
+      if (one && R4.phase === "runout") return `Lines in at the start: ${mmss3(R4.linesIn - S5.t)} to go`;
+      if (one && R4.phase === "return") return "Lines are out: back to the dock";
       if (SPREAD[k]?.kind === "teaser") return null;
       return null;
     };
