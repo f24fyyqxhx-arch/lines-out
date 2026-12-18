@@ -5366,7 +5366,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("5d2daea") : "dev";
+  var BUILD = true ? String("9cbf00c") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -30688,7 +30688,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   // src/sim/tourney-boats.js
   var KN = 0.5144;
   var H4 = 0.5;
-  var P4 = () => ({ runKn: 21, hurryKn: 27, trollKn: 7.5, fightKn: 1.2, roamM: 1100, spotKm: 7, ...CFG.tourney?.boats ?? {} });
+  var P4 = () => ({ runKn: 21, hurryKn: 27, trollKn: 7.5, fightKn: 1.2, roamM: [700, 1500], spotKm: 12, rangeKm: [3, 12], jitter: 0.3, moves: { p: 0.6, twoP: 0.35, m: [3e3, 8e3] }, ...CFG.tourney?.boats ?? {} });
   var angTo = (dx, dy) => Math.atan2(dx, -dy);
   var wrap2 = (a) => {
     while (a > Math.PI) a -= 2 * Math.PI;
@@ -30716,20 +30716,47 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     }
     if (!all.length) all.push({ x: M4.ox + 2500, y: M4.oy + 2500, s: 0 });
     all.sort((a, b) => a.s - b.s || a.x - b.x || a.y - b.y);
-    const taken = [];
-    return field.map((f2) => {
-      const want = Math.round(clamp(f2.water ?? rand(), 0, 1) * (all.length - 1));
-      let pick3 = all[want];
-      for (let d = 0; d < all.length; d++) {
-        const c = [all[want + d], all[want - d]].find((p) => p && taken.every((q) => Math.hypot(p.x - q.x, p.y - q.y) > 650));
+    const taken = [], pickIn3 = ([a, b]) => a + (b - a) * rand();
+    const choose = (list, water, away2 = []) => {
+      if (!list.length) return null;
+      const want = Math.round(clamp((water ?? rand()) + (rand() - 0.5) * Q.jitter, 0, 1) * (list.length - 1));
+      let pick3 = list[want];
+      for (let d = 0; d < list.length; d++) {
+        const c = [list[want + d], list[want - d]].find((p) => p && [...taken, ...away2].every((q) => Math.hypot(p.x - q.x, p.y - q.y) > 650));
         if (c) {
           pick3 = c;
           break;
         }
       }
-      taken.push(pick3);
       const a = rand() * 6.283, r = 80 + rand() * 200, x = pick3.x + Math.cos(a) * r, y = pick3.y + Math.sin(a) * r;
       return depthAt(x, y) >= 20 && !isLand(x, y) ? { x, y } : { x: pick3.x, y: pick3.y };
+    };
+    const FS = state.tourney?.def?.fishS ?? CFG.tourney?.fishS ?? 3600;
+    return field.map((f2) => {
+      const reach = pickIn3(Q.rangeKm) * 1e3, mine2 = all.filter((p) => Math.hypot(p.x - M4.ox, p.y - M4.oy) <= reach);
+      const home = choose(mine2.length >= 4 ? mine2 : all, f2.water) ?? { x: all[0].x, y: all[0].y };
+      taken.push(home);
+      const moves = [], n = rand() < Q.moves.p ? rand() < Q.moves.twoP ? 2 : 1 : 0;
+      let from = home;
+      for (let k = 0; k < n; k++) {
+        const open5 = (p) => {
+          const L2 = Math.hypot(p.x - from.x, p.y - from.y);
+          for (let d = 0; d <= L2; d += 50) {
+            const x = from.x + (p.x - from.x) * d / L2, y = from.y + (p.y - from.y) * d / L2;
+            if (isLand(x, y) || depthAt(x, y) < 10) return false;
+          }
+          return true;
+        };
+        const near = all.filter((p) => {
+          const d = Math.hypot(p.x - from.x, p.y - from.y);
+          return d >= Q.moves.m[0] && d <= Q.moves.m[1] && open5(p);
+        }), to = choose(near, f2.water, [from]);
+        if (to) {
+          moves.push({ at: FS * (n === 1 ? 0.25 + 0.5 * rand() : k === 0 ? 0.15 + 0.25 * rand() : 0.5 + 0.3 * rand()), x: to.x, y: to.y });
+          from = to;
+        }
+      }
+      return { ...home, moves, roam: pickIn3(Q.roamM) };
     });
   }
   var NET = null;
@@ -30839,7 +30866,9 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         name: f2.name,
         all: f2.all ?? f2.catches,
         dq: !!f2.dq,
-        home: spots[i],
+        home: { x: spots[i].x, y: spots[i].y },
+        moves: spots[i].moves ?? [],
+        roam: spots[i].roam,
         rand: rng2(((R4.seed ?? 0) + 97 * (i + 1) ^ 1514) >>> 0),
         x: S0.x,
         y: S0.y,
@@ -30945,7 +30974,14 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
             b.turn = (b.rand() - 0.5) * 0.05;
           }
           want = b.hdg + b.turn * 8;
-          if (toHome > Q.roamM) want = angTo(b.home.x - b.x, b.home.y - b.y);
+          if (b.moves?.length && tau >= b.moves[0].at) {
+            const m = b.moves.shift();
+            b.home = { x: m.x, y: m.y };
+          }
+          if (toHome > (b.roam ?? Q.roamM[1] ?? 1100)) {
+            want = angTo(b.home.x - b.x, b.home.y - b.y);
+            if (toHome > 2.5 * (b.roam ?? 1100)) wantSpd = Q.runKn;
+          }
           if (b.due != null && tau >= b.lastFish + 10 && tau + homeM(b.x, b.y) / (Q.runKn * KN) + 60 >= b.due) b.back = tau;
         }
       }
@@ -76377,7 +76413,23 @@ ${POINT_CSS}`;
   ];
   var lookOf = (i) => ({ slug: LOOKS2[i % LOOKS2.length][0], words: LOOKS2[i % LOOKS2.length][1] });
   var lookWords = (L2) => L2.words;
-  var CAP2 = { pow: 10, edgeM: 700, off: { m: [250, 800], keep: 0.8 }, lureTop: 10, keepBest: 0.2 };
+  var CAP2 = {
+    pow: 3,
+    useful: 0.55,
+    edgeM: 700,
+    onTopP: 0.35,
+    onTopM: 120,
+    nearP: 0.35,
+    nearOff: [150, 600],
+    sideOff: [600, 1200],
+    keep: 0.75,
+    lureTop: 10,
+    keepBest: 0.2,
+    perFish: 5,
+    maxPlaces: 4,
+    apartM: 2500,
+    nearM: 15e3
+  };
   var rng8 = (seed5) => {
     let a = seed5 >>> 0;
     return () => {
@@ -76408,15 +76460,34 @@ ${POINT_CSS}`;
       }
       const kinds = Object.fromEntries(Object.entries(all).filter(([id]) => own.includes(id))), use = Object.keys(kinds).length ? kinds : all;
       const main = Object.entries(use).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
-      const spot = spotFor(o, use, r, { pow: CAP2.pow, edgeM: CAP2.edgeM }) ?? { x: WORLD.start.x - 3e3, y: WORLD.start.y + 3e3, good: 0 };
-      const d = CAP2.off.m[0] + (CAP2.off.m[1] - CAP2.off.m[0]) * r(), a0 = r() * Math.PI * 2, tries = [];
-      for (let k = 0; k < 12; k++) {
-        const a = a0 + k * Math.PI / 6, x = spot.x + Math.cos(a) * d, y = spot.y + Math.sin(a) * d;
-        if (onWater(x, y)) tries.push({ x, y, good: spotGood(o, use, x, y) });
+      const goodSpot = () => {
+        let best2 = null;
+        for (let k = 0; k < 20; k++) {
+          const sp = spotFor(o, use, r, { pow: CAP2.pow, edgeM: CAP2.edgeM });
+          if (!sp) return best2;
+          if (sp.good >= CAP2.useful) return sp;
+          if (!best2 || sp.good > best2.good) best2 = sp;
+        }
+        return best2;
+      };
+      const spot = goodSpot() ?? { x: WORLD.start.x - 3e3, y: WORLD.start.y + 3e3, good: 0 };
+      const tell2 = (sp) => {
+        const u2 = r(), span = u2 < CAP2.onTopP ? [0, CAP2.onTopM] : u2 < CAP2.onTopP + CAP2.nearP ? CAP2.nearOff : CAP2.sideOff;
+        const d = span[0] + (span[1] - span[0]) * r(), a0 = r() * Math.PI * 2, tries = [];
+        for (let k = 0; k < 12; k++) {
+          const a = a0 + k * Math.PI / 6, x = sp.x + Math.cos(a) * d, y = sp.y + Math.sin(a) * d;
+          if (onWater(x, y)) tries.push({ x, y, good: spotGood(o, use, x, y) });
+        }
+        const fine = tries.filter((q) => q.good >= Math.max(CAP2.useful, (sp.good ?? 0) * CAP2.keep));
+        const t = { ...fine.length ? fine[Math.floor(r() * fine.length)] : { x: sp.x, y: sp.y, good: sp.good } };
+        t.text = posText(t.x, t.y);
+        return t;
+      };
+      const told = tell2(spot), tolds = [told], places = Math.min(CAP2.maxPlaces, Math.max(1, Math.floor(rows.length / CAP2.perFish)));
+      for (let k = 0; k < 60 && tolds.length < places; k++) {
+        const sp = spotFor(o, use, r, { pow: CAP2.pow, edgeM: CAP2.edgeM });
+        if (sp && sp.good >= CAP2.useful && Math.hypot(sp.x - spot.x, sp.y - spot.y) < CAP2.nearM && tolds.every((q) => Math.hypot(q.x - sp.x, q.y - sp.y) > CAP2.apartM)) tolds.push(tell2(sp));
       }
-      const fine = tries.filter((q) => q.good >= (spot.good ?? 0) * CAP2.off.keep);
-      const told = { ...fine.length ? fine[Math.floor(r() * fine.length)] : tries.sort((p, q) => q.good - p.good)[0] ?? spot };
-      told.text = posText(told.x, told.y);
       const top = main ? luresFor(o, main, CAP2.lureTop) : [];
       const li = top.length ? r() < CAP2.keepBest ? 0 : 1 + Math.floor(Math.pow(r(), 1.4) * (top.length - 1)) : -1;
       const lure8 = li >= 0 ? top[li] : null;
@@ -76430,7 +76501,7 @@ ${POINT_CSS}`;
       }
       const need = ak.need ? ak.need[0] + Math.floor(r() * (ak.need[1] - ak.need[0] + 1)) : 1, cash = ak.cash ? Math.round((ak.cash[0] + r() * (ak.cash[1] - ak.cash[0])) / 5) * 5 : 0;
       const ask = i === DOG_CAPTAIN ? { kind: "dog", need: 2, cash: 0 } : { kind: ak.kind, need, cash };
-      return { boat, i, ask, fishery, fisheryName: FISHERY_NAME[fishery] ?? fishery, seed: n * 7919 + i * 104729 + 13 >>> 0, name: CAPTAINS[i % CAPTAINS.length], look: lookOf(i), fish, main, spot, told, lure: lure8 ? { id: lure8.id, name: lure8.name, rank: li } : null };
+      return { boat, i, ask, fishery, fisheryName: FISHERY_NAME[fishery] ?? fishery, seed: n * 7919 + i * 104729 + 13 >>> 0, name: CAPTAINS[i % CAPTAINS.length], look: lookOf(i), fish, main, spot, told, tolds, lure: lure8 ? { id: lure8.id, name: lure8.name, rank: li } : null };
     });
     const order = out.map((c) => [c, r()]).sort((a, b) => a[1] - b[1]).map(([c]) => c);
     order.forEach((c, k) => {
@@ -76562,7 +76633,7 @@ ${POINT_CSS}`;
     const lure8 = c.lure ? c.lure.name.split(",")[0].replace(/\s+(Red|Blue|Black|Pink|Green|Purple)\/\w+$/i, "").replace(/\s+\d+(\.\d+)?("|F|S|mm)?\b.*$/i, "").replace(/^(Rigged|Cup-face) /, (w) => w.toLowerCase()).trim() : "";
     const l = lure8 ? `${/^[aeiou]/i.test(lure8) ? "an" : "a"} ${lure8}` : "";
     const cap2 = (t) => t ? t[0].toUpperCase() + t.slice(1) : t;
-    const fill = (t) => t.replace(/\{f\}/g, fish).replace(/\{F\}/g, cap2(fish)).replace(/\{p\}/g, c.told.text).replace(/\{l\}/g, l).replace(/\{L\}/g, cap2(l)).replace(/\{t\}/g, one ? "her" : "them").replace(/\{T\}/g, one ? "She" : "They");
+    const fill = (t) => t.replace(/\{f\}/g, fish).replace(/\{F\}/g, cap2(fish)).replace(/\{p\}/g, c.tolds?.length > 1 ? `${list(c.tolds.map((q) => q.text))}, a bit of each` : c.told.text).replace(/\{l\}/g, l).replace(/\{L\}/g, cap2(l)).replace(/\{t\}/g, one ? "her" : "them").replace(/\{T\}/g, one ? "She" : "They");
     const parts = n ? [pick3(SAY.hello), pick3(one ? SAY.catch1 : SAY.catchN), pick3(SAY.where), l ? pick3(SAY.lure) : "", pick3(SAY.bye)] : [pick3(SAY.hello), pick3(SAY.none1), pick3(SAY.none2), pick3(SAY.bye)];
     return parts.filter(Boolean).map(fill).join(" ");
   }
@@ -76692,16 +76763,20 @@ ${POINT_CSS}`;
     const named = (w) => w.from === `captain:${c.boat}`;
     const b = el17("button", "cp-btn");
     b.type = "button";
+    const T3 = c.tolds ?? [c.told], many = T3.length > 1;
     const set = () => {
       const on2 = wpList(town).some(named);
-      b.textContent = on2 ? "On your chart" : "Put it on the chart";
+      b.textContent = on2 ? "On your chart" : many ? `Put the ${T3.length} places on the chart` : "Put it on the chart";
       b.disabled = on2;
     };
     b.onclick = () => {
-      if (wpAdd(town, { x: c.told.x, y: c.told.y, name: c.boat, icon: "fish", from: `captain:${c.boat}` })) {
-        save3();
-        set();
-      } else b.textContent = "No room on the chart";
+      let ok2 = true;
+      T3.forEach((q, k) => {
+        if (!wpAdd(town, { x: q.x, y: q.y, name: many ? `${c.boat} ${k + 1}` : c.boat, icon: "fish", from: `captain:${c.boat}` })) ok2 = false;
+      });
+      save3();
+      set();
+      if (!ok2) b.textContent = "No room on the chart for all of them";
     };
     set();
     return b;
