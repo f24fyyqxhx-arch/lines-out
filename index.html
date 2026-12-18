@@ -5379,7 +5379,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("2589f8e") : "dev";
+  var BUILD = true ? String("c6ba469") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -22394,6 +22394,8 @@ void main() {
       ...jig ? { jigged: true, jigDepthM: state.jigOn?.depthM ?? null } : {},
       ...!jig && state.castOn?.line === F2.line ? { cast: true } : {},
       // (a fish on the casting rod: the missions, data/missions.js)
+      method: jig ? "jig" : state.castOn?.line === F2.line ? "cast" : "troll",
+      // (how she was caught, for the tournaments' casting-only and jigging-only rules: his note, 18 Dec)
       jumps: F2.jumped ?? 0,
       maxL: Math.round(F2.maxL ?? F2.L),
       tries: (F2.leaderMisses ?? 0) + 1,
@@ -30702,6 +30704,1007 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     }
   }
 
+  // src/data/market.js
+  var BUYS = [
+    { ids: ["bigeye"], name: "Bigeye tuna", perKg: 60 },
+    { ids: ["wahoo"], name: "Wahoo", perKg: 55 },
+    { ids: ["yellowfin"], name: "Yellowfin tuna", perKg: 50 },
+    { ids: ["mahiBull", "mahiCow"], name: "Dorado", perKg: 40 },
+    { ids: ["skipjack"], name: "Skipjack", perKg: 50 },
+    // (20 -> 50, his pick 10 Dec, option A: the skiff's and the console's early trips pay)
+    { ids: ["bonito"], name: "Pacific bonito", perKg: 45 },
+    // (18 -> 45, option A)
+    { ids: ["snook"], name: "Snook", perKg: 50 },
+    { ids: ["cubera"], name: "Cubera snapper", perKg: 150 },
+    // (his notes 15 Nov: a snapper, kept and sold)
+    { ids: ["sierra"], name: "Spanish mackerel", perKg: 45 },
+    // (his answer, 15 Nov: all four coastal fish kept and sold)
+    { ids: ["broomtail"], name: "Broomtail grouper", perKg: 240 },
+    { ids: ["amberjack"], name: "Amberjack", perKg: 180 },
+    { ids: ["silk"], name: "Silk snapper", perKg: 240 },
+    // (the jigging fish, his notes 20 Nov: snapper and grouper good eating; the antenita hardly worth it)
+    { ids: ["cabrilla"], name: "Cabrilla", perKg: 240 },
+    { ids: ["almaco"], name: "Almaco jack", perKg: 180 },
+    { ids: ["seriola"], name: "Seriola", perKg: 180 },
+    { ids: ["antenita"], name: "Antenita", perKg: 80 },
+    { ids: ["mangrove"], name: "Mangrove snapper", perKg: 60 },
+    // (his notes, 30 Nov: good eating, all three kept and sold)
+    { ids: ["corvina"], name: "Corvina", perKg: 55 },
+    { ids: ["cabrillaRoja"], name: "Cabrilla roja", perKg: 240 },
+    { ids: ["jack"], name: "Jack", perKg: 30 }
+    // (strong red meat: bait and chum, the soda pays little)   // (the inshore three, his notes 15 Nov: the snook kept and sold, good eating; the tarpon and the roosterfish released)
+  ];
+  var RELEASE_ONLY = ["Black marlin", "Blue marlin", "Striped marlin", "Sailfish", "Tarpon", "Roosterfish"];
+  var buyOf = (id) => BUYS.find((b) => b.ids.includes(id));
+  var canKeep = (id) => !!buyOf(id);
+  var nameOf = (id) => buyOf(id)?.name ?? id;
+  var idOf = (f2) => f2.speciesId ?? f2.species;
+  var kgOf2 = (f2) => f2.lengthM != null ? weightKg(idOf(f2), f2.lengthM) : f2.kg ?? 0;
+  var MOVES = { n: null, by: {} };
+  function setMarketMoves(n, board3) {
+    MOVES = { n, by: Object.fromEntries(board3.map((b) => [b.id, b.move ?? 0])) };
+  }
+  var marketDayN = () => MOVES.n;
+  var moveOf = (id) => MOVES.by[id] ?? 0;
+  var perKgToday = (id) => Math.round((buyOf(id)?.perKg ?? 0) * (1 + moveOf(id) / 100));
+  var usualPerKg = (id) => buyOf(id)?.perKg ?? 0;
+  var priceOf2 = (f2) => Math.round(perKgToday(idOf(f2)) * kgOf2(f2));
+  function weightKg(id, sizeM) {
+    return kgAt(id, sizeM);
+  }
+  function sellFish(town, i) {
+    const f2 = town.hold?.[i], p = f2 ? priceOf2(f2) : 0;
+    if (!p) return false;
+    town.hold.splice(i, 1);
+    town.purse += p;
+    town.sold = (town.sold ?? 0) + 1;
+    return p;
+  }
+  function watchCatches(game) {
+    const { state } = game;
+    let on2 = null, seen = state.fightEnd;
+    return setInterval(() => {
+      const F2 = state.fight;
+      if (F2) {
+        const f2 = state.fish?.find((x) => x.id === F2.fishId);
+        if (f2) on2 = { speciesId: f2.species, lengthM: f2.sizeM, tag: f2.tag ?? null };
+      }
+      if (state.fightEnd && state.fightEnd !== seen) {
+        seen = state.fightEnd;
+        if (seen.result === "landed" && on2?.tag) {
+          const t = townStore();
+          (t.tags ?? (t.tags = [])).push({ ...on2.tag, speciesId: on2.speciesId, lengthM: on2.lengthM, at: Date.now(), paid: false });
+          saveTown();
+          (state.calls ?? (state.calls = [])).push({ t: state.t, show: true, text: `She's tagged! A yellow tag, number ${on2.tag.no}. Take it to the Club: there's money on it.` });
+        }
+        if (seen.result === "landed" && on2 && canKeep(on2.speciesId)) {
+          const kg2 = Math.round(weightKg(on2.speciesId, on2.lengthM) * 10) / 10;
+          const t = townStore();
+          const { tag: _tag, ...fish } = on2;
+          (t.aboard ?? (t.aboard = [])).push({ ...fish, kg: kg2, at: Date.now() });
+          saveTown();
+          if (!(canTube(on2.speciesId, on2.lengthM) && tubeFree(t) > 0)) (state.calls ?? (state.calls = [])).push({ t: state.t, text: `On ice: ${nameOf(on2.speciesId)}, ${Math.max(1, Math.round(kg2))} kg.` });
+        }
+        on2 = null;
+      }
+    }, 200);
+  }
+  function bringAshore() {
+    const t = townStore(), n = t.aboard?.length ?? 0;
+    if (n) {
+      (t.hold ?? (t.hold = [])).push(...t.aboard);
+      t.aboard = [];
+      saveTown();
+    }
+    return n;
+  }
+  function watchBook(game) {
+    const { state } = game;
+    let seen = state.log?.catches?.length ?? 0;
+    return setInterval(() => {
+      var _a4, _b;
+      const all = state.log?.catches ?? [];
+      if (all.length <= seen) return;
+      const t = townStore();
+      for (const R4 of all.slice(seen)) {
+        const r = (_a4 = t.book ?? (t.book = {}))[_b = bookKey(R4.speciesId)] ?? (_a4[_b] = { count: 0, best: 0 });
+        r.count = (r.count ?? 0) + 1;
+        if (R4.lengthM > (r.best ?? 0)) {
+          r.best = R4.lengthM;
+          r.where = R4.where ? `${R4.where.nm.toFixed(1)} nm ${R4.where.point} of ${R4.where.town}` : `${R4.depth} m of water`;
+        }
+      }
+      seen = all.length;
+      saveTown();
+    }, 200);
+  }
+
+  // src/data/intel.js
+  var NAMES4 = {
+    bonito: "bonito",
+    skipjack: "skipjack",
+    wahoo: "wahoo",
+    yellowfin: "yellowfin",
+    bigeye: "bigeye",
+    sail: "sailfish",
+    mahi: "dorado",
+    striped: "striped marlin",
+    black: "black marlin",
+    blue: "blue marlin",
+    snook: "snook",
+    cubera: "cubera snapper",
+    jack: "jacks",
+    amberjack: "amberjack",
+    sierra: "Spanish mackerel",
+    broomtail: "broomtail grouper",
+    rooster: "roosterfish",
+    tarpon: "tarpon",
+    silk: "silk snapper",
+    cabrilla: "cabrilla",
+    almaco: "almaco jack",
+    seriola: "seriola",
+    antenita: "antenita",
+    mangrove: "mangrove snapper",
+    corvina: "corvina",
+    cabrillaRoja: "cabrilla roja"
+  };
+  var COAST_KEYS = /* @__PURE__ */ new Set(["snook", "tarpon", "rooster", "cubera", "jack", "amberjack", "sierra", "broomtail", "silk", "cabrilla", "almaco", "seriola", "antenita", "mangrove", "corvina", "cabrillaRoja"]);
+  var fishName = (id) => NAMES4[id] ?? id;
+  var roughly = (x, y) => {
+    const Q = 0.25, la0 = Math.round(latAt(y) / Q) * Q, lo0 = Math.round(lonAt(x) / Q) * Q;
+    let best2 = null;
+    for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) {
+      const la2 = la0 + a * Q, lo2 = lo0 + b * Q, px = xAtLon(lo2), py = yAtLat(la2);
+      if (px < X03 || py < Y03 || px > X03 + WORLD.widthM || py > Y03 + WORLD.heightM || isLand(px, py)) continue;
+      const d = Math.hypot(px - x, py - y);
+      if (!best2 || d < best2.d) best2 = { d, la: la2, lo: lo2 };
+    }
+    const { la, lo } = best2 ?? { la: la0, lo: lo0 };
+    return `around ${fmtLat(la)} ${fmtLon(lo)}`;
+  };
+  var X03 = WORLD.x0 ?? 0;
+  var Y03 = WORLD.y0 ?? 0;
+  var cell = (o, i, j) => ({ x: X03 + (i + 0.5) * WORLD.cellM, y: Y03 + (j + 0.5) * WORLD.cellM, k: j * o.GW + i });
+  var nearTown = (x, y) => WORLD.towns.reduce((b, t) => {
+    const d = Math.hypot(t.x - x, t.y - y);
+    return d < b.d ? { name: t.name, d } : b;
+  }, { d: 1e9, name: "" }).name;
+  var pick = (a, rand) => a[Math.floor(rand() * a.length)];
+  function thickest(o, V, rand, R4 = 4) {
+    const W6 = o.GW, H9 = o.GH, top = [];
+    for (let j = R4; j < H9 - R4; j += 3) for (let i = R4; i < W6 - R4; i += 3) {
+      let s = 0;
+      for (let b = -R4; b <= R4; b += 2) for (let a = -R4; a <= R4; a += 2) s += V[(j + b) * W6 + i + a];
+      if (s > 0) top.push({ i, j, s });
+    }
+    top.sort((p2, q) => q.s - p2.s);
+    const apart = [];
+    for (const p2 of top) {
+      if (apart.every((q) => Math.hypot(p2.i - q.i, p2.j - q.j) > 12)) apart.push(p2);
+      if (apart.length >= 3) break;
+    }
+    const p = apart.length ? rand() < 0.6 ? apart[0] : pick(apart, rand) : null;
+    return p && { ...cell(o, p.i, p.j), s: p.s };
+  }
+  var FULL = { bonito: 0.218, skipjack: 0.254, wahoo: 0.214, yellowfin: 0.258, bigeye: 0.0398, sail: 0.213, mahi: 0.285, striped: 0.0106, black: 0.0401, blue: 0.0581 };
+  var RARE2 = /* @__PURE__ */ new Set(["bigeye", "striped"]);
+  var PRES = /* @__PURE__ */ new WeakMap();
+  function gameRates(o, within = null) {
+    const memo3 = within ? null : PRES.get(o);
+    if (memo3?.n === o.day.n) return memo3.v;
+    const GW = o.GW, GH = o.GH, S5 = 2, R4 = 2, C8 = WORLD.cellM;
+    const inside2 = within ? (ci, cj) => Math.hypot(X03 + (ci * S5 + 0.5) * C8 - within.x, Y03 + (cj * S5 + 0.5) * C8 - within.y) <= within.r : null;
+    const ids = o.SPECIES.map((q) => q.id), runs = ids.map((id) => o.runs.runs[id] ?? 1);
+    const cw = Math.ceil(GW / S5), chh = Math.ceil(GH / S5), rate = ids.map(() => new Float32Array(cw * chh));
+    for (let cj = 0; cj < chh; cj++) for (let ci = 0; ci < cw; ci++) {
+      const k = cj * S5 * GW + ci * S5;
+      if (!(o.G[k] > 0) || inside2 && !inside2(ci, cj)) continue;
+      let pull = 0, tw = 0;
+      const f2 = ids.map((id, n) => {
+        const v2 = runLift(o.today[id][k], runs[n]);
+        pull += v2;
+        return v2;
+      });
+      const chance = raiseChance(pull);
+      const w = ids.map((id, n) => {
+        const q = f2[n] + strayWeight(o, id, k);
+        tw += q;
+        return q;
+      });
+      if (tw > 0) ids.forEach((id, n) => {
+        rate[n][cj * cw + ci] = chance * w[n] / tw;
+      });
+    }
+    const v = {};
+    ids.forEach((id, n) => {
+      const V = rate[n];
+      let best2 = 0;
+      for (let cj = R4; cj < chh - R4; cj++) for (let ci = R4; ci < cw - R4; ci++) {
+        let t = 0;
+        for (let b = -R4; b <= R4; b++) for (let a = -R4; a <= R4; a++) t += V[(cj + b) * cw + ci + a];
+        if (t > best2) best2 = t;
+      }
+      best2 /= (2 * R4 + 1) ** 2;
+      let sum = 0, nw = 0;
+      for (let q = 0; q < V.length; q++) if (V[q] > 0) {
+        sum += V[q];
+        nw++;
+      }
+      v[id] = { raw: best2, rel: best2 / (FULL[id] ?? 1), mean: nw ? sum / nw : 0 };
+    });
+    if (!within) {
+      PRES.set(o, { n: o.day.n, v });
+      GRID.set(o, { n: o.day.n, g: { ids, rate, cw, chh, S: S5 } });
+    }
+    return v;
+  }
+  var GRID = /* @__PURE__ */ new WeakMap();
+  function spotFor(o, kinds, rand = Math.random, opt = null) {
+    const F2 = spotField(o, kinds);
+    if (!F2) return null;
+    const { G: G3, s, max } = F2, C8 = WORLD.cellM, pow = opt?.pow ?? 2, e = opt?.edgeM ?? 0, w = new Float64Array(s.length);
+    let tot = 0;
+    for (let q2 = 0; q2 < w.length; q2++) {
+      if (!(s[q2] > 0)) continue;
+      const x = X03 + (q2 % G3.cw + 0.5) * G3.S * C8, y = Y03 + (Math.floor(q2 / G3.cw) + 0.5) * G3.S * C8;
+      if (x < X03 + e || y < Y03 + e || x > X03 + WORLD.widthM - e || y > Y03 + WORLD.heightM - e) continue;
+      w[q2] = Math.pow(s[q2] / max, pow);
+      tot += w[q2];
+    }
+    if (!(tot > 0)) return null;
+    let u = rand() * tot, q = 0;
+    for (; q < w.length - 1; q++) {
+      u -= w[q];
+      if (u <= 0) break;
+    }
+    const ci = q % G3.cw, cj = Math.floor(q / G3.cw);
+    return { x: X03 + (ci * G3.S + G3.S * rand()) * C8, y: Y03 + (cj * G3.S + G3.S * rand()) * C8, good: s[q] / max };
+  }
+  var FIELD = /* @__PURE__ */ new WeakMap();
+  function spotField(o, kinds) {
+    gameRates(o);
+    const G3 = GRID.get(o)?.g;
+    if (!G3) return null;
+    const want = Object.entries(kinds).map(([id, n]) => [G3.ids.indexOf(id), n]).filter(([i]) => i >= 0);
+    if (!want.length) return null;
+    const key = want.map((q) => q.join(":")).join(","), memo3 = FIELD.get(o);
+    if (memo3?.key === key && memo3.n === o.day.n) return memo3.F;
+    const N2 = G3.cw * G3.chh, v = new Float64Array(N2), s = new Float64Array(N2), R4 = 2;
+    let max = 0;
+    for (let q = 0; q < N2; q++) {
+      let t = 0;
+      for (const [i, n] of want) t += G3.rate[i][q] * n;
+      v[q] = t;
+    }
+    for (let cj = R4; cj < G3.chh - R4; cj++) for (let ci = R4; ci < G3.cw - R4; ci++) {
+      if (!(v[cj * G3.cw + ci] > 0)) continue;
+      let t = 0;
+      for (let b = -R4; b <= R4; b++) for (let a = -R4; a <= R4; a++) t += v[(cj + b) * G3.cw + ci + a];
+      s[cj * G3.cw + ci] = t;
+      if (t > max) max = t;
+    }
+    const F2 = max > 0 ? { G: G3, s, max } : null;
+    FIELD.set(o, { key, n: o.day.n, F: F2 });
+    return F2;
+  }
+  function spotGood(o, kinds, x, y) {
+    const F2 = spotField(o, kinds);
+    if (!F2) return 0;
+    const C8 = WORLD.cellM, ci = Math.max(0, Math.min(F2.G.cw - 1, Math.floor((x - X03) / C8 / F2.G.S))), cj = Math.max(0, Math.min(F2.G.chh - 1, Math.floor((y - Y03) / C8 / F2.G.S)));
+    return F2.s[cj * F2.G.cw + ci] / F2.max;
+  }
+  function luresFor(o, id, n = 10) {
+    const s = o.SPECIES.find((q) => q.id === id), W6 = o.wants[id];
+    if (!s || !W6) return [];
+    const kn = Math.max(6, Math.min(W6.speedHi, Math.max(W6.speedLo, 8.5)));
+    return o.FISHING.map((L2) => ({ L: L2, v: o.eatOf ? o.eatOf(L2, s, kn).eat : o.lureFit(L2, s, kn).total })).sort((a, b) => b.v - a.v).slice(0, n).map((q) => q.L);
+  }
+  var presence = gameRates;
+  var runOrder = (o) => Object.entries(presence(o)).filter(([id]) => !COAST_KEYS.has(id)).map(([id, p]) => [id, p.rel]).sort((a, b) => b[1] - a[1]);
+  function adviceData(kind, day, rand = Math.random) {
+    const o = oceanOf(day), run = runOrder(o);
+    if (kind === "fish") {
+      const band4 = (lo, hi) => run.filter(([id, v]) => {
+        const u = RARE2.has(id) ? v >= 0.5 ? 0.3 : 0.1 : v;
+        return u > lo && u <= hi;
+      }).map(([id]) => fishName(id));
+      return { kind, front: o.runs?.mood === "dead", thick: band4(0.75, 99), some: band4(0.45, 0.75), few: band4(0.2, 0.45) };
+    }
+    if (kind === "lures") {
+      const P7 = presence(o), top = Object.entries(P7).filter(([id]) => !COAST_KEYS.has(id)).map(([id, p2]) => [id, p2.raw]).sort((a, b) => b[1] - a[1]).slice(0, 3), score = /* @__PURE__ */ new Map(), bestKn = /* @__PURE__ */ new Map(), speeds = [];
+      const KNS2 = [6, 6.5, 7, 7.5, 8, 8.5, 9, 10, 11, 12];
+      for (const [id, v] of top) {
+        const s = o.SPECIES.find((q) => q.id === id), W6 = o.wants[id], kns = KNS2.filter((q) => q >= Math.max(6, W6.speedLo - 1) && q <= Math.max(W6.speedHi, 8.5));
+        speeds.push([W6.speedLo, W6.speedHi, v]);
+        for (const L3 of o.FISHING) {
+          let t = -1, at4 = 8;
+          for (const q of kns.length ? kns : [8.5]) {
+            const f2 = o.eatOf ? o.eatOf(L3, s, q).eat : o.lureFit(L3, s, q).total;
+            if (f2 > t) {
+              t = f2;
+              at4 = q;
+            }
+          }
+          score.set(L3, (score.get(L3) ?? 0) + t * v);
+          bestKn.set(L3, (bestKn.get(L3) ?? 0) + at4 * v);
+        }
+      }
+      const ranked = [...score.entries()].sort((p2, q) => q[1] - p2[1]), near = ranked.filter(([, v], n) => n < 4 && v >= ranked[0][1] * 0.85);
+      const L2 = near[Math.floor(rand() * near.length)]?.[0] ?? ranked[0]?.[0], col2 = top.map(([id]) => o.wants[id].colour?.first).find(Boolean);
+      const w = speeds.reduce((a, q) => a + q[2], 0) || 1, works = L2?.speedWorks ?? [5, 14], at3 = L2 ? bestKn.get(L2) / w : 8;
+      const lo = Math.max(5, Math.ceil(works[0]), Math.round(at3 - 1)), hi = Math.min(14, Math.floor(works[1]), Math.max(lo + 1, Math.round(at3 + 1)));
+      const fitOf2 = (k) => top.reduce((a, [id, v]) => a + teaserFit(k, id, o.day) * v, 0);
+      const marlinDay = ["black", "blue"].some((id) => (P7[id]?.rel ?? 0) >= 0.8);
+      const best2 = (ks, fit2) => ks.reduce((a, k) => fit2(k) > fit2(a) ? k : a);
+      const forMarlin = (k) => teaserFit(k, "black", o.day) + teaserFit(k, "blue", o.day);
+      const teaser = TEASER_WORDS[marlinDay ? best2(["big", "bar"], forMarlin) : best2(TEASER_KINDS, fitOf2)];
+      const GAME = ["yellowfin", "mahi", "wahoo", "sail", "blue", "black"], star = GAME.filter((k) => P7[k]).sort((x, y) => (P7[y].rel ?? 0) - (P7[x].rel ?? 0))[0] ?? top[0][0];
+      const [la, lb2] = idealLenFor(o.day, star);
+      return {
+        kind,
+        lure: L2?.name ?? "plain skirt",
+        colour: col2 ?? null,
+        lo,
+        hi,
+        teaser,
+        marlinDay,
+        back: { fish: fishName(star), lo: Math.round(la), hi: Math.round(lb2) },
+        far: backMOf(L2?.id) ?? null,
+        // (his note, 6 Nov: hard bodies run far back)
+        shy: !!o.day?.baitShy
+      };
+    }
+    if (kind === "birdsBait") {
+      const F2 = frenziesOf({ day: o.day, t: 0 }, o).filter((f2) => f2.species), B2 = o.baitCentres;
+      const birds = F2.length && (!B2.length || rand() < 0.5);
+      if (birds) {
+        const f2 = F2.slice().sort((a, b) => ({ giant: 4, big: 3, medium: 2, small: 1 }[b.cls] ?? 0) - ({ giant: 4, big: 3, medium: 2, small: 1 }[a.cls] ?? 0))[0];
+        return { kind, what: "birds", place: roughly(f2.x, f2.y), size: f2.cls };
+      }
+      if (B2.length) {
+        const q = B2[0], p2 = cell(o, q.i, q.j);
+        return { kind, what: "bait", place: roughly(p2.x, p2.y), big: q.km2 > 300, more: B2.length > 1 };
+      }
+      return { kind, what: "none" };
+    }
+    const p = thickest(o, o.combined, rand, 5);
+    if (!p) return { kind: "water", none: true };
+    const d = depthAt(p.x, p.y);
+    return { kind: "water", place: roughly(p.x, p.y), town: nearTown(p.x, p.y), over: d > 1e3 ? "deep water" : d > 300 ? "the drop-off" : "the shelf" };
+  }
+  function adviceFor(kind, day, rand = Math.random) {
+    const A2 = adviceData(kind, day, rand);
+    const join2 = (a, w) => a.length > 1 ? `${a.slice(0, -1).join(", ")} ${w} ${a[a.length - 1]}` : a[0];
+    if (A2.kind === "fish") {
+      const front = A2.front ? "A front came through last night, so it is slow out there. " : "";
+      return `${front}${A2.thick.length ? `Plenty of ${join2(A2.thick, "and")} about today, the boats say.` : "Nothing thick today, the boats say."}${A2.some.length ? ` Some ${join2(A2.some, "and")}.` : ""}${A2.few.length ? ` A few ${join2(A2.few, "and")}.` : ""}`;
+    }
+    if (A2.kind === "lures") {
+      const teaser = A2.marlinDay ? `${A2.teaser}: the marlin are about` : A2.teaser;
+      return `Today is a ${A2.lure} sort of day, or anything like it${A2.colour ? `, ${A2.colour} if you have it` : ""}. Pull it at ${A2.lo} to ${A2.hi} knots, no faster. For the teaser, ${teaser}. The ${A2.back.fish} want them ${A2.back.lo} to ${A2.back.hi} metres back.${A2.far ? ` That one runs far back, ${A2.far} metres or more, whatever the fish want for the rest.` : ""}${A2.shy ? " Leave the ballyhoo in the cooler today: they look it over and turn away." : ""}`;
+    }
+    if (A2.kind === "birdsBait") {
+      if (A2.what === "birds") return `Birds working ${A2.place} this morning${A2.size === "giant" ? ", a big pile of them, and the splashes under them are huge" : A2.size === "big" ? ", a big pile of them" : ""}. Something under them is eating.`;
+      if (A2.what === "bait") return `The bait is balled up ${A2.place}, a ${A2.big ? "big" : "fair"} patch of it.${A2.more ? " Smaller ones about too." : ""}`;
+      return "No birds, no bait worth the name today. Thin water everywhere.";
+    }
+    if (A2.none) return "Bad water today, everywhere. I would fix the boat.";
+    return `The good water is ${A2.place}, out ${A2.town} way, over ${A2.over}. The rest is desert.`;
+  }
+  function sodaBoard(day, rand = () => 0) {
+    const o = oceanOf(day), out = [];
+    for (const id of ["cubera", "jack", "amberjack", "broomtail", "silk", "cabrilla", "almaco", "seriola", "antenita", "mangrove", "corvina", "cabrillaRoja"]) {
+      const run = o.runs?.runs?.[id] ?? 0, rare = id === "broomtail" || id === "cabrilla" || id === "cabrillaRoja";
+      const none = run < 0.45, up2 = none ? rare ? 25 : 30 : run < 0.58 ? rare ? 15 : 20 : run < 0.66 ? 10 : 0;
+      const move = up2 || rare ? up2 : run > 0.95 ? -40 : run > 0.92 ? -30 : run > 0.87 ? -20 : run > 0.8 ? -10 : 0;
+      out.push({ id, name: fishName(id), off: Math.max(0, -move), none, move });
+    }
+    return out.sort((a, b) => a.move - b.move || a.none - b.none);
+  }
+  function marketToday(day) {
+    if (day && marketDayN() !== day.n) setMarketMoves(day.n, sodaBoard(day));
+  }
+
+  // src/data/tourneys.js
+  var POINTS = { sail: 100, striped: 300, blue: 400, black: 500 };
+  var MIN_LB = { mahi: 20, yellowfin: 40, bigeye: 40, wahoo: 30 };
+  var PER_LB = { yellowfin: 0.5 };
+  var BILL = ["sail", "striped", "blue", "black"];
+  var MEAT = ["mahi", "yellowfin", "bigeye", "wahoo"];
+  var KIND_NAME = {
+    sail: "sailfish",
+    striped: "striped marlin",
+    blue: "blue marlin",
+    black: "black marlin",
+    mahi: "dorado",
+    yellowfin: "yellowfin tuna",
+    bigeye: "bigeye tuna",
+    wahoo: "wahoo",
+    skipjack: "skipjack",
+    bonito: "bonito",
+    rooster: "roosterfish",
+    snook: "snook",
+    tarpon: "tarpon",
+    cubera: "cubera snapper",
+    jack: "jack",
+    sierra: "Spanish mackerel",
+    mangrove: "mangrove snapper",
+    corvina: "corvina",
+    amberjack: "amberjack",
+    broomtail: "broomtail grouper",
+    cabrilla: "cabrilla",
+    almaco: "almaco jack",
+    seriola: "seriola",
+    silk: "silk snapper",
+    antenita: "antenita",
+    cabrillaRoja: "cabrilla roja"
+  };
+  var INSHORE3 = ["rooster", "snook", "jack", "sierra", "cubera", "mangrove", "corvina", "tarpon"];
+  var ROCK = ["cubera", "amberjack", "broomtail", "cabrilla", "almaco", "seriola", "silk", "jack", "mangrove", "corvina", "cabrillaRoja", "antenita"];
+  var methodOf = (c) => c?.method ?? (c?.jigged ? "jig" : c?.cast ? "cast" : "troll");
+  var METHOD_NAME = { troll: "trolling", cast: "casting", jig: "jigging" };
+  var SLAM = { each: 100, all: 200, parts: [["sail", ["sail"]], ["dorado", ["mahi"]], ["tuna", ["yellowfin", "bigeye"]]] };
+  var LB = 2.20462;
+  var runoutOf = (fishS) => (fishS ?? CFG.tourney?.fishS ?? 3600) <= (CFG.tourney?.shortS ?? 1800) ? CFG.tourney?.shortRunoutS ?? 180 : CFG.tourney?.runoutS ?? 480;
+  var EVENTS = {
+    doradoDerby: {
+      name: "Dorado Derby",
+      type: "biggest",
+      kinds: ["mahi"],
+      fee: 300,
+      sponsor: 1200,
+      needs: { mahi: 0.5 },
+      group: "dorado",
+      blurb: "The heaviest dorado brought in wins."
+    },
+    doradoDash: {
+      name: "Dorado Dash",
+      type: "most",
+      kinds: ["mahi"],
+      fee: 250,
+      sponsor: 1e3,
+      needs: { mahi: 0.7 },
+      group: "dorado",
+      blurb: "The most dorado landed wins. Kept or let go, each one counts."
+    },
+    tunaShootout: {
+      name: "Tuna Shoot-out",
+      type: "biggest",
+      kinds: ["yellowfin", "bigeye"],
+      fee: 400,
+      sponsor: 1500,
+      needs: { yellowfin: 0.5 },
+      group: "tuna",
+      blurb: "The heaviest tuna brought in wins, yellowfin or bigeye."
+    },
+    wahooRun: {
+      name: "Wahoo Run",
+      type: "most",
+      kinds: ["wahoo"],
+      fee: 350,
+      sponsor: 1200,
+      needs: { wahoo: 0.55 },
+      group: "wahoo",
+      blurb: "The most wahoo landed wins."
+    },
+    sailRelease: {
+      name: "Sailfish Release",
+      type: "release",
+      kinds: ["sail"],
+      fee: 400,
+      sponsor: 1500,
+      needs: { sail: 0.6 },
+      group: "bill",
+      blurb: "Sailfish only, every one let go. 100 points a fish."
+    },
+    blueWater: {
+      name: "Blue Water Release",
+      type: "release",
+      kinds: BILL,
+      fee: 500,
+      sponsor: 2e3,
+      needs: { blue: 0.6, black: 0.6 },
+      any: true,
+      group: "bill",
+      blurb: "Every billfish let go scores: sailfish 100, striped marlin 300, blue 400, black 500."
+    },
+    lightLine: {
+      name: "Light Line Classic",
+      type: "release",
+      kinds: BILL,
+      fee: 400,
+      sponsor: 1800,
+      rules: { lineMaxLb: 25 },
+      needs: { sail: 0.4 },
+      group: "bill",
+      blurb: "Billfish released on 25 lb line or lighter. The same points, a lot harder."
+    },
+    luresOnly: {
+      name: "Lures Only",
+      type: "meat",
+      kinds: MEAT,
+      fee: 300,
+      sponsor: 1200,
+      rules: { noBait: true },
+      needs: { mahi: 0.4, yellowfin: 0.4, wahoo: 0.4 },
+      any: true,
+      group: "meat",
+      blurb: "Meat fish on lures only, no bait. A point a pound over the minimum (a yellowfin half a point), two of a kind count."
+    },
+    fiftyMeat: {
+      name: "50 Pound Meat Run",
+      type: "meat",
+      kinds: MEAT,
+      fee: 300,
+      sponsor: 1200,
+      rules: { lineMaxLb: 50 },
+      needs: { mahi: 0.5, yellowfin: 0.5, wahoo: 0.5 },
+      any: true,
+      group: "meat",
+      blurb: "Meat fish on 50 lb line or lighter. A point a pound over the minimum (a yellowfin half a point), two of a kind count."
+    },
+    // (his note, 18 Dec: more of them, more specific ones; 'sure add them')
+    roosterRelease: {
+      name: "Roosterfish Release",
+      type: "release",
+      kinds: ["rooster"],
+      points: { rooster: 100 },
+      fee: 300,
+      sponsor: 1200,
+      needs: { rooster: 0.9 },
+      group: "inshore",
+      blurb: "Roosterfish let go, 100 points each. Off the beaches and the points, cast or trolled."
+    },
+    snookClassic: {
+      name: "Snook Classic",
+      type: "biggest",
+      kinds: ["snook"],
+      fee: 300,
+      sponsor: 1200,
+      needs: { snook: 0.9 },
+      group: "inshore",
+      blurb: "The heaviest snook brought in wins. The river mouths and the mangroves."
+    },
+    cuberaJig: {
+      name: "Cubera on the Jig",
+      type: "biggest",
+      kinds: ["cubera"],
+      fee: 400,
+      sponsor: 1500,
+      rules: { method: "jig" },
+      needs: { cubera: 0.9 },
+      group: "rock",
+      blurb: "The heaviest cubera snapper brought in wins. Jigged only: a cubera on a cast lure or trolled does not count."
+    },
+    castingCup: {
+      name: "Casting Cup",
+      type: "most",
+      kinds: INSHORE3,
+      fee: 250,
+      sponsor: 1e3,
+      rules: { method: "cast" },
+      needs: { rooster: 0.9, snook: 0.9, jack: 0.9 },
+      any: true,
+      group: "inshore",
+      blurb: "The most inshore fish on a cast lure wins: roosterfish, snook, jack, Spanish mackerel, cubera, mangrove snapper, corvina, tarpon. Casting only."
+    },
+    jigOff: {
+      name: "Jig Off",
+      type: "most",
+      kinds: ROCK,
+      fee: 300,
+      sponsor: 1200,
+      rules: { method: "jig" },
+      needs: { amberjack: 0.9, cubera: 0.9 },
+      any: true,
+      group: "rock",
+      blurb: "The most fish off the rocks on the jig wins: amberjack, snapper, grouper, cabrilla, almaco and the rest. Jigging only."
+    },
+    smallBoat: {
+      name: "Small Boat Classic",
+      type: "most",
+      kinds: ["mahi", "wahoo", "yellowfin", "sierra", "jack", "rooster", "snook", "cubera", "mangrove", "corvina"],
+      fee: 200,
+      sponsor: 1e3,
+      rules: { boats: ["skiff", "console"] },
+      needs: { mahi: 0.6, rooster: 0.8 },
+      any: true,
+      group: "small",
+      blurb: "Skiffs and 20 ft center consoles only. The most fish landed wins: dorado, wahoo, yellowfin, and the inshore fish."
+    },
+    firstBill: {
+      name: "First Billfish",
+      type: "first",
+      kinds: BILL,
+      fee: 300,
+      sponsor: 1500,
+      split: [1],
+      needs: { sail: 0.6 },
+      group: "bill",
+      blurb: "The first billfish let go wins it all. Control calls it, and that is lines out for everyone."
+    },
+    slam: {
+      name: "Pacific Slam",
+      type: "slam",
+      kinds: ["sail", "mahi", "yellowfin", "bigeye"],
+      fee: 500,
+      sponsor: 2e3,
+      needs: { sail: 0.5, mahi: 0.5, yellowfin: 0.5 },
+      group: "slam",
+      blurb: "A sailfish let go, a dorado and a tuna: 100 points for the first of each, and 200 more for all three. Ties go to the one who got there first."
+    },
+    // over days (his note, 18 Dec: 'maybe some going on for days'): each day one sitting at sea; the next day starts when he goes out again
+    billfishWeek: {
+      name: "Quepos Billfish Week",
+      type: "release",
+      kinds: BILL,
+      fee: 1500,
+      sponsor: 9e3,
+      legs: 3,
+      legScore: "total",
+      needs: { sail: 0.5, blue: 0.5 },
+      any: true,
+      group: "days",
+      blurb: "Three days of billfish let go: sailfish 100, striped marlin 300, blue 400, black 500. The three days added up."
+    },
+    tunaClassic: {
+      name: "Tuna Classic",
+      type: "biggest",
+      kinds: ["yellowfin", "bigeye"],
+      fee: 800,
+      sponsor: 4e3,
+      legs: 2,
+      legScore: "best",
+      needs: { yellowfin: 0.6 },
+      group: "days",
+      blurb: "Two days. The heaviest tuna of either day wins, yellowfin or bigeye."
+    },
+    inshoreTwoDay: {
+      name: "Inshore Two-Day",
+      type: "most",
+      kinds: INSHORE3,
+      fee: 500,
+      sponsor: 2500,
+      legs: 2,
+      legScore: "total",
+      needs: { rooster: 0.9, snook: 0.9, jack: 0.9 },
+      any: true,
+      group: "days",
+      blurb: "Two days on the inshore fish: roosterfish, snook, jack, Spanish mackerel, cubera, mangrove snapper, corvina, tarpon. The most landed over both days."
+    },
+    golfoGrand: {
+      name: "Golfo Grand",
+      type: "grand",
+      kinds: [...BILL, ...MEAT],
+      fee: 2e3,
+      sponsor: 1e4,
+      weekly: true,
+      biggestK: 600,
+      blurb: "The big one, once a week. Billfish released on points, meat fish a point a pound over the minimum (a yellowfin half). And a prize for the biggest of each kind."
+    }
+  };
+  var TYPICAL = { rooster: 0.168, snook: 0.124, jack: 0.064, sierra: 0.033, cubera: 0.034, mangrove: 0.085, corvina: 0.03, amberjack: 0.016, broomtail: 3e-3 };
+  var SPECIES_ID = { rooster: "roosterfish" };
+  function aboutOf(R4, day, k) {
+    const rel3 = R4[k]?.rel ?? 0;
+    return TYPICAL[k] ? rel3 / TYPICAL[k] * dayRun(day, SPECIES_ID[k] ?? k) : rel3;
+  }
+  var GROUP_N = {};
+  for (const E of Object.values(EVENTS)) if (E.group) GROUP_N[E.group] = (GROUP_N[E.group] ?? 0) + 1;
+  var h01 = (...v) => {
+    let h2 = 2166136261;
+    for (const x of v.join("|")) h2 = Math.imul(h2 ^ x.charCodeAt(0), 16777619);
+    h2 ^= h2 >>> 13;
+    h2 = Math.imul(h2, 1540483477);
+    h2 ^= h2 >>> 15;
+    return (h2 >>> 0) / 4294967296;
+  };
+  function tourneysToday(dayNo, day) {
+    const T3 = CFG.tourney ?? {}, R4 = gameRates(oceanOf(day)), rel3 = (k) => aboutOf(R4, day, k), out = [];
+    const ok2 = (E) => {
+      const n = Object.entries(E.needs ?? {});
+      if (!n.length) return true;
+      return E.any ? n.some(([k, v]) => rel3(k) >= v) : n.every(([k, v]) => rel3(k) >= v);
+    };
+    const margin = (E) => {
+      const m = Object.entries(E.needs ?? {}).map(([k, v]) => rel3(k) / v - 1);
+      return m.length ? E.any ? Math.max(...m) : Math.min(...m) : 0;
+    };
+    if (dayNo % (T3.weekDays ?? 7) === 0) out.push("golfoGrand");
+    const want = (T3.perDay ?? [5, 6])[dayNo % 2], legsDay = h01(dayNo, "legs") < (T3.legsP ?? 0.67);
+    const cands = Object.entries(EVENTS).filter(([, E]) => !E.weekly && ok2(E) && (!(E.legs > 1) || legsDay)).map(([id, E]) => [id, h01(dayNo, id) + (T3.marginK ?? 0.25) * Math.min(1, Math.max(0, margin(E)))]).sort((a, b) => b[1] - a[1]);
+    const per = {};
+    let multi = 0;
+    for (const [id] of cands) {
+      if (out.length >= want) break;
+      const E = EVENTS[id], g = E.group ?? id;
+      if ((per[g] ?? 0) >= (GROUP_N[g] >= 4 ? 2 : 1) || E.legs > 1 && multi >= 1) continue;
+      per[g] = (per[g] ?? 0) + 1;
+      if (E.legs > 1) multi++;
+      out.push(id);
+    }
+    return out.map((id) => ({ id, ...EVENTS[id], dayNo }));
+  }
+  function prizesOf(def, boats) {
+    const T3 = CFG.tourney ?? {}, n = boats ?? (T3.field ?? 10) + 1, K8 = T3.prizeK ?? 1, pool = Math.round((def.fee * n * (T3.poolK ?? 0.8) + def.sponsor) * K8 / 50) * 50;
+    const split = def.split ?? T3.split ?? [0.5, 0.3, 0.2];
+    return { pool, places: split.map((s) => Math.round(pool * s / 50) * 50), biggest: def.type === "grand" ? Math.round((def.biggestK ?? 500) * K8) : 0 };
+  }
+  function placesText(P7, money9 = (n) => `$${Math.round(n).toLocaleString("en-US")}`) {
+    if (P7.places.length === 1) return `all to the winner, ${money9(P7.places[0])}`;
+    return P7.places.map((v, i) => `${["1st", "2nd", "3rd", "4th"][i] ?? `${i + 1}th`} ${money9(v)}`).join(", ");
+  }
+  function scoreOf(def, catches) {
+    const mine2 = catches.filter((c) => def.kinds.includes(c.kind) && c.legal !== false), counted = [];
+    let score = 0, last2 = 0, best2 = null;
+    const meatLb = () => {
+      let s = 0;
+      for (const k of MEAT) {
+        if (!def.kinds.includes(k)) continue;
+        const two = mine2.filter((c) => c.kind === k && c.kept && c.kg * LB >= (MIN_LB[k] ?? 0)).sort((a, b) => b.kg - a.kg).slice(0, 2);
+        for (const c of two) {
+          s += Math.round((c.kg * LB - (MIN_LB[k] ?? 0)) * (PER_LB[k] ?? 1));
+          last2 = Math.max(last2, c.t);
+          counted.push(c);
+        }
+      }
+      return s;
+    };
+    const P7 = def.points ?? POINTS;
+    const relPts = () => {
+      let s = 0;
+      for (const c of mine2) if (P7[c.kind] != null && !c.kept) {
+        s += P7[c.kind];
+        last2 = Math.max(last2, c.t);
+        counted.push(c);
+      }
+      return s;
+    };
+    const firstOf = (list) => list.reduce((a, c) => !a || c.t < a.t ? c : a, null);
+    if (def.type === "biggest") {
+      for (const c of mine2) if (c.kept && (!best2 || c.kg > best2.kg)) best2 = c;
+      score = best2 ? Math.round(best2.kg * LB * 10) / 10 : 0;
+      last2 = best2?.t ?? 0;
+      if (best2) counted.push(best2);
+    } else if (def.type === "most") {
+      score = mine2.length;
+      last2 = mine2.reduce((a, c) => Math.max(a, c.t), 0);
+      counted.push(...mine2);
+    } else if (def.type === "release") score = relPts();
+    else if (def.type === "meat") score = meatLb();
+    else if (def.type === "first") {
+      best2 = firstOf(mine2.filter((c) => !BILL.includes(c.kind) || !c.kept));
+      score = best2 ? 1 : 0;
+      last2 = best2?.t ?? 0;
+      if (best2) counted.push(best2);
+    } else if (def.type === "slam") {
+      for (const [, kinds] of SLAM.parts) {
+        const c = firstOf(mine2.filter((q) => kinds.includes(q.kind) && (q.kind !== "sail" || !q.kept)));
+        if (c) {
+          score += SLAM.each;
+          last2 = Math.max(last2, c.t);
+          counted.push(c);
+        }
+      }
+      if (counted.length === SLAM.parts.length) score += SLAM.all;
+    } else score = relPts() + meatLb();
+    return { score, n: mine2.length, last: last2, best: best2, counted };
+  }
+  var unitOf2 = (def) => def.type === "biggest" ? "lb" : def.type === "most" || def.type === "first" ? "fish" : "pts";
+  function standings(def, boats) {
+    return boats.map((b) => ({ ...b, ...scoreOf(def, b.catches.filter((c) => c.done !== false)) })).sort((a, b) => (a.dq ? 1 : 0) - (b.dq ? 1 : 0) || b.score - a.score || a.last - b.last);
+  }
+  function biggestOf(def, boats) {
+    const out = {};
+    for (const b of boats) if (!b.dq) {
+      for (const c of b.catches) if (def.kinds.includes(c.kind) && c.legal !== false && c.done !== false && (c.kept || BILL.includes(c.kind)) && (!out[c.kind] || c.kg > out[c.kind].kg)) out[c.kind] = { boat: b.name, kg: c.kg, me: !!b.me };
+    }
+    return out;
+  }
+  function rulesText(def) {
+    const R4 = def.rules ?? {}, out = [];
+    if (R4.lineMaxLb) out.push(`line ${R4.lineMaxLb} lb or lighter`);
+    if (R4.noBait) out.push("lures only, no bait");
+    if (R4.method) out.push(`${METHOD_NAME[R4.method] ?? R4.method} only`);
+    if (R4.boats) out.push(R4.boats.join() === "skiff,console" ? "skiffs and center consoles only" : `${R4.boats.join(" and ")} only`);
+    out.push("no live bait");
+    return out.join(", ");
+  }
+  function brokenRule(def, c) {
+    const R4 = def.rules ?? {};
+    if (R4.lineMaxLb && (c.lineLb ?? 0) > R4.lineMaxLb) return `${c.lineLb} lb line, over the ${R4.lineMaxLb} lb class`;
+    if (R4.noBait && c.bait) return "caught on bait";
+    if (R4.method && methodOf(c) !== R4.method) return `${METHOD_NAME[methodOf(c)] ?? "caught another way"}: ${METHOD_NAME[R4.method]} only`;
+    return null;
+  }
+  function boatRefusal(def, kind, boatName = null) {
+    const B2 = def.rules?.boats;
+    if (!B2 || B2.includes(kind ?? "sport")) return null;
+    return `${B2.join() === "skiff,console" ? "Skiffs and center consoles only" : `${B2.join(" and ")} only`}: ${boatName ? `your ${boatName} is` : "your boat is"} too big for this one.`;
+  }
+  function legsText(def) {
+    const n = def.legs ?? 1;
+    if (n <= 1) return null;
+    return `${["", "one", "two", "three", "four"][n] ?? n} days, ${def.legScore === "best" ? "the best single day counts" : "the days added up"}`;
+  }
+
+  // src/sim/tourney-field.js
+  var SPECIES_OF2 = Object.fromEntries(Object.entries(MODEL_KEY).map(([id, k]) => [k, id]));
+  var BOATS = [
+    ["Pura Vida", "Memo", "puravida"],
+    ["La Bendici\xF3n", "Chayo", "bendicion"],
+    ["Sea Wolf", "Dutch", "seawolf"],
+    ["Do\xF1a Fela", "Fela", "donafela"],
+    ["Marlin Azul", "Beto", "marlinazul"],
+    ["Reel Deal", "Kat", "reeldeal"],
+    ["El Patr\xF3n", "Don Alfredo", "elpatron"],
+    ["Mar Bella", "Yorleny", "marbella"],
+    ["Tres Hermanos", "Kenneth", "treshermanos"],
+    ["Wild Card", "Pete", "wildcard"]
+  ];
+  var RADIO_LINES = {
+    "hookup-1": "Control, {boat}, hooked up!",
+    "hookup-2": "{boat}, fish on, fish on!",
+    "release-sail": "Control, {boat}: release, sailfish.",
+    "release-striped": "Control, {boat}: release, striped marlin.",
+    "release-blue": "Control, {boat}: release, blue marlin!",
+    "release-black": "Control, {boat}: release, black marlin!",
+    "boat-mahi": "Control, {boat}: dorado in the boat.",
+    "boat-yellowfin": "Control, {boat}: yellowfin in the boat.",
+    "boat-bigeye": "Control, {boat}: bigeye in the boat!",
+    "boat-wahoo": "Control, {boat}: wahoo in the boat.",
+    "lost-pulled": "{boat}... pulled the hook.",
+    "lost-broke": "{boat}, broke off. Lines back in.",
+    checkin: "Control, {boat}, checking in."
+  };
+  var boatCall = (name, voice, key) => {
+    const own = RADIO_LINES[key], m = own ? null : /^(release|boat)-(.+)$/.exec(key), fish = m ? KIND_NAME[m[2]] ?? m[2] : null;
+    const text3 = own ?? (m ? m[1] === "release" ? `Control, {boat}: release, ${fish}.` : `Control, {boat}: ${fish} in the boat.` : "Control, {boat}.");
+    return { text: text3.replace("{boat}", name), voice: `${voice}/${key}` };
+  };
+  var FIGHT = {
+    mahi: [2, 0.88],
+    wahoo: [5, 0.85],
+    yellowfin: [7, 0.82],
+    bigeye: [8, 0.85],
+    skipjack: [1.4, 1],
+    bonito: [1.3, 1],
+    sail: [6, 0.7],
+    striped: [10, 0.35],
+    blue: [17, 0.2],
+    black: [15, 0.2],
+    // the inshore fish on the casting rods and the rock fish on the jig (18 Dec): the cubera and the grouper into the rocks often, the
+    // sierra's teeth, the tarpon's jumps
+    rooster: [3, 0.75],
+    snook: [3, 0.7],
+    jack: [3, 0.8],
+    sierra: [1.5, 0.7],
+    cubera: [4, 0.6],
+    mangrove: [1.5, 0.8],
+    corvina: [2, 0.85],
+    tarpon: [12, 0.3],
+    amberjack: [4, 0.7],
+    broomtail: [4, 0.6],
+    cabrilla: [2, 0.85],
+    almaco: [3, 0.75],
+    seriola: [4, 0.7],
+    silk: [2.5, 0.85],
+    antenita: [1.5, 0.9],
+    cabrillaRoja: [2, 0.85]
+  };
+  var TYPICAL_KG = {
+    mahi: 9,
+    wahoo: 13,
+    yellowfin: 46,
+    bigeye: 51,
+    skipjack: 3,
+    bonito: 3,
+    sail: 29,
+    striped: 70,
+    blue: 191,
+    black: 217,
+    rooster: 12,
+    snook: 6,
+    jack: 5,
+    sierra: 2,
+    cubera: 12,
+    mangrove: 2,
+    corvina: 4,
+    tarpon: 40,
+    amberjack: 15,
+    broomtail: 15,
+    cabrilla: 5,
+    almaco: 8,
+    seriola: 10,
+    silk: 4,
+    antenita: 1,
+    cabrillaRoja: 4
+  };
+  var STYLES3 = { lures: { bill: 0.9, meat: 1.05 }, bait: { bill: 1.35, meat: 0.9 }, mix: { bill: 1.2, meat: 1 } };
+  var CAST_RATE = { rooster: 1, jack: 1.4, sierra: 1.1, snook: 0.7, cubera: 0.25, mangrove: 1.1, corvina: 0.6, tarpon: 0.05 };
+  var JIG_RATE = { amberjack: 0.9, cubera: 0.45, broomtail: 0.12, cabrilla: 0.7, almaco: 0.45, seriola: 0.35, silk: 0.35, jack: 0.8, mangrove: 0.35, corvina: 0.25, cabrillaRoja: 0.15, antenita: 0.5, bonito: 0.6, skipjack: 0.6 };
+  var NOT_KEPT = ["rooster", "tarpon"];
+  function fieldMode(def) {
+    const M4 = def.rules?.method;
+    if (M4) return M4;
+    const K8 = def.kinds ?? [], inn = K8.filter((k) => INSHORE3.includes(k)), rock = K8.filter((k) => ROCK.includes(k) && !INSHORE3.includes(k));
+    if (K8.length && inn.length === K8.length) return "cast";
+    if (K8.length && K8.every((k) => ROCK.includes(k))) return "jig";
+    return inn.length || rock.length ? "mixed" : "troll";
+  }
+  var legSeed = (seed5, leg = 0) => leg ? Math.imul((seed5 ^ 20973) >>> 0, 2654435761) + leg * 2135587861 >>> 0 : seed5;
+  var gauss2 = (r) => Math.sqrt(-2 * Math.log(r() || 1e-9)) * Math.cos(6.2832 * r());
+  function fieldOf2(def, day, seed5, leg = 0) {
+    const days = (def.legs ?? 1) > 1, s = days ? legSeed(seed5, leg) : seed5;
+    const T3 = CFG.tourney ?? {}, o = oceanOf(day), R4 = gameRates(o), r = rng2((s ^ 32343) >>> 0), FS = def.fishS ?? T3.fishS ?? 3600;
+    const ri = days ? rng2((seed5 ^ 119719) >>> 0) : r;
+    const order = BOATS.slice(0, T3.field ?? 10);
+    const light = (def.rules?.lineMaxLb ?? 999) <= 30, noBait = !!def.rules?.noBait, mode = fieldMode(def), small2 = !!def.rules?.boats;
+    const about = (k) => clamp(aboutOf(R4, day, k), 0.3, 2.5), castK = T3.castK ?? 1, jigK = T3.jigK ?? 1;
+    const WQ = T3.water ?? { good: 0.45, ok: 0.4, shift: 0.15 }, wr = rng2((s ^ 239586) >>> 0), dayShift = (wr() - 0.5) * 2 * (WQ.shift ?? 0.15);
+    const waterOf = () => {
+      const u = wr(), q = u < WQ.good ? 0.85 + 0.15 * wr() : u < WQ.good + WQ.ok ? 0.4 + 0.35 * wr() : 0.25 * wr();
+      return clamp(q + dayShift, 0, 1);
+    };
+    return order.map(([name, skipper, voice]) => {
+      const water = waterOf(), waterK = (0.35 + 0.9 * Math.pow(water, 1.5)) / 0.84;
+      const skill = (T3.skill?.[0] ?? 0.55) + ri() * ((T3.skill?.[1] ?? 1.15) - (T3.skill?.[0] ?? 0.55));
+      const style = noBait ? "lures" : ["lures", "bait", "mix"][Math.floor(ri() * 3)], luck = Math.exp(gauss2(r) * (T3.luckSd ?? 0.35));
+      const lam = {}, aimK = mode !== "troll" && mode !== "mixed" && def.kinds.length <= 2 ? T3.aimK ?? 2.5 : 1, focusOf = (k) => def.kinds.includes(k) ? (T3.focus ?? 1.5) * aimK : T3.offFocus ?? 0.6;
+      if (mode === "troll" || mode === "mixed") for (const [k, v] of Object.entries(R4)) {
+        const st = STYLES3[style][BILL.includes(k) ? "bill" : "meat"];
+        lam[k] = (T3.hookK ?? 90) * v.raw * skill * luck * focusOf(k) * st * waterK * (small2 ? T3.smallK ?? 0.75 : 1);
+      }
+      if (mode === "cast" || mode === "mixed") {
+        for (const [k, v] of Object.entries(CAST_RATE)) if (mode === "cast" || def.kinds.includes(k)) lam[k] = (lam[k] ?? 0) + v * about(k) * castK * skill * luck * focusOf(k) * waterK * (mode === "mixed" ? 0.5 : 1);
+      }
+      if (mode === "jig") for (const [k, v] of Object.entries(JIG_RATE)) lam[k] = v * (ROCK_TYPICAL.has(k) ? about(k) : 1) * jigK * skill * luck * focusOf(k) * waterK;
+      const tot = Object.values(lam).reduce((a, c) => a + c, 0), catches = [], calls = [];
+      let t = (T3.startLagS ?? 60) * r();
+      for (; ; ) {
+        t += -Math.log(r() || 1e-9) / Math.max(1e-6, tot / 3600);
+        if (t >= FS) break;
+        let q = r() * tot, kind = "skipjack";
+        for (const [k, v] of Object.entries(lam)) {
+          q -= v;
+          if (q <= 0) {
+            kind = k;
+            break;
+          }
+        }
+        const sp = SPECIES_OF2[kind] ?? kind, kgM = o.sizes?.[kind] ? o.sizeOfFish(kind, r(), r()) : null, F2 = FIGHT[kind] ?? [3, 0.8];
+        const kg2 = kgM != null ? kgFromModel(sp, kgM) : kgAt(sp, jigFishSizeM(sp, r));
+        const land2 = Math.min(0.97, F2[1] * Math.pow(skill, 0.4) * (light && BILL.includes(kind) ? 0.6 : light ? 0.85 : 1));
+        const landed = r() < land2, mins2 = F2[0] * Math.sqrt(kg2 / (TYPICAL_KG[kind] ?? kg2)) * Math.exp(gauss2(r) * 0.3) * (light ? 1.5 : 1) * (landed ? 1 : 0.5);
+        const endT = t + mins2 * 60, released = landed && (BILL.includes(kind) || NOT_KEPT.includes(kind) || def.type === "release" && def.kinds.includes(kind)), kept2 = landed && !released;
+        catches.push({ kind, kg: kg2, kept: kept2, landed, t, endT, released, method: mode === "mixed" ? CAST_RATE[kind] && !R4[kind]?.raw ? "cast" : "troll" : mode });
+        if (def.kinds.includes(kind)) {
+          if (r() < (T3.hookCallP ?? 0.45)) calls.push({ t, ...boatCall(name, voice, r() < 0.6 ? "hookup-1" : "hookup-2") });
+          if (landed) calls.push({ t: endT, ...boatCall(name, voice, `${released ? "release" : "boat"}-${kind}`) });
+          else if (r() < 0.5) calls.push({ t: endT, ...boatCall(name, voice, r() < 0.5 ? "lost-pulled" : "lost-broke") });
+        }
+        t = endT + (T3.resetS ?? 60);
+      }
+      const dq = r() < (T3.dqP ?? 0.03);
+      if (!dq) calls.push({ t: FS + 120 + r() * ((T3.returnS ?? 900) - 200), ...boatCall(name, voice, "checkin") });
+      const scored = catches.filter((c) => c.landed).map((c) => ({ kind: c.kind, kg: c.kg, kept: c.kept, t: c.endT, hookT: c.t }));
+      return { name, skipper, voice, skill, style, water, catches: scored, all: catches, calls: calls.sort((a, b) => a.t - b.t), dq };
+    });
+  }
+  var ROCK_TYPICAL = /* @__PURE__ */ new Set(["amberjack", "cubera", "broomtail", "jack", "mangrove", "corvina"]);
+  function fieldScores(def, field) {
+    const out = {};
+    for (const b of field) {
+      if (b.dq) {
+        out[b.name] = [0, 0];
+        continue;
+      }
+      const S5 = scoreOf(def, b.catches);
+      out[b.name] = [S5.score, Math.round(S5.last)];
+    }
+    return out;
+  }
+
   // src/sim/tourney-boats.js
   var KN = 0.5144;
   var H4 = 0.5;
@@ -30723,10 +31726,19 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   function spotsFor(state, def, field, rand) {
     const o = oceanOf(state.day), W6 = WORLD.gw, Hh = WORLD.gh, C8 = WORLD.cellM, M4 = WORLD.marina, Q = P4();
     const keys = [...new Set(def.kinds.map((k) => MODEL_KEY[k] ?? k))].filter((k) => o.today[k]);
+    const mode = fieldMode(def), minD = mode === "cast" ? 15 : mode === "jig" ? 12 : 25, maxD = mode === "cast" ? 45 : Infinity, spotM = (def.rules?.boats ? Q.smallKm ?? 14 : Q.spotKm) * 1e3;
     const all = [];
-    for (let j = 4; j < Hh - 4; j += 3) for (let i = 4; i < W6 - 4; i += 3) {
-      const x = cellMidX(i), y = cellMidY(j);
-      if (Math.hypot(x - M4.ox, y - M4.oy) > Q.spotKm * 1e3 || isLand(x, y) || depthAt(x, y) < 25 || !inGrounds(x, y, 300) || !reachable(x, y)) continue;
+    const open5 = (x, y) => mode === "troll" || [0, 1, 2, 3, 4, 5, 6, 7].filter((k) => [250, 550].every((r) => wetAt(x + Math.sin(k * 0.785) * r, y - Math.cos(k * 0.785) * r, 5))).length >= 7;
+    if (mode === "jig") for (const q of ROCKS) {
+      if (Math.hypot(q.x - M4.ox, q.y - M4.oy) > spotM || isLand(q.x, q.y) || depthAt(q.x, q.y) < 15 || !inGrounds(q.x, q.y, 300) || !reachable(q.x, q.y) || !open5(q.x, q.y)) continue;
+      let s = 0;
+      const c = cellIndex(q.x, q.y);
+      for (const k of keys) s += o.today[k][c];
+      all.push({ x: q.x, y: q.y, s });
+    }
+    if (all.length < field.length * 2) for (let j = 4; j < Hh - 4; j += 3) for (let i = 4; i < W6 - 4; i += 3) {
+      const x = cellMidX(i), y = cellMidY(j), d = isLand(x, y) ? 0 : depthAt(x, y);
+      if (Math.hypot(x - M4.ox, y - M4.oy) > spotM || d < minD || d > maxD || !inGrounds(x, y, 300) || !reachable(x, y) || !open5(x, y)) continue;
       let s = 0;
       for (const k of keys) s += o.today[k][j * W6 + i];
       all.push({ x, y, s });
@@ -30746,14 +31758,14 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         }
       }
       const a = rand() * 6.283, r = 80 + rand() * 200, x = pick3.x + Math.cos(a) * r, y = pick3.y + Math.sin(a) * r;
-      return depthAt(x, y) >= 20 && !isLand(x, y) ? { x, y } : { x: pick3.x, y: pick3.y };
+      return depthAt(x, y) >= Math.min(20, minD) && !isLand(x, y) ? { x, y } : { x: pick3.x, y: pick3.y };
     };
     const FS = state.tourney?.def?.fishS ?? CFG.tourney?.fishS ?? 3600;
     const bearing = (p) => Math.atan2(p.x - M4.ox, -(p.y - M4.oy)), byB = [...all].sort((a, b) => bearing(a) - bearing(b)), N2 = field.length;
     const slices = Array.from({ length: N2 }, (_, k) => byB.slice(Math.floor(k * byB.length / N2), Math.floor((k + 1) * byB.length / N2)));
     const order = slices.map((_, k) => [k, rand()]).sort((a, b) => a[1] - b[1]).map(([k]) => k);
     return field.map((f2, fi) => {
-      const slice = slices[order[fi]] ?? all, reach = (Q.rangeKm[0] + (Q.rangeKm[1] - Q.rangeKm[0]) * Math.sqrt(rand())) * 1e3;
+      const RK = def.rules?.boats ? Q.smallRangeKm ?? [3, 12] : Q.rangeKm, slice = slices[order[fi]] ?? all, reach = (RK[0] + (RK[1] - RK[0]) * Math.sqrt(rand())) * 1e3;
       const band4 = slice.filter((p) => {
         const d = Math.hypot(p.x - M4.ox, p.y - M4.oy);
         return d <= reach && d >= reach * 0.5;
@@ -30764,7 +31776,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       const moves = [], n = rand() < Q.moves.p ? rand() < Q.moves.twoP ? 2 : 1 : 0;
       let from = home;
       for (let k = 0; k < n; k++) {
-        const open5 = (p) => {
+        const open6 = (p) => {
           const L2 = Math.hypot(p.x - from.x, p.y - from.y);
           for (let d = 0; d <= L2; d += 50) {
             const x = from.x + (p.x - from.x) * d / L2, y = from.y + (p.y - from.y) * d / L2;
@@ -30774,15 +31786,27 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         };
         const near = all.filter((p) => {
           const d = Math.hypot(p.x - from.x, p.y - from.y);
-          return d >= Q.moves.m[0] && d <= Q.moves.m[1] && open5(p);
+          return d >= Q.moves.m[0] && d <= Q.moves.m[1] && open6(p);
         }), to = choose(near, f2.water, [from]);
         if (to) {
           moves.push({ at: FS * (n === 1 ? 0.25 + 0.5 * rand() : k === 0 ? 0.15 + 0.25 * rand() : 0.5 + 0.3 * rand()), x: to.x, y: to.y });
           from = to;
         }
       }
-      return { ...home, moves, roam: pickIn3(Q.roamM) };
+      const roam = pickIn3(mode === "cast" ? Q.castRoamM ?? [250, 500] : Q.roamM);
+      return { ...home, moves, roam: mode === "troll" ? roam : Math.max(120, Math.min(roam, 0.45 * shoalM(home.x, home.y))) };
     });
+  }
+  function shoalM(x, y) {
+    let best2 = 900;
+    for (let k = 0; k < 16; k++) {
+      const a = k * Math.PI / 8;
+      for (let d = 25; d < best2; d += 25) if (!wetAt(x + Math.sin(a) * d, y - Math.cos(a) * d, 6)) {
+        best2 = d;
+        break;
+      }
+    }
+    return best2;
   }
   var NET = null;
   function net() {
@@ -30918,6 +31942,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         name: f2.name,
         all: f2.all ?? f2.catches,
         dq: !!f2.dq,
+        near: fieldMode(R4.def ?? {}) !== "troll",
         home: { x: spots[i].x, y: spots[i].y },
         moves: spots[i].moves ?? [],
         roam: spots[i].roam,
@@ -31019,7 +32044,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         fish = (b.all ?? []).find((c) => c.t <= tau && tau <= (c.endT ?? c.t)) ?? null;
         if (fish) {
           wantSpd = Q.fightKn;
-          want = b.hdg + Math.sin(tau * 0.05 + b.home.x) * 0.6;
+          want = b.near && toHome > (b.roam ?? 400) ? angTo(b.home.x - b.x, b.home.y - b.y) : b.hdg + Math.sin(tau * 0.05 + b.home.x) * 0.6;
         } else {
           b.turnT -= H4;
           if (b.turnT <= 0) {
@@ -31116,6 +32141,16 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     const T3 = b.trail, last2 = T3[T3.length - 1];
     if (b.spd > 0.3 && (!last2 || Math.hypot(b.x - last2.x, b.y - last2.y) > CFG.wake.minGapM)) T3.push({ x: b.x, y: b.y, tau, hdg: b.hdg, spd: b.spd });
     while (T3.length && tau - T3[0].tau > CFG.wake.life) T3.shift();
+  }
+  function cutBoats(R4, tau) {
+    const Q = CFG.tourney ?? {}, ret = Q.returnS ?? 900;
+    for (const b of R4.boats ?? []) {
+      b.all = (b.all ?? []).filter((c) => c.t <= tau);
+      b.lastFish = Math.max(0, ...b.all.map((c) => c.endT ?? c.t ?? 0));
+      if (!b.dq) b.due = Math.min(b.due ?? Infinity, Math.max(tau + ret, b.lastFish > tau ? b.lastFish + (Q.afterFightS ?? 600) : 0) - 150);
+      b.back = Math.min(b.back, Math.max(b.lastFish + 10, tau + 15 + (b.slot ?? 0) * 37 % 100));
+      b.moves = (b.moves ?? []).filter((m) => m.at <= tau);
+    }
   }
   function stepTourneyBoats(state) {
     const R4 = state.tourney;
@@ -38823,7 +39858,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     for (let i = 0; i < bin.length; i++) grid[i] = bin.charCodeAt(i);
     return ART2[id] = { ...A2, grid, rgb: A2.pal.map((h2) => [parseInt(h2.slice(1, 3), 16), parseInt(h2.slice(3, 5), 16), parseInt(h2.slice(5, 7), 16)]) };
   }
-  var INSHORE3 = ["snook", "tarpon", "roosterfish", "cubera", "jack", "amberjack", "sierra", "broomtail", "silk", "cabrilla", "almaco", "seriola", "antenita", "mangrove", "corvina", "cabrillaRoja"];
+  var INSHORE4 = ["snook", "tarpon", "roosterfish", "cubera", "jack", "amberjack", "sierra", "broomtail", "silk", "cabrilla", "almaco", "seriola", "antenita", "mangrove", "corvina", "cabrillaRoja"];
   function renderInshoreSide({ pxPerL = 170, flex = 0, species = "snook", gape = 0, sailK = 1 } = {}) {
     const M4 = anatomyOf(species), S5 = pxPerL, C8 = M4.colours, E0 = M4.extent ?? { up: 0.25, down: 0.25 };
     const topAt2 = (x) => profileAt(M4.top, x, M4.sharp), botAt2 = (x) => profileAt(M4.bottom, x, M4.sharp);
@@ -39454,7 +40489,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   function renderSide({ species = "blackMarlin", pxPerL = 118, lit = 0, flex = 0, sizeM = null, sailK = 1, gape = 0 } = {}) {
     let c;
     if (hasSideArt(species)) return renderArtSide({ species, pxPerL, gape });
-    if (INSHORE3.includes(species)) return renderInshoreSide({ pxPerL, flex, species, sailK, gape });
+    if (INSHORE4.includes(species)) return renderInshoreSide({ pxPerL, flex, species, sailK, gape });
     if (species === "mahiBull" || species === "mahiCow") c = renderMahiSide({ pxPerL, lit, flex, species });
     else if (species === "wahoo") c = renderWahooSide({ pxPerL, lit, flex, species });
     else if (TUNAS2.includes(species)) c = renderTunaSide({ pxPerL, lit, flex, species, sizeM });
@@ -60911,685 +61946,155 @@ ${POINT_CSS}`;
     };
   }
 
-  // src/data/market.js
-  var BUYS = [
-    { ids: ["bigeye"], name: "Bigeye tuna", perKg: 60 },
-    { ids: ["wahoo"], name: "Wahoo", perKg: 55 },
-    { ids: ["yellowfin"], name: "Yellowfin tuna", perKg: 50 },
-    { ids: ["mahiBull", "mahiCow"], name: "Dorado", perKg: 40 },
-    { ids: ["skipjack"], name: "Skipjack", perKg: 50 },
-    // (20 -> 50, his pick 10 Dec, option A: the skiff's and the console's early trips pay)
-    { ids: ["bonito"], name: "Pacific bonito", perKg: 45 },
-    // (18 -> 45, option A)
-    { ids: ["snook"], name: "Snook", perKg: 50 },
-    { ids: ["cubera"], name: "Cubera snapper", perKg: 150 },
-    // (his notes 15 Nov: a snapper, kept and sold)
-    { ids: ["sierra"], name: "Spanish mackerel", perKg: 45 },
-    // (his answer, 15 Nov: all four coastal fish kept and sold)
-    { ids: ["broomtail"], name: "Broomtail grouper", perKg: 240 },
-    { ids: ["amberjack"], name: "Amberjack", perKg: 180 },
-    { ids: ["silk"], name: "Silk snapper", perKg: 240 },
-    // (the jigging fish, his notes 20 Nov: snapper and grouper good eating; the antenita hardly worth it)
-    { ids: ["cabrilla"], name: "Cabrilla", perKg: 240 },
-    { ids: ["almaco"], name: "Almaco jack", perKg: 180 },
-    { ids: ["seriola"], name: "Seriola", perKg: 180 },
-    { ids: ["antenita"], name: "Antenita", perKg: 80 },
-    { ids: ["mangrove"], name: "Mangrove snapper", perKg: 60 },
-    // (his notes, 30 Nov: good eating, all three kept and sold)
-    { ids: ["corvina"], name: "Corvina", perKg: 55 },
-    { ids: ["cabrillaRoja"], name: "Cabrilla roja", perKg: 240 },
-    { ids: ["jack"], name: "Jack", perKg: 30 }
-    // (strong red meat: bait and chum, the soda pays little)   // (the inshore three, his notes 15 Nov: the snook kept and sold, good eating; the tarpon and the roosterfish released)
-  ];
-  var RELEASE_ONLY = ["Black marlin", "Blue marlin", "Striped marlin", "Sailfish", "Tarpon", "Roosterfish"];
-  var buyOf = (id) => BUYS.find((b) => b.ids.includes(id));
-  var canKeep = (id) => !!buyOf(id);
-  var nameOf = (id) => buyOf(id)?.name ?? id;
-  var idOf = (f2) => f2.speciesId ?? f2.species;
-  var kgOf2 = (f2) => f2.lengthM != null ? weightKg(idOf(f2), f2.lengthM) : f2.kg ?? 0;
-  var MOVES = { n: null, by: {} };
-  function setMarketMoves(n, board3) {
-    MOVES = { n, by: Object.fromEntries(board3.map((b) => [b.id, b.move ?? 0])) };
+  // src/data/tourney-crew.js
+  var SMALL2 = ["skipjack", "bonito"];
+  var KEEPERS = [...MEAT, ...SMALL2, ...["snook", "cubera", "jack", "sierra", "mangrove", "corvina"], ...ROCK.filter((k) => !INSHORE3.includes(k))];
+  var ALL_FISH = [.../* @__PURE__ */ new Set([...BILL, ...MEAT, ...SMALL2, ...INSHORE3, ...ROCK])];
+  var CUSTOM_POINTS = { ...POINTS, rooster: 100, tarpon: 200 };
+  var CUSTOM_TYPES = {
+    biggest: { name: "The biggest fish", kinds: KEEPERS, blurb: "The heaviest fish brought in wins." },
+    most: { name: "The most fish", kinds: ALL_FISH, blurb: "The most fish landed wins. Kept or let go, each one counts." },
+    release: { name: "Fish let go, on points", kinds: [...BILL, "rooster", "tarpon"], blurb: "Every fish let go scores: sailfish 100, striped marlin 300, blue 400, black 500, roosterfish 100, tarpon 200." },
+    meat: { name: "Meat by the pound", kinds: [...MEAT], blurb: "Meat fish kept, a pound a point over the minimum, two of a kind count." },
+    grand: { name: "Everything", kinds: [...BILL, ...MEAT], blurb: "Billfish let go on points, meat fish a pound a point." },
+    first: { name: "The first fish", kinds: ALL_FISH, blurb: "The first fish in the boat wins it all, and that is lines out for everyone." }
+  };
+  var SPLITS = { all: { name: "Winner takes all", s: [1] }, two: { name: "70 / 30", s: [0.7, 0.3] }, three: { name: "50 / 30 / 20", s: [0.5, 0.3, 0.2] } };
+  var TITLE = { most: "Most Fish", biggest: "Big Fish", release: "Release", meat: "Meat Run", grand: "Open", first: "First Fish" };
+  function customDef({ type: type2 = "biggest", kinds = null, fee = 500, split = "two", hours = 1, lineMaxLb = 0, noBait = false, host = "You", method = "any", days = 1 } = {}) {
+    const T3 = CUSTOM_TYPES[type2] ?? CUSTOM_TYPES.biggest, ks = (kinds?.length ? kinds : T3.kinds).filter((k) => T3.kinds.includes(k));
+    const rules2 = {};
+    if (lineMaxLb) rules2.lineMaxLb = lineMaxLb;
+    if (noBait) rules2.noBait = true;
+    if (METHOD_NAME[method]) rules2.method = method;
+    const n = type2 === "first" ? 1 : Math.max(1, Math.min(3, Math.round(days) || 1)), sp = type2 === "first" ? "all" : split;
+    const what = ks.length === T3.kinds.length ? T3.name.toLowerCase() : ks.length === 1 ? `the ${type2 === "most" ? "most" : type2 === "biggest" ? "biggest" : type2 === "first" ? "first" : ""} ${KIND_NAME[ks[0]]}`.replace(/ {2,}/g, " ") : T3.name.toLowerCase();
+    const more2 = [rules2.method ? `${METHOD_NAME[method][0].toUpperCase()}${METHOD_NAME[method].slice(1)} only.` : "", n > 1 ? `${n === 2 ? "Two" : "Three"} days, added up.` : ""].filter(Boolean).join(" ");
+    return {
+      id: "custom",
+      custom: true,
+      name: `${host}'s ${TITLE[type2] ?? "Open"}${n > 1 ? ` (${n} days)` : ""}`,
+      type: type2,
+      kinds: ks,
+      fee: Math.max(0, Math.round(fee)),
+      sponsor: 0,
+      split: SPLITS[sp]?.s ?? SPLITS.two.s,
+      splitName: SPLITS[sp]?.name ?? SPLITS.two.name,
+      fishS: Math.round(hours * 3600),
+      rules: Object.keys(rules2).length ? rules2 : void 0,
+      host,
+      ...type2 === "release" ? { points: CUSTOM_POINTS } : {},
+      ...n > 1 ? { legs: n, legScore: "total" } : {},
+      blurb: `${T3.blurb} For ${what}${ks.length < T3.kinds.length && ks.length > 1 ? `: ${ks.map((k) => KIND_NAME[k]).join(", ")}` : ""}.${more2 ? ` ${more2}` : ""}`
+    };
   }
-  var marketDayN = () => MOVES.n;
-  var moveOf = (id) => MOVES.by[id] ?? 0;
-  var perKgToday = (id) => Math.round((buyOf(id)?.perKg ?? 0) * (1 + moveOf(id) / 100));
-  var usualPerKg = (id) => buyOf(id)?.perKg ?? 0;
-  var priceOf2 = (f2) => Math.round(perKgToday(idOf(f2)) * kgOf2(f2));
-  function weightKg(id, sizeM) {
-    return kgAt(id, sizeM);
+  function crewStandings(def, me, crew2) {
+    return standings(def, [{ name: me.name, me: true, dq: me.dq, catches: me.catches }, ...crew2.map((c) => ({ name: c.name, dq: c.dq, catches: c.catches }))]);
   }
-  function sellFish(town, i) {
-    const f2 = town.hold?.[i], p = f2 ? priceOf2(f2) : 0;
-    if (!p) return false;
-    town.hold.splice(i, 1);
-    town.purse += p;
-    town.sold = (town.sold ?? 0) + 1;
-    return p;
+  function crewPrizes(def, n) {
+    const pool = Math.round(def.fee * n * (CFG.tourney?.crewPrizeK ?? 2)), s = def.split ?? [1];
+    return { pool, places: s.map((x) => Math.round(pool * x)), biggest: 0 };
   }
-  function watchCatches(game) {
-    const { state } = game;
-    let on2 = null, seen = state.fightEnd;
-    return setInterval(() => {
-      const F2 = state.fight;
-      if (F2) {
-        const f2 = state.fish?.find((x) => x.id === F2.fishId);
-        if (f2) on2 = { speciesId: f2.species, lengthM: f2.sizeM, tag: f2.tag ?? null };
-      }
-      if (state.fightEnd && state.fightEnd !== seen) {
-        seen = state.fightEnd;
-        if (seen.result === "landed" && on2?.tag) {
-          const t = townStore();
-          (t.tags ?? (t.tags = [])).push({ ...on2.tag, speciesId: on2.speciesId, lengthM: on2.lengthM, at: Date.now(), paid: false });
-          saveTown();
-          (state.calls ?? (state.calls = [])).push({ t: state.t, show: true, text: `She's tagged! A yellow tag, number ${on2.tag.no}. Take it to the Club: there's money on it.` });
-        }
-        if (seen.result === "landed" && on2 && canKeep(on2.speciesId)) {
-          const kg2 = Math.round(weightKg(on2.speciesId, on2.lengthM) * 10) / 10;
-          const t = townStore();
-          const { tag: _tag, ...fish } = on2;
-          (t.aboard ?? (t.aboard = [])).push({ ...fish, kg: kg2, at: Date.now() });
-          saveTown();
-          if (!(canTube(on2.speciesId, on2.lengthM) && tubeFree(t) > 0)) (state.calls ?? (state.calls = [])).push({ t: state.t, text: `On ice: ${nameOf(on2.speciesId)}, ${Math.max(1, Math.round(kg2))} kg.` });
-        }
-        on2 = null;
-      }
-    }, 200);
-  }
-  function bringAshore() {
-    const t = townStore(), n = t.aboard?.length ?? 0;
-    if (n) {
-      (t.hold ?? (t.hold = [])).push(...t.aboard);
-      t.aboard = [];
-      saveTown();
-    }
-    return n;
-  }
-  function watchBook(game) {
-    const { state } = game;
-    let seen = state.log?.catches?.length ?? 0;
-    return setInterval(() => {
-      var _a4, _b;
-      const all = state.log?.catches ?? [];
-      if (all.length <= seen) return;
-      const t = townStore();
-      for (const R4 of all.slice(seen)) {
-        const r = (_a4 = t.book ?? (t.book = {}))[_b = bookKey(R4.speciesId)] ?? (_a4[_b] = { count: 0, best: 0 });
-        r.count = (r.count ?? 0) + 1;
-        if (R4.lengthM > (r.best ?? 0)) {
-          r.best = R4.lengthM;
-          r.where = R4.where ? `${R4.where.nm.toFixed(1)} nm ${R4.where.point} of ${R4.where.town}` : `${R4.depth} m of water`;
-        }
-      }
-      seen = all.length;
-      saveTown();
-    }, 200);
+  function crewResult(def, me, crew2, notes = []) {
+    const S5 = crewStandings(def, me, crew2), at3 = S5.findIndex((b) => b.me), mine2 = S5[at3], P7 = crewPrizes(def, S5.length);
+    const place = me.dq ? null : at3 + 1, prize = place && place <= P7.places.length && mine2.score > 0 ? P7.places[place - 1] : 0;
+    return {
+      place,
+      of: S5.length,
+      score: mine2.score,
+      unit: unitOf2(def),
+      prize,
+      dq: !!me.dq,
+      crew: { names: crew2.map((c) => c.name), final: crew2.every((c) => c.checkedIn || c.dq) },
+      table: S5.map((b) => ({ name: b.name, score: b.score, me: !!b.me, dq: !!b.dq })),
+      biggest: {},
+      notes: notes.slice(),
+      raw: { me, crew: crew2.map((c) => ({ ...c })) },
+      def
+    };
   }
 
-  // src/data/intel.js
-  var NAMES4 = {
-    bonito: "bonito",
-    skipjack: "skipjack",
-    wahoo: "wahoo",
-    yellowfin: "yellowfin",
-    bigeye: "bigeye",
-    sail: "sailfish",
-    mahi: "dorado",
-    striped: "striped marlin",
-    black: "black marlin",
-    blue: "blue marlin",
-    snook: "snook",
-    cubera: "cubera snapper",
-    jack: "jacks",
-    amberjack: "amberjack",
-    sierra: "Spanish mackerel",
-    broomtail: "broomtail grouper",
-    rooster: "roosterfish",
-    tarpon: "tarpon",
-    silk: "silk snapper",
-    cabrilla: "cabrilla",
-    almaco: "almaco jack",
-    seriola: "seriola",
-    antenita: "antenita",
-    mangrove: "mangrove snapper",
-    corvina: "corvina",
-    cabrillaRoja: "cabrilla roja"
-  };
-  var COAST_KEYS = /* @__PURE__ */ new Set(["snook", "tarpon", "rooster", "cubera", "jack", "amberjack", "sierra", "broomtail", "silk", "cabrilla", "almaco", "seriola", "antenita", "mangrove", "corvina", "cabrillaRoja"]);
-  var fishName = (id) => NAMES4[id] ?? id;
-  var roughly = (x, y) => {
-    const Q = 0.25, la0 = Math.round(latAt(y) / Q) * Q, lo0 = Math.round(lonAt(x) / Q) * Q;
-    let best2 = null;
-    for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) {
-      const la2 = la0 + a * Q, lo2 = lo0 + b * Q, px = xAtLon(lo2), py = yAtLat(la2);
-      if (px < X03 || py < Y03 || px > X03 + WORLD.widthM || py > Y03 + WORLD.heightM || isLand(px, py)) continue;
-      const d = Math.hypot(px - x, py - y);
-      if (!best2 || d < best2.d) best2 = { d, la: la2, lo: lo2 };
-    }
-    const { la, lo } = best2 ?? { la: la0, lo: lo0 };
-    return `around ${fmtLat(la)} ${fmtLon(lo)}`;
-  };
-  var X03 = WORLD.x0 ?? 0;
-  var Y03 = WORLD.y0 ?? 0;
-  var cell = (o, i, j) => ({ x: X03 + (i + 0.5) * WORLD.cellM, y: Y03 + (j + 0.5) * WORLD.cellM, k: j * o.GW + i });
-  var nearTown = (x, y) => WORLD.towns.reduce((b, t) => {
-    const d = Math.hypot(t.x - x, t.y - y);
-    return d < b.d ? { name: t.name, d } : b;
-  }, { d: 1e9, name: "" }).name;
-  var pick = (a, rand) => a[Math.floor(rand() * a.length)];
-  function thickest(o, V, rand, R4 = 4) {
-    const W6 = o.GW, H9 = o.GH, top = [];
-    for (let j = R4; j < H9 - R4; j += 3) for (let i = R4; i < W6 - R4; i += 3) {
-      let s = 0;
-      for (let b = -R4; b <= R4; b += 2) for (let a = -R4; a <= R4; a += 2) s += V[(j + b) * W6 + i + a];
-      if (s > 0) top.push({ i, j, s });
-    }
-    top.sort((p2, q) => q.s - p2.s);
-    const apart = [];
-    for (const p2 of top) {
-      if (apart.every((q) => Math.hypot(p2.i - q.i, p2.j - q.j) > 12)) apart.push(p2);
-      if (apart.length >= 3) break;
-    }
-    const p = apart.length ? rand() < 0.6 ? apart[0] : pick(apart, rand) : null;
-    return p && { ...cell(o, p.i, p.j), s: p.s };
+  // src/data/tourney-legs.js
+  function legsOf(def) {
+    const n = def.legs ?? 1;
+    return n > 1 ? { n, score: def.legScore === "best" ? "best" : "total", at: 0, done: [] } : null;
   }
-  var FULL = { bonito: 0.218, skipjack: 0.254, wahoo: 0.214, yellowfin: 0.258, bigeye: 0.0398, sail: 0.213, mahi: 0.285, striped: 0.0106, black: 0.0401, blue: 0.0581 };
-  var RARE2 = /* @__PURE__ */ new Set(["bigeye", "striped"]);
-  var PRES = /* @__PURE__ */ new WeakMap();
-  function gameRates(o, within = null) {
-    const memo3 = within ? null : PRES.get(o);
-    if (memo3?.n === o.day.n) return memo3.v;
-    const GW = o.GW, GH = o.GH, S5 = 2, R4 = 2, C8 = WORLD.cellM;
-    const inside2 = within ? (ci, cj) => Math.hypot(X03 + (ci * S5 + 0.5) * C8 - within.x, Y03 + (cj * S5 + 0.5) * C8 - within.y) <= within.r : null;
-    const ids = o.SPECIES.map((q) => q.id), runs = ids.map((id) => o.runs.runs[id] ?? 1);
-    const cw = Math.ceil(GW / S5), chh = Math.ceil(GH / S5), rate = ids.map(() => new Float32Array(cw * chh));
-    for (let cj = 0; cj < chh; cj++) for (let ci = 0; ci < cw; ci++) {
-      const k = cj * S5 * GW + ci * S5;
-      if (!(o.G[k] > 0) || inside2 && !inside2(ci, cj)) continue;
-      let pull = 0, tw = 0;
-      const f2 = ids.map((id, n) => {
-        const v2 = runLift(o.today[id][k], runs[n]);
-        pull += v2;
-        return v2;
-      });
-      const chance = raiseChance(pull);
-      const w = ids.map((id, n) => {
-        const q = f2[n] + strayWeight(o, id, k);
-        tw += q;
-        return q;
-      });
-      if (tw > 0) ids.forEach((id, n) => {
-        rate[n][cj * cw + ci] = chance * w[n] / tw;
-      });
-    }
-    const v = {};
-    ids.forEach((id, n) => {
-      const V = rate[n];
-      let best2 = 0;
-      for (let cj = R4; cj < chh - R4; cj++) for (let ci = R4; ci < cw - R4; ci++) {
-        let t = 0;
-        for (let b = -R4; b <= R4; b++) for (let a = -R4; a <= R4; a++) t += V[(cj + b) * cw + ci + a];
-        if (t > best2) best2 = t;
+  var combine = (how, list) => how === "best" ? list.reduce((a, s) => Math.max(a, s), 0) : list.reduce((a, s) => a + s, 0);
+  var dayWord = (legs) => `Day ${Math.min(legs.n, (legs.at ?? 0) + 1)} of ${legs.n}`;
+  function legTable(def, legs, { crewLast = null } = {}) {
+    const rows = /* @__PURE__ */ new Map(), N2 = legs.done.length;
+    const put = (key, who, i, score, last2) => {
+      let r = rows.get(key);
+      if (!r) {
+        r = { ...who, days: Array(N2).fill(0), lasts: Array(N2).fill(0) };
+        rows.set(key, r);
       }
-      best2 /= (2 * R4 + 1) ** 2;
-      let sum = 0, nw = 0;
-      for (let q = 0; q < V.length; q++) if (V[q] > 0) {
-        sum += V[q];
-        nw++;
+      r.days[i] = score ?? 0;
+      r.lasts[i] = last2 ?? 0;
+    };
+    legs.done.forEach((d, i) => {
+      put("me", { name: legs.meName ?? "You", me: true }, i, d.me?.dq ? 0 : d.me?.score, d.me?.last);
+      for (const [name, v] of Object.entries(d.field ?? {})) put(`f:${name}`, { name }, i, v?.[0], v?.[1]);
+      const crew2 = { ...d.crew ?? {} };
+      for (const [id, q] of Object.entries(crewLast?.[i] ?? {})) {
+        const S5 = scoreOf(def, (q.catches ?? []).map((c) => ({ ...c, legal: true })));
+        crew2[id] = { name: q.name, score: q.dq ? 0 : S5.score, last: S5.last, dq: !!q.dq, checkedIn: !!q.checkedIn };
       }
-      v[id] = { raw: best2, rel: best2 / (FULL[id] ?? 1), mean: nw ? sum / nw : 0 };
+      for (const [id, c] of Object.entries(crew2)) put(`c:${id}`, { name: c.name, id }, i, c.dq ? 0 : c.score, c.last);
     });
-    if (!within) {
-      PRES.set(o, { n: o.day.n, v });
-      GRID.set(o, { n: o.day.n, g: { ids, rate, cw, chh, S: S5 } });
-    }
-    return v;
+    return [...rows.values()].map((r) => ({ ...r, total: combine(legs.score, r.days), last: r.lasts.reduce((a, b) => a + b, 0) })).sort((a, b) => b.total - a.total || a.last - b.last);
   }
-  var GRID = /* @__PURE__ */ new WeakMap();
-  function spotFor(o, kinds, rand = Math.random, opt = null) {
-    const F2 = spotField(o, kinds);
-    if (!F2) return null;
-    const { G: G3, s, max } = F2, C8 = WORLD.cellM, pow = opt?.pow ?? 2, e = opt?.edgeM ?? 0, w = new Float64Array(s.length);
-    let tot = 0;
-    for (let q2 = 0; q2 < w.length; q2++) {
-      if (!(s[q2] > 0)) continue;
-      const x = X03 + (q2 % G3.cw + 0.5) * G3.S * C8, y = Y03 + (Math.floor(q2 / G3.cw) + 0.5) * G3.S * C8;
-      if (x < X03 + e || y < Y03 + e || x > X03 + WORLD.widthM - e || y > Y03 + WORLD.heightM - e) continue;
-      w[q2] = Math.pow(s[q2] / max, pow);
-      tot += w[q2];
-    }
-    if (!(tot > 0)) return null;
-    let u = rand() * tot, q = 0;
-    for (; q < w.length - 1; q++) {
-      u -= w[q];
-      if (u <= 0) break;
-    }
-    const ci = q % G3.cw, cj = Math.floor(q / G3.cw);
-    return { x: X03 + (ci * G3.S + G3.S * rand()) * C8, y: Y03 + (cj * G3.S + G3.S * rand()) * C8, good: s[q] / max };
-  }
-  var FIELD = /* @__PURE__ */ new WeakMap();
-  function spotField(o, kinds) {
-    gameRates(o);
-    const G3 = GRID.get(o)?.g;
-    if (!G3) return null;
-    const want = Object.entries(kinds).map(([id, n]) => [G3.ids.indexOf(id), n]).filter(([i]) => i >= 0);
-    if (!want.length) return null;
-    const key = want.map((q) => q.join(":")).join(","), memo3 = FIELD.get(o);
-    if (memo3?.key === key && memo3.n === o.day.n) return memo3.F;
-    const N2 = G3.cw * G3.chh, v = new Float64Array(N2), s = new Float64Array(N2), R4 = 2;
-    let max = 0;
-    for (let q = 0; q < N2; q++) {
-      let t = 0;
-      for (const [i, n] of want) t += G3.rate[i][q] * n;
-      v[q] = t;
-    }
-    for (let cj = R4; cj < G3.chh - R4; cj++) for (let ci = R4; ci < G3.cw - R4; ci++) {
-      if (!(v[cj * G3.cw + ci] > 0)) continue;
-      let t = 0;
-      for (let b = -R4; b <= R4; b++) for (let a = -R4; a <= R4; a++) t += v[(cj + b) * G3.cw + ci + a];
-      s[cj * G3.cw + ci] = t;
-      if (t > max) max = t;
-    }
-    const F2 = max > 0 ? { G: G3, s, max } : null;
-    FIELD.set(o, { key, n: o.day.n, F: F2 });
-    return F2;
-  }
-  function spotGood(o, kinds, x, y) {
-    const F2 = spotField(o, kinds);
-    if (!F2) return 0;
-    const C8 = WORLD.cellM, ci = Math.max(0, Math.min(F2.G.cw - 1, Math.floor((x - X03) / C8 / F2.G.S))), cj = Math.max(0, Math.min(F2.G.chh - 1, Math.floor((y - Y03) / C8 / F2.G.S)));
-    return F2.s[cj * F2.G.cw + ci] / F2.max;
-  }
-  function luresFor(o, id, n = 10) {
-    const s = o.SPECIES.find((q) => q.id === id), W6 = o.wants[id];
-    if (!s || !W6) return [];
-    const kn = Math.max(6, Math.min(W6.speedHi, Math.max(W6.speedLo, 8.5)));
-    return o.FISHING.map((L2) => ({ L: L2, v: o.eatOf ? o.eatOf(L2, s, kn).eat : o.lureFit(L2, s, kn).total })).sort((a, b) => b.v - a.v).slice(0, n).map((q) => q.L);
-  }
-  var presence = gameRates;
-  var runOrder = (o) => Object.entries(presence(o)).filter(([id]) => !COAST_KEYS.has(id)).map(([id, p]) => [id, p.rel]).sort((a, b) => b[1] - a[1]);
-  function adviceData(kind, day, rand = Math.random) {
-    const o = oceanOf(day), run = runOrder(o);
-    if (kind === "fish") {
-      const band4 = (lo, hi) => run.filter(([id, v]) => {
-        const u = RARE2.has(id) ? v >= 0.5 ? 0.3 : 0.1 : v;
-        return u > lo && u <= hi;
-      }).map(([id]) => fishName(id));
-      return { kind, front: o.runs?.mood === "dead", thick: band4(0.75, 99), some: band4(0.45, 0.75), few: band4(0.2, 0.45) };
-    }
-    if (kind === "lures") {
-      const P7 = presence(o), top = Object.entries(P7).filter(([id]) => !COAST_KEYS.has(id)).map(([id, p2]) => [id, p2.raw]).sort((a, b) => b[1] - a[1]).slice(0, 3), score = /* @__PURE__ */ new Map(), bestKn = /* @__PURE__ */ new Map(), speeds = [];
-      const KNS2 = [6, 6.5, 7, 7.5, 8, 8.5, 9, 10, 11, 12];
-      for (const [id, v] of top) {
-        const s = o.SPECIES.find((q) => q.id === id), W6 = o.wants[id], kns = KNS2.filter((q) => q >= Math.max(6, W6.speedLo - 1) && q <= Math.max(W6.speedHi, 8.5));
-        speeds.push([W6.speedLo, W6.speedHi, v]);
-        for (const L3 of o.FISHING) {
-          let t = -1, at4 = 8;
-          for (const q of kns.length ? kns : [8.5]) {
-            const f2 = o.eatOf ? o.eatOf(L3, s, q).eat : o.lureFit(L3, s, q).total;
-            if (f2 > t) {
-              t = f2;
-              at4 = q;
-            }
-          }
-          score.set(L3, (score.get(L3) ?? 0) + t * v);
-          bestKn.set(L3, (bestKn.get(L3) ?? 0) + at4 * v);
-        }
-      }
-      const ranked = [...score.entries()].sort((p2, q) => q[1] - p2[1]), near = ranked.filter(([, v], n) => n < 4 && v >= ranked[0][1] * 0.85);
-      const L2 = near[Math.floor(rand() * near.length)]?.[0] ?? ranked[0]?.[0], col2 = top.map(([id]) => o.wants[id].colour?.first).find(Boolean);
-      const w = speeds.reduce((a, q) => a + q[2], 0) || 1, works = L2?.speedWorks ?? [5, 14], at3 = L2 ? bestKn.get(L2) / w : 8;
-      const lo = Math.max(5, Math.ceil(works[0]), Math.round(at3 - 1)), hi = Math.min(14, Math.floor(works[1]), Math.max(lo + 1, Math.round(at3 + 1)));
-      const fitOf2 = (k) => top.reduce((a, [id, v]) => a + teaserFit(k, id, o.day) * v, 0);
-      const marlinDay = ["black", "blue"].some((id) => (P7[id]?.rel ?? 0) >= 0.8);
-      const best2 = (ks, fit2) => ks.reduce((a, k) => fit2(k) > fit2(a) ? k : a);
-      const forMarlin = (k) => teaserFit(k, "black", o.day) + teaserFit(k, "blue", o.day);
-      const teaser = TEASER_WORDS[marlinDay ? best2(["big", "bar"], forMarlin) : best2(TEASER_KINDS, fitOf2)];
-      const GAME = ["yellowfin", "mahi", "wahoo", "sail", "blue", "black"], star = GAME.filter((k) => P7[k]).sort((x, y) => (P7[y].rel ?? 0) - (P7[x].rel ?? 0))[0] ?? top[0][0];
-      const [la, lb2] = idealLenFor(o.day, star);
-      return {
-        kind,
-        lure: L2?.name ?? "plain skirt",
-        colour: col2 ?? null,
-        lo,
-        hi,
-        teaser,
-        marlinDay,
-        back: { fish: fishName(star), lo: Math.round(la), hi: Math.round(lb2) },
-        far: backMOf(L2?.id) ?? null,
-        // (his note, 6 Nov: hard bodies run far back)
-        shy: !!o.day?.baitShy
-      };
-    }
-    if (kind === "birdsBait") {
-      const F2 = frenziesOf({ day: o.day, t: 0 }, o).filter((f2) => f2.species), B2 = o.baitCentres;
-      const birds = F2.length && (!B2.length || rand() < 0.5);
-      if (birds) {
-        const f2 = F2.slice().sort((a, b) => ({ giant: 4, big: 3, medium: 2, small: 1 }[b.cls] ?? 0) - ({ giant: 4, big: 3, medium: 2, small: 1 }[a.cls] ?? 0))[0];
-        return { kind, what: "birds", place: roughly(f2.x, f2.y), size: f2.cls };
-      }
-      if (B2.length) {
-        const q = B2[0], p2 = cell(o, q.i, q.j);
-        return { kind, what: "bait", place: roughly(p2.x, p2.y), big: q.km2 > 300, more: B2.length > 1 };
-      }
-      return { kind, what: "none" };
-    }
-    const p = thickest(o, o.combined, rand, 5);
-    if (!p) return { kind: "water", none: true };
-    const d = depthAt(p.x, p.y);
-    return { kind: "water", place: roughly(p.x, p.y), town: nearTown(p.x, p.y), over: d > 1e3 ? "deep water" : d > 300 ? "the drop-off" : "the shelf" };
-  }
-  function adviceFor(kind, day, rand = Math.random) {
-    const A2 = adviceData(kind, day, rand);
-    const join2 = (a, w) => a.length > 1 ? `${a.slice(0, -1).join(", ")} ${w} ${a[a.length - 1]}` : a[0];
-    if (A2.kind === "fish") {
-      const front = A2.front ? "A front came through last night, so it is slow out there. " : "";
-      return `${front}${A2.thick.length ? `Plenty of ${join2(A2.thick, "and")} about today, the boats say.` : "Nothing thick today, the boats say."}${A2.some.length ? ` Some ${join2(A2.some, "and")}.` : ""}${A2.few.length ? ` A few ${join2(A2.few, "and")}.` : ""}`;
-    }
-    if (A2.kind === "lures") {
-      const teaser = A2.marlinDay ? `${A2.teaser}: the marlin are about` : A2.teaser;
-      return `Today is a ${A2.lure} sort of day, or anything like it${A2.colour ? `, ${A2.colour} if you have it` : ""}. Pull it at ${A2.lo} to ${A2.hi} knots, no faster. For the teaser, ${teaser}. The ${A2.back.fish} want them ${A2.back.lo} to ${A2.back.hi} metres back.${A2.far ? ` That one runs far back, ${A2.far} metres or more, whatever the fish want for the rest.` : ""}${A2.shy ? " Leave the ballyhoo in the cooler today: they look it over and turn away." : ""}`;
-    }
-    if (A2.kind === "birdsBait") {
-      if (A2.what === "birds") return `Birds working ${A2.place} this morning${A2.size === "giant" ? ", a big pile of them, and the splashes under them are huge" : A2.size === "big" ? ", a big pile of them" : ""}. Something under them is eating.`;
-      if (A2.what === "bait") return `The bait is balled up ${A2.place}, a ${A2.big ? "big" : "fair"} patch of it.${A2.more ? " Smaller ones about too." : ""}`;
-      return "No birds, no bait worth the name today. Thin water everywhere.";
-    }
-    if (A2.none) return "Bad water today, everywhere. I would fix the boat.";
-    return `The good water is ${A2.place}, out ${A2.town} way, over ${A2.over}. The rest is desert.`;
-  }
-  function sodaBoard(day, rand = () => 0) {
-    const o = oceanOf(day), out = [];
-    for (const id of ["cubera", "jack", "amberjack", "broomtail", "silk", "cabrilla", "almaco", "seriola", "antenita", "mangrove", "corvina", "cabrillaRoja"]) {
-      const run = o.runs?.runs?.[id] ?? 0, rare = id === "broomtail" || id === "cabrilla" || id === "cabrillaRoja";
-      const none = run < 0.45, up2 = none ? rare ? 25 : 30 : run < 0.58 ? rare ? 15 : 20 : run < 0.66 ? 10 : 0;
-      const move = up2 || rare ? up2 : run > 0.95 ? -40 : run > 0.92 ? -30 : run > 0.87 ? -20 : run > 0.8 ? -10 : 0;
-      out.push({ id, name: fishName(id), off: Math.max(0, -move), none, move });
-    }
-    return out.sort((a, b) => a.move - b.move || a.none - b.none);
-  }
-  function marketToday(day) {
-    if (day && marketDayN() !== day.n) setMarketMoves(day.n, sodaBoard(day));
-  }
-
-  // src/data/tourneys.js
-  var POINTS = { sail: 100, striped: 300, blue: 400, black: 500 };
-  var MIN_LB = { mahi: 20, yellowfin: 40, bigeye: 40, wahoo: 30 };
-  var PER_LB = { yellowfin: 0.5 };
-  var BILL = ["sail", "striped", "blue", "black"];
-  var MEAT = ["mahi", "yellowfin", "bigeye", "wahoo"];
-  var KIND_NAME = { sail: "sailfish", striped: "striped marlin", blue: "blue marlin", black: "black marlin", mahi: "dorado", yellowfin: "yellowfin tuna", bigeye: "bigeye tuna", wahoo: "wahoo", skipjack: "skipjack", bonito: "bonito" };
-  var LB = 2.20462;
-  var runoutOf = (fishS) => (fishS ?? CFG.tourney?.fishS ?? 3600) <= (CFG.tourney?.shortS ?? 1800) ? CFG.tourney?.shortRunoutS ?? 180 : CFG.tourney?.runoutS ?? 480;
-  var EVENTS = {
-    doradoDerby: {
-      name: "Dorado Derby",
-      type: "biggest",
-      kinds: ["mahi"],
-      fee: 300,
-      sponsor: 1200,
-      needs: { mahi: 0.5 },
-      blurb: "The heaviest dorado brought in wins."
-    },
-    doradoDash: {
-      name: "Dorado Dash",
-      type: "most",
-      kinds: ["mahi"],
-      fee: 250,
-      sponsor: 1e3,
-      needs: { mahi: 0.7 },
-      blurb: "The most dorado landed wins. Kept or let go, each one counts."
-    },
-    tunaShootout: {
-      name: "Tuna Shoot-out",
-      type: "biggest",
-      kinds: ["yellowfin", "bigeye"],
-      fee: 400,
-      sponsor: 1500,
-      needs: { yellowfin: 0.5 },
-      blurb: "The heaviest tuna brought in wins, yellowfin or bigeye."
-    },
-    wahooRun: {
-      name: "Wahoo Run",
-      type: "most",
-      kinds: ["wahoo"],
-      fee: 350,
-      sponsor: 1200,
-      needs: { wahoo: 0.55 },
-      blurb: "The most wahoo landed wins."
-    },
-    sailRelease: {
-      name: "Sailfish Release",
-      type: "release",
-      kinds: ["sail"],
-      fee: 400,
-      sponsor: 1500,
-      needs: { sail: 0.6 },
-      blurb: "Sailfish only, every one let go. 100 points a fish."
-    },
-    blueWater: {
-      name: "Blue Water Release",
-      type: "release",
-      kinds: BILL,
-      fee: 500,
-      sponsor: 2e3,
-      needs: { blue: 0.6, black: 0.6 },
-      any: true,
-      blurb: "Every billfish let go scores: sailfish 100, striped marlin 300, blue 400, black 500."
-    },
-    lightLine: {
-      name: "Light Line Classic",
-      type: "release",
-      kinds: BILL,
-      fee: 400,
-      sponsor: 1800,
-      rules: { lineMaxLb: 25 },
-      needs: { sail: 0.4 },
-      blurb: "Billfish released on 25 lb line or lighter. The same points, a lot harder."
-    },
-    luresOnly: {
-      name: "Lures Only",
-      type: "meat",
-      kinds: MEAT,
-      fee: 300,
-      sponsor: 1200,
-      rules: { noBait: true },
-      needs: { mahi: 0.4, yellowfin: 0.4, wahoo: 0.4 },
-      any: true,
-      blurb: "Meat fish on lures only, no bait. A point a pound over the minimum (a yellowfin half a point), two of a kind count."
-    },
-    fiftyMeat: {
-      name: "50 Pound Meat Run",
-      type: "meat",
-      kinds: MEAT,
-      fee: 300,
-      sponsor: 1200,
-      rules: { lineMaxLb: 50 },
-      needs: { mahi: 0.5, yellowfin: 0.5, wahoo: 0.5 },
-      any: true,
-      blurb: "Meat fish on 50 lb line or lighter. A point a pound over the minimum (a yellowfin half a point), two of a kind count."
-    },
-    golfoGrand: {
-      name: "Golfo Grand",
-      type: "grand",
-      kinds: [...BILL, ...MEAT],
-      fee: 2e3,
-      sponsor: 1e4,
-      weekly: true,
-      biggestK: 600,
-      blurb: "The big one, once a week. Billfish released on points, meat fish a point a pound over the minimum (a yellowfin half). And a prize for the biggest of each kind."
-    }
-  };
-  function tourneysToday(dayNo, day) {
-    const T3 = CFG.tourney ?? {}, R4 = gameRates(oceanOf(day)), rel3 = (k) => R4[k]?.rel ?? 0, out = [];
-    const ok2 = (E) => {
-      const n = Object.entries(E.needs ?? {});
-      if (!n.length) return true;
-      return E.any ? n.some(([k, v]) => rel3(k) >= v) : n.every(([k, v]) => rel3(k) >= v);
+  function legsResult(def, legs, { crewLast = null } = {}) {
+    const tab = legTable(def, legs, { crewLast }), at3 = tab.findIndex((r) => r.me), mine2 = tab[at3] ?? { total: 0 }, N2 = legs.done.length, d = legs.done[N2 - 1];
+    const notes = legs.done.flatMap((q) => [...q.me?.note ? [q.me.note] : [], ...q.me?.notes ?? []]);
+    const base2 = {
+      legs: legs.n,
+      leg: N2,
+      legScore: legs.score,
+      unit: unitOf2(def),
+      place: at3 + 1,
+      of: tab.length,
+      score: mine2.total,
+      dayScore: d?.me?.dq ? 0 : d?.me?.score ?? 0,
+      dayOut: !!d?.me?.dq,
+      table: tab.map((r) => ({ name: r.name, score: r.total, days: r.days, me: !!r.me, dq: false })),
+      biggest: {},
+      notes,
+      dq: false
     };
-    if (dayNo % (T3.weekDays ?? 7) === 0) out.push("golfoGrand");
-    if (dayNo % 3 === 1) {
-      const id = Math.floor(dayNo / 3) % 2 ? "lightLine" : "luresOnly";
-      if (ok2(EVENTS[id])) out.push(id);
-    }
-    if (dayNo % 3 === 2 && ok2(EVENTS.fiftyMeat)) out.push("fiftyMeat");
-    if (dayNo % 2 === 0 && ok2(EVENTS.blueWater)) out.push("blueWater");
-    const kinds = [["mahi", dayNo % 2 ? "doradoDash" : "doradoDerby"], ["yellowfin", "tunaShootout"], ["wahoo", "wahooRun"], ["sail", "sailRelease"]].map(([k, id]) => [id, rel3(k) - (Object.values(EVENTS[id].needs)[0] ?? 0)]).filter(([id, m]) => m >= 0 && ok2(EVENTS[id])).sort((a, b) => b[1] - a[1]);
-    if (kinds.length) out.push(kinds[0][0]);
-    return out.slice(0, 3).map((id) => ({ id, ...EVENTS[id], dayNo }));
-  }
-  function prizesOf(def, boats) {
-    const T3 = CFG.tourney ?? {}, n = boats ?? (T3.field ?? 10) + 1, K8 = T3.prizeK ?? 1, pool = Math.round((def.fee * n * (T3.poolK ?? 0.8) + def.sponsor) * K8 / 50) * 50;
-    const split = T3.split ?? [0.5, 0.3, 0.2];
-    return { pool, places: split.map((s) => Math.round(pool * s / 50) * 50), biggest: def.type === "grand" ? Math.round((def.biggestK ?? 500) * K8) : 0 };
-  }
-  function scoreOf(def, catches) {
-    const mine2 = catches.filter((c) => def.kinds.includes(c.kind) && c.legal !== false);
-    let score = 0, last2 = 0, best2 = null;
-    const meatLb = () => {
-      let s = 0;
-      for (const k of MEAT) {
-        if (!def.kinds.includes(k)) continue;
-        const two = mine2.filter((c) => c.kind === k && c.kept && c.kg * LB >= (MIN_LB[k] ?? 0)).sort((a, b) => b.kg - a.kg).slice(0, 2);
-        for (const c of two) {
-          s += Math.round((c.kg * LB - (MIN_LB[k] ?? 0)) * (PER_LB[k] ?? 1));
-          last2 = Math.max(last2, c.t);
-        }
-      }
-      return s;
-    };
-    const relPts = () => {
-      let s = 0;
-      for (const c of mine2) if (BILL.includes(c.kind) && !c.kept) {
-        s += POINTS[c.kind] ?? 0;
-        last2 = Math.max(last2, c.t);
-      }
-      return s;
-    };
-    if (def.type === "biggest") {
-      for (const c of mine2) if (c.kept && (!best2 || c.kg > best2.kg)) best2 = c;
-      score = best2 ? Math.round(best2.kg * LB * 10) / 10 : 0;
-      last2 = best2?.t ?? 0;
-    } else if (def.type === "most") {
-      score = mine2.length;
-      last2 = mine2.reduce((a, c) => Math.max(a, c.t), 0);
-    } else if (def.type === "release") score = relPts();
-    else if (def.type === "meat") score = meatLb();
-    else score = relPts() + meatLb();
-    return { score, n: mine2.length, last: last2, best: best2 };
-  }
-  var unitOf2 = (def) => def.type === "biggest" ? "lb" : def.type === "most" ? "fish" : "pts";
-  function standings(def, boats) {
-    return boats.map((b) => ({ ...b, ...scoreOf(def, b.catches.filter((c) => c.done !== false)) })).sort((a, b) => (a.dq ? 1 : 0) - (b.dq ? 1 : 0) || b.score - a.score || a.last - b.last);
-  }
-  function biggestOf(def, boats) {
-    const out = {};
-    for (const b of boats) if (!b.dq) {
-      for (const c of b.catches) if (def.kinds.includes(c.kind) && c.legal !== false && c.done !== false && (c.kept || BILL.includes(c.kind)) && (!out[c.kind] || c.kg > out[c.kind].kg)) out[c.kind] = { boat: b.name, kg: c.kg, me: !!b.me };
+    if (N2 < legs.n) return { ...base2, interim: true, prize: 0 };
+    const P7 = legs.crew ? crewPrizes(def, tab.length) : prizesOf(def), prize = mine2.total > 0 ? P7.places[at3] ?? 0 : 0;
+    const out = { ...base2, final: true, prize };
+    if (legs.crew) {
+      const last2 = { ...d?.crew ?? {} };
+      for (const [id, q] of Object.entries(crewLast?.[N2 - 1] ?? {})) last2[id] = { ...last2[id], ...q };
+      out.crew = { names: tab.filter((r) => !r.me).map((r) => r.name), final: Object.values(last2).every((q) => q.checkedIn || q.dq) };
     }
     return out;
   }
-  function rulesText(def) {
-    const R4 = def.rules ?? {}, out = [];
-    if (R4.lineMaxLb) out.push(`line ${R4.lineMaxLb} lb or lighter`);
-    if (R4.noBait) out.push("lures only, no bait");
-    out.push("no live bait");
-    return out.join(", ");
+  function legDone(T3, def, rec2, { crewLast = null } = {}) {
+    const L2 = T3.legs;
+    L2.done.push(rec2);
+    L2.at = L2.done.length;
+    delete L2.fieldNow;
+    delete T3.linesInSea;
+    delete T3.mineFinal;
+    const res = legsResult(def, L2, { crewLast: crewLast ?? T3.legCrewLast ?? null });
+    if (res.interim) {
+      T3.status = "signed";
+      T3.result = null;
+      T3.lastLeg = res;
+    } else {
+      T3.status = "in";
+      T3.result = res;
+      delete T3.lastLeg;
+    }
+    return res;
   }
-
-  // src/sim/tourney-field.js
-  var SPECIES_OF2 = Object.fromEntries(Object.entries(MODEL_KEY).map(([id, k]) => [k, id]));
-  var BOATS = [
-    ["Pura Vida", "Memo", "puravida"],
-    ["La Bendici\xF3n", "Chayo", "bendicion"],
-    ["Sea Wolf", "Dutch", "seawolf"],
-    ["Do\xF1a Fela", "Fela", "donafela"],
-    ["Marlin Azul", "Beto", "marlinazul"],
-    ["Reel Deal", "Kat", "reeldeal"],
-    ["El Patr\xF3n", "Don Alfredo", "elpatron"],
-    ["Mar Bella", "Yorleny", "marbella"],
-    ["Tres Hermanos", "Kenneth", "treshermanos"],
-    ["Wild Card", "Pete", "wildcard"]
-  ];
-  var RADIO_LINES = {
-    "hookup-1": "Control, {boat}, hooked up!",
-    "hookup-2": "{boat}, fish on, fish on!",
-    "release-sail": "Control, {boat}: release, sailfish.",
-    "release-striped": "Control, {boat}: release, striped marlin.",
-    "release-blue": "Control, {boat}: release, blue marlin!",
-    "release-black": "Control, {boat}: release, black marlin!",
-    "boat-mahi": "Control, {boat}: dorado in the boat.",
-    "boat-yellowfin": "Control, {boat}: yellowfin in the boat.",
-    "boat-bigeye": "Control, {boat}: bigeye in the boat!",
-    "boat-wahoo": "Control, {boat}: wahoo in the boat.",
-    "lost-pulled": "{boat}... pulled the hook.",
-    "lost-broke": "{boat}, broke off. Lines back in.",
-    checkin: "Control, {boat}, checking in."
-  };
-  var boatCall = (name, voice, key) => ({ text: RADIO_LINES[key].replace("{boat}", name), voice: `${voice}/${key}` });
-  var FIGHT = {
-    mahi: [2, 0.88],
-    wahoo: [5, 0.85],
-    yellowfin: [7, 0.82],
-    bigeye: [8, 0.85],
-    skipjack: [1.4, 1],
-    bonito: [1.3, 1],
-    sail: [6, 0.7],
-    striped: [10, 0.35],
-    blue: [17, 0.2],
-    black: [15, 0.2]
-  };
-  var TYPICAL_KG = { mahi: 9, wahoo: 13, yellowfin: 46, bigeye: 51, skipjack: 3, bonito: 3, sail: 29, striped: 70, blue: 191, black: 217 };
-  var STYLES3 = { lures: { bill: 0.9, meat: 1.05 }, bait: { bill: 1.35, meat: 0.9 }, mix: { bill: 1.2, meat: 1 } };
-  var gauss2 = (r) => Math.sqrt(-2 * Math.log(r() || 1e-9)) * Math.cos(6.2832 * r());
-  function fieldOf2(def, day, seed5) {
-    const T3 = CFG.tourney ?? {}, o = oceanOf(day), R4 = gameRates(o), r = rng2((seed5 ^ 32343) >>> 0), FS = def.fishS ?? T3.fishS ?? 3600;
-    const order = BOATS.slice(0, T3.field ?? 10);
-    const light = (def.rules?.lineMaxLb ?? 999) <= 30, noBait = !!def.rules?.noBait;
-    const WQ = T3.water ?? { good: 0.45, ok: 0.4, shift: 0.15 }, wr = rng2((seed5 ^ 239586) >>> 0), dayShift = (wr() - 0.5) * 2 * (WQ.shift ?? 0.15);
-    const waterOf = () => {
-      const u = wr(), q = u < WQ.good ? 0.85 + 0.15 * wr() : u < WQ.good + WQ.ok ? 0.4 + 0.35 * wr() : 0.25 * wr();
-      return clamp(q + dayShift, 0, 1);
-    };
-    return order.map(([name, skipper, voice]) => {
-      const water = waterOf(), waterK = (0.35 + 0.9 * Math.pow(water, 1.5)) / 0.84;
-      const skill = (T3.skill?.[0] ?? 0.55) + r() * ((T3.skill?.[1] ?? 1.15) - (T3.skill?.[0] ?? 0.55));
-      const style = noBait ? "lures" : ["lures", "bait", "mix"][Math.floor(r() * 3)], luck = Math.exp(gauss2(r) * (T3.luckSd ?? 0.35));
-      const lam = {};
-      for (const [k, v] of Object.entries(R4)) {
-        const focus = def.kinds.includes(k) ? T3.focus ?? 1.5 : T3.offFocus ?? 0.6, st = STYLES3[style][BILL.includes(k) ? "bill" : "meat"];
-        lam[k] = (T3.hookK ?? 90) * v.raw * skill * luck * focus * st * waterK;
-      }
-      const tot = Object.values(lam).reduce((a, c) => a + c, 0), catches = [], calls = [];
-      let t = (T3.startLagS ?? 60) * r();
-      for (; ; ) {
-        t += -Math.log(r() || 1e-9) / Math.max(1e-6, tot / 3600);
-        if (t >= FS) break;
-        let q = r() * tot, kind = "skipjack";
-        for (const [k, v] of Object.entries(lam)) {
-          q -= v;
-          if (q <= 0) {
-            kind = k;
-            break;
-          }
-        }
-        const kg2 = o.sizeOfFish(kind, r(), r()), F2 = FIGHT[kind] ?? [3, 0.8];
-        const land2 = Math.min(0.97, F2[1] * Math.pow(skill, 0.4) * (light && BILL.includes(kind) ? 0.6 : light ? 0.85 : 1));
-        const landed = r() < land2, mins2 = F2[0] * Math.sqrt(kg2 / (TYPICAL_KG[kind] ?? kg2)) * Math.exp(gauss2(r) * 0.3) * (light ? 1.5 : 1) * (landed ? 1 : 0.5);
-        const endT = t + mins2 * 60, kept2 = landed && !BILL.includes(kind);
-        catches.push({ kind, kg: kgFromModel(SPECIES_OF2[kind] ?? kind, kg2), kept: kept2, landed, t, endT, released: landed && BILL.includes(kind) });
-        if (def.kinds.includes(kind)) {
-          if (r() < (T3.hookCallP ?? 0.45)) calls.push({ t, ...boatCall(name, voice, r() < 0.6 ? "hookup-1" : "hookup-2") });
-          if (landed) calls.push({ t: endT, ...boatCall(name, voice, `${BILL.includes(kind) ? "release" : "boat"}-${kind}`) });
-          else if (r() < 0.5) calls.push({ t: endT, ...boatCall(name, voice, r() < 0.5 ? "lost-pulled" : "lost-broke") });
-        }
-        t = endT + (T3.resetS ?? 60);
-      }
-      const dq = r() < (T3.dqP ?? 0.03);
-      if (!dq) calls.push({ t: FS + 120 + r() * ((T3.returnS ?? 900) - 200), ...boatCall(name, voice, "checkin") });
-      const scored = catches.filter((c) => c.landed).map((c) => ({ kind: c.kind, kg: c.kg, kept: c.kept, t: c.endT, hookT: c.t }));
-      return { name, skipper, voice, skill, style, water, catches: scored, all: catches, calls: calls.sort((a, b) => a.t - b.t), dq };
-    });
+  function legAbandoned(T3, def, note, field = null) {
+    const L2 = T3.legs;
+    if (!L2) return null;
+    return legDone(T3, def, { me: { score: 0, last: 0, dq: true, note }, field: field ?? L2.fieldNow ?? {}, crew: {} });
   }
 
   // src/data/tourney-pair.js
@@ -61624,65 +62129,9 @@ ${POINT_CSS}`;
       dq: !!R4.me.dq,
       checkedIn: !!R4.checkedIn,
       linesInSea: R4.linesInSea,
+      ...T3.legs ? { leg: R4.legs?.at ?? T3.legs.at ?? 0 } : {},
+      // (leg: which day of his own over days, 18 Dec)
       catches: R4.me.catches.filter((c) => c.legal).map((c) => ({ kind: c.kind, kg: Math.round(c.kg * 100) / 100, kept: !!c.kept, t: Math.round(c.t) }))
-    };
-  }
-
-  // src/data/tourney-crew.js
-  var SMALL2 = ["skipjack", "bonito"];
-  var CUSTOM_TYPES = {
-    biggest: { name: "The biggest fish", kinds: [...MEAT, ...SMALL2], blurb: "The heaviest fish brought in wins." },
-    most: { name: "The most fish", kinds: [...BILL, ...MEAT, ...SMALL2], blurb: "The most fish landed wins. Kept or let go, each one counts." },
-    release: { name: "Billfish let go", kinds: [...BILL], blurb: "Every billfish let go scores: sailfish 100, striped marlin 300, blue 400, black 500." },
-    meat: { name: "Meat by the pound", kinds: [...MEAT], blurb: "Meat fish kept, a pound a point over the minimum, two of a kind count." },
-    grand: { name: "Everything", kinds: [...BILL, ...MEAT], blurb: "Billfish let go on points, meat fish a pound a point." }
-  };
-  var SPLITS = { all: { name: "Winner takes all", s: [1] }, two: { name: "70 / 30", s: [0.7, 0.3] }, three: { name: "50 / 30 / 20", s: [0.5, 0.3, 0.2] } };
-  function customDef({ type: type2 = "biggest", kinds = null, fee = 500, split = "two", hours = 1, lineMaxLb = 0, noBait = false, host = "You" } = {}) {
-    const T3 = CUSTOM_TYPES[type2] ?? CUSTOM_TYPES.biggest, ks = (kinds?.length ? kinds : T3.kinds).filter((k) => T3.kinds.includes(k));
-    const rules2 = {};
-    if (lineMaxLb) rules2.lineMaxLb = lineMaxLb;
-    if (noBait) rules2.noBait = true;
-    const what = ks.length === T3.kinds.length ? T3.name.toLowerCase() : ks.length === 1 ? `the ${type2 === "most" ? "most" : type2 === "biggest" ? "biggest" : ""} ${KIND_NAME[ks[0]]}`.replace(/ {2,}/g, " ") : T3.name.toLowerCase();
-    return {
-      id: "custom",
-      custom: true,
-      name: `${host}'s ${type2 === "most" ? "Most Fish" : type2 === "biggest" ? "Big Fish" : type2 === "release" ? "Release" : type2 === "meat" ? "Meat Run" : "Open"}`,
-      type: type2,
-      kinds: ks,
-      fee: Math.max(0, Math.round(fee)),
-      sponsor: 0,
-      split: SPLITS[split]?.s ?? SPLITS.two.s,
-      splitName: SPLITS[split]?.name ?? SPLITS.two.name,
-      fishS: Math.round(hours * 3600),
-      rules: Object.keys(rules2).length ? rules2 : void 0,
-      host,
-      blurb: `${T3.blurb} For ${what}${ks.length < T3.kinds.length && ks.length > 1 ? `: ${ks.map((k) => KIND_NAME[k]).join(", ")}` : ""}.`
-    };
-  }
-  function crewStandings(def, me, crew2) {
-    return standings(def, [{ name: me.name, me: true, dq: me.dq, catches: me.catches }, ...crew2.map((c) => ({ name: c.name, dq: c.dq, catches: c.catches }))]);
-  }
-  function crewPrizes(def, n) {
-    const pool = Math.round(def.fee * n * (CFG.tourney?.crewPrizeK ?? 2)), s = def.split ?? [1];
-    return { pool, places: s.map((x) => Math.round(pool * x)), biggest: 0 };
-  }
-  function crewResult(def, me, crew2, notes = []) {
-    const S5 = crewStandings(def, me, crew2), at3 = S5.findIndex((b) => b.me), mine2 = S5[at3], P7 = crewPrizes(def, S5.length);
-    const place = me.dq ? null : at3 + 1, prize = place && place <= P7.places.length && mine2.score > 0 ? P7.places[place - 1] : 0;
-    return {
-      place,
-      of: S5.length,
-      score: mine2.score,
-      unit: unitOf2(def),
-      prize,
-      dq: !!me.dq,
-      crew: { names: crew2.map((c) => c.name), final: crew2.every((c) => c.checkedIn || c.dq) },
-      table: S5.map((b) => ({ name: b.name, score: b.score, me: !!b.me, dq: !!b.dq })),
-      biggest: {},
-      notes: notes.slice(),
-      raw: { me, crew: crew2.map((c) => ({ ...c })) },
-      def
     };
   }
 
@@ -61700,7 +62149,7 @@ ${POINT_CSS}`;
     checkin: "Abuelo, checked in. Thank you, captain."
   };
   var control = (key) => ({ text: CONTROL_LINES[key], voice: `control/${key}` });
-  function startTourney(state, { def, field, myBoat, pair = null, seed: seed5 = 0, linesInSea = null, crew: crew2 = false, me: meName = null }) {
+  function startTourney(state, { def, field, myBoat, pair = null, seed: seed5 = 0, linesInSea = null, crew: crew2 = false, me: meName = null, legs = null }) {
     const T3 = CFG.tourney ?? {}, t = state.t, now3 = seaClock(state), ahead = linesInSea == null ? null : ((linesInSea - now3) % DAY_S + DAY_S * 1.5) % DAY_S - DAY_S / 2;
     const FS = def.fishS ?? T3.fishS ?? 3600;
     const RO = runoutOf(FS);
@@ -61730,6 +62179,8 @@ ${POINT_CSS}`;
       crew: crew2 ? [] : null,
       crewMe: meName,
       // his own tournament with friends: each one heard on its seed
+      // over days (data/tourney-legs.js): which day, and the days before it ({ n, at, score, done })
+      legs: legs ? { n: legs.n, at: legs.at ?? 0, score: legs.score ?? "total", done: (legs.done ?? []).slice(), meName: legs.meName ?? meName ?? myBoat, crew: !!crew2 } : null,
       seed: seed5,
       linesInSea: ((now3 + (linesIn - t)) % DAY_S + DAY_S) % DAY_S
     };
@@ -61749,11 +62200,11 @@ ${POINT_CSS}`;
     }
   }
   function myCatches(state) {
-    const R4 = state.tourney, D2 = R4.def, rules2 = D2.rules ?? {}, out = [];
+    const R4 = state.tourney, D2 = R4.def, out = [];
     for (const c of state.log?.catches ?? []) {
       if (c.hookT == null || c.hookT < R4.linesIn - 0.5) continue;
-      const kind = MODEL_KEY[c.speciesId] ?? c.speciesId, why = c.hookT > R4.linesOut ? "hooked after lines out" : rules2.lineMaxLb && (c.lineLb ?? 0) > rules2.lineMaxLb ? `${c.lineLb} lb line, over the ${rules2.lineMaxLb} lb class` : rules2.noBait && c.bait ? "caught on bait" : null;
-      out.push({ kind, kg: c.kgExact ?? c.kg, kept: !!c.kept, t: (c.t ?? c.hookT) - R4.linesIn, legal: !why, why, recap: c });
+      const kind = MODEL_KEY[c.speciesId] ?? c.speciesId, why = c.hookT > R4.linesOut ? "hooked after lines out" : brokenRule(D2, c);
+      out.push({ kind, kg: c.kgExact ?? c.kg, kept: !!c.kept, t: (c.t ?? c.hookT) - R4.linesIn, legal: !why, why, method: methodOf(c), recap: c });
     }
     return out;
   }
@@ -61816,7 +62267,7 @@ ${POINT_CSS}`;
       R4.fightAtOut = null;
       radio(state, "Control", control("wait"));
     }
-    if (R4.phase === "fishing" && t - (R4.leadCheckT ?? -99) >= 5) {
+    if (R4.phase === "fishing" && R4.def.type !== "first" && t - (R4.leadCheckT ?? -99) >= 5) {
       R4.leadCheckT = t;
       const top = boardOf(state).find((b) => !b.dq && b.score > 0), who = top ? top.me ? "__me" : top.name : null;
       if (who !== R4.leadNow) {
@@ -61854,8 +62305,17 @@ ${POINT_CSS}`;
           R4.me.notes.push(`${KIND_NAME[c.kind]}: doesn't count, ${c.why}`);
           continue;
         }
-        radio(state, R4.myBoat, boatCall(R4.myBoat, "mine", BILL.includes(c.kind) && !c.kept ? `release-${c.kind}` : `boat-${c.kind}`), true);
+        radio(state, R4.myBoat, boatCall(R4.myBoat, "mine", !c.kept ? `release-${c.kind}` : `boat-${c.kind}`), true);
         if (Math.random() < 0.5) radio(state, "Control", control(`copy-${1 + Math.floor(Math.random() * 3)}`));
+      }
+    }
+    if (R4.def.type === "first" && R4.phase === "fishing" && !R4.won) {
+      const top = boardOf(state).find((b) => !b.dq && b.score > 0);
+      if (top) {
+        const kind = top.best?.kind ?? (top.me ? R4.me.catches.find((c) => c.legal && R4.def.kinds.includes(c.kind))?.kind : null), what = kind ? `the first ${KIND_NAME[kind] ?? "fish"}` : "the first fish";
+        R4.won = { name: top.name, me: !!top.me, kind, t };
+        radio(state, "Control", { text: top.me ? `${R4.myBoat}, Control: that's ${what}! The ${R4.def.name} is yours. All boats: lines out, lines out.` : `All boats, Control: ${top.name} has ${what}. The ${R4.def.name} is won. Lines out, lines out.` }, true);
+        cutAt(state, t);
       }
     }
     if ((R4.phase === "return" || R4.phase === "fishing") && R4.fightAtOut == null && t > R4.deadline && !R4.checkedIn && !R4.inMarina) {
@@ -61865,6 +62325,18 @@ ${POINT_CSS}`;
       radio(state, "Control", control("late"), true);
     }
     playRadio(state);
+  }
+  function cutAt(state, t) {
+    const R4 = state.tourney, tau = t - R4.linesIn, ret = CFG.tourney?.returnS ?? 900;
+    R4.linesOut = Math.min(R4.linesOut, t);
+    R4.deadline = R4.linesOut + ret;
+    R4.warned = true;
+    for (const f2 of R4.field) {
+      f2.catches = f2.catches.filter((c) => (c.hookT ?? c.t) <= tau);
+      if (f2.all) f2.all = f2.all.filter((c) => c.t <= tau);
+    }
+    R4.calls = R4.calls.filter((c, i) => i < R4.next || c.at <= t || /checkin$/.test(c.voice ?? ""));
+    cutBoats(R4, tau);
   }
   function playRadio(state) {
     const R4 = state.tourney, gap = CFG.tourney?.radioGapS ?? 6;
@@ -61910,16 +62382,32 @@ ${POINT_CSS}`;
     const now3 = state.t - R4.linesIn, final = R4.phase === "over" || R4.checkedIn;
     const boats = R4.field.map((b) => ({ name: b.name, dq: final && b.dq, catches: b.catches.filter((c) => final || c.t <= now3) }));
     if (R4.pair) return pairStandings(R4.def, boats, { name: R4.pair.me, dq: R4.me.dq, catches: R4.me.catches.filter((c) => c.legal) }, R4.pair.partner);
-    if (R4.crew) return crewStandings(R4.def, { name: R4.crewMe ?? R4.myBoat, dq: R4.me.dq, catches: R4.me.catches.filter((c) => c.legal) }, R4.crew);
-    return standings(R4.def, [...boats, { name: R4.myBoat, me: true, dq: R4.me.dq, catches: R4.me.catches.filter((c) => c.legal) }]);
+    const B2 = R4.crew ? crewStandings(R4.def, { name: R4.crewMe ?? R4.myBoat, dq: R4.me.dq, catches: R4.me.catches.filter((c) => c.legal) }, R4.crew) : standings(R4.def, [...boats, { name: R4.myBoat, me: true, dq: R4.me.dq, catches: R4.me.catches.filter((c) => c.legal) }]);
+    return R4.legs ? withDays(R4, B2) : B2;
+  }
+  function withDays(R4, B2) {
+    const L2 = R4.legs, before = (b) => L2.done.map((d) => b.me ? d.me?.dq ? 0 : d.me?.score ?? 0 : R4.crew ? Object.values(d.crew ?? {}).find((q) => q.name === b.name)?.score ?? 0 : d.field?.[b.name]?.[0] ?? 0);
+    const rows = B2.map((b) => {
+      const days = before(b), day = b.dq ? 0 : b.score;
+      return { ...b, day, dayOut: !!b.dq, days, dq: false, score: combine(L2.score, [...days, day]) };
+    });
+    if (R4.crew) {
+      for (const d of L2.done) for (const q of Object.values(d.crew ?? {})) if (!rows.some((r) => r.name === q.name)) {
+        const b = { name: q.name, score: 0, last: 0 };
+        const days = before(b);
+        rows.push({ ...b, day: 0, days, dq: false, score: combine(L2.score, [...days, 0]) });
+      }
+    }
+    return rows.sort((a, b) => b.score - a.score || (a.last ?? 0) - (b.last ?? 0));
   }
   function resultOf(R4) {
+    if (R4.legs) return dayResultOf(R4);
     if (R4.crew) return crewResult(R4.def, { name: R4.crewMe ?? R4.myBoat, dq: R4.me.dq, catches: R4.me.catches.filter((c) => c.legal) }, R4.crew, R4.me.notes);
     if (R4.pair) return resultFrom(R4.def, R4.field.map((b) => ({ name: b.name, dq: b.dq, catches: b.catches })), { name: R4.pair.me, dq: R4.me.dq, catches: R4.me.catches.filter((c) => c.legal) }, R4.pair.partner, R4.me.notes);
     const all = [...R4.field.map((b) => ({ name: b.name, dq: b.dq, catches: b.catches })), { name: R4.myBoat, me: true, dq: R4.me.dq, catches: R4.me.catches.filter((c) => c.legal) }];
     const S5 = standings(R4.def, all), place = R4.me.dq ? null : S5.findIndex((b) => b.me) + 1, P7 = prizesOf(R4.def), mine2 = S5.find((b) => b.me);
     const big = R4.def.type === "grand" ? biggestOf(R4.def, all) : {};
-    const prize = (place && place <= 3 && mine2.score > 0 ? P7.places[place - 1] : 0) + Object.values(big).filter((q) => q.me).length * P7.biggest;
+    const prize = (place && mine2.score > 0 ? P7.places[place - 1] ?? 0 : 0) + Object.values(big).filter((q) => q.me).length * P7.biggest;
     return {
       place,
       of: S5.length,
@@ -61936,7 +62424,7 @@ ${POINT_CSS}`;
     const S5 = pairStandings(def, field, me, partner), at3 = S5.findIndex((t) => t.me), mine2 = S5[at3], P7 = pairPrizes(def);
     const place = me.dq ? null : at3 + 1;
     const big = def.type === "grand" ? biggestOf(def, [...field, { ...me, me: true }, { ...partner, me: false, name: partner?.name ?? "partner" }]) : {};
-    const prize = (place && place <= 3 && mine2.score > 0 ? Math.round(P7.places[place - 1] / 2 / 50) * 50 : 0) + Object.values(big).filter((q) => q.me).length * P7.biggest;
+    const prize = (place && mine2.score > 0 && P7.places[place - 1] ? Math.round(P7.places[place - 1] / 2 / 50) * 50 : 0) + Object.values(big).filter((q) => q.me).length * P7.biggest;
     return {
       place,
       of: S5.length,
@@ -61950,6 +62438,24 @@ ${POINT_CSS}`;
       notes: notes.slice(),
       raw: { field, me }
     };
+  }
+  function dayResultOf(R4) {
+    const all = [...R4.field.map((b) => ({ name: b.name, dq: b.dq, catches: b.catches })), { name: R4.myBoat, me: true, dq: R4.me.dq, catches: R4.me.catches.filter((c) => c.legal) }];
+    const mine2 = standings(R4.def, all).find((b) => b.me), day = R4.legs.at + 1;
+    const crew2 = {};
+    for (const c of R4.crew ?? []) {
+      const S5 = standings(R4.def, [{ name: c.name, dq: c.dq, catches: c.catches }])[0];
+      crew2[c.id] = { name: c.name, score: c.dq ? 0 : S5.score, last: Math.round(S5.last), dq: !!c.dq, checkedIn: !!c.checkedIn };
+    }
+    const rec2 = { me: {
+      score: R4.me.dq ? 0 : mine2.score,
+      last: Math.round(mine2.last),
+      dq: !!R4.me.dq,
+      notes: R4.me.notes.map((n) => `Day ${day}: ${n}`),
+      ...R4.me.dq ? { note: `Day ${day}: back too late. That day scores nothing.` } : {}
+    }, field: R4.crew ? {} : fieldScores(R4.def, R4.field), crew: crew2 };
+    const res = legsResult(R4.def, { ...R4.legs, done: [...R4.legs.done, rec2] });
+    return { ...res, dq: false, dayDq: !!R4.me.dq, legRecord: rec2 };
   }
   function backInMarina(state) {
     const R4 = state.tourney;
@@ -64942,7 +65448,7 @@ ${POINT_CSS}`;
   function drawChartSheet(g, tier = 2) {
     const { W: W6, H: H9 } = PORTRAIT, x0 = 22, y0 = 4, w = 84, h2 = 36, PAPER5 = tier === 1 ? "#B89A6A" : "#E8E0C8", LAND3 = tier === 1 ? "#7A6A44" : "#5E7A48", FOLD = "#8A7E62";
     g.imageSmoothingEnabled = false;
-    const B2 = tier === 1 ? ["#9AB0A0", "#6A8A96"] : ["#A8D4D0", "#6AA6C4", "#3E78A8", "#244E80"], LINE3 = tier === 1 ? "#3A3226" : "#E8F2F4", ROCK = "#E8F2F4", SHADE2 = "#16304E";
+    const B2 = tier === 1 ? ["#9AB0A0", "#6A8A96"] : ["#A8D4D0", "#6AA6C4", "#3E78A8", "#244E80"], LINE3 = tier === 1 ? "#3A3226" : "#E8F2F4", ROCK2 = "#E8F2F4", SHADE2 = "#16304E";
     g.save();
     g.beginPath();
     g.rect(x0, y0, w, h2);
@@ -64986,13 +65492,13 @@ ${POINT_CSS}`;
       if (tier === 3) {
         g.fillStyle = SHADE2;
         for (const [x, y] of [[20, 14], [34, 20], [48, 18], [60, 26], [26, 28]]) g.fillRect(x0 + x + 1, y0 + y + 1, 3, 2);
-        g.fillStyle = ROCK;
+        g.fillStyle = ROCK2;
         for (const [x, y] of [[20, 14], [34, 20], [48, 18], [60, 26], [26, 28]]) g.fillRect(x0 + x, y0 + y, 2, 2);
-        g.strokeStyle = ROCK;
+        g.strokeStyle = ROCK2;
         g.beginPath();
         g.arc(x0 + 12, y0 + 30, 4, 0, 6.2832);
         g.stroke();
-        g.fillStyle = ROCK;
+        g.fillStyle = ROCK2;
         g.fillRect(x0 + 11, y0 + 29, 2, 2);
       }
     }
@@ -74371,7 +74877,7 @@ ${POINT_CSS}`;
     return h2 === 1 ? "one hour" : Number.isInteger(h2) ? `${["", "one", "two", "three", "four"][h2] ?? h2} hours` : `${Math.round(h2 * 60)} minutes`;
   };
   var CSS11 = `
-.tc{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;padding:12px;min-height:0;color:#241A10}
+.tc{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 280px;grid-template-rows:minmax(0,1fr);gap:14px;padding:12px;min-height:0;color:#241A10}
 .tc-main{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:10px}
 .tc-side{display:flex;flex-direction:column;gap:10px;min-width:0}
 .tc-bubble{background:#F2EBDA;border:2px solid #241A10;padding:10px 12px;font-size:15px;line-height:1.45;box-shadow:3px 3px 0 rgba(36,26,16,.35)}
@@ -74399,7 +74905,12 @@ ${POINT_CSS}`;
 .tp-back .tc-main > p,.tp-back .tc-main > .tc-dim{color:#E6DCC2 !important}
 .tc-card{border:2px solid #241A10;background:rgba(242,235,218,.6);padding:10px 12px;font-size:14px}
 .tc-card ul{margin:4px 0 0;padding-left:18px}
-@media (max-width:760px){.tc{grid-template-columns:1fr}.tc-side{order:-1}}
+.tc-ev .tc-days{font-size:13px;color:#7A2E14;font-weight:600}
+.tc-ev .tc-fish{display:grid;gap:2px}
+.tc-ev .tc-fish b{font-size:12px;color:#7A2E14;font-weight:600;letter-spacing:.04em;margin-top:2px}
+.tc-ev .tc-btns{display:flex;flex-wrap:wrap;gap:6px}
+@media (max-width:760px){.tc{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.tc-side{order:-1}}
+@media (max-height:520px){.tc{gap:8px;padding:8px}.tc-ev{padding:7px 9px;gap:2px}.tc-ev h4{font-size:16px}.tc-ev p{font-size:13px}.tc-ev .tc-dim{font-size:12px}.tc-ev button,.tc-act{font-size:14px;padding:4px 10px;margin-top:2px}.tc-bubble{font-size:13px;padding:7px 9px}}
 `;
   var css6 = () => {
     if (!document.getElementById("tc-style")) {
@@ -74463,14 +74974,15 @@ ${POINT_CSS}`;
       if (!t) return null;
       if (t.status === "in" && t.result) return "results";
       if (t.status === "dq" || t.status === "withdrawn" || t.status === "missed") return "closed";
-      if ((t.status === "signed" || t.status === "atSea") && t.dayNo !== dayNo) return "missed";
+      if ((t.status === "signed" || t.status === "atSea") && t.dayNo !== dayNo && !t.legs) return "missed";
       return null;
     }
     function today() {
       main.innerHTML = "";
       mark2("today");
-      const list = tourneysToday(dayNo, day), t = T3(), signed = t && t.dayNo === dayNo && ["signed", "atSea", "pairWait"].includes(t.status);
+      const list = tourneysToday(dayNo, day), t = T3(), signed = t && (t.dayNo === dayNo || t.legs) && ["signed", "atSea", "pairWait"].includes(t.status);
       main.append(el14("h3", null, "Today's tournaments"));
+      if (t?.legs && ["signed", "atSea"].includes(t.status)) main.append(daysCard(t));
       if (t?.status === "pairWait" && t.dayNo === dayNo) {
         const c = el14("div", "tc-ev");
         c.append(el14("h4", null, `${t.name}<span>as a pair</span>`), el14("p", null, `Waiting for ${t.pair.name} to join you. They will see it at the club. You can only go out in it once they have.`));
@@ -74486,7 +74998,7 @@ ${POINT_CSS}`;
         c.append(x);
         main.append(c);
       }
-      if (t?.custom && t.dayNo === dayNo && ["signed", "atSea"].includes(t.status)) {
+      if (t?.custom && !t.legs && t.dayNo === dayNo && ["signed", "atSea"].includes(t.status)) {
         const D2 = t.custom, c = el14("div", "tc-ev");
         c.append(
           el14("h4", null, `${D2.name}<span>${t.host ? "yours" : `${D2.host}'s`}</span>`),
@@ -74497,17 +75009,18 @@ ${POINT_CSS}`;
       }
       if (!signed) for (const { f: f2, h: h2 } of hosted()) {
         const D2 = h2.def, c = el14("div", "tc-ev");
+        if (D2.legs > 1 && (h2.leg ?? 0) > 0) continue;
         c.append(
           el14("h4", null, `${D2.name}<span>${f2.name} runs it</span>`),
           el14("p", null, D2.blurb),
-          el14("p", "tc-dim", `Tackle: ${rulesText(D2)}. ${Math.round(D2.fishS / 60)} minutes of fishing. Fee ${money6(D2.fee)}; the purse is twice the fees, ${D2.splitName.toLowerCase()}. Only the friends who join fish it.`)
+          el14("p", "tc-dim", `Tackle: ${rulesText(D2)}. ${Math.round(D2.fishS / 60)} minutes of fishing${D2.legs > 1 ? ` a day, ${legsText(D2)}` : ""}. Fee ${money6(D2.fee)}; the purse is twice the fees, ${D2.splitName.toLowerCase()}. Only the friends who join fish it.`)
         );
         const b = el14("button", null, `Join ${f2.name}'s \xB7 ${money6(D2.fee)}`);
         if ((town.purse ?? 0) < D2.fee) b.disabled = true;
         b.onclick = () => {
           if ((town.purse ?? 0) < D2.fee) return;
           town.purse -= D2.fee;
-          town.tourney = { id: "custom", custom: D2, name: D2.name, dayNo, seed: h2.seed, status: "signed", fee: D2.fee, host: false };
+          town.tourney = { id: "custom", custom: D2, name: D2.name, dayNo, seed: h2.seed, status: "signed", fee: D2.fee, host: false, ...D2.legs > 1 ? { legs: { ...legsOf(D2), crew: true } } : {} };
           save3();
           G3()?.sendPair({ type: "join", id: "custom", seed: h2.seed, to: f2.id });
           getSfx()?.play.coins?.();
@@ -74523,7 +75036,7 @@ ${POINT_CSS}`;
         c.append(
           el14("h4", null, `${E.name}<span>${f2.name} asks you</span>`),
           el14("p", null, `${f2.name} wants to fish the ${E.name} with you, the two of you a team against the other boats in pairs. ${E.blurb}`),
-          el14("p", "tc-dim", `Tackle: ${rulesText(E)}. ${((s) => s[0].toUpperCase() + s.slice(1))(SPAN(inv.fishS))} of fishing. Fee ${money6(E.fee)} each. A team's prize is split between you: 1st ${money6(P7.places[0])}, 2nd ${money6(P7.places[1])}, 3rd ${money6(P7.places[2])}.`)
+          el14("p", "tc-dim", `Tackle: ${rulesText(E)}. ${((s) => s[0].toUpperCase() + s.slice(1))(SPAN(inv.fishS))} of fishing. Fee ${money6(E.fee)} each. A team's prize is split between you: ${placesText(P7, money6)}.`)
         );
         const b = el14("button", null, `Join ${f2.name} \xB7 ${money6(E.fee)}`);
         if ((town.purse ?? 0) < E.fee) b.disabled = true;
@@ -74543,12 +75056,14 @@ ${POINT_CSS}`;
       }
       if (!list.length) main.append(el14("div", "tc-card", "Nothing on today. The fish are thin and nobody wants to pay for an empty sea. Come back tomorrow."));
       for (const def of list) {
-        const P7 = prizesOf(def), card2 = el14("div", "tc-ev");
+        const P7 = prizesOf(def), card2 = el14("div", "tc-ev"), days = legsText(def);
         card2.append(
-          el14("h4", null, `${def.name}<span>${def.weekly ? "the big one, this week" : def.rules ? "rules apply" : "local"}</span>`),
+          el14("h4", null, `${def.name}<span>${def.weekly ? "the big one, this week" : days ? `${["", "", "two", "three"][def.legs] ?? def.legs} days` : def.rules ? "rules apply" : "local"}</span>`),
           el14("p", null, def.blurb),
-          el14("p", "tc-dim", `Tackle: ${rulesText(def)}. Fee ${money6(def.fee)}. Prizes: 1st ${money6(P7.places[0])}, 2nd ${money6(P7.places[1])}, 3rd ${money6(P7.places[2])}${P7.biggest ? `, and ${money6(P7.biggest)} for the biggest of each kind` : ""}.`)
+          el14("p", "tc-dim", `Tackle: ${rulesText(def)}. Fee ${money6(def.fee)}${days ? ", once" : ""}. Prizes: ${placesText(P7, money6)}${P7.biggest ? `, and ${money6(P7.biggest)} for the biggest of each kind` : ""}${days ? ", after the last day" : ""}.`)
         );
+        if (days) card2.append(el14("p", "tc-days", `${days[0].toUpperCase()}${days.slice(1)}. Each day is one trip out: back at the dock and checked in, and the next day starts when you next cast off. On your own: no pairs in this one.`));
+        const boatKind = town.boat?.kind ?? "sport", why = boatRefusal(def, boatKind, boatOf(boatKind).name) ?? (def.rules?.method === "jig" && !can(boatKind, "jig") ? "Jigging only: the skiff is too small to jig from." : null) ?? (def.rules?.method && def.rules.method !== "troll" && !unlocked(town, def.rules.method) ? `${METHOD_NAME[def.rules.method][0].toUpperCase()}${METHOD_NAME[def.rules.method].slice(1)} only, and you have no ${def.rules.method === "jig" ? "jigging" : "casting"} rod yet: it comes with the missions.` : null);
         const mine2 = signed && t.id === def.id, hrs = el14("select");
         hrs.style.cssText = "font:inherit;font-size:14px;padding:2px 4px;background:#F2EBDA;border:1px solid #241A10;color:#241A10";
         for (const [v, w] of [[1800, "30 minutes"], [3600, "1 hour"], [7200, "2 hours"]]) {
@@ -74563,19 +75078,20 @@ ${POINT_CSS}`;
         len.append(el14("span", null, "Fishing"), hrs);
         card2.append(len);
         const b = el14("button", null, mine2 ? "You are signed up" : `Sign up \xB7 ${money6(def.fee)}`);
-        if (mine2 || signed || (town.purse ?? 0) < def.fee) b.disabled = true;
+        if (mine2 || signed || (town.purse ?? 0) < def.fee || why) b.disabled = true;
         b.onclick = () => {
-          if ((town.purse ?? 0) < def.fee) return;
+          if ((town.purse ?? 0) < def.fee || why) return;
           town.purse -= def.fee;
-          town.tourney = { id: def.id, name: def.name, dayNo, seed: hash17(dayNo, def.id, day?.n ?? 0), status: "signed", fee: def.fee, fishS: +hrs.value };
+          town.tourney = { id: def.id, name: def.name, dayNo, seed: hash17(dayNo, def.id, day?.n ?? 0), status: "signed", fee: def.fee, fishS: +hrs.value, ...days ? { legs: legsOf(def) } : {} };
           save3();
           getSfx()?.play.coins?.();
           toast?.(`${def.name}: signed up`);
-          say10(`You're in the ${def.name}. Cast off from the dock when you're ready. Lines in ${Math.round(runoutOf(+hrs.value) / 60)} minutes after you leave, ${SPAN(+hrs.value)} of fishing, then ${Math.round((CFG.tourney?.returnS ?? 900) / 60)} minutes to be back here. Late is out.`);
+          say10(days ? `You're in the ${def.name}: ${days}. Day 1 starts when you cast off: lines in ${Math.round(runoutOf(+hrs.value) / 60)} minutes after you leave, ${SPAN(+hrs.value)} of fishing, then back here. Each time you go out again after checking in, it's the next day.` : `You're in the ${def.name}. Cast off from the dock when you're ready. Lines in ${Math.round(runoutOf(+hrs.value) / 60)} minutes after you leave, ${SPAN(+hrs.value)} of fishing, then ${Math.round((CFG.tourney?.returnS ?? 900) / 60)} minutes to be back here. Late is out.`);
           today();
         };
         card2.append(b);
-        if (!signed) for (const f2 of friends().slice(0, 2)) {
+        if (why && !mine2) card2.append(el14("p", "tc-dim", why));
+        if (!signed && !days) for (const f2 of friends().slice(0, 2)) {
           const pb = el14("button", null, `As a pair with ${f2.name} \xB7 ${money6(def.fee)}`);
           if ((town.purse ?? 0) < def.fee) pb.disabled = true;
           pb.onclick = () => {
@@ -74593,13 +75109,42 @@ ${POINT_CSS}`;
           };
           card2.append(pb);
         }
-        if (!mine2 && signed) card2.append(el14("p", "tc-dim", `One a day: you are in ${t.custom ? t.name : `the ${t.name ?? EVENTS[t.id]?.name}`} today.`));
+        if (!mine2 && signed) card2.append(el14("p", "tc-dim", t.legs ? `One at a time: you are in ${t.custom ? t.name : `the ${t.name ?? EVENTS[t.id]?.name}`}, ${dayWord(t.legs).toLowerCase()} next.` : `One a day: you are in ${t.custom ? t.name : `the ${t.name ?? EVENTS[t.id]?.name}`} today.`));
         else if ((town.purse ?? 0) < def.fee && !mine2) card2.append(el14("p", "tc-dim", `You have ${money6(town.purse ?? 0)}.`));
         main.append(card2);
       }
       if (!signed && friends().length) main.append(ownForm());
-      if (!signed) say10(list.length ? `Buenas. ${["", "One tournament", "Two tournaments", "Three tournaments"][list.length] ?? `${list.length} tournaments`} today. You pay to enter, you fish one hour or two, your pick, you are back by the time or you are out. The best three take the purse.` : "Quiet today. Sit, have a coffee.");
+      if (!signed) say10(list.length ? `Buenas. ${["", "One tournament", "Two tournaments", "Three tournaments", "Four tournaments", "Five tournaments", "Six tournaments"][list.length] ?? `${list.length} tournaments`} today. You pay to enter, you fish half an hour, one hour or two, your pick, you are back by the time or you are out. The best three take the purse.` : "Quiet today. Sit, have a coffee.");
+      else if (t.legs) say10(`${dayWord(t.legs)} of the ${t.name ?? EVENTS[t.id]?.name} next. It starts when you cast off. Back here fifteen minutes after lines out.`);
       else say10(`You're in ${t.custom ? t.name : `the ${t.name ?? EVENTS[t.id]?.name}`} today. Go fish. And watch the clock: back here fifteen minutes after lines out.`);
+    }
+    function daysCard(t) {
+      const D2 = t.custom ?? { ...EVENTS[t.id], id: t.id }, L2 = t.legs, c = el14("div", "tc-ev"), u = unitOf2(D2);
+      c.append(el14("h4", null, `${t.name ?? D2.name}<span>${dayWord(L2)} next</span>`), el14("p", "tc-days", `${legsText(D2)[0].toUpperCase()}${legsText(D2).slice(1)}. ${L2.at === 0 ? "Day 1 starts when you cast off." : `Day ${L2.at + 1} starts the next time you cast off.`}`));
+      const R4 = t.lastLeg;
+      if (R4 && L2.done.length) {
+        c.append(el14("p", null, R4.dayOut ? `Day ${R4.leg}: nothing for you that day.` : `Day ${R4.leg}: ${fmt2(R4.dayScore, u)}. ${L2.score === "best" ? "Your best day" : "Your total"}: ${fmt2(R4.score, u)}, ${ord2(R4.place)} of ${R4.of}.`));
+        const tb = el14("table", "tc-table");
+        tb.innerHTML = `<tr><th>#</th><th>Boat</th>${L2.done.map((_, i) => `<th>Day ${i + 1}</th>`).join("")}<th>${L2.score === "best" ? "Best" : "Total"}</th></tr>` + R4.table.slice(0, 11).map((b, i) => `<tr class="${b.me ? "me" : ""}"><td>${i + 1}</td><td>${b.me ? `${b.name} (you)` : b.name}</td>${(b.days ?? []).map((v) => `<td>${v ? fmt2(v, u) : "\u2014"}</td>`).join("")}<td>${fmt2(b.score, u)}</td></tr>`).join("");
+        c.append(tb);
+        if (R4.notes?.length) c.append(el14("p", "tc-dim", R4.notes.slice(-3).join(" ")));
+      }
+      if (t.status === "signed") {
+        const b = el14("button", null, `Skip day ${L2.at + 1} (it scores nothing)`);
+        b.onclick = () => {
+          const field = t.custom ? {} : fieldScores(D2, fieldOf2({ ...D2, fishS: t.fishS ?? D2.fishS }, day, t.seed, L2.at));
+          legAbandoned(t, D2, `Day ${L2.at + 1}: skipped. That day scores nothing.`, field);
+          save3();
+          getSfx()?.play.tap?.();
+          if (t.status === "in") results();
+          else {
+            today();
+            say10(`Day ${L2.at} skipped. ${dayWord(L2)} when you go out.`);
+          }
+        };
+        c.append(b);
+      }
+      return c;
     }
     function ownForm() {
       const c = el14("div", "tc-ev"), g = G3();
@@ -74624,29 +75169,48 @@ ${POINT_CSS}`;
       const type2 = sel(Object.entries(CUSTOM_TYPES).map(([k, v]) => [k, v.name]), "biggest");
       const fishBox = el14("div");
       fishBox.style.cssText = "display:flex;flex-wrap:wrap;gap:4px 10px;font-size:14px";
+      const GROUPS2 = [["Offshore", (k) => BILL.includes(k) || MEAT.includes(k) || ["skipjack", "bonito"].includes(k)], ["Inshore", (k) => INSHORE3.includes(k)], ["Rocks, on the jig", () => true]];
+      fishBox.classList.add("tc-fish");
       const fish = () => {
         fishBox.innerHTML = "";
-        for (const k of CUSTOM_TYPES[type2.value].kinds) {
-          const l = el14("label");
-          const cb = el14("input");
-          cb.type = "checkbox";
-          cb.checked = true;
-          cb.value = k;
-          l.append(cb, ` ${KIND_NAME[k]}`);
-          fishBox.append(l);
+        const ks = CUSTOM_TYPES[type2.value].kinds, seen = /* @__PURE__ */ new Set();
+        for (const [g2, f2] of GROUPS2) {
+          const mine2 = ks.filter((k) => !seen.has(k) && f2(k));
+          if (!mine2.length) continue;
+          mine2.forEach((k) => seen.add(k));
+          const row2 = el14("div");
+          row2.style.cssText = "display:flex;flex-wrap:wrap;gap:2px 10px";
+          for (const k of mine2) {
+            const l = el14("label");
+            const cb = el14("input");
+            cb.type = "checkbox";
+            cb.checked = g2 === "Offshore" || mine2.length === ks.length;
+            cb.value = k;
+            l.append(cb, ` ${KIND_NAME[k]}`);
+            row2.append(l);
+          }
+          fishBox.append(el14("b", null, g2), row2);
         }
+        days.disabled = type2.value === "first";
+        if (days.disabled) days.value = "1";
       };
-      type2.onchange = fish;
-      fish();
       const fee = sel([[0, "free"], [100, "$100"], [250, "$250"], [500, "$500"], [1e3, "$1,000"], [2500, "$2,500"], [5e3, "$5,000"], [1e4, "$10,000"]], 500);
       const split = sel(Object.entries(SPLITS).map(([k, v]) => [k, v.name]), "two");
       const hours = sel([[0.5, "30 minutes"], [1, "1 hour"], [2, "2 hours"], [3, "3 hours"]], 1);
-      const line3 = sel([[0, "any line"], [50, "50 lb or lighter"], [25, "25 lb or lighter"]], 0);
+      const days = sel([[1, "one day"], [2, "two days"], [3, "three days"]], 1);
+      const method = sel([["any", "any way"], ["troll", "trolling only"], ["cast", "casting only"], ["jig", "jigging only"]], "any");
+      const line3 = sel([[0, "any line"], [50, "50 lb or lighter"], [30, "30 lb or lighter"], [20, "20 lb or lighter"], [12, "12 lb or lighter"]], 0);
       const noBait = el14("input");
       noBait.type = "checkbox";
       const nb = el14("label", "tc-dim");
       nb.append(noBait, " lures only, no bait");
-      c.append(row("For", type2), row("Fish that count", fishBox), row("Entry fee each", fee), row("The purse", split), row("Fishing", hours), row("Line", line3), nb);
+      type2.onchange = fish;
+      fish();
+      const len = el14("span");
+      len.style.cssText = "display:flex;gap:6px;flex-wrap:wrap";
+      len.append(hours, days);
+      c.append(row("For", type2), row("Fish that count", fishBox), row("Entry fee each", fee), row("The purse", split), row("Fishing", len), row("How", method), row("Line", line3), nb);
+      c.append(el14("p", "tc-dim", "Over days: each day is one trip out, the next starts when you go out again; the days added up. The first fish is one day, winner takes all."));
       const go = el14("button", null, "Start it");
       const paint = () => {
         go.textContent = `Start it \xB7 ${money6(+fee.value)}`;
@@ -74662,10 +75226,10 @@ ${POINT_CSS}`;
           say10("Pick at least one fish that counts.");
           return;
         }
-        const D2 = customDef({ type: type2.value, kinds, fee: +fee.value, split: split.value, hours: +hours.value, lineMaxLb: +line3.value, noBait: noBait.checked, host: g2.name });
+        const D2 = customDef({ type: type2.value, kinds, fee: +fee.value, split: split.value, hours: +hours.value, lineMaxLb: +line3.value, noBait: noBait.checked, host: g2.name, method: method.value, days: +days.value });
         const seed5 = hash17(dayNo, "custom", day?.n ?? 0, g2.code, g2.id, Date.now());
         town.purse -= D2.fee;
-        town.tourney = { id: "custom", custom: D2, name: D2.name, dayNo, seed: seed5, status: "signed", fee: D2.fee, host: true };
+        town.tourney = { id: "custom", custom: D2, name: D2.name, dayNo, seed: seed5, status: "signed", fee: D2.fee, host: true, ...D2.legs > 1 ? { legs: { ...legsOf(D2), crew: true } } : {} };
         save3();
         g2.sendPair({ type: "host", def: D2, seed: seed5 });
         getSfx()?.play.coins?.();
@@ -74684,8 +75248,10 @@ ${POINT_CSS}`;
       const c2 = el14("div", "tc-card", `<b>Points</b><ul>${Object.entries(POINTS).map(([k, v]) => `<li>${KIND_NAME[k]} released: ${v}</li>`).join("")}<li>Meat fish: a point a pound over the minimum, ${Object.entries(MIN_LB).map(([k, v]) => `${v} lb for ${KIND_NAME[k]}`).join(", ")}; a yellowfin half a point a pound. Two of a kind count.</li><li>No live bait in any tournament.</li></ul>`);
       const c3 = el14("div", "tc-card", "<b>Rules</b><ul><li>A line class: every rod you fish must carry that line or lighter.</li><li>No bait: lures only. A fish on bait does not count.</li><li>Your fish still go to Do\xF1a Rosa after. Billfish go back, always.</li></ul>");
       const c4 = el14("div", "tc-card", "<b>As a pair</b><ul><li>Fishing together with a friend, either of you can ask the other to fish a tournament as a team of two. The other one joins here at the club; each pays the fee.</li><li>The other boats fish in pairs too. Your team scores both boats together: points and pounds added up, the most fish added up, and in a biggest-fish event the bigger of your two.</li><li>Each boat keeps its own clock and the rules. One back too late scores nothing; the team is out only if both are. A prize is split between you.</li></ul>");
-      const c5 = el14("div", "tc-card", "<b>Your own</b><ul><li>Fishing together, you can run your own tournament from Today's tournaments: what it is for (the biggest fish, the most, billfish let go, meat by the pound, or everything), which fish count, the entry fee, how the purse is split, how long, and a line class or no bait.</li><li>Every friend in your session sees it here and can join. Only those who join fish it, no club boats; the purse is twice the fees.</li><li>Lines in eight minutes after the first of you casts off, for all of you; the rest as in any tournament.</li></ul>");
-      main.append(c1, c2, c3, c4, c5);
+      const c5 = el14("div", "tc-card", "<b>Your own</b><ul><li>Fishing together, you can run your own tournament from Today's tournaments: what it is for (the biggest fish, the most, fish let go, meat by the pound, everything, or the first fish), which fish count (offshore, inshore, the rocks), the entry fee, how the purse is split, how long (half an hour to three hours, or two or three days), trolling, casting or jigging only, and a line class or no bait.</li><li>Every friend in your session sees it here and can join. Only those who join fish it, no club boats; the purse is twice the fees.</li><li>Lines in eight minutes after the first of you casts off, for all of you; the rest as in any tournament.</li></ul>");
+      const c6 = el14("div", "tc-card", "<b>Over days</b><ul><li>Some run two or three days. Each day is one trip out: lines in, the fishing, lines out, back here and checked in.</li><li>The next day starts the next time you cast off, whenever that is. The same boats every day, their scores added up.</li><li>Scored on the days added up, or on the best single day: the card says which. The fee once, the prizes after the last day.</li><li>Late, leaving in the middle of a day, or skipping one: that day scores nothing for you, and the rest goes on. On your own only, no pairs.</li></ul>");
+      const c7 = el14("div", "tc-card", `<b>The special ones</b><ul><li>Casting only, or jigging only: a fish caught another way does not count, and the trolling lines stay in.</li><li>The small boats' one: skiffs and 20 ft center consoles only.</li><li>First fish: the first one in the boat wins it all, and Control calls lines out.</li><li>The slam: a sailfish let go, a dorado and a tuna, 100 points for the first of each and 200 more for all three.</li><li>Roosterfish let go: ${CUSTOM_POINTS.rooster} points each.</li></ul>`);
+      main.append(c1, c2, c3, c6, c7, c4, c5);
       say10("Simple. Fish the time, play fair, come back on time. The radio tells you who has what.");
     }
     function results() {
@@ -74698,10 +75264,15 @@ ${POINT_CSS}`;
         R4 = t.result = resultFrom({ ...EVENTS[t.id], id: t.id }, R4.raw.field, R4.raw.me, { name: R4.pair.partner, dq: !!p2.dq, checkedIn: !!p2.checkedIn, catches: (p2.catches ?? []).map((c) => ({ ...c, legal: true })) }, R4.notes);
         save3();
       }
+      if (R4.legs && t.custom && t.legs && t.legCrewLast) {
+        R4 = t.result = { ...legsResult(t.custom, t.legs, { crewLast: t.legCrewLast }), seenWinners: R4.seenWinners };
+        save3();
+      }
       main.append(el14("h3", null, `${t.name ?? EVENTS[t.id]?.name}: the results`));
-      const tb = el14("table", "tc-table"), u = R4.unit;
-      tb.innerHTML = "<tr><th>#</th><th>Boat</th><th>Score</th></tr>" + R4.table.map((b, i) => `<tr class="${b.me ? "me" : ""}${b.dq ? " dq" : ""}"><td>${b.dq ? "\u2014" : i + 1}</td><td>${b.me ? `${b.name} (you)` : b.name}</td><td>${b.dq ? "out: late" : fmt2(b.score, u)}</td></tr>`).join("");
+      const tb = el14("table", "tc-table"), u = R4.unit, nd = R4.legs ? Math.max(0, ...R4.table.map((b) => b.days?.length ?? 0)) : 0;
+      tb.innerHTML = `<tr><th>#</th><th>Boat</th>${Array.from({ length: nd }, (_, i) => `<th>Day ${i + 1}</th>`).join("")}<th>${nd ? R4.legScore === "best" ? "Best day" : "Total" : "Score"}</th></tr>` + R4.table.map((b, i) => `<tr class="${b.me ? "me" : ""}${b.dq ? " dq" : ""}"><td>${b.dq ? "\u2014" : i + 1}</td><td>${b.me ? `${b.name} (you)` : b.name}</td>${Array.from({ length: nd }, (_, k) => `<td>${b.days?.[k] ? fmt2(b.days[k], u) : "\u2014"}</td>`).join("")}<td>${b.dq ? "out: late" : fmt2(b.score, u)}</td></tr>`).join("");
       main.append(tb);
+      if (R4.legs) main.append(el14("p", "tc-dim", `${R4.legs} days, ${R4.legScore === "best" ? "the best single day counted" : "added up"}.`));
       if (R4.crew && R4.raw && t.crewLast) {
         const crew2 = (R4.raw.crew ?? []).map((c) => t.crewLast[c.id] ? { ...c, ...t.crewLast[c.id], catches: (t.crewLast[c.id].catches ?? []).map((q) => ({ ...q, legal: true })) } : c);
         for (const [id, q] of Object.entries(t.crewLast)) if (!crew2.some((c) => c.id === id)) crew2.push({ id, ...q, catches: (q.catches ?? []).map((x) => ({ ...x, legal: true })) });
@@ -74725,7 +75296,7 @@ ${POINT_CSS}`;
           getSfx()?.play.coins?.();
           toast?.(`+${money6(R4.prize)}`);
         }
-        log2({ dayNo: t.dayNo, id: t.id, name: t.name, place: R4.place, of: R4.of, score: R4.score, unit: u, prize: R4.prize, fee: t.fee });
+        log2({ dayNo: t.dayNo, id: t.id, name: t.legs ? `${t.name} (${t.legs.n} days)` : t.name, place: R4.place, of: R4.of, score: R4.score, unit: u, prize: R4.prize, fee: t.fee });
         town.tourney = null;
         save3();
         today();
@@ -86610,28 +87181,45 @@ void main() {
 `;
   function attachTourney(game, { stage: stage2, town }) {
     const T3 = town.tourney;
-    if (!T3 || T3.status !== "signed" || T3.dayNo !== town.dayNo || !(T3.custom || EVENTS[T3.id])) return null;
+    if (!T3 || T3.status !== "signed" || T3.dayNo !== town.dayNo && !T3.legs || !(T3.custom || EVENTS[T3.id])) return null;
     const S5 = game.state, def = T3.custom ? { ...T3.custom, dayNo: T3.dayNo } : { ...EVENTS[T3.id], id: T3.id, dayNo: T3.dayNo, fishS: T3.fishS ?? CFG.tourney?.fishS ?? 7200 }, myBoat = CFG.tourney?.myBoat ?? "Abuelo";
+    {
+      const B2 = town.boat?.kind ?? "sport", no = boatRefusal(def, B2, boatOf(B2).name);
+      if (no) {
+        setTimeout(() => (S5.calls ?? (S5.calls = [])).push({ t: S5.t ?? 0, show: true, text: `${def.name}: ${no} Back to the dock and out in the skiff or the console.` }), 1500);
+        return null;
+      }
+    }
     const pair = T3.pair ? { me: getTogether()?.name ?? "You", partner: T3.pair.name } : null;
     const hers = T3.pair ? getTogether()?.pair?.get(T3.pair.with)?.state : null;
-    const kept2 = T3.linesInSea ?? null;
+    let kept2 = T3.linesInSea ?? null;
     if (kept2 != null) {
       const ahead = ((kept2 - seaClock(S5)) % DAY_S + DAY_S * 1.5) % DAY_S - DAY_S / 2, FS = def.fishS ?? CFG.tourney?.fishS ?? 3600;
-      if (ahead <= -FS) {
+      if (ahead <= -FS && T3.legs) {
+        legAbandoned(T3, def, `${dayWord(T3.legs)}: came in before lines in and never made it back out. It scores nothing.`);
+        saveTown();
+        kept2 = null;
+        if (T3.status !== "signed") return null;
+      } else if (ahead <= -FS) {
         T3.status = "missed";
         saveTown();
         return null;
       }
     }
-    const firstOut = T3.custom ? [...getTogether()?.pair?.values() ?? []].map((q) => q.state).filter((q) => q && q.id === "custom" && q.seed === T3.seed && q.linesInSea != null).map((q) => q.linesInSea)[0] ?? null : null;
+    const leg = T3.legs?.at ?? 0;
+    const sameLeg = (q) => (q.leg ?? 0) === leg;
+    const firstOut = T3.custom ? [...getTogether()?.pair?.values() ?? []].map((q) => q.state).filter((q) => q && q.id === "custom" && q.seed === T3.seed && q.linesInSea != null && sameLeg(q)).map((q) => q.linesInSea)[0] ?? null : null;
+    const field = T3.custom ? [] : fieldOf2(def, S5.day, T3.seed, leg);
+    if (T3.legs) Object.assign(T3.legs, { fieldNow: fieldScores(def, field), meName: T3.custom ? getTogether()?.name ?? "You" : myBoat, crew: !!T3.custom });
     startTourney(S5, {
       def,
-      field: T3.custom ? [] : fieldOf2(def, S5.day, T3.seed),
+      field,
       myBoat,
       pair,
-      seed: T3.seed,
+      seed: T3.legs ? T3.seed + leg >>> 0 : T3.seed,
       crew: !!T3.custom,
       me: T3.custom ? getTogether()?.name ?? "You" : null,
+      legs: T3.legs ? { ...T3.legs, meName: T3.custom ? getTogether()?.name ?? "You" : myBoat, crew: !!T3.custom } : null,
       linesInSea: firstOut ?? (hers && hers.id === T3.id && hers.seed === T3.seed ? hers.linesInSea : null) ?? kept2
     });
     T3.status = "atSea";
@@ -86645,10 +87233,10 @@ void main() {
       const G3 = getTogether();
       for (const [id, q] of G3?.pair ?? []) {
         const p = G3.players.get(id);
-        if (p && q.state?.id === "custom" && q.state.seed === T3.seed) crewHeard(S5, p, q.state);
+        if (p && q.state?.id === "custom" && q.state.seed === T3.seed && sameLeg(q.state)) crewHeard(S5, p, q.state);
       }
       offPair = G3?.on((e) => {
-        if (e.type === "pair" && e.p?.type === "state" && e.p.id === "custom" && e.p.seed === T3.seed) crewHeard(S5, e.player, e.p);
+        if (e.type === "pair" && e.p?.type === "state" && e.p.id === "custom" && e.p.seed === T3.seed && sameLeg(e.p)) crewHeard(S5, e.player, e.p);
       }) ?? null;
       sendPair = setInterval(() => {
         if (S5.tourney) getTogether()?.sendPair(pairStateOf(S5.tourney, T3));
@@ -86676,8 +87264,17 @@ void main() {
       if (rules2.lineMaxLb && O && O.lineLb > rules2.lineMaxLb) return `Rod ${key}: ${O.lineLb} lb line, over today's ${rules2.lineMaxLb} lb class. B for the tackle box`;
       if (rules2.noBait && S5.spread?.lines?.[k]?.kind === "bait") return `Rod ${key}: no bait today, lures only. B for the tackle box`;
       if (isLiveBait(S5.spread?.lines?.[k]?.lure)) return `Rod ${key}: no live bait in tournaments`;
+      if (rules2.method && rules2.method !== "troll") return `${R4.def.name}: ${METHOD_NAME[rules2.method]} only, no trolling. ${rules2.method === "cast" ? "C to cast" : "J to jig"}`;
       return null;
     };
+    const origCast = S5.castShort, origJig = S5.jigShort;
+    const methodShort = (way) => {
+      const R4 = S5.tourney, m = R4?.def?.rules?.method;
+      if (!m || m === way || !R4 || R4.phase === "over") return null;
+      return `${R4.def.name}: ${METHOD_NAME[m]} only today`;
+    };
+    S5.castShort = () => origCast?.() ?? methodShort("cast");
+    S5.jigShort = () => origJig?.() ?? methodShort("jig");
     if (!document.getElementById("tz-style")) {
       const st = document.createElement("style");
       st.id = "tz-style";
@@ -86718,7 +87315,8 @@ void main() {
       if (me >= 5) rows.push(`<li class="me"><span><b>${me + 1}</b>${esc2(B2[me].name)} (you)</span><span>${B2[me].score ? fmt3(B2[me].score, u) : "\u2014"}</span></li>`);
       const radio2 = R4.radio.slice(-3).reverse().map((q) => `<p>${esc2(q.text)}</p>`).join("");
       const note = R4.me.notes.length ? `<div class="tz-note">${esc2(R4.me.notes.at(-1))}</div>` : "";
-      const html = `<h4><span>${esc2(R4.def.name)}</span><i>${fold ? short3 : "\u25BE"}</i></h4><div class="tz-clock">${clock2}</div><ol>${rows.join("")}</ol><div class="tz-radio">${radio2}</div>${note}`;
+      const dayLine = R4.legs ? `<div class="tz-note" style="color:#BFD2D2">${dayWord(R4.legs)}: ${R4.legs.score === "best" ? "the best day counts" : "the total so far"}${me >= 0 && B2[me].day != null ? `, yours today ${B2[me].day ? fmt3(B2[me].day, u) : "\u2014"}` : ""}</div>` : "";
+      const html = `<h4><span>${esc2(R4.def.name)}${R4.legs ? ` \xB7 ${dayWord(R4.legs).replace("Day ", "day ")}` : ""}</span><i>${fold ? short3 : "\u25BE"}</i></h4><div class="tz-clock">${clock2}</div><ol>${rows.join("")}</ol><div class="tz-radio">${radio2}</div>${dayLine}${note}`;
       if (html !== lastHtml) {
         box2.innerHTML = html;
         lastHtml = html;
@@ -86735,10 +87333,18 @@ void main() {
       const b = box2.getBoundingClientRect();
       C8.tourneyRect = cr ? { x: (b.left - cr.left) / k, y: (b.top - cr.top) / k, w: b.width / k, h: b.height / k } : null;
       if (R4.phase === "over" && R4.me.dq && T3.status === "atSea") {
-        T3.status = "dq";
-        T3.result = R4.result;
-        if (T3.pair || T3.custom) T3.mineFinal = pairStateOf(R4, T3);
-        saveTown();
+        if (T3.legs) {
+          const mine2 = pairStateOf(R4, T3);
+          if (T3.custom) getTogether()?.sendPair(mine2);
+          legDone(T3, def, R4.result.legRecord);
+          if (T3.custom) T3.mineFinal = mine2;
+          saveTown();
+        } else {
+          T3.status = "dq";
+          T3.result = R4.result;
+          if (T3.pair || T3.custom) T3.mineFinal = pairStateOf(R4, T3);
+          saveTown();
+        }
       }
     }
     const timer = setInterval(draw, 250);
@@ -86758,6 +87364,15 @@ void main() {
           return null;
         }
         const res = checkIn(S5);
+        if (T3.legs) {
+          if (T3.status !== "atSea") return res;
+          const mine2 = T3.custom ? pairStateOf(S5.tourney, T3) : null;
+          if (mine2) getTogether()?.sendPair(mine2);
+          legDone(T3, def, res.legRecord);
+          if (mine2) T3.mineFinal = mine2;
+          saveTown();
+          return res;
+        }
         T3.status = res?.dq ? "dq" : "in";
         T3.result = res;
         if (T3.pair || T3.custom) {
@@ -86773,6 +87388,8 @@ void main() {
         offPair?.();
         box2.remove();
         S5.rigShort = orig;
+        S5.castShort = origCast;
+        S5.jigShort = origJig;
         game.controls.onBoard = null;
       }
     };
@@ -87044,10 +87661,15 @@ void main() {
     if (!T3 || T3._pairHeard) return;
     T3._pairHeard = true;
     T3.on((e) => {
+      var _a4, _b;
       if (e.type !== "pair") return;
       const t = town.tourney, p = e.p ?? {};
       if (t?.custom && p.type === "state" && p.id === "custom" && p.seed === t.seed && (p.checkedIn || p.dq)) {
-        (t.crewLast ?? (t.crewLast = {}))[e.player.id] = { name: e.player.name, dq: !!p.dq, checkedIn: !!p.checkedIn, catches: p.catches ?? [] };
+        const q = { name: e.player.name, dq: !!p.dq, checkedIn: !!p.checkedIn, catches: p.catches ?? [] };
+        if (t.legs) {
+          ((_a4 = t.legCrewLast ?? (t.legCrewLast = {}))[_b = p.leg ?? 0] ?? (_a4[_b] = {}))[e.player.id] = q;
+          if (t.status === "in" && t.result?.legs) t.result = { ...legsResult(t.custom, t.legs, { crewLast: t.legCrewLast }), seenWinners: t.result.seenWinners };
+        } else (t.crewLast ?? (t.crewLast = {}))[e.player.id] = q;
         saveTown();
         return;
       }
@@ -87069,7 +87691,7 @@ void main() {
     setInterval(() => {
       const g = getTogether(), t = town.tourney;
       if (!g || !(t?.pair || t?.custom)) return;
-      if (t.custom && t.host && ["signed", "atSea"].includes(t.status)) g.sendPair({ type: "host", def: t.custom, seed: t.seed });
+      if (t.custom && t.host && ["signed", "atSea"].includes(t.status)) g.sendPair({ type: "host", def: t.custom, seed: t.seed, ...t.legs ? { leg: t.legs.at } : {} });
       if (t.pair && t.status === "pairWait") g.sendPair({ type: "invite", id: t.id, seed: t.seed, to: t.pair.with, fishS: t.fishS });
       else if (t.mineFinal) g.sendPair(t.mineFinal);
     }, 8e3);
@@ -87408,7 +88030,9 @@ void main() {
     most: "The most fish landed wins. Kept or let go, each one counts.",
     release: "Billfish let go score points. A billfish you keep scores nothing.",
     meat: "Meat fish you keep score a point a pound over their minimum weight (a yellowfin half a point); two of each kind count.",
-    grand: "Billfish let go score their points, and meat fish you keep a point a pound over their minimum (a yellowfin half); and a prize for the biggest of each kind."
+    grand: "Billfish let go score their points, and meat fish you keep a point a pound over their minimum (a yellowfin half); and a prize for the biggest of each kind.",
+    first: "The first fish in the boat wins it all (a billfish let go). Control calls it, and that is lines out for everyone.",
+    slam: `A sailfish let go, a dorado and a tuna: ${SLAM.each} points for the first of each, and ${SLAM.all} more for all three.`
   };
   var CSS18 = `
 .tz-p .tb-body{padding:10px 14px;color:#241A10;background:#E6DCC2;box-shadow:inset 0 0 0 2px #241A10}
@@ -87447,16 +88071,7 @@ void main() {
       return out;
     }
     function scoring(def, list) {
-      const mine2 = list.filter((c) => def.kinds.includes(c.kind) && c.legal !== false), out = /* @__PURE__ */ new Set();
-      if (def.type === "most") mine2.forEach((c) => out.add(c));
-      else if (def.type === "biggest") {
-        const b = mine2.filter((c) => c.kept).reduce((a, c) => c.kg > (a?.kg ?? -1) ? c : a, null);
-        if (b) out.add(b);
-      } else {
-        if (def.type !== "meat") mine2.filter((c) => BILL.includes(c.kind) && !c.kept).forEach((c) => out.add(c));
-        if (def.type !== "release") for (const k of MEAT) mine2.filter((c) => c.kind === k && c.kept && lb(c.kg) >= (MIN_LB[k] ?? 0)).sort((a, b) => b.kg - a.kg).slice(0, 2).forEach((c) => out.add(c));
-      }
-      return out;
+      return new Set(scoreOf(def, list).counted);
     }
     function render() {
       const R4 = state.tourney;
@@ -87479,14 +88094,15 @@ void main() {
       };
       card2("The clock", R4.phase === "fishing" ? hms(R4.linesOut - t) : R4.phase === "runout" ? hms(R4.linesIn - t) : R4.phase === "return" && !R4.checkedIn ? hms(R4.deadline - t) : "\u2014", clock2);
       card2(R4.pair ? "Your team" : "Your place", mine2 && mine2.score > 0 && !mine2.dq ? `${ord3(at3 + 1)} of ${B2.length}` : "\u2014", mine2 ? `${fmt4(mine2.score, u)}${R4.pair ? ` \xB7 ${esc4(mine2.name)}` : ""}` : "");
-      card2("The purse", usd2(P7.pool), `1st ${usd2(P7.places[0])}, 2nd ${usd2(P7.places[1])}, 3rd ${usd2(P7.places[2])}${R4.pair ? ", split between the two of you" : ""}${P7.biggest ? `; ${usd2(P7.biggest)} for the biggest of each kind` : ""}`);
-      card2("What counts", { biggest: "The heaviest", most: "The most", release: "Billfish let go", meat: "By the pound", grand: "Everything" }[D2.type] ?? "\u2014", `${D2.kinds.map((k) => KIND_NAME[k]).join(", ")}; ${rulesText(D2)}`);
+      card2("The purse", usd2(P7.pool), `${placesText(P7, usd2)}${R4.pair ? ", split between the two of you" : ""}${P7.biggest ? `; ${usd2(P7.biggest)} for the biggest of each kind` : ""}${R4.legs ? ", after the last day" : ""}`);
+      card2("What counts", { biggest: "The heaviest", most: "The most", release: "Let go, on points", meat: "By the pound", grand: "Everything", first: "The first one", slam: "The slam" }[D2.type] ?? "\u2014", `${D2.kinds.map((k) => KIND_NAME[k]).join(", ")}; ${rulesText(D2)}`);
+      if (R4.legs) card2("The days", dayWord(R4.legs), `${legsText({ legs: R4.legs.n, legScore: R4.legs.score })}. The board is the running total.`);
       body2.append(cards);
       body2.append(el22("h4", "tb-h", "The regulations"));
       const rules2 = el22("div", "tz-rules");
       const T3 = CFG.tourney ?? {};
       const sc = [`<li>${TYPE[D2.type] ?? ""}</li>`];
-      if (D2.type === "release" || D2.type === "grand") sc.push(...D2.kinds.filter((k) => BILL.includes(k)).map((k) => `<li>${KIND_NAME[k]} let go: ${POINTS[k]} points</li>`));
+      if (D2.type === "release" || D2.type === "grand") sc.push(...D2.kinds.filter((k) => (D2.points ?? POINTS)[k] != null).map((k) => `<li>${KIND_NAME[k]} let go: ${(D2.points ?? POINTS)[k]} points</li>`));
       if (D2.type === "meat" || D2.type === "grand" || D2.type === "biggest") sc.push(...D2.kinds.filter((k) => MEAT.includes(k)).map((k) => `<li>${KIND_NAME[k]}: ${MIN_LB[k]} lb at least${D2.type === "biggest" ? "" : ", a point a pound"}</li>`));
       sc.push("<li>Ties go to the boat that got there first.</li>");
       const tackle = [
@@ -87497,7 +88113,7 @@ void main() {
         `<li>Lines in ${mins(runoutOf(D2.fishS ?? T3.fishS))} after you cast off, when Control calls it. No line goes out before.</li>`,
         `<li>${mins(D2.fishS ?? T3.fishS ?? 3600)} of fishing. A fish hooked before lines out counts, even if you are still fighting her then.</li>`,
         `<li>Back inside the marina ${mins(T3.returnS ?? 900)} after lines out; with a fish still on at lines out, ${mins(T3.afterFightS ?? 600)} after she comes in.</li>`,
-        "<li>Late is out of it. Leave in the middle of it, or never go out, and the fee stays with the club.</li>"
+        R4.legs ? "<li>Late, or leaving in the middle of a day: that day scores nothing for you. The rest goes on: the next day starts when you next cast off.</li>" : "<li>Late is out of it. Leave in the middle of it, or never go out, and the fee stays with the club.</li>"
       ];
       const box2 = (h2, items) => {
         const d = el22("div", "bk-card");
@@ -87542,7 +88158,7 @@ void main() {
         t2.innerHTML = "<tr><th>When</th><th>Boat</th><th>Fish</th><th>Weight</th><th></th><th>Counts</th></tr>";
         for (const c of fishAll.slice(0, 120)) {
           const tr = el22("tr", `${c.me ? "me" : ""}${c.counts ? "" : " no"}`);
-          tr.innerHTML = `<td>${mins(Math.max(0, c.t ?? 0))} in</td><td>${esc4(c.boat)}${c.me ? " (you)" : c.partner ? " (partner)" : ""}</td><td>${dot3(c.kind)}${KIND_NAME[c.kind] ?? c.kind}</td><td>${lb(c.kg)} lb \xB7 ${Math.round(c.kg)} kg</td><td>${c.kept ? "kept" : "let go"}</td><td>${c.counts ? "yes" : c.why ? esc4(c.why) : !D2.kinds.includes(c.kind) ? "not in this one" : D2.type === "biggest" ? c.kept ? "not the biggest" : "let go: only kept fish" : D2.type === "release" ? "kept: only billfish let go" : MEAT.includes(c.kind) && c.kept && lb(c.kg) < (MIN_LB[c.kind] ?? 0) ? `under ${MIN_LB[c.kind]} lb` : MEAT.includes(c.kind) && c.kept ? "two of a kind count" : "no"}</td>`;
+          tr.innerHTML = `<td>${mins(Math.max(0, c.t ?? 0))} in</td><td>${esc4(c.boat)}${c.me ? " (you)" : c.partner ? " (partner)" : ""}</td><td>${dot3(c.kind)}${KIND_NAME[c.kind] ?? c.kind}</td><td>${lb(c.kg)} lb \xB7 ${Math.round(c.kg)} kg</td><td>${c.kept ? "kept" : "let go"}</td><td>${c.counts ? "yes" : c.why ? esc4(c.why) : !D2.kinds.includes(c.kind) ? "not in this one" : D2.type === "biggest" ? c.kept ? "not the biggest" : "let go: only kept fish" : D2.type === "release" ? "kept: only fish let go" : D2.type === "first" || D2.type === "slam" ? "not the first" : MEAT.includes(c.kind) && c.kept && lb(c.kg) < (MIN_LB[c.kind] ?? 0) ? `under ${MIN_LB[c.kind]} lb` : MEAT.includes(c.kind) && c.kept ? "two of a kind count" : "no"}</td>`;
           t2.append(tr);
         }
         w2.append(t2);
@@ -88291,7 +88907,11 @@ void main() {
         T3.dayNo = (T3.dayNo ?? 0) + 1;
       }
       T3.dayNo ?? (T3.dayNo = 1);
-      if (T3.tourney?.status === "atSea") T3.tourney.status = "withdrawn";
+      if (T3.tourney?.status === "atSea" && T3.tourney.legs) {
+        const D2 = T3.tourney.custom ?? (EVENTS[T3.tourney.id] ? { ...EVENTS[T3.tourney.id], id: T3.tourney.id } : null);
+        if (D2) legAbandoned(T3.tourney, D2, `${dayWord(T3.tourney.legs)}: you left the water in the middle of it. That day scores nothing.`);
+        else T3.tourney.status = "withdrawn";
+      } else if (T3.tourney?.status === "atSea") T3.tourney.status = "withdrawn";
       tubeAshore(T3);
       wellAshore(T3);
       delete T3.testLiveBite;
