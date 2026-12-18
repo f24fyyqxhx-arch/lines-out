@@ -5366,7 +5366,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = true ? Number(1e6) : null;
-  var BUILD = true ? String("9cbf00c") : "dev";
+  var BUILD = true ? String("0fadc23") : "dev";
   var ROCK_WP = true;
   var FILL_BOX = true;
   var NO_SECRET = typeof __NOSECRET__ !== "undefined" && __NOSECRET__ === true;
@@ -30688,7 +30688,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   // src/sim/tourney-boats.js
   var KN = 0.5144;
   var H4 = 0.5;
-  var P4 = () => ({ runKn: 21, hurryKn: 27, trollKn: 7.5, fightKn: 1.2, roamM: [700, 1500], spotKm: 12, rangeKm: [3, 12], jitter: 0.3, moves: { p: 0.6, twoP: 0.35, m: [3e3, 8e3] }, ...CFG.tourney?.boats ?? {} });
+  var P4 = () => ({ runKn: 21, hurryKn: 27, trollKn: 7.5, fightKn: 1.2, roamM: [700, 1500], spotKm: 25, rangeKm: [4, 25], farKm: 8, farKn: 27, jitter: 0.3, moves: { p: 0.6, twoP: 0.35, m: [3e3, 8e3] }, ...CFG.tourney?.boats ?? {} });
   var angTo = (dx, dy) => Math.atan2(dx, -dy);
   var wrap2 = (a) => {
     while (a > Math.PI) a -= 2 * Math.PI;
@@ -30709,7 +30709,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     const all = [];
     for (let j = 4; j < Hh - 4; j += 3) for (let i = 4; i < W6 - 4; i += 3) {
       const x = cellMidX(i), y = cellMidY(j);
-      if (Math.hypot(x - M4.ox, y - M4.oy) > Q.spotKm * 1e3 || isLand(x, y) || depthAt(x, y) < 25 || !reachable(x, y)) continue;
+      if (Math.hypot(x - M4.ox, y - M4.oy) > Q.spotKm * 1e3 || isLand(x, y) || depthAt(x, y) < 25 || !inGrounds(x, y, 300) || !reachable(x, y)) continue;
       let s = 0;
       for (const k of keys) s += o.today[k][j * W6 + i];
       all.push({ x, y, s });
@@ -30732,9 +30732,17 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       return depthAt(x, y) >= 20 && !isLand(x, y) ? { x, y } : { x: pick3.x, y: pick3.y };
     };
     const FS = state.tourney?.def?.fishS ?? CFG.tourney?.fishS ?? 3600;
-    return field.map((f2) => {
-      const reach = pickIn3(Q.rangeKm) * 1e3, mine2 = all.filter((p) => Math.hypot(p.x - M4.ox, p.y - M4.oy) <= reach);
-      const home = choose(mine2.length >= 4 ? mine2 : all, f2.water) ?? { x: all[0].x, y: all[0].y };
+    const bearing = (p) => Math.atan2(p.x - M4.ox, -(p.y - M4.oy)), byB = [...all].sort((a, b) => bearing(a) - bearing(b)), N2 = field.length;
+    const slices = Array.from({ length: N2 }, (_, k) => byB.slice(Math.floor(k * byB.length / N2), Math.floor((k + 1) * byB.length / N2)));
+    const order = slices.map((_, k) => [k, rand()]).sort((a, b) => a[1] - b[1]).map(([k]) => k);
+    return field.map((f2, fi) => {
+      const slice = slices[order[fi]] ?? all, reach = (Q.rangeKm[0] + (Q.rangeKm[1] - Q.rangeKm[0]) * Math.sqrt(rand())) * 1e3;
+      const band4 = slice.filter((p) => {
+        const d = Math.hypot(p.x - M4.ox, p.y - M4.oy);
+        return d <= reach && d >= reach * 0.5;
+      }), inR = slice.filter((p) => Math.hypot(p.x - M4.ox, p.y - M4.oy) <= reach);
+      const mine2 = band4.length >= 4 ? band4 : inR.length >= 4 ? inR : slice.length ? slice : all;
+      const home = choose([...mine2].sort((a, b) => a.s - b.s || a.x - b.x || a.y - b.y), f2.water) ?? { x: all[0].x, y: all[0].y };
       taken.push(home);
       const moves = [], n = rand() < Q.moves.p ? rand() < Q.moves.twoP ? 2 : 1 : 0;
       let from = home;
@@ -30856,10 +30864,37 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   }
   function setUp(state) {
     const R4 = state.tourney, rand = rng2(((R4.seed ?? 0) ^ 723573) >>> 0), Q = CFG.tourney ?? {}, S0 = net().start;
-    const spots = spotsFor(state, R4.def, R4.field, rand);
+    const spots = spotsFor(state, R4.def, R4.field, rand), runout = R4.runoutS ?? Q.runoutS ?? 480, FS0 = R4.def?.fishS ?? Q.fishS ?? 3600, B2 = P4();
+    const leaves = R4.field.map(() => rand() * 70), routes = spots.map((sp) => {
+      const out = routeHome(sp.x, sp.y).reverse();
+      out.push(sp);
+      return out;
+    });
+    const lenOf = (out) => out.reduce((a, p, k) => a + (k ? Math.hypot(p.x - out[k - 1].x, p.y - out[k - 1].y) : 0), 0);
+    const runKnOf = (out) => lenOf(out) > B2.farKm * 1e3 ? B2.farKn : B2.runKn;
+    if (!R4.spread) {
+      R4.spread = true;
+      R4.field.forEach((f2, i) => {
+        const arr = -runout + leaves[i] + lenOf(routes[i]) / (runKnOf(routes[i]) * KN) * 1.15 + 90;
+        if (arr <= 0) return;
+        const m = (t) => t < FS0 ? arr + t * (FS0 - arr) / FS0 : t;
+        for (const c of /* @__PURE__ */ new Set([...f2.all ?? [], ...f2.catches ?? []])) {
+          const dur = (c.endT ?? c.t) - c.t;
+          if (c.hookT != null) {
+            const h2 = c.hookT;
+            c.hookT = m(h2);
+            c.t = c.t - h2 + c.hookT;
+          } else {
+            c.t = m(c.t);
+            if (c.endT != null) c.endT = c.t + dur;
+          }
+        }
+        for (const c of R4.calls) if (c.from === f2.name && !/checkin$/.test(c.voice ?? "")) c.at = R4.linesIn + m(c.at - R4.linesIn);
+      });
+      R4.calls.sort((a, b) => a.at - b.at);
+    }
     R4.boats = R4.field.map((f2, i) => {
-      const out = routeHome(spots[i].x, spots[i].y).reverse();
-      out.push(spots[i]);
+      const out = routes[i];
       const FS = R4.def?.fishS ?? Q.fishS ?? 3600, deadline = FS + (Q.returnS ?? 900), lastFish = Math.max(0, ...(f2.all ?? f2.catches ?? []).map((c) => c.endT ?? c.t ?? 0));
       const due = f2.dq ? deadline + 240 + rand() * 240 : Math.max(deadline, lastFish > FS ? lastFish + (Q.afterFightS ?? 600) : 0) - 150, back = f2.dq ? Math.max(lastFish + 10, due) : Math.max(lastFish + 10, FS + 15 + rand() * 100);
       return {
@@ -30878,7 +30913,8 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         // all from where he starts, off the end of the pier: shadows, they pass through each other and him
         hdg: out[1] ? angTo(out[1].x - S0.x, out[1].y - S0.y) : WORLD.start.hdg,
         spd: 0,
-        leave: rand() * 70,
+        leave: leaves[i],
+        runKn: runKnOf(routes[i]),
         turn: 0,
         turnT: 0,
         gone: false,
@@ -30957,7 +30993,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         if (!p) b.there = true;
         else {
           want = angTo(p.x - b.x, p.y - b.y);
-          wantSpd = Math.hypot(b.x - net().start.x, b.y - net().start.y) < 250 ? 8 : Q.runKn;
+          wantSpd = Math.hypot(b.x - net().start.x, b.y - net().start.y) < 250 ? 8 : b.runKn ?? Q.runKn;
         }
       } else if (tau < 0) {
         wantSpd = 3;
