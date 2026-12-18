@@ -5379,7 +5379,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = true ? Number(1e6) : null;
-  var BUILD = true ? String("ea6a3a4e") : "dev";
+  var BUILD = true ? String("580397b0") : "dev";
   var ROCK_WP = true;
   var FILL_BOX = true;
   var NO_SECRET = typeof __NOSECRET__ !== "undefined" && __NOSECRET__ === true;
@@ -21604,7 +21604,7 @@ void main() {
     if (v === "on" || v === "off") ((_a = CFG).jig ?? (_a.jig = {})).showBite = v === "on";
   } catch {
   }
-  var biteShow = () => CFG.jig?.showBite ?? !!CFG.jig?.biteDesk;
+  var biteShow = () => !!CFG.jig?.biteDev;
   function setBiteShow(on2) {
     var _a4;
     ((_a4 = CFG).jig ?? (_a4.jig = {})).showBite = !!on2;
@@ -46581,10 +46581,19 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       CLUT.n = 4 + Math.floor(5 * rnd3());
     }
     const clut = CLUT.v;
-    return { d, bx, by, marks: marks3, clut, hard: rock ? 1.6 + 0.6 * rnd3() : 0.6 + 0.4 * rnd3(), jig: (() => {
-      const F2 = state.fight, z = state.jig?.z ?? (F2?.jig ? state.fish?.find((q) => q.id === F2.fishId)?.depth : state.jigOn?.lastF?.depthNow);
-      return z != null && z > 0.8 ? z : null;
-    })() };
+    return {
+      d,
+      bx,
+      by,
+      marks: marks3,
+      clut,
+      hard: rock ? 1.6 + 0.6 * rnd3() : 0.6 + 0.4 * rnd3(),
+      /* (his note, 18 Dec: 'stop making the jig show on the sonar going down or up — and once a fish is hooked it should not show, fully blind'): no jig, and so no hooked fish in its place; CFG.sonar.showJig brings it back */
+      jig: CFG.sonar?.showJig !== true ? null : (() => {
+        const F2 = state.fight, z = state.jig?.z ?? (F2?.jig ? state.fish?.find((q) => q.id === F2.fishId)?.depth : state.jigOn?.lastF?.depthNow);
+        return z != null && z > 0.8 ? z : null;
+      })()
+    };
   }
   var niceUp = (v) => {
     const st = v < 20 ? 2 : v < 50 ? 5 : v < 200 ? 10 : v < 500 ? 25 : 50;
@@ -51997,13 +52006,13 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         this.menuOpen = false;
         this.onLook();
       } });
-      if (this.glassesOwned) out.push({ id: "glasses", r: this.glassesRect, label: CFG.view.glasses !== false ? "Sunglasses: on" : "Sunglasses: off", set: "Sunglasses", sw: CFG.view.glasses !== false, act: () => {
+      if (false) out.push({ id: "glasses", r: this.glassesRect, label: CFG.view.glasses !== false ? "Sunglasses: on" : "Sunglasses: off", set: "Sunglasses", sw: CFG.view.glasses !== false, act: () => {
         CFG.view.glasses = CFG.view.glasses === false;
       } });
       out.push({ id: "split", r: this.splitRect, label: `Sounder split screen: ${sonarSplit() ? "on" : "off"}`, set: "Sounder split screen", sw: sonarSplit(), act: () => {
         setSonarSplit(!sonarSplit());
       } });
-      if (this.onJig && !this._phone) out.push({ id: "bite", r: this.biteRect, label: `Bite chance while jigging: ${biteShow() ? "shown" : "hidden"}`, set: "Bite chance, jigging", sw: biteShow(), act: () => {
+      if (false) out.push({ id: "bite", r: this.biteRect, label: `Bite chance while jigging: ${biteShow() ? "shown" : "hidden"}`, set: "Bite chance, jigging", sw: biteShow(), act: () => {
         setBiteShow(!biteShow());
       } });
       out.push({ id: "fps", r: this.fpsRect, label: `Frame rate: ${maxFps()} fps${batterySaver() ? " (battery saver)" : ""}`, set: "Frame rate", value: `${maxFps()} fps${batterySaver() ? " \xB7 saver" : ""}`, act: () => {
