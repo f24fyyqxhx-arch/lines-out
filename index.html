@@ -474,8 +474,255 @@ vec3 treeLeafTone(vec2 q, vec4 pads, vec2 sunD, vec3 base, bool detailed) {
 float treeSegment2(vec2 p, vec2 tip) {
   return treeDist2(p - tip * clamp(dot(p, tip) / dot(tip, tip), 0.0, 1.0));
 }
-vec4 forestAt(vec2 p, vec2 sunD, float style, float cov, vec2 gc, out float shade) {
+// ---- the coast by region (his notes, 18 Dec: 'differ the textures a little from north and south'; then, of the looks he chose: 'make fully
+// sure the transitions work properly \u2014 no cut lines, no straight lines, no pieces missing \u2026 smooth, slower transitions', and 'not a line;
+// it has to flow slowly from one to another'). Built in with LAND_VAR (render/gl/water-gl.js: CFG.water.landRegions, on unless false);
+// without it the shader is the one it was, line for line.
+// Three regions as weights over the whole map, each rising and falling over some kilometres (x runs east): the north (Salinas Bay to Nicoya,
+// the dry forest) giving way across the Gulf of Nicoya to the centre (Herradura and Jac\xF3 to Quepos and Savegre, the oil palms' plain), the
+// centre to the south (Dominical to Burica, the rainforest) between Savegre and Dominical; inside them named stretches as soft blobs a
+// kilometre or two across, and wide slow patches (the three dry forests, the three rainforests, the pasture). Nothing in it is a threshold:
+// every field is a smoothstep, its place nudged by a gentle warp (render/land-regions.js). A tree, a palm, a mangrove crown, a block of rock asks the weights at its
+// own middle and takes its kind WHOLE by its own luck \u2014 clumped a little, so the next kind comes in as the odd few trees together, then
+// more, then all; the ground between them, the grass and the sand take patches of the next colour that grow and merge.
+#ifdef LAND_VAR
+// (the speed pass, 18 Dec \u2014 the phone is the bottleneck): the fields are worked out once, on the CPU, on a 125 m grid over the whole map
+// (render/land-regions.js bakeRegions \u2014 the warp, the regions, the blobs and the patches are there now), and read here from one picture:
+// six layers of four shares each, side by side (uRegA: the grid's corner, 1/cell, its nodes across; uRegB: its nodes down, its layers).
+// A bilinear read of it at a crown's middle is the same number for every pixel of that crown: the choices stay whole.
+uniform sampler2D uRegion;
+uniform vec4 uRegA;
+uniform vec2 uRegB;
+vec4 lrTex(vec2 p, float layer) {
+  vec2 t = clamp((p - uRegA.xy) * uRegA.z + 0.5, vec2(0.5), vec2(uRegA.w - 0.5, uRegB.x - 0.5));   // (in nodes; a layer never reads its neighbour)
+  return texture2D(uRegion, vec2((layer * uRegA.w + t.x) / (uRegA.w * uRegB.y), t.y / uRegB.x));
+}
+// a cell's own texel (its bounds: over the cells about it, where any crown touching a pixel in it stands \u2014 read at its middle, no mixing)
+vec4 lrCell(vec2 p, float layer) {
+  vec2 t = clamp(floor((p - uRegA.xy) * uRegA.z) + 0.5, vec2(0.5), vec2(uRegA.w - 0.5, uRegB.x - 0.5));
+  return texture2D(uRegion, vec2((layer * uRegA.w + t.x) / (uRegA.w * uRegB.y), t.y / uRegB.x));
+}
+// the pasture's gate: the lone Guanacaste trees and their pasture only well in from the water (coming in from 40 to 300 m \u2014 the coarse
+// shore's distance to any water (from 150 to 400 m), the whole map's, the same number wherever it is asked from: a crown's choice is its own)
+float lrGate(vec2 c) { return smoothstep(150.0, 400.0, texture2D(uShoreC, (c - uShoreCF.xy) / uShoreCF.zw).a * 2550.0); }
+// the families' weights at a place: x the forest (today's and the dry), y the rainforest, z the pasture's lone trees (through their gate), w
+// the oil palms (layer 0: the rainforest's, the oil palms', the pasture's before its gate, the north's)
+vec4 lrFamAt(vec2 c, float gate) {
+  vec4 a = lrTex(c, 0.0);
+  float z = a.b * gate;
+  return vec4(max(0.0, 1.0 - a.r - a.g - z), a.r, z, a.g);
+}
+// (the sum of a dice and a noise bunches about a half: stretched back out to near even \u2014 lrSpread \u2014 so a share of 0.3 is about 0.3 of the
+// crowns, and a transition takes its whole width, not its middle part only)
+float lrSpread(float u, float k) { float x = u - 0.5; return min(0.999, 0.5 + x * k / (1.0 + (k - 1.0) * 2.0 * abs(x))); }   // (steep in the middle, 0 and 1 kept: nothing piles up at either end)
+float lrLuck(vec2 c, float h) { return lrSpread(0.45 * h + 0.55 * treeNoise(c * 0.035 + 17.0), 1.65); }
+// a kind by a luck u in [0, 1) against the shares at a place, among kinds from..to: 0 today's forest, 1-3 the dry forests (gold, early dry,
+// the height of the dry season), 4 the pasture's trees (gate: how far in), 5 the oil palms, 6-8 the rainforests (deep green, wet, dark)
+float lrKindsPickAB(vec4 a, vec4 b, float gate, float u, float from, float to) {   // (a, b: layers 0 and 1 read there already)
+  bool forest = from < -0.5; if (forest) from = 0.0;   // (from -1: the forest's grid's kinds, 0-3 and 6-8)
+  float dr = max(0.0, a.a - a.b * gate);
+  float w[9];
+  w[0] = max(0.0, 1.0 - a.a - a.r - a.g); w[1] = dr * max(0.0, 1.0 - b.r - b.g); w[2] = dr * b.r; w[3] = dr * b.g;
+  w[4] = forest ? 0.0 : a.b * gate; w[5] = forest ? 0.0 : a.g; w[6] = max(0.0, a.r - b.b - b.a); w[7] = b.b; w[8] = b.a;
+  float tot = 0.0;
+  for (int k = 0; k < 9; k++) if (float(k) >= from && float(k) <= to) tot += w[k];
+  float x = u * tot, kind = to;
+  for (int k = 8; k >= 0; k--) if (float(k) >= from && float(k) <= to) { tot -= w[k]; if (x >= tot) { kind = float(k); break; } }
+  return kind;
+}
+float lrKindsPick(vec2 c, float gate, float u, float from, float to) { return lrKindsPickAB(lrTex(c, 0.0), lrTex(c, 1.0), gate, u, from, to); }
+// does a crown stand here (1) or not (-1). fam: its grid \u2014 0 the forest's (today's, the dry and the rainforest, one
+// grid: where they meet, no second canopy is drawn), 2 the pasture's trees, 3 the oil palms. The families share one luck, laid end to end (the
+// pasture's trees, the oil palms, the forest, the rainforest), mostly a noise some 30 m across: where two meet, the one's crowns stand in
+// clumps and the other's in the clumps between \u2014 the canopy stays whole, the next kind coming in as a few trees together, then more
+float lrStands(vec2 c, float fam, float gate, float h) {
+  vec4 w = lrFamAt(c, gate);
+  float u = lrSpread(0.25 * h + 0.75 * treeNoise(c * 0.035 + 17.0), 1.65);
+  if (fam > 2.5) return w.w > 0.0 && u >= w.z && u < w.z + w.w ? 1.0 : -1.0;
+  if (fam > 1.5) return w.z > 0.0 && u < w.z ? 1.0 : -1.0;
+  float lo = w.z + w.w;
+  if (u < lo || w.x + w.y <= 0.0) return -1.0;
+  return 1.0;
+}
+// the sand's kinds at a place (shares, summing to 1): a.x the light sand (today's), a.y white shell, a.z golden, a.w grey, b.x dark grey,
+// b.y black (layers 4 and 5)
+void lrSands(vec2 p, out vec4 a, out vec2 b) {
+  vec4 l4 = lrTex(p, 4.0); float light = lrTex(p, 5.0).r;
+  a = vec4(light, l4.r, max(0.0, 1.0 - light - l4.r - l4.g - l4.b - l4.a), l4.g);
+  b = l4.ba;
+}
+// the rocks' stones at a place (shares; today's grey the rest): x dark basalt, y pillow basalt, z reef limestone, w tan beds
+vec4 lrStones(vec2 p) { return vec4(lrTex(p, 5.0).gba, lrTex(p, 3.0).b); }
+// a block's stone, WHOLE, by its own luck at its own middle (clumped: a few blocks of the next stone together first): 0 today's .. 4 beds
+float lrStonePick(vec2 c, float h) {
+  vec4 w = lrStones(c);
+  float u = lrLuck(c * 0.7 + 11.0, h), t = 1.0 - w.x - w.y - w.z - w.w;
+  if (u < t) return 0.0; u -= t;
+  if (u < w.x) return 1.0; u -= w.x;
+  if (u < w.y) return 2.0; u -= w.y;
+  if (u < w.z) return 3.0;
+  return 4.0;
+}
+// the south's share at a place (the mangrove's crowns ask it at their own middles: the south's mangrove, taller and darker)
+float lrSouthAt(vec2 c) { return lrTex(c, 3.0).g; }
+bool lrSouthPick(vec2 c, float h) { float s = lrSouthAt(c); return s > 0.0 && lrLuck(c + 5.3, h) < s; }
+bool gLrPaNear = false;   // (any pasture within reach of this pixel: landLook \u2014 else no crown needs its gate)
+float gLrDryK = 0.0, gLrRainK = 0.0;   // (the dry north's and the wet south's shares here: the bushes)
+float gStone = 0.0, gPillow = 0.0;     // (the rock block being drawn: its stone, and whether it is pillow basalt \u2014 shoreSlabs sets them)
+float gPilHi = 0.0; vec4 gStoneW = vec4(0.0);   // (about this pixel: whether pillow basalt may be near, and the stones' shares here \u2014 landLook)
+// a crown's colour (0..255) by its kind, and in w its make (1: bare, its leaves dropped for the dry season). hue: its stand's and its own
+// (as the forest has it), seed its own luck, big one of the tall ones
+vec4 treeVarBase(float TV, float hue, float seed, bool big) {
+  float f = fract(seed * 29.17);
+  if (TV < 3.5) {   // the dry forest: gold, tan and grey-green crowns, some bare, the odd one in flower \u2014 yellow (Cort\xE9s Amarillo), pink (Roble de Sabana)
+    float yel = TV < 1.5 ? 0.035 : TV < 2.5 ? 0.02 : 0.05;
+    float pink = TV < 2.5 ? 0.01 : 0.016;
+    float bare = TV < 1.5 ? 0.17 : TV < 2.5 ? 0.06 : 0.34;
+    if (f < yel) return vec4(206.0, 168.0, 50.0, 0.0);
+    if (f < yel + pink) return vec4(188.0, 128.0, 150.0, 0.0);
+    if (f > 1.0 - bare) return vec4(124.0, 114.0, 100.0, 1.0);
+    if (TV < 1.5) {
+      if (big) return vec4(96.0, 106.0, 60.0, 0.0);   // (the big ones keep their leaves longest)
+      return vec4(hue < 0.30 ? vec3(92.0, 100.0, 58.0) : hue < 0.47 ? vec3(124.0, 116.0, 64.0) : hue < 0.63 ? vec3(140.0, 120.0, 66.0) : vec3(118.0, 100.0, 64.0), 0.0);
+    }
+    if (TV < 2.5) {
+      if (big) return vec4(88.0, 102.0, 62.0, 0.0);
+      return vec4(hue < 0.34 ? vec3(84.0, 98.0, 64.0) : hue < 0.55 ? vec3(100.0, 108.0, 76.0) : hue < 0.74 ? vec3(114.0, 114.0, 72.0) : vec3(134.0, 122.0, 70.0), 0.0);
+    }
+    if (big) return vec4(104.0, 106.0, 62.0, 0.0);
+    return vec4(hue < 0.33 ? vec3(132.0, 112.0, 74.0) : hue < 0.55 ? vec3(118.0, 106.0, 84.0) : hue < 0.75 ? vec3(142.0, 126.0, 80.0) : vec3(108.0, 106.0, 70.0), 0.0);
+  }
+  if (TV < 4.5) return vec4(hue < 0.37 ? vec3(64.0, 88.0, 50.0) : hue < 0.62 ? vec3(74.0, 96.0, 54.0) : vec3(86.0, 104.0, 56.0), 0.0);   // the Guanacaste tree: deep green
+  // the rainforest: deeper greens, the tall ones over it lighter
+  if (TV < 6.5) {
+    if (big) return vec4(hue > 0.42 ? vec3(82.0, 106.0, 58.0) : vec3(62.0, 88.0, 52.0), 0.0);
+    return vec4(hue < 0.37 ? vec3(38.0, 64.0, 44.0) : hue < 0.58 ? vec3(48.0, 74.0, 48.0) : vec3(58.0, 84.0, 50.0), 0.0);
+  }
+  if (TV < 7.5) {
+    if (big) return vec4(hue > 0.42 ? vec3(76.0, 104.0, 66.0) : vec3(56.0, 86.0, 62.0), 0.0);
+    return vec4(hue < 0.37 ? vec3(34.0, 60.0, 52.0) : hue < 0.58 ? vec3(44.0, 70.0, 56.0) : vec3(54.0, 80.0, 58.0), 0.0);
+  }
+  if (f < 0.004) return vec4(172.0, 98.0, 62.0, 0.0);   // a crown in its new leaf, rust-red
+  if (big) return vec4(hue > 0.55 ? vec3(100.0, 118.0, 58.0) : vec3(76.0, 100.0, 54.0), 0.0);
+  return vec4(hue < 0.37 ? vec3(40.0, 62.0, 42.0) : hue < 0.58 ? vec3(50.0, 72.0, 46.0) : vec3(60.0, 82.0, 48.0), 0.0);
+}
+// the oil palms' plantation: its rows' own axes (turned off north), the cell (along a row, between rows) and every seventh row a track
+const vec2 PLANT_AX = vec2(0.9131, 0.4078);
+const vec2 PLANT_CELL = vec2(9.0, 7.8);
+// what lies between the crowns of each kind (0..1): today's forest floor, dry grass and leaf litter, pale pasture, the palms' dark floor,
+// the rainforest's deep shade
+vec3 floorOf(float k, vec2 p) {
+  if (k < 0.5) return understory(3.0);
+  if (k < 3.5) return (k < 1.5 ? vec3(128.0, 116.0, 76.0) : k < 2.5 ? vec3(114.0, 110.0, 74.0) : vec3(140.0, 124.0, 84.0)) / 255.0 * (0.97 + 0.045 * step(0.5, noise(p * 0.33 + 7.0)));
+  if (k < 4.5) return mix(vec3(0.67, 0.65, 0.42), vec3(0.71, 0.69, 0.45), step(0.48, noise(p * 0.045 + 3.0)));
+  if (k < 5.5) return vec3(0.23, 0.28, 0.17);
+  return vec3(26.0, 46.0, 36.0) / 255.0;
+}
+// the grass of each kind: today's, dry straw, pale pasture, the wet south's
+void grassOf(float k, inout vec3 L, inout vec3 D) {
+  if (k > 0.5 && k < 3.5) { L = vec3(0.66, 0.60, 0.38); D = vec3(0.57, 0.52, 0.33); }
+  else if (k > 3.5 && k < 4.5) { L = vec3(0.72, 0.70, 0.46); D = vec3(0.66, 0.65, 0.42); }
+  else if (k > 5.5) { L = vec3(0.42, 0.60, 0.29); D = vec3(0.33, 0.50, 0.23); }
+}
+// the grass blended by the families' shares (sh: today's, dry, pasture, oil palms; the rainforest the rest)
+void lrGrassSmooth(vec4 sh, vec3 L0, vec3 D0, out vec3 L, out vec3 D) {
+  float sR = max(0.0, 1.0 - sh.x - sh.y - sh.z - sh.w);
+  vec3 dL = L0, dD = D0, pL = L0, pD = D0, rL = L0, rD = D0;
+  grassOf(1.0, dL, dD); grassOf(4.0, pL, pD); grassOf(6.0, rL, rD);
+  L = (sh.x + sh.w) * L0 + sh.y * dL + sh.z * pL + sR * rL;
+  D = (sh.x + sh.w) * D0 + sh.y * dD + sh.z * pD + sR * rD;
+}
+// a place's patch luck: patches of some 10 to 40 m, for the ground's kind (so the next kind's ground comes in as patches that grow and merge)
+float lrPatch(vec2 p, float salt) { return lrSpread(treeNoise(p * 0.045 + salt), 1.4); }   // (one octave: the speed pass)
+// the dry forest's open gaps of grass (how much cover they take off; landLook asks it at three points, so each tree asks at its own middle)
+// (one read of the noise with its slope worked out alongside \u2014 the speed pass: it was read three times for the slope)
+vec3 dryGap(vec2 p, float deep) {
+  vec2 i = floor(p * 0.042 + 61.0), f = fract(p * 0.042 + 61.0);
+  vec2 lo = fract(mod(i, 4096.0) * 0.1031), hi = fract(mod(i + 1.0, 4096.0) * 0.1031);
+  float a = treeNoiseHash(lo), b = treeNoiseHash(vec2(hi.x, lo.y)), c = treeNoiseHash(vec2(lo.x, hi.y)), d = treeNoiseHash(hi);
+  vec2 u = f * f * (3.0 - 2.0 * f), du = 6.0 * f * (1.0 - f);
+  float n = a + (b - a) * u.x + (c - a) * u.y + (a - b - c + d) * u.x * u.y;
+  vec2 dn = du * vec2(b - a + (a - b - c + d) * u.y, c - a + (a - b - c + d) * u.x) * 0.042;
+  float e0 = mix(0.62, 0.56, deep), t = clamp((n - e0) / (0.80 - e0), 0.0, 1.0);
+  return 1.3 * vec3(t * t * (3.0 - 2.0 * t), 6.0 * t * (1.0 - t) / (0.80 - e0) * dn);
+}
+// a dry-season crown without its leaves: limbs out from the middle and twigs, the ground through the rest (a 0 where the ground shows)
+vec4 bareCrown(vec2 q, float seed, vec4 pads, vec2 sunD, vec3 base) {
+  float rq = length(q);
+  float a = atan(q.y, q.x) + seed * 6.2831853 + 0.9 * rq * (fract(seed * 5.1) - 0.5);
+  const float W = 6.2831853 / 5.0;
+  float across = (a - floor(a / W + 0.5) * W) * rq;
+  bool limb = abs(across) < 0.075 * (1.0 - rq) + 0.02 && rq < 0.92;
+  bool twig = treeNoise(q * 7.5 + seed * 37.0) > 0.58 && treeSilhouette(pads) < 0.82;
+  if (!limb && !twig) return vec4(vec3(104.0, 96.0, 68.0) / 255.0 * (0.9 + 0.1 * step(0.0, dot(q, sunD))), 1.0);   // (the dry ground seen through it, in its shade: never a hole)
+  vec3 c = base + (dot(q, sunD) > 0.05 ? vec3(14.0, 13.0, 11.0) : limb ? vec3(-16.0, -16.0, -14.0) : vec3(0.0));
+  return vec4(c / 255.0, 1.0);
+}
+// the oil palms in their rows, seen from above: a palm on every place of the grid where the cover at its middle reaches and the oil palms'
+// weight there takes it (so the plantation's edge, and its fading out, is whole palms), each a dense star of fronds lit on the sun's side,
+// darker and bluer than the coconut palms; its shadow on the floor. famLo: the oil palms' weight's lower bound near here (1: all stand)
+vec4 plantAt(vec2 p, vec2 sunD, float cov, vec2 gc, out float shade, float famLo, out float topH) {
+  vec2 ax = PLANT_AX, ay = vec2(-ax.y, ax.x);
+  vec2 sp = vec2(dot(p, ax), dot(p, ay)), sn = vec2(dot(sunD, ax), dot(sunD, ay));
+  float row0 = floor(sp.y / PLANT_CELL.y);
+  shade = 0.0; topH = 0.0;
+  vec4 palm = vec4(0.0);
+  float bestH = -1.0;
+  for (int j = -1; j <= 1; ++j) {
+    float row = row0 + float(j);
+    if (mod(row, 7.0) < 0.5) continue;
+    float off = 0.5 * mod(row, 2.0);
+    float col0 = floor(sp.x / PLANT_CELL.x - off);
+    for (int i = -1; i <= 1; ++i) {
+      vec2 id = vec2(col0 + float(i), row);
+      vec2 cs = vec2((id.x + off + 0.5) * PLANT_CELL.x, (row + 0.5) * PLANT_CELL.y), d = sp - cs;
+      vec2 dw = d.x * ax + d.y * ay, cw = cs.x * ax + cs.y * ay;   // (cw: its middle in the world, worked out from its place in the grid alone \u2014 the same number for every pixel of it)
+      float h = hash(id * 1.37 + 15.1);
+      if (cov - dot(gc, dw) < 0.30 + 0.25 * h) continue;
+      float st = famLo >= 1.0 ? 1.0 : 0.0;   // (1 it stands, -1 not, 0 not asked yet: asked only where it would show)
+      vec2 q = d / (4.3 + 0.7 * h);
+      float sd = treeDist2(q + sn * (0.62 * uShadowL));
+      if (sd < 0.83) { if (st == 0.0) st = lrStands(cw, 3.0, gLrPaNear ? lrGate(cw) : 1.0, h); if (st > 0.0) shade = max(shade, sd < 0.51 ? 0.74 : 0.39); }
+      float rr = treeDist2(q);
+      if (rr > 1.10 || h <= bestH) continue;
+      vec3 col;
+      if (rr < 0.10 * 0.10) col = vec3(92.0, 96.0, 56.0);
+      else {
+        float r = sqrt(rr), spin = h * 6.2831853;
+        const float count = 11.0;
+        const float wedge = 6.2831853 / count;
+        float a = atan(q.y, q.x) + spin + 0.45 * r;
+        float k = floor(a / wedge + 0.5);
+        float t = r / (0.80 + 0.24 * fract(mod(k, count) * 0.618 + h * 6.9));
+        float across = (a - k * wedge) * r;
+        if (t >= 1.0 || abs(across) >= 0.02 * (1.0 - t) + 0.40 * t * (1.0 - t)) continue;
+        float ang = k * wedge - spin - 0.45 * r;
+        float side = sign(across) * dot(vec2(-sin(ang), cos(ang)), sn), facing = dot(q, sn);
+        col = vec3(70.0, 94.0, 52.0);
+        if (side < -0.24) col = vec3(52.0, 76.0, 46.0);
+        if (side > 0.16 || facing > 0.32) col = vec3(92.0, 116.0, 58.0);
+        if (t > 0.22 && t < 0.70 && abs(across) < 0.022 && facing > -0.32) col = vec3(112.0, 128.0, 64.0);
+      }
+      if (st == 0.0) st = lrStands(cw, 3.0, gLrPaNear ? lrGate(cw) : 1.0, h);
+      if (st < 0.0) continue;
+      palm = vec4(col / 255.0, 1.0); bestH = h; topH = 4.6 + 0.8 * h;
+    }
+  }
+  return palm;
+}
+#define FOREST_ARGS , float fam, float famLo, float kindFix, float rainMode, float kindFixR, out float topH
+#else
+#define FOREST_ARGS
+#endif
+vec4 forestAt(vec2 p, vec2 sunD, float style, float cov, vec2 gc, out float shade FOREST_ARGS) {
   float cell = style > 4.5 ? 7.5 : 6.5;
+#ifdef LAND_VAR
+  // (each family its own grid: the rainforest's crowns bigger, the lone Guanacaste trees wide and few)
+  float coverK = 1.0;
+  if (fam > 1.5) { cell = 15.0; coverK = 0.15; }
+  topH = 0.0;
+  float topCover = 0.0;
+#endif
   vec2 c = floor(p / cell);
   float best = 0.0, shadowTop = 0.0;
   int firstAtHeight = 9;
@@ -492,15 +739,31 @@ vec4 forestAt(vec2 p, vec2 sunD, float style, float cov, vec2 gc, out float shad
     int y = j == 0 ? 0 : (j == 1 ? -1 : 1);
     vec2 id = c + vec2(float(x), float(y));
     float chance = hash(id + 5.5);
+#ifdef LAND_VAR
+    if (chance > highCover * coverK) continue;
+#else
     if (chance > highCover) continue;
+#endif
     vec2 ctr = (id + 0.23 + 0.54 * hash22(id + 7.7)) * cell;
     vec2 d = p - ctr;
     float cover = (cov - dot(gc, d)) * 1.15;
+#ifdef LAND_VAR
+    if (chance > cover * coverK) continue; // Project cover to the tree's own centre.
+    // (its family: whether it stands here at all, asked at its own middle \u2014 only where the family is not whole about this pixel, and only
+    // once it would show: its shadow, its trunk, its crown)
+    // (the pasture's gate at its own middle: a crown's choices use nothing worked out from this pixel. Today's, the dry and the rainforest
+    // share this grid and its crowns' sizes: which of them a crown is, is its colour only, asked of the one drawn \u2014 lrKindsPick below)
+    float st = famLo >= 1.0 ? 1.0 : 0.0, gate = gLrPaNear && famLo < 1.0 ? lrGate(ctr) : 1.0;
+#else
     if (chance > cover) continue; // Project cover to the tree's own centre.
+#endif
 
     float h = hash(id + 2.2);
     float r = cell * mix(0.52, 0.93, h * h) *
               mix(0.71, 1.0, smoothstep(0.0, 0.32, cover - chance));
+#ifdef LAND_VAR
+    if (coverK < 1.0) r = cell * mix(0.50, 0.78, h);
+#endif
     if (h > 0.90) r = min(r * 1.36, cell * 1.04);
     vec2 q = d / r;
     float height = r + 0.27 * chance;
@@ -508,18 +771,32 @@ vec4 forestAt(vec2 p, vec2 sunD, float style, float cov, vec2 gc, out float shad
     if (height > shadowTop) {
       vec2 shadowQ = r <= shadeR ? q : d / shadeR;
       if (treeDist2(shadowQ + sunD * (0.32 * uShadowL)) < 0.85) {
+#ifdef LAND_VAR
+        if (st == 0.0) st = lrStands(ctr, fam, gate, chance);
+        if (st > 0.0) {
+#endif
         shade = 1.0;
         shadowTop = height;
+#ifdef LAND_VAR
+        }
+#endif
       }
     }
 
     // The trunk descends into the gap beneath the crown at the forest edge.
     if (best == 0.0 && !bark && cover < 0.78 && r < 0.95 * cell &&
+#ifdef LAND_VAR
+        coverK == 1.0 &&
+#endif
         q.y > 0.38 && q.y < 1.27 && abs(q.x) < 0.31) {
       vec2 lean = vec2((chance - 0.5) * 0.37, 0.86);
       vec2 neck = q - vec2(0.0, 0.38);
       if (treeSegment2(neck, lean) < 0.0034 ||
           treeSegment2(neck - lean * 0.58, vec2(0.25, -0.31)) < 0.0017) {
+#ifdef LAND_VAR
+        if (st == 0.0) st = lrStands(ctr, fam, gate, chance);
+        if (st > 0.0)
+#endif
         bark = true;
       }
     }
@@ -529,6 +806,11 @@ vec4 forestAt(vec2 p, vec2 sunD, float style, float cov, vec2 gc, out float shad
         treeDist2(q) > 1.35) continue;
     vec4 pads = treePads(q, h, true);
     if (treeSilhouette(pads) >= 1.0) continue;
+#ifdef LAND_VAR
+    if (st == 0.0) st = lrStands(ctr, fam, gate, chance);
+    if (st < 0.0) continue;
+    topCover = gLrPaNear && famLo >= 1.0 ? lrGate(ctr) : gate;
+#endif
     best = height;
     firstAtHeight = rank;
     center = ctr;
@@ -539,6 +821,9 @@ vec4 forestAt(vec2 p, vec2 sunD, float style, float cov, vec2 gc, out float shad
   }
 
   if (best == 0.0) {
+#ifdef LAND_VAR
+    if (bark) topH = 0.001;
+#endif
     if (bark) return vec4(vec3(92.0, 91.0, 61.0) / 255.0, 1.0);
     return vec4(understory(style), 0.0);
   }
@@ -549,8 +834,21 @@ vec4 forestAt(vec2 p, vec2 sunD, float style, float cov, vec2 gc, out float shad
   if (hue > 0.58) base = vec3(87.0, 106.0, 60.0);
   if (radius > 0.90 * cell) base = hue > 0.42 ? vec3(105.0, 119.0, 62.0)
                                               : vec3(77.0, 98.0, 58.0);
+#ifdef LAND_VAR
+  topH = best;
+  // its kind in its family, by its own luck at its own middle (where the family's kinds are mixed about here; else the one there is)
+  float TV = fam > 1.5 ? 4.0 : lrKindsPick(center, topCover, lrLuck(center + 9.1, seed), -1.0, 8.0);   // (-1: the forest's grid \u2014 today's, the dry, the rainforest)
+  if (TV > 0.5) {
+    vec4 vb = treeVarBase(TV, hue, seed, radius > 0.90 * cell);
+    base = vb.rgb;
+    if (vb.a > 0.5) return bareCrown(topQ, seed, topPads, sunD, base - (shadowTop > best ? vec3(9.0, 9.0, 4.0) : vec3(0.0)));
+  }
+  vec3 col = treeLeafTone(topQ, topPads, sunD, base, true);
+  if (shadowTop > best) col -= TV > 5.5 ? vec3(14.0, 14.0, 6.0) : vec3(9.0, 9.0, 4.0);
+#else
   vec3 col = treeLeafTone(topQ, topPads, sunD, base, true);
   if (shadowTop > best) col -= vec3(9.0, 9.0, 4.0);
+#endif
   return vec4(col / 255.0, 1.0);
 }
 // low bushes on the back of the beach and in the grass before the trees: small lobed clumps lit on the sun's side, each with
@@ -594,6 +892,11 @@ vec4 bushAt(vec2 p, float dens, vec2 gd, vec2 sunD, out float shade) {
       if (treeSilhouette(pads) >= 1.0) continue;
       vec3 base = seed < 0.33 ? vec3(84.0, 102.0, 62.0) : seed < 0.76
                               ? vec3(99.0, 114.0, 64.0) : vec3(114.0, 125.0, 65.0);
+#ifdef LAND_VAR
+      // (the coast by region: the dry season's scrub in the north, the wet south's darker \u2014 a bush's colour drifting with the region's share,
+      // the same over its few metres)
+      base = mix(base, seed < 0.33 ? vec3(96.0, 100.0, 62.0) : seed < 0.76 ? vec3(116.0, 112.0, 68.0) : vec3(132.0, 120.0, 70.0), gLrDryK) - vec3(22.0, 18.0, 8.0) * gLrRainK;
+#endif
       bush = vec4(treeLeafTone(q, pads, sunD, base, true) / 255.0, 1.0);
       if (shade > 0.5) return bush;
     }
@@ -1090,23 +1393,33 @@ vec3 mangroveLook2(vec2 p, float sdf, vec2 sunD, vec2 gS0, float Mp, vec2 gMf, f
   // They fit inside their own cells, including the offset shadow.
   vec2 bigCell = floor(p / 13.0);
   float bigPick = hash(bigCell + 19.0);
-  if (bigPick < 0.20) {
+#ifdef LAND_VAR
+  // (the coast by region: the south's mangrove \u2014 T\xE9rraba-Sierpe's, Esquinas', Coto's \u2014 taller and darker: more of the tall crowns, bigger,
+  // their shade deeper, the canopy darker; each tall crown asks at its own cell's middle, each crown below at its own, and is the one or the other WHOLE)
+  bool mgSouth = bigPick < 0.38 && lrSouthPick((bigCell + 0.5) * 13.0, hash(bigCell + 77.0));
+  float bigP = mgSouth ? 0.38 : 0.20;
+#else
+  const bool mgSouth = false;
+  const float bigP = 0.20;
+#endif
+  if (bigPick < bigP) {
     vec2 h = hash22(bigCell + 41.0);
     vec2 ctr = (bigCell + 0.5 + (h - 0.5) * 0.19) * 13.0;
     vec2 d = p - ctr;
-    float r = 2.8 + 1.05 * h.x;
+    float r = mgSouth ? 3.2 + 0.9 * h.x : 2.8 + 1.05 * h.x;
     vec2 q = d / r;
     float shadow = treeDist2(q + sunD * (0.33 * uShadowL));
     float csdf = sdf - dot(gS0, d);
     if ((treeDist2(q) < 1.35 || shadow < 0.86) && csdf > 6.0 &&
-        mgStands(p, ctr, bigPick / 0.20, Mp, gMf, sdf, gS0, edgeMg + 3.0) &&
+        mgStands(p, ctr, bigPick / bigP, Mp, gMf, sdf, gS0, edgeMg + 3.0) &&
         (bigPick < 0.014 || (treeSwampCut(ctr, csdf, Mp - dot(gMf, d), edgeMg) >= 0.0))) {
       vec4 pads = treePads(q, h.y, true);
       if (treeSilhouette(pads) < 1.0) {
         vec3 base = h.y < 0.52 ? vec3(68.0, 89.0, 53.0) : vec3(83.0, 102.0, 58.0);
+        if (mgSouth) base = h.y < 0.52 ? vec3(52.0, 76.0, 48.0) : vec3(66.0, 90.0, 52.0);
         return treeLeafTone(q, pads, sunD, base, true) / 255.0;
       }
-      if (shadow < 0.86) largeShade = shadow < 0.61 ? 0.22 : 0.11;
+      if (shadow < 0.86) largeShade = shadow < 0.61 ? (mgSouth ? 0.30 : 0.22) : (mgSouth ? 0.15 : 0.11);
     }
   }
 
@@ -1185,6 +1498,9 @@ vec3 mangroveLook2(vec2 p, float sdf, vec2 sunD, vec2 gS0, float Mp, vec2 gMf, f
       base = patch < 0.38 ? vec3(81.0, 96.0, 55.0) : patch < 0.63
                             ? vec3(94.0, 107.0, 58.0) : vec3(106.0, 117.0, 61.0);
     }
+#ifdef LAND_VAR
+    if (lrSouthPick(center, seed)) base -= dark ? vec3(18.0, 16.0, 8.0) : vec3(30.0, 24.0, 10.0);
+#endif
     // A few weathered snags are visible over the lower interior canopy.
     if (!dark) {
       vec2 snagCell = floor(p / 17.0);
@@ -1226,7 +1542,11 @@ vec3 mangroveLook2(vec2 p, float sdf, vec2 sunD, vec2 gS0, float Mp, vec2 gMf, f
     mangroveRoots(p, sdf, sunD, false, mud);
     return mud * (1.0 - largeShade);
   }
+#ifdef LAND_VAR
+  return (1.0 - largeShade) * mix(vec3(53.0, 67.0, 43.0), vec3(42.0, 56.0, 38.0), lrSouthAt(p)) / 255.0;
+#else
   return (1.0 - largeShade) * vec3(53.0, 67.0, 43.0) / 255.0;
+#endif
 }
 #endif
 // either mangrove look, as the build has it (the design pass's, or the first)
@@ -1260,6 +1580,13 @@ vec2 shoreSlabAxes(vec2 p) {
 // Intersect straight faces with unequal corner cuts. Distances are in cell units.
 float shoreSlabHull(vec2 d, vec2 span, vec2 cut, float shear) {
   vec2 q = vec2(d.x + shear * d.y, d.y - 0.4 * shear * d.x);
+#ifdef LAND_VAR
+  if (gPillow > 0.5) {   // (the coast by region: pillow basalt \u2014 the same blocks, their corners rounded right off into lumps)
+    vec2 s0 = span * vec2(0.96, 0.92); float rr = 0.82 * min(s0.x, s0.y);
+    vec2 e = abs(q) - s0 + rr;
+    return max(length(max(e, 0.0)) + min(max(e.x, e.y), 0.0) - rr, max(abs(d.x), abs(d.y)) - 0.65);
+  }
+#endif
   vec2 side = abs(q) - span;
   float brokenEnd = (abs(q.x + cut.x) + 0.76 * q.y - span.x - 0.76 * span.y) * 0.80;
   float brokenBack = (abs(q.x - cut.x) - 1.07 * q.y - span.x - 1.07 * span.y) * 0.68;
@@ -1267,6 +1594,19 @@ float shoreSlabHull(vec2 d, vec2 span, vec2 cut, float shear) {
   return max(max(side.x, side.y), max(bevel, max(abs(d.x), abs(d.y)) - 0.65));
 }
 
+#ifdef LAND_VAR
+// (the coast by region: gStone) the stone's colour for its value (the same ramp) in the chosen rock: 1 dark basalt, near black; 2 pillow
+// basalt, dark with a warm brown; 3 pale reef limestone, cream and grey; 4 tan sediment beds; 5 basalt with blocks of reef limestone
+vec3 shoreStoneVar(float value, float key) {
+  float RV = gStone;
+  vec3 fam; float k = 0.85;
+  if (RV < 1.5 || (RV > 4.5 && key < 0.66)) { fam = key < 0.25 ? vec3(62.0, 63.0, 66.0) : key < 0.5 ? vec3(70.0, 68.0, 64.0) : vec3(58.0, 60.0, 60.0); k = 0.70; }
+  else if (RV < 2.5) { fam = key < 0.5 ? vec3(72.0, 68.0, 60.0) : vec3(64.0, 64.0, 60.0); k = 0.72; }
+  else if (RV < 3.5 || RV > 4.5) { fam = key < 0.33 ? vec3(192.0, 186.0, 164.0) : key < 0.75 ? vec3(182.0, 180.0, 166.0) : vec3(198.0, 190.0, 168.0); k = 0.85; }
+  else { fam = key < 0.5 ? vec3(166.0, 136.0, 98.0) : vec3(156.0, 132.0, 100.0); k = 0.90; }
+  return (fam + value * k * vec3(1.06, 1.0, 0.92)) / 255.0;
+}
+#endif
 // The six STONE families and RAMP from rock-gen.js, with its coast bias.
 vec3 shoreStone(float ink, float familyKey) {
   vec3 family;
@@ -1282,6 +1622,9 @@ vec3 shoreStone(float ink, float familyKey) {
   float value = -48.0 + dot(dark, vec4(12.0, 9.0, 10.0, 8.0))
                       + dot(light, vec4(7.0, 7.0, 7.0, 9.0))
                       + 10.0 * step(10.0, ink);
+#ifdef LAND_VAR
+  if (gStone > 0.5) return shoreStoneVar(value, familyKey);
+#endif
   return (family + vec3(4.0, 2.0, -3.0) + value * vec3(1.20, 1.0, 0.87)) / 255.0;
 }
 
@@ -1311,7 +1654,12 @@ vec3 shoreSlabColor(vec2 d, vec2 span, vec2 cut, float shear, vec2 seed,
   float relief = noise(q * cell * vec2(0.61, 1.28) + seed * 21.0);
   float ink = floor(6.65 + seed.y * 1.65 + (relief - 0.5) * 2.45);
   ink -= step(0.0, seam);
+#ifdef LAND_VAR
+  if (gStone > 3.5) ink += 3.0 * step(0.55, fract(dot(q, vec2(0.22, 1.0)) * cell * 0.55 + seed.x * 7.0)) - 2.0;   // (the tan beds, in bands across every block alike)
+  if (cell > 3.0 && gPillow < 0.5) {
+#else
   if (cell > 3.0) {
+#endif
     if (seed.y > 0.57 && span.x > 0.38) {
       // A shallow bench on some broad crowns, with a broken downhill lip.
       float bench = shoreSlabHull(crownPos - sun * 0.024, crownSpan * vec2(0.75, 0.67),
@@ -1361,6 +1709,9 @@ vec4 shoreSlabs(vec2 p, float cell, float keep, vec2 sunD, out float shadow, out
   float winnerShear = 0.0;
   float winnerHull = 0.0;
   shadow = 0.0;
+#ifdef LAND_VAR
+  float winnerStone = -1.0, winnerPillow = 0.0; vec2 winnerCW = vec2(0.0);
+#endif
 
   // Centres are in [0.34, 0.66]. With the 0.65 cap and 0.17 search
   // radius, cells beyond these four cannot reach this pixel (0.84 away).
@@ -1385,6 +1736,14 @@ vec4 shoreSlabs(vec2 p, float cell, float keep, vec2 sunD, out float shadow, out
       span.y *= mix(0.72, 1.0, step(0.20, size));
       float shear = mix(-0.34, 0.36, shape);
       vec2 cut = vec2(mix(-0.16, 0.16, seed.y), mix(0.038, 0.264, shape));
+#ifdef LAND_VAR
+      // (the coast by region: the block's stone, WHOLE, asked at its own middle \u2014 at once where pillow basalt may be near, its shape
+      // being rounder; else only if it is the one drawn)
+      vec2 cA = (base + offset + centre) * cell, cW = cA.x * vec2(0.96, 0.28) + cA.y * vec2(-0.28, 0.96);
+      float stn = -1.0;
+      gPillow = 0.0;
+      if (gPilHi > 0.0) { stn = lrStonePick(cW, seed.y); gPillow = stn > 1.5 && stn < 2.5 ? 1.0 : 0.0; }
+#endif
       float hull = shoreSlabHull(d, span, cut, shear);
       nearest = min(nearest, hull);
 
@@ -1403,12 +1762,18 @@ vec4 shoreSlabs(vec2 p, float cell, float keep, vec2 sunD, out float shadow, out
       winnerSeed = seed;
       winnerShear = shear;
       winnerHull = hull;
+#ifdef LAND_VAR
+      winnerStone = stn; winnerPillow = gPillow; winnerCW = cW;
+#endif
     }
   }
 
   rim = nearest * cell;
   if (front < 0.0) return vec4(0.0);
   rim = winnerHull * cell;
+#ifdef LAND_VAR
+  gPillow = winnerPillow; gStone = winnerStone < 0.0 ? lrStonePick(winnerCW, winnerSeed.y) : winnerStone;
+#endif
   return vec4(shoreSlabColor(winnerPos, winnerSpan, winnerCut, winnerShear,
                              winnerSeed, sun, cell, winnerHull), 1.0);
 }
@@ -1427,7 +1792,18 @@ vec3 shoreGravel(vec2 p) {
   float grit = hash(floor(shoreSlabAxes(p) * vec2(3.7, 5.7)));
   float ink = 4.0 + step(0.36, bed) + step(0.65, bed);
   ink += step(0.82, grit) - step(grit, 0.18);
+#ifdef LAND_VAR
+  // (the coast by region: the gravel between the blocks, its colour the stones' shares here blended)
+  vec4 w = gStoneW;
+  gStone = 0.0; vec3 c = (1.0 - w.x - w.y - w.z - w.w) * shoreStone(ink, 0.58);
+  gStone = 1.0; c += w.x * shoreStone(ink, 0.58);
+  gStone = 2.0; c += w.y * shoreStone(ink, 0.58);
+  gStone = 3.0; c += w.z * shoreStone(ink, 0.58);
+  gStone = 4.0; c += w.w * shoreStone(ink, 0.58);
+  return c;
+#else
   return shoreStone(ink, 0.58);
+#endif
 }
 
 // Drop-in entry point. Alpha is binary coverage, shadow is a binary cast mask.
@@ -1517,8 +1893,61 @@ vec3 quayLook(vec2 world, float sdf, vec2 sunD) {
 }
 // where the mangrove may start (behind the beach's sand; along a river's bank down to the water) \u2014 read only where one is asked for
 float edgeMgOf(vec2 world, float edge, float kb) { return mix(edge + 4.0 + 12.0 * noise(world * 0.03 + 21.0), -99.0, smoothstep(0.3, 0.7, kb)); }
+#ifdef LAND_VAR
+// (the coast by region) the sand's colours by kind: dry light and mid, the wrack, wet, damp, the ridge's lit face and the shine the water
+// leaves. 0 today's (the light sand), 1 white shell (Conchal), 2 golden, 3 grey (Jac\xF3), 4 dark grey, 5 black volcanic (Playa Hermosa)
+void sandPal(float SV, out vec3 L, out vec3 M, out vec3 Wk, out vec3 Wet, out vec3 Damp, out vec3 Berm, out vec3 Shine) {
+  if (SV < 0.5) { L = vec3(0.95, 0.88, 0.68); M = vec3(0.90, 0.81, 0.60); Wk = vec3(0.80, 0.70, 0.52); Wet = vec3(0.70, 0.62, 0.47); Damp = vec3(0.80, 0.72, 0.55); Berm = vec3(0.985, 0.93, 0.76); Shine = vec3(0.83, 0.82, 0.74); }
+  else if (SV < 1.5) { L = vec3(0.96, 0.93, 0.86); M = vec3(0.92, 0.87, 0.79); Wk = vec3(0.83, 0.74, 0.65); Wet = vec3(0.76, 0.71, 0.64); Damp = vec3(0.86, 0.81, 0.73); Berm = vec3(0.99, 0.975, 0.93); Shine = vec3(0.88, 0.88, 0.84); }
+  else if (SV < 2.5) { L = vec3(0.93, 0.80, 0.53); M = vec3(0.88, 0.74, 0.47); Wk = vec3(0.76, 0.62, 0.41); Wet = vec3(0.66, 0.54, 0.37); Damp = vec3(0.78, 0.66, 0.45); Berm = vec3(0.97, 0.87, 0.62); Shine = vec3(0.82, 0.78, 0.66); }
+  else if (SV < 3.5) { L = vec3(0.67, 0.64, 0.59); M = vec3(0.61, 0.58, 0.54); Wk = vec3(0.50, 0.46, 0.41); Wet = vec3(0.42, 0.41, 0.39); Damp = vec3(0.53, 0.51, 0.48); Berm = vec3(0.73, 0.70, 0.65); Shine = vec3(0.66, 0.68, 0.68); }
+  else if (SV < 4.5) { L = vec3(0.50, 0.48, 0.46); M = vec3(0.45, 0.43, 0.41); Wk = vec3(0.39, 0.35, 0.30); Wet = vec3(0.30, 0.30, 0.30); Damp = vec3(0.39, 0.38, 0.37); Berm = vec3(0.56, 0.54, 0.51); Shine = vec3(0.56, 0.58, 0.60); }
+  else { L = vec3(0.285, 0.285, 0.29); M = vec3(0.25, 0.25, 0.255); Wk = vec3(0.36, 0.32, 0.26); Wet = vec3(0.17, 0.18, 0.19); Damp = vec3(0.22, 0.22, 0.23); Berm = vec3(0.37, 0.36, 0.35); Shine = vec3(0.46, 0.49, 0.52); }
+}
+// the sand here: every kind's palette blended by its share, and over that patches of one kind (picked by a patch luck against the shares),
+// so the next sand comes in as flecks and patches that grow and merge, the colour drifting under them. shellK, blackK: how much of the
+// shell's pink and tan bits and the black sand's glints
+void lrSandHere(vec2 p, inout vec3 L, inout vec3 M, inout vec3 Wk, inout vec3 Wet, inout vec3 Damp, inout vec3 Berm, inout vec3 Shine, out float shellK, out float blackK) {
+  vec4 a; vec2 b; lrSands(p, a, b);
+  float u = lrSpread(0.6 * treeNoise(p * 0.05 + 71.0) + 0.4 * treeNoise(p * 0.23 + 5.0), 1.9), acc = 0.0, pick = 5.0;
+  vec3 sL = vec3(0.0), sM = vec3(0.0), sWk = vec3(0.0), sWet = vec3(0.0), sDamp = vec3(0.0), sBerm = vec3(0.0), sShine = vec3(0.0);
+  vec3 pL, pM, pWk, pWet, pDamp, pBerm, pShine;
+  for (int k = 0; k < 6; k++) {
+    float w = k == 0 ? a.x : k == 1 ? a.y : k == 2 ? a.z : k == 3 ? a.w : k == 4 ? b.x : b.y;
+    if (w <= 0.0) continue;
+    vec3 cL, cM, cWk, cWet, cDamp, cBerm, cShine;
+    sandPal(float(k), cL, cM, cWk, cWet, cDamp, cBerm, cShine);
+    sL += w * cL; sM += w * cM; sWk += w * cWk; sWet += w * cWet; sDamp += w * cDamp; sBerm += w * cBerm; sShine += w * cShine;
+    if (u >= acc && u < acc + w) { pick = float(k); pL = cL; pM = cM; pWk = cWk; pWet = cWet; pDamp = cDamp; pBerm = cBerm; pShine = cShine; }
+    acc += w;
+  }
+  if (u >= acc) sandPal(pick, pL, pM, pWk, pWet, pDamp, pBerm, pShine);   // (a last bit of rounding: the last kind)
+  const float P = 0.55;
+  L = mix(sL, pL, P); M = mix(sM, pM, P); Wk = mix(sWk, pWk, P); Wet = mix(sWet, pWet, P); Damp = mix(sDamp, pDamp, P); Berm = mix(sBerm, pBerm, P); Shine = mix(sShine, pShine, P);
+  shellK = mix(a.y, pick > 0.5 && pick < 1.5 ? 1.0 : 0.0, P); blackK = mix(b.y, pick > 4.5 ? 1.0 : 0.0, P);
+}
+// the white shell's bits of pink and tan shell; the black sand's glints: a speck a fifth of a metre, the odd one, as many as there is of each
+vec3 sandFleck(vec2 world, vec3 c, float shellK, float blackK) {
+  if (shellK > 0.0) { float h = hash(floor(world * 2.6) + 17.0); c = h < 0.07 * shellK ? vec3(0.93, 0.78, 0.74) : h < 0.12 * shellK ? vec3(0.84, 0.72, 0.57) : h > 1.0 - 0.025 * shellK ? vec3(1.0, 0.99, 0.97) : c; }
+  if (blackK > 0.0) { float h = hash(floor(world * 4.0) + 23.0); c = h > 1.0 - 0.008 * blackK ? vec3(0.72, 0.73, 0.70) : h > 1.0 - 0.028 * blackK ? vec3(0.40, 0.40, 0.40) : c; }
+  return c;
+}
+#endif
+#ifdef LAND_VAR
+// the floor between the crowns here: its kind's (picked in patches), and the oil palms' tracks across it, fading in with the oil palms'
+// share and the canopy's closing (a track never ends at a line: it pales out)
+vec3 lrFloorHere(float k, vec2 p, float plS, float cov, vec4 sh) {
+  float sR = max(0.0, 1.0 - sh.x - sh.y - sh.z - sh.w);
+  vec3 sm = sh.x * understory(3.0) + sh.y * vec3(0.50, 0.46, 0.30) + sh.z * vec3(0.69, 0.67, 0.435) + sh.w * vec3(0.23, 0.28, 0.17) + sR * vec3(26.0, 46.0, 36.0) / 255.0;   // (the kinds' floors, flat)
+  vec3 g = mix(sm, floorOf(k, p), 0.5);   // (half the shares' blend, half the patch's own kind: the next ground comes in as soft patches)
+  if (plS > 0.0 && mod(floor(dot(p, vec2(-PLANT_AX.y, PLANT_AX.x)) / PLANT_CELL.y), 7.0) < 0.5) g = mix(g, vec3(0.46, 0.39, 0.28), smoothstep(0.45, 0.95, plS) * smoothstep(0.55, 1.0, cov));
+  return g;
+}
+#endif
 vec3 landLook(vec2 world, float sdf, float quay, float noSand, float rv, vec2 gS, vec2 gR, float fmW) {
   vec2 sunD = normalize(uSun + vec2(1e-4));
+#ifdef LAND_VAR
+#endif
   // along a river: mangroves, or its bank (rv: how far this is a river's bank; 0 on the open coast); kb how far the bank, not
   // the beach; kr the forest coming in over the river's land, away from the sea (and their slopes a metre)
   float kb = 0.0, kr = -9.0, bankW = 0.0, bankSand = 0.0; vec2 gKr = vec2(0.0);
@@ -1598,22 +2027,73 @@ vec3 landLook(vec2 world, float sdf, float quay, float noSand, float rv, vec2 gS
   vec3 grassL = vec3(0.56, 0.70, 0.33), grassD = vec3(0.42, 0.57, 0.26);
   vec3 frondD = vec3(0.13, 0.36, 0.19), frondL = vec3(0.33, 0.60, 0.28), trunk = vec3(0.45, 0.32, 0.19);
   vec3 rockL = vec3(0.64, 0.60, 0.54), rockM = vec3(0.49, 0.46, 0.41), rockD = vec3(0.31, 0.29, 0.27);
+  vec3 sandBerm = vec3(0.985, 0.93, 0.76), sandShine = vec3(0.83, 0.82, 0.74);
+#ifdef LAND_VAR
+  // (the coast by region: the kinds' shares here, exact \u2014 for the ground's patches, the grass, the bushes, the gaps of the dry forest and the
+  // oil palms' tracks \u2014 and each family's bounds over every crown that can reach this pixel (24 m), so a family's grid is drawn only where
+  // one of its crowns can stand: where its bound is 0 none of its crowns about can, and nothing of it is cut)
+  // (the shares here, layer 0 \u2014 layer 1, the kinds within the dry and the rainforest, only where there is of them; the bounds about here,
+  // layers 2 and 3 of this cell, only where trees are near: the speed pass)
+  vec4 L0 = lrTex(world, 0.0), L1 = L0.a + L0.r > 0.0 ? lrTex(world, 1.0) : vec4(0.0), L2 = vec4(0.0), L3r = vec4(0.0);
+  bool treesAbout = min(cov, 1.1) - 1.4 * mgK + 8.0 * length(gc - 0.7 * gM) > 0.08;   // (as treesNear below)
+  if (treesAbout) { L2 = lrCell(world, 2.0); L3r = lrCell(world, 3.0); }
+  gLrDryK = L0.a; gLrRainK = L0.r;
+  // (the pasture's gate here, and its upper bound over the 24 m about: the shore's distance moves at most a metre a metre)
+  bool lrPaNear = L2.b > 0.0 || L0.b > 0.0;   // (any pasture within reach)
+  gLrPaNear = lrPaNear;
+  float lrFarM = lrPaNear ? texture2D(uShoreC, (world - uShoreCF.xy) / uShoreCF.zw).a * 2550.0 : 0.0;
+  float lrG = lrPaNear ? smoothstep(150.0, 400.0, lrFarM) : 0.0, lrGHi = lrPaNear ? smoothstep(150.0, 400.0, lrFarM + 24.0) : 0.0;
+  float dryW = max(0.0, L0.a - L0.b * lrG), plS = L0.g;
+  // the families' shares here: today's forest, the dry forest, the pasture, the oil palms; the rainforest the rest
+  vec4 lrSh = vec4(max(0.0, 1.0 - L0.a - L0.r - L0.g), dryW, L0.b * lrG, plS);
+  // each grid's bounds over its reach: the forest's (today's, dry, rainforest) at most all but the least oil palms, at least all but the most
+  // oil palms and pasture; the pasture's trees' and the oil palms' at most their most
+  vec4 famHi = vec4(1.0 - L3r.r, 0.0, L2.b * lrGHi, L2.g), famLo = vec4(1.0 - L2.g - L2.b * lrGHi, 0.0, 0.0, L3r.r);
+  // the ground's and the grass's kind here, in patches of 10 to 40 m picked against the shares: the next kind's ground comes in as patches
+  // (where all about is the one kind's ground \u2014 the rainforest's three share theirs, today's is its own \u2014 no patches to pick)
+  float gKind = L0.r >= 1.0 ? 6.0 : L0.a + L0.r + L0.g <= 0.0 ? 0.0 : lrKindsPickAB(L0, L1, lrG, lrPatch(world, 31.0), 0.0, 8.0);
+  { vec3 pL = grassL, pD = grassD; grassOf(gKind, pL, pD); vec3 sL, sD; lrGrassSmooth(lrSh, grassL, grassD, sL, sD); grassL = mix(sL, pL, 0.5); grassD = mix(sD, pD, 0.5); }   // (half the shares' blend, half the patch's own: patches, not cut-outs)
+#endif
   // the trees, standing on their own out at the edge, closing up behind it
   // (toward a mangrove they thin out whole, MB above: its reach taken off their cover, and its slope off theirs; the mangrove between them)
   float covF = min(cov, 1.1) - 1.4 * mgK; vec2 gcF = gc - 1.4 * gM * 0.5;   // (14 Dec: from a canopy capped just closed, so it thins across the whole band, not at its far side)
+#ifdef LAND_VAR
+  // (the dry forest's open gaps of grass, as deep as the dry forest's share here: its cover and its slope, so each tree asks at its own middle)
+  float covF0 = covF; vec2 gcF0 = gcF;
+  if (dryW > 0.0) { vec3 g = dryGap(world, L1.g); covF0 -= g.x * dryW; gcF0 -= g.yz * dryW; }   // (one noise read, its slope worked out with it)
+#endif
   bool crown = false, inShade = false;
   // (the speed pass, 15 Dec night \u2014 his note: 'run lighter on the phone\u2026 without losing performance'): the crowns are asked first \u2014 where one
   // stands, the ground under it (sand, grass, bushes) never shows, so none of it is worked out there; the same pixels, most of a forest's cost
   bool treesNear = covF + 8.0 * length(gcF) > 0.08;
   float fs = 0.0; vec4 fo = vec4(0.0);
+#ifdef LAND_VAR
+  // (each grid where one of its crowns can stand \u2014 the forest's (today's, the dry, the rainforest), the pasture's trees', the oil palms' \u2014
+  // the tallest crown of them on top: where two meet, their crowns mix whole, the one over the other)
+  if (treesNear) {
+    float topH = -1.0, sk, hk; vec4 fk;
+    if (famHi.x > 0.0) { fk = forestAt(world, sunD, max(uTreeStyle, 1.0), covF0, gcF0, sk, 0.0, famLo.x, -1.0, 0.0, -1.0, hk); fs = max(fs, sk); if (fk.a > 0.5 && hk > topH) { fo = fk; topH = hk; } }
+    if (famHi.z > 0.0) { fk = forestAt(world, sunD, max(uTreeStyle, 1.0), covF, gcF, sk, 2.0, 0.0, 4.0, 0.0, 4.0, hk); fs = max(fs, sk); if (fk.a > 0.5 && hk > topH) { fo = fk; topH = hk; } }
+    if (famHi.w > 0.0) { fk = plantAt(world, sunD, covF, gcF, sk, famLo.w, hk); fs = max(fs, sk); if (fk.a > 0.5 && hk > topH) { fo = fk; topH = hk; } }
+    crown = fo.a > 0.5;
+  }
+#else
   if (treesNear) { fo = forestAt(world, sunD, max(uTreeStyle, 1.0), covF, gcF, fs); crown = fo.a > 0.5; }
+#endif
   vec3 ground;
   if (crown) ground = fo.rgb;
+#ifdef LAND_VAR
+  else if (closed) { ground = lrFloorHere(gKind, world, plS, 1.1, lrSh); if (fs > 0.0) { ground *= vec3(0.68, 0.70, 0.80); inShade = true; } }
+#else
   else if (closed) { ground = understory(uTreeStyle); if (fs > 0.0) { ground *= vec3(0.68, 0.70, 0.80); inShade = true; } }   // (the closed canopy's floor: below, the grass's last line there, in a crown's shadow)
+#endif   // (the closed canopy's floor: below, the grass's last line there, in a crown's shadow)
   else {
   // the grass over the back of the beach in patches, closing up behind it
   bool grassy = sdf > 2.0 && fbm(world * 0.11 + 17.0) < mix(0.08, 0.95, max(smoothstep(edge - 8.0 * (1.0 - 0.75 * kb), edge + 2.0, sdf), smoothstep(0.05, 0.7, cov)));
   if (rS > 0.3 + 0.4 * noise(world * 0.12 + 5.0) && sdf < edge) {
+#ifdef LAND_VAR
+    gStoneW = lrStones(world); gPilHi = lrCell(world, 3.0).a;   // (the stones here; whether pillow basalt may be among the blocks about)
+#endif
     float slabShadow, rim;
     vec4 slab = shoreSlabs(world, SHORE_SLAB_CELL, SHORE_SLAB_KEEP, sunD, slabShadow, rim);
     float groundShadow = 0.0;
@@ -1638,6 +2118,12 @@ vec3 landLook(vec2 world, float sdf, float quay, float noSand, float rv, vec2 gS
       if (sdf < 0.7) ground *= 0.78;
     } else {
       ground = fbm(world * 0.07 + 21.0) > 0.56 ? sandM : sandL;                         // soft patches of dry sand
+#ifdef LAND_VAR
+      // (the coast by region: this sand's palette, its kinds' shares blended with patches of one over them; every line below takes it)
+      float shellK, blackK;
+      lrSandHere(world, sandL, sandM, sandWrack, sandWet, sandDamp, sandBerm, sandShine, shellK, blackK);
+      ground = sandFleck(world, fbm(world * 0.07 + 21.0) > 0.56 ? sandM : sandL, shellK, blackK);
+#endif
 #ifdef LOOK_BEACH
       // (the design pass, the beach \u2014 his note, 25 Nov: "the beach needs more work"; his sand colours and the 11 Nov layout kept)
       // the beach has a shape: faint lines lying along the shore, as the wind and the last tides left them, and the ridge the big
@@ -1650,7 +2136,7 @@ vec3 landLook(vec2 world, float sdf, float quay, float noSand, float rv, vec2 gS
           float bermD = min(edge - 3.0, berm0 + 2.5 * fbm(world * 0.045 + 12.0)), bd = sdf - bermD;
           if (bermD > 5.0 && abs(bd) < 0.55) { if (abs(bd) < 0.55 * smoothstep(0.36, 0.50, fbm(world * 0.05 + 77.0))) {   // (in stretches: here a ridge, there none)
             float toSun = (bd < 0.0 ? 1.0 : -1.0) * dot(-bdir, sunD);
-            if (toSun > 0.0) ground = vec3(0.985, 0.93, 0.76); else if (abs(bd) < 0.42) ground = sandM * 0.93;
+            if (toSun > 0.0) ground = sandBerm; else if (abs(bd) < 0.42) ground = sandM * 0.93;
           } }
         }
       }
@@ -1682,7 +2168,7 @@ vec3 landLook(vec2 world, float sdf, float quay, float noSand, float rv, vec2 gS
             if (abs(sdf - R) < 0.10 + 0.10 * noise(world * 1.7) && uu > 0.17) lineK = max(lineK, (1.0 - smoothstep(0.30, 0.92, uu)) * step(0.46, noise(world * 1.3 + float(k) * 3.0)));
           }
           if (wet > 0.0) ground = mix(ground, sandWet, wet);
-          if (sdf > sheet && sdf < sheet + 1.1 && wet > 0.3) ground = mix(ground, vec3(0.83, 0.82, 0.74), 0.34 * (1.0 - (sdf - sheet) / 1.1) * wet);   // the shine the water leaves
+          if (sdf > sheet && sdf < sheet + 1.1 && wet > 0.3) ground = mix(ground, sandShine, 0.34 * (1.0 - (sdf - sheet) / 1.1) * wet);   // the shine the water leaves
           if (lineK > 0.0) ground = mix(ground, vec3(0.97, 0.96, 0.92), 0.8 * lineK);
           if (sdf < sheet) {
             ground = mix(sandWet, vec3(0.66, 0.88, 0.85), 0.62);                          // the sheet: the sand through a hand of water
@@ -1719,8 +2205,13 @@ vec3 landLook(vec2 world, float sdf, float quay, float noSand, float rv, vec2 gS
     }
   } else {
     ground = fbm(world * 0.25 + 2.0) > 0.52 ? grassL : grassD;                          // the grass
+#ifdef LAND_VAR
+    ground *= 1.0 - (gKind > 0.5 && gKind < 4.5 ? 0.08 : 0.28) * clamp(cov, 0.0, 1.0);   // darker in under the trees (less under the dry forest's)
+    if (fbm(world * 0.2 + 3.3) < (cov - 0.55) * 2.2) ground = lrFloorHere(gKind, world, plS, cov, lrSh);   // and the forest floor where they close
+#else
     ground *= 1.0 - 0.28 * clamp(cov, 0.0, 1.0);                                         // darker in under the trees
     if (fbm(world * 0.2 + 3.3) < (cov - 0.55) * 2.2) ground = understory(uTreeStyle);    // and the forest floor, dark, where they close
+#endif
   }
 #ifdef LOOK_BEACH
   // the forest's shade over the back of the beach, on the side away from the sun: as far as the trees are tall, ragged as their outline
@@ -1748,6 +2239,9 @@ vec3 landLook(vec2 world, float sdf, float quay, float noSand, float rv, vec2 gS
   // the palms: a fringe along the back of the beach and among the first trees, a few out on the sand, the odd one in the forest
   float fringe = smoothstep(edge - 12.0, edge - 4.0, sdf) * (1.0 - smoothstep(0.6, 1.4, cov));
   float keep = (1.0 - rocky * 0.6) * mix((0.012 + 0.13 * smoothstep(0.3, 1.0, cov)) * step(4.0, sdf), 0.68, fringe) * (1.0 - noSand) * (1.0 - 0.9 * kb) * (1.0 - 0.8 * inK);
+#ifdef LAND_VAR
+  keep *= 1.0 - plS * smoothstep(0.2, 0.5, covF);   // (among the oil palms' rows no coconut palm, as much as it is the oil palms' here)
+#endif
   if (uTreeStyle > 0.5) {
     float pshade; vec4 pl = palmLook(world, 7.5, keep, sunD, uTreeStyle, pshade);
     if (pshade > 0.0 && pl.a < 0.5) ground *= mix(vec3(1.0), vec3(0.68, 0.70, 0.80), pshade);
@@ -1810,7 +2304,17 @@ void main() {
     float fmE = farM(world);
     if (uEmptyM > 0.0 && fmE + 15.0 > uEmptyM && (fmE - 15.01 > uEmptyM || fmE + 30.0 * (noise(world * 0.012 + 3.0) - 0.5) > uEmptyM)) {
       float t = noise(world * 0.004 + 11.0) * 0.6 + noise(world * 0.02 + 5.0) * 0.4;
+#ifdef LAND_VAR
+      // (the coast by region: the far canopy the colour of the region's own, blended smoothly by its kinds' shares \u2014 gold-olive over the dry
+      // north, pale over its pasture, the oil palms' and the rainforest's darker greens)
+      { vec4 a = lrTex(world, 0.0); float pa = a.b * lrGate(world);
+        vec3 c = max(0.0, 1.0 - a.a - a.r - a.g) * mix(vec3(0.13, 0.27, 0.11), vec3(0.19, 0.35, 0.14), t)
+               + max(0.0, a.a - pa) * mix(vec3(0.45, 0.41, 0.25), vec3(0.52, 0.47, 0.29), t) + pa * mix(vec3(0.62, 0.60, 0.38), vec3(0.68, 0.66, 0.43), t)
+               + a.g * mix(vec3(0.16, 0.24, 0.13), vec3(0.20, 0.29, 0.15), t) + a.r * mix(vec3(0.09, 0.20, 0.11), vec3(0.13, 0.26, 0.13), t);
+        LAND_OUT(c); }
+#else
       LAND_OUT(mix(vec3(0.13, 0.27, 0.11), vec3(0.19, 0.35, 0.14), t));
+#endif
       return;
     }
     // (the coast speed pass, 16 Dec): the harbour's quay \u2014 landLook gives nothing but quayLook there, so it is asked at once, before the
@@ -1930,7 +2434,15 @@ void main() {
     col *= 1.0 + relief * uReliefAmt;
     // the last forty metres to the sand: the water goes pale and turquoise over the bottom
     float near = 1.0 - clamp(-sdf / 40.0, 0.0, 1.0);
+#ifdef LAND_VAR
+    // (the coast by region: over a dark sand less of the turquoise, the water darker \u2014 as much as the sand here is dark, smoothly)
+    float darkSand = 0.0;
+    if (near > 0.0) { vec4 sa; vec2 sb; lrSands(world, sa, sb); darkSand = sa.w * 0.33 + sb.x * 0.67 + sb.y; }
+    col = mix(col, col * vec3(0.9, 1.15, 1.1) + vec3(0.10, 0.18, 0.14), near * near * 0.55 * (1.0 - 0.5 * darkSand));
+    col *= 1.0 - 0.20 * darkSand * near * near;
+#else
     col = mix(col, col * vec3(0.9, 1.15, 1.1) + vec3(0.10, 0.18, 0.14), near * near * 0.55);
+#endif
   }
 
   // Subsurface scattering. A wave crest is thin, so light gets through it and
@@ -2125,6 +2637,14 @@ void main() {
     vec3 frondD = vec3(0.14, 0.36, 0.19), frondL = vec3(0.34, 0.60, 0.28), trunk = vec3(0.45, 0.32, 0.19);
     vec3 rockL = vec3(0.62, 0.58, 0.52), rockM = vec3(0.46, 0.43, 0.39), rockD = vec3(0.29, 0.27, 0.25);
     vec3 concrete = vec3(0.64, 0.64, 0.61);
+#ifdef LAND_VAR
+    // (the coast by region, in this one pass too \u2014 the old way, without the land's own pass: the sand's and the grass's colours of the place)
+    if (sdf > -2.0 && sdf < 70.0) {
+      vec3 sWk, sDamp, sBerm, sShine; float sK, bK;
+      lrSandHere(world, sandL, sandM, sWk, sandWet, sDamp, sBerm, sShine, sK, bK); sandD = sWk;
+      grassOf(lrKindsPick(world, 0.0, lrPatch(world, 31.0), 0.0, 8.0), grassL, grassD);
+    }
+#endif
 
     // the water: lines of surf rolling in, a white band breaking at the beach, rock awash in it
     float calmR = 1.0 - smoothstep(0.05, 0.35, rvW);                    // no surf up a river
@@ -5379,7 +5899,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("eb59601c") : "dev";
+  var BUILD = true ? String("bfdc43de") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -5453,7 +5973,7 @@ void main() {
     try {
       const canvas2 = document.createElement("canvas"), gl = canvas2.getContext("webgl", WATER_GL_ATTRS);
       if (!gl) return;
-      const defs = lookDefines(), split = PASSES();
+      const defs = lookDefines() + (CFG.view?.light?.landCache === true ? "#define LAND_CACHE 1\n" : "") + (CFG.water?.landRegions !== false ? "#define LAND_VAR 1\n" : ""), split = PASSES();
       const one = (d) => {
         const p = gl.createProgram(), vs = gl.createShader(gl.VERTEX_SHADER), fs = gl.createShader(gl.FRAGMENT_SHADER);
         gl.shaderSource(vs, water_vert_default);
@@ -6026,18 +6546,18 @@ void main() {
   function jumpPitch(J, u) {
     u = arcClock(J, u);
     const p = (J.pitchDeg ?? 50) * Math.PI / 180;
-    const ss2 = (a, b, x) => {
+    const ss3 = (a, b, x) => {
       const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
       return t * t * (3 - 2 * t);
     };
     switch (J.type) {
       case "shake":
-        return p * ss2(0, 0.22, u) * (1 - 0.45 * ss2(0.72, 1, u));
+        return p * ss3(0, 0.22, u) * (1 - 0.45 * ss3(0.72, 1, u));
       // up fast, held, settling as she falls back
       case "tailwalk":
-        return p * ss2(0, 0.15, u) * (1 - 0.3 * ss2(0.85, 1, u));
+        return p * ss3(0, 0.15, u) * (1 - 0.3 * ss3(0.85, 1, u));
       case "thrash":
-        return p * ss2(0, 0.18, u) * (1 - ss2(0.78, 1, u));
+        return p * ss3(0, 0.18, u) * (1 - ss3(0.78, 1, u));
       case "greyhound":
       case "skip":
         return p * Math.cos(Math.PI * u);
@@ -7534,7 +8054,7 @@ void main() {
   // src/data/lures-nov.js
   var lure3 = (o) => Object.freeze({ isNew: true, diveM: 1.6, ...o });
   var ALL2 = ["black", "blue", "striped", "sail", "tuna", "wahoo", "mahi"];
-  var ilander = (id, colour, head, skirt, extra = {}) => lure3({
+  var ilander = (id, colour, head2, skirt, extra = {}) => lure3({
     id,
     name: `P\u016Bhala Lehua ${colour}`,
     maker: "P\u016Bhala Lures",
@@ -7544,7 +8064,7 @@ void main() {
     headFrac: 0.2,
     draw: { headK: 0.7, headH: 0.75, skirtFan: 2.2, noTail: true },
     /* a small thin head, the skirt opening up wide, no bait tail drawn (his notes, 11 Nov) */
-    look: { head, insertCol: [head, "#101418"], eyes: "small", eyeColor: "#D8B040", skirt, hair: true, bait: true, ...extra },
+    look: { head: head2, insertCol: [head2, "#101418"], eyes: "small", eyeColor: "#D8B040", skirt, hair: true, bait: true, ...extra },
     spec: { headOz: 2.5, hook: "8/0\u201310/0" },
     // in a large or horse ballyhoo (the note says so)
     action: { pop: 0.15, push: 0.1, dive: 0.2, smoke: 0.2, wiggle: { amp: 0.08, kind: "tight" }, ripple: 0.8, periodS: 2.4 },
@@ -19402,9 +19922,9 @@ void main() {
     const rockyAt = (x, y) => vn(x / (K2.rockyKm * 1e3), y / (K2.rockyKm * 1e3)) > 1 - K2.rockyShare;
     const vc = noise22(r);
     const ROCKY = coast.filter((p) => away2(p.x, p.y) && rockyAt(p.x, p.y)).map((p) => ({ ...p, s: r(), cliff: vc(p.x / 520, p.y / 520) > 0.5 }));
-    const head = ([x, y, r3, top, s, slab]) => slab ? { x, y, r: r3, top, s, slab: true } : { x, y, r: r3, top, s };
-    const REEFS = SHALLOWS_FIXED.reefs.map(([x, y, rr2, s, big, hs]) => ({ x, y, r: rr2, heads: hs.map(head), s, ...big ? { big } : {} }));
-    const ISLETS = SHALLOWS_FIXED.islets.map(([x, y, rr2, s, pts, hs]) => ({ x, y, r: rr2, pts: pts.map(([px, py]) => ({ x: px, y: py })), heads: hs.map(head), s }));
+    const head2 = ([x, y, r3, top, s, slab]) => slab ? { x, y, r: r3, top, s, slab: true } : { x, y, r: r3, top, s };
+    const REEFS = SHALLOWS_FIXED.reefs.map(([x, y, rr2, s, big, hs]) => ({ x, y, r: rr2, heads: hs.map(head2), s, ...big ? { big } : {} }));
+    const ISLETS = SHALLOWS_FIXED.islets.map(([x, y, rr2, s, pts, hs]) => ({ x, y, r: rr2, pts: pts.map(([px, py]) => ({ x: px, y: py })), heads: hs.map(head2), s }));
     const pool = coast.filter((p) => away2(p.x, p.y));
     const FIELDS = more(coast, pool, away2, ROCKY, REEFS, ISLETS);
     shapeRule(coast, LG, GW, GH, SX0, SY0, away2, ROCKY);
@@ -19486,9 +20006,9 @@ void main() {
     for (let b = 0; b < N2.cliffs; b++) layIn(b, N2.deepAt.includes(b));
     const NF = SHALLOWS_FIXED.north;
     if (NF) {
-      const head = ([x, y, r3, top, s, slab]) => slab ? { x, y, r: r3, top, s, slab: true } : { x, y, r: r3, top, s };
-      for (const [x, y, rr3, s, big, hs] of NF.reefs) REEFS.push({ x, y, r: rr3, heads: hs.map(head), s, ...big ? { big } : {} });
-      for (const [x, y, rr3, s, pts, hs] of NF.islets) ISLETS.push({ x, y, r: rr3, pts: pts.map(([px, py]) => ({ x: px, y: py })), heads: hs.map(head), s });
+      const head2 = ([x, y, r3, top, s, slab]) => slab ? { x, y, r: r3, top, s, slab: true } : { x, y, r: r3, top, s };
+      for (const [x, y, rr3, s, big, hs] of NF.reefs) REEFS.push({ x, y, r: rr3, heads: hs.map(head2), s, ...big ? { big } : {} });
+      for (const [x, y, rr3, s, pts, hs] of NF.islets) ISLETS.push({ x, y, r: rr3, pts: pts.map(([px, py]) => ({ x: px, y: py })), heads: hs.map(head2), s });
       return FIELDS;
     }
     const rr2 = rn, mine2 = ROCKY.filter(inNew), fresh2 = mine2.filter((p) => p.more), pick4 = (L3) => L3[Math.floor(rr2() * L3.length)], nPool = pool.filter(inNew);
@@ -19756,7 +20276,7 @@ void main() {
   }
   function fieldOf(r, run, half, D2) {
     const g = K2.more.fieldG, cells = /* @__PURE__ */ new Map(), key = (i, j) => (j + 4096) * 16384 + i + 4096, q = [];
-    const dry = (x, y) => {
+    const dry2 = (x, y) => {
       if (!isLandLaid(x, y)) return false;
       for (let a = 0; a < 8; a++) if (!isLandLaid(x + Math.cos(a * 0.7854) * 12, y + Math.sin(a * 0.7854) * 12)) return false;
       return true;
@@ -19775,7 +20295,7 @@ void main() {
     const tryCell = (i, j) => {
       const k = key(i, j);
       if (cells.has(k)) return;
-      const x = i * g, y = j * g, d = dry(x, y) ? reach(x, y) : -1, c = d < 0 ? null : { i, j, x, y, d };
+      const x = i * g, y = j * g, d = dry2(x, y) ? reach(x, y) : -1, c = d < 0 ? null : { i, j, x, y, d };
       cells.set(k, c);
       if (c) q.push(c);
     };
@@ -20596,13 +21116,13 @@ void main() {
   function planOf(F2, seed5) {
     const r = rng2(seed5 >>> 0), Fz = CFG.frenzy ?? {};
     const t = [], m = [], s = [];
-    let tt = -r() * 240, mood = r() < 0.7 ? "frenzy" : "push", ss2 = 0;
+    let tt = -r() * 240, mood = r() < 0.7 ? "frenzy" : "push", ss3 = 0;
     while (tt < DAY_S) {
       const dur = mood === "frenzy" ? 60 + r() * 180 : mood === "push" ? 40 + r() * 120 : 20 + r() * 70;
       t.push(tt);
       m.push(mood);
-      s.push(ss2);
-      ss2 += dur * PACE[mood];
+      s.push(ss3);
+      ss3 += dur * PACE[mood];
       tt += dur;
       mood = mood === "frenzy" ? r() < 0.6 ? "push" : "lull" : mood === "push" ? r() < 0.65 ? "frenzy" : "lull" : "frenzy";
     }
@@ -23952,15 +24472,15 @@ void main() {
     }
     F2.inAir = !!f2.jump;
     if (f2.jump) {
-      const J = f2.jump, u2 = J.u ?? 0, ss2 = (a, b, x) => {
+      const J = f2.jump, u2 = J.u ?? 0, ss3 = (a, b, x) => {
         const t = clamp((x - a) / (b - a), 0, 1);
         return t * t * (3 - 2 * t);
       };
-      const env = ss2(0.2, 0.65, u2) * ss2(C8.airOnS ?? 0.15, C8.airFullS ?? 0.6, state.t - J.t0) * (1 - ss2(0.92, 1, u2));
-      const head = J.shakeHz ? 1 + 0.35 * Math.abs(Math.sin(Math.PI * J.shakeHz * (state.t - J.t0))) : 1;
+      const env = ss3(0.2, 0.65, u2) * ss3(C8.airOnS ?? 0.15, C8.airFullS ?? 0.6, state.t - J.t0) * (1 - ss3(0.92, 1, u2));
+      const head2 = J.shakeHz ? 1 + 0.35 * Math.abs(Math.sin(Math.PI * J.shakeHz * (state.t - J.t0))) : 1;
       const tight = 1 - clamp(F2.slack / (C8.slackFadeM ?? 1.5), 0, 1), rodK = (C8.airBowed ?? 0.12) + (1 - (C8.airBowed ?? 0.12)) * F2.rodUpK;
       J.force ?? (J.force = (C8.airForceMin ?? 0.5) + (1 - (C8.airForceMin ?? 0.5)) * 2 * r());
-      F2.airLoad = (C8.airLoad ?? 0.4) * J.force * Math.sqrt(F2.power) * (0.6 + 0.4 * F2.energy) * env * head * rodK * tight * (1 - (C8.softAir ?? 0.5) * soft) * (1 - (C8.stretchAir ?? 0.25) * (F2.lineStretch ?? 0)) * (1 - (C8.rodAir ?? 0.3) * ((F2.rodAbsorbK ?? 1) - 1));
+      F2.airLoad = (C8.airLoad ?? 0.4) * J.force * Math.sqrt(F2.power) * (0.6 + 0.4 * F2.energy) * env * head2 * rodK * tight * (1 - (C8.softAir ?? 0.5) * soft) * (1 - (C8.stretchAir ?? 0.25) * (F2.lineStretch ?? 0)) * (1 - (C8.rodAir ?? 0.3) * ((F2.rodAbsorbK ?? 1) - 1));
       const giving = clamp((F2.outRate ?? 0) / (C8.airSlipV ?? 3), 0, 1);
       peak = Math.max(peak, Math.min(T3 + F2.airLoad, Math.max(T3, (F2.leanT ?? T3) + (C8.airOver ?? 0.3) * F2.rodUpK * (1 - (C8.airSlip ?? 0.5) * giving))));
     } else F2.airLoad = 0;
@@ -27737,7 +28257,7 @@ void main() {
       state.castWaterQT = t;
       state.castWaterQ = waterQ(state, C8.at.x, C8.at.y, C8);
     }
-    const dry = dryHook(state);
+    const dry2 = dryHook(state);
     if (C8.mode === "chug") C8.lastChugT = t;
     let Fn = null, fd = 1e9;
     for (const F2 of state.frenzies ?? []) {
@@ -27825,7 +28345,7 @@ void main() {
         }
       }
     }
-    if (!state.castOnly && !C8.take && C8.chasers.length < maxN && A2 > B2.boredA) blindSpawn(state, C8, dt, rand, B2, A2, (nearF ? 0.25 : 1) * dryK * (1 + DRY.rateK * dry) * (dry >= 0.999 ? DRY.sureK : 1));
+    if (!state.castOnly && !C8.take && C8.chasers.length < maxN && A2 > B2.boredA) blindSpawn(state, C8, dt, rand, B2, A2, (nearF ? 0.25 : 1) * dryK * (1 + DRY.rateK * dry2) * (dry2 >= 0.999 ? DRY.sureK : 1));
     for (const ch of [...C8.chasers]) {
       const f2 = ch.f, w = f2.want;
       if (!w || f2.gone || (ch.bu ? !ch.bu.fish.includes(f2) : ch.logF ? !(state.logFish ?? []).includes(f2) : !(state.castLoose ?? []).includes(f2))) {
@@ -30691,8 +31211,8 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         const T3 = o.idealTable?.(s, kn, size);
         if (!T3) return "";
         const S5 = T3.set ?? (size === "big" ? I?.big : I?.small) ?? I, mixName = (POS2.find(([p]) => p === T3.mix.at) ?? [])[1] ?? "";
-        const head = size === "big" ? `Big ones, over ${kgTxt3(I?.bigAt ?? T3.kg)} kg (${pct(I?.bigShare ?? 0.33)} of today's)` : `Small ones, under ${kgTxt3(I?.bigAt ?? T3.kg)} kg`;
-        return `<h4>${head}: raise lures, rod by rod</h4><table class="wr-t">${POS2.map(([p, nm]) => `<tr><td>${nm}</td><td>${lureCell(S5.raise?.[p])}</td><td>${kind(S5.raise?.[p])}</td><td>${cm(S5.raise?.[p])}</td></tr>`).join("")}</table>
+        const head2 = size === "big" ? `Big ones, over ${kgTxt3(I?.bigAt ?? T3.kg)} kg (${pct(I?.bigShare ?? 0.33)} of today's)` : `Small ones, under ${kgTxt3(I?.bigAt ?? T3.kg)} kg`;
+        return `<h4>${head2}: raise lures, rod by rod</h4><table class="wr-t">${POS2.map(([p, nm]) => `<tr><td>${nm}</td><td>${lureCell(S5.raise?.[p])}</td><td>${kind(S5.raise?.[p])}</td><td>${cm(S5.raise?.[p])}</td></tr>`).join("")}</table>
       <h4>${size === "big" ? "Big ones" : "Small ones"}: the ones she eats, best first</h4><table class="wr-t">${(S5.eats?.length ? S5.eats : [{ L: S5.eat, w: 1 }]).map((e, i) => `<tr><td>${i + 1}. ${lureCell(e.L)}</td><td>${kind(e.L)}</td><td>${cm(e.L)}</td><td>${pct(e.w)}</td><td>${i === 0 && I?.coincide ? "also a raise lure today" : ""}</td></tr>`).join("")}</table>
       <table class="wr-t"><tr><td>at ${kn} knots</td><td>raised</td><td>eaten once up</td><td>bites</td></tr>
         <tr><td>5 \xD7 the raise lures</td><td>${x2(T3.raise5.raised)}</td><td>${pct(T3.raise5.eaten)}</td><td><b>${x2(T3.raise5.bites)}</b></td></tr>
@@ -32699,9 +33219,9 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     return [b.length >> 8, b.length & 255, ...b];
   };
   var packet = (type2, body2) => {
-    const head = [type2, ...varint(body2.length)], out = new Uint8Array(head.length + body2.length);
-    out.set(head, 0);
-    out.set(body2, head.length);
+    const head2 = [type2, ...varint(body2.length)], out = new Uint8Array(head2.length + body2.length);
+    out.set(head2, 0);
+    out.set(body2, head2.length);
     return out;
   };
   var concat = (...parts) => {
@@ -37079,7 +37599,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     const g = c.getContext("2d");
     const cy = H9 / 2;
     const ph = frame3 / FRAMES * Math.PI * 2;
-    const skirt = look.skirt?.[0] ?? "#FF6A1E", inner0 = look.skirt?.[1] ?? shade2(skirt, 0.62), head = D2.metal ? "#C3CCD3" : look.head ?? "#F3CFD8", headHi = shade2(head, 1.18);
+    const skirt = look.skirt?.[0] ?? "#FF6A1E", inner0 = look.skirt?.[1] ?? shade2(skirt, 0.62), head2 = D2.metal ? "#C3CCD3" : look.head ?? "#F3CFD8", headHi = shade2(head2, 1.18);
     const dark = inner0;
     const collar = Math.round(NOSE + Math.min(0.5, (L3.headFrac ?? 0.26) * (D2.headK ?? 1)) * 80), tail = 80;
     const bigEyes = look.eyes === "big";
@@ -37245,7 +37765,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     g.strokeStyle = OUT2;
     g.stroke();
     g.restore();
-    const panel = look.back ?? look.insertCol?.[1] ?? shade2(head, 0.84), patch = look.insertCol?.[0] ?? null, rim = mixHex2(head, panel, 0.4);
+    const panel = look.back ?? look.insertCol?.[1] ?? shade2(head2, 0.84), patch = look.insertCol?.[0] ?? null, rim = mixHex2(head2, panel, 0.4);
     g.fillStyle = rim;
     headPath();
     g.fill();
@@ -37263,7 +37783,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       g.fillRect(px0 + 1, Math.round(cy - hh5 + 2), 1, Math.max(1, Math.round(hh5 * 0.8)));
       g.fillRect(pm, Math.round(cy - hh5 + 2), 3, Math.max(1, Math.round(hh5 * 0.7)));
     }
-    const shadow2 = shade2(head, 0.7);
+    const shadow2 = shade2(head2, 0.7);
     g.fillStyle = shadow2;
     g.beginPath();
     for (let x = NOSE + 2; x <= collar; x++) g.lineTo(x, cy + halfAt(x) - 1.6);
@@ -37859,9 +38379,9 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     };
     const entry = Math.max(DV.entryM ?? 6, Math.min(25, L3 * (DV.entryK ?? 0.22))), gone = Math.max(DV.goneM ?? 8, Math.min(30, L3 * (DV.goneK ?? 0.3)));
     const ue1 = Math.min(0.85, entry / L3), ue = ue1 + (Math.max(ue1, uTop) - ue1) * (1 - down2), uf = Math.min(1, ue + gone / L3);
-    const dry = [];
-    for (let k = 0; k <= 10; k++) dry.push(at3(ue * k / 10));
-    strokeSplit(g, dry, Math.min(1, u0 / Math.max(1e-6, ue)), rgb3, al);
+    const dry2 = [];
+    for (let k = 0; k <= 10; k++) dry2.push(at3(ue * k / 10));
+    strokeSplit(g, dry2, Math.min(1, u0 / Math.max(1e-6, ue)), rgb3, al);
     const c = rgb3.split(",").map(Number), N2 = 10, w0 = g.lineWidth || 1;
     for (let k = 0; k < N2; k++) {
       const a = at3(ue + (uf - ue) * k / N2), b = at3(ue + (uf - ue) * (k + 1) / N2), v = k / N2;
@@ -37878,8 +38398,8 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   function strokeSplit(g, pts, u0, rgb3, al, u1 = 1) {
     if (u1 < 1) {
       const n2 = pts.length - 1, cut2 = Math.max(0, u1) * n2, k02 = Math.floor(cut2), f3 = cut2 - k02, mid2 = k02 < n2 ? { x: pts[k02].x + (pts[k02 + 1].x - pts[k02].x) * f3, y: pts[k02].y + (pts[k02 + 1].y - pts[k02].y) * f3 } : pts[n2];
-      const dry = [...pts.slice(0, k02 + 1), mid2];
-      strokeSplit(g, dry, Math.min(1, u0 / Math.max(1e-6, u1)), rgb3, al);
+      const dry2 = [...pts.slice(0, k02 + 1), mid2];
+      strokeSplit(g, dry2, Math.min(1, u0 / Math.max(1e-6, u1)), rgb3, al);
       strokeWet(g, pts, u1, u1 > u0 ? LEADER_RGB : rgb3, al);
       return;
     }
@@ -38697,17 +39217,17 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     const u = (s - 0.45) / 0.625;
     return 0.05 + 0.95 * Math.pow(u, 1.55);
   }
-  function spineAt(s, ph, amp, bend = 0, head = 0) {
+  function spineAt(s, ph, amp, bend = 0, head2 = 0) {
     const lag = Math.max(0, s - 0.45) * 2.2;
     const beat = amp * envelope(s) * Math.sin(ph - lag) - amp * 0.1 * Math.sin(ph);
     const c = bend * (4 * (s - 0.5) * (s - 0.5) - 0.45);
-    const hk = Math.max(0, 1 - s / 0.62), hs = head * hk * hk;
+    const hk = Math.max(0, 1 - s / 0.62), hs = head2 * hk * hk;
     return beat + c + hs;
   }
   function marlinFrame(o) {
     if (o.species) M3 = anatomyOf(o.species);
-    const { L: L3, ph = 0, amp = 0.12, bend = 0, head = 0 } = o;
-    const pt = (s) => ({ x: spineAt(s, ph, amp, bend, head) * L3, y: (s - 0.5) * L3 });
+    const { L: L3, ph = 0, amp = 0.12, bend = 0, head: head2 = 0 } = o;
+    const pt = (s) => ({ x: spineAt(s, ph, amp, bend, head2) * L3, y: (s - 0.5) * L3 });
     const dir = (s) => {
       const a = pt(s - 0.01), b = pt(s + 0.01);
       const dx = b.x - a.x, dy = b.y - a.y, d2 = Math.hypot(dx, dy) || 1;
@@ -39749,8 +40269,8 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       const f0 = bands[i][1], f1 = i + 1 < bands.length ? bands[i + 1][1] : 1.2;
       const at3 = (x, f2, k) => {
         const t = topAt2(x), b = botAt2(x), wob = 0.018 * Math.sin(x * 37 + k * 1.9);
-        const head = k > 0 && x < 0.17 ? 0.06 * (1 - x / 0.17) : 0;
-        return t - (t - b) * Math.max(0, Math.min(1.3, f2 + wob + head));
+        const head2 = k > 0 && x < 0.17 ? 0.06 * (1 - x / 0.17) : 0;
+        return t - (t - b) * Math.max(0, Math.min(1.3, f2 + wob + head2));
       };
       g.fillStyle = bands[i][0];
       g.beginPath();
@@ -41139,8 +41659,8 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   }
   function drawJumpTop(g, cam, f2, hp, state, sea) {
     const J = f2.jump, u = J.u ?? 0, h3 = -f2.depth;
-    const pitch = jumpPitch(J, u), head = jumpShake(J, state.t, f2.sizeM);
-    const shake = head * (J.sweep ? 0.55 : 0.35);
+    const pitch = jumpPitch(J, u), head2 = jumpShake(J, state.t, f2.sizeM);
+    const shake = head2 * (J.sweep ? 0.55 : 0.35);
     const Lpx = f2.sizeM * hp * (1 + 0.3 * Math.min(1, h3 / (0.5 * f2.sizeM)));
     const yaw = f2.hdg - cam.hdg, hx = Math.sin(yaw), hy = -Math.cos(yaw);
     const vx = hx * Math.cos(pitch), vy = hy * Math.cos(pitch) - 0.95 * Math.sin(pitch);
@@ -41148,11 +41668,11 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     const fore = Math.max(CFG.view.jumpForeMin ?? 0.85, Math.abs(Math.cos(pitch)) * 0.55 + 0.45 * len);
     const sp = cam.toScreen(f2.x, f2.y);
     const gape = (J.gape ?? 0) * Math.min(1, u / 0.18) * (1 - Math.max(0, (u - 0.82) / 0.18));
-    const pose = { L: Lpx, ph: f2.ph, amp: f2.amp * 0.08, bend: 0, head, roll: jumpRoll(J, u), lit: f2.lit * 0.85, shine: 0.9, colours: airColours(f2, sea), species: f2.species, sailK: anatomyOf(f2.species).comb ? 1 : 0.85, gape };
+    const pose = { L: Lpx, ph: f2.ph, amp: f2.amp * 0.08, bend: 0, head: head2, roll: jumpRoll(J, u), lit: f2.lit * 0.85, shine: 0.9, colours: airColours(f2, sea), species: f2.species, sailK: anatomyOf(f2.species).comb ? 1 : 0.85, gape };
     const M4 = anatomyOf(f2.species), root = ((J.pivotS ?? M4.tail.base) - 0.5) * Lpx;
     {
       const cp0 = Math.cos(pitch), ox = sp.x - hx * root * cp0, oy = sp.y - hy * root * cp0 - h3 * hp * 0.45;
-      const ms = mouthS(f2.species), m = mouthAt(ox, oy, ang + shake, spineAt(ms, pose.ph, pose.amp, 0, head) * Lpx, ((ms - 0.5) * Lpx - root) * fore);
+      const ms = mouthS(f2.species), m = mouthAt(ox, oy, ang + shake, spineAt(ms, pose.ph, pose.amp, 0, head2) * Lpx, ((ms - 0.5) * Lpx - root) * fore);
       const c = jawCorner(f2, state, m.x, m.y, Math.cos(ang + shake), Math.sin(ang + shake), Lpx);
       setMouth(f2, state, c.x, c.y, h3 + ((J.pivotS ?? M4.tail.base) - ms) * f2.sizeM * Math.sin(pitch));
     }
@@ -41813,8 +42333,8 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   function drawFish(g, cam, f2, sea, state) {
     CRISP = !!(CFG.view.phoneFish?.crispHooked && smallTouch() && f2.depth >= 0 && onLine(f2, state));
     if (unseenFish(state, f2)) return;
-    const PF = smallTouch() ? CFG.view.phoneFish : null, dry = 1 - Math.min(1, f2.awash ?? 0);
-    let hp = cam.pxPerM * heroFish(f2) * (PF?.k ? 1 + (PF.k - 1) * dry : 1);
+    const PF = smallTouch() ? CFG.view.phoneFish : null, dry2 = 1 - Math.min(1, f2.awash ?? 0);
+    let hp = cam.pxPerM * heroFish(f2) * (PF?.k ? 1 + (PF.k - 1) * dry2 : 1);
     if (cam.W && !onLine(f2, state) && state?.tutorFish !== f2.id) {
       const sp0 = cam.toScreen(f2.x, f2.y), m = f2.sizeM * hp * 1.6 + 60;
       if (sp0.x < -m || sp0.y < -m || sp0.x > cam.W + m || sp0.y > cam.H + m) return;
@@ -44852,10 +45372,10 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     g.font = type(12);
     g.fillText(`\u2248 ${R4.lb} lb \xB7 ${R4.kg} kg`, tx + lw + 10, ty);
     ty += row + 6;
-    const mm = Math.floor(R4.secs / 60), ss2 = String(Math.floor(R4.secs % 60)).padStart(2, "0");
+    const mm = Math.floor(R4.secs / 60), ss3 = String(Math.floor(R4.secs % 60)).padStart(2, "0");
     const ord4 = (n) => n === 1 ? "first" : n === 2 ? "second" : n === 3 ? "third" : `${n}th`;
     const lines = [
-      `${mm}:${ss2} on \xB7 rod ${R4.rod} \xB7 ${R4.bait ? /ballyhoo,/i.test(R4.lure ?? "") ? R4.lure.toLowerCase() : /tuna|strip/i.test(R4.lure ?? "") ? R4.lure.toLowerCase() : "rigged ballyhoo" : R4.lure}`,
+      `${mm}:${ss3} on \xB7 rod ${R4.rod} \xB7 ${R4.bait ? /ballyhoo,/i.test(R4.lure ?? "") ? R4.lure.toLowerCase() : /tuna|strip/i.test(R4.lure ?? "") ? R4.lure.toLowerCase() : "rigged ballyhoo" : R4.lure}`,
       `${R4.jumps === 0 ? "never jumped" : R4.jumps === 1 ? "jumped once" : `jumped ${R4.jumps} times`} \xB7 ${R4.maxL} m out at most`,
       R4.tag ? `TAGGED \xB7 no. ${R4.tag.no} \xB7 ${"$"}${R4.tag.prize.toLocaleString("en-US")} at the Club` : `the wire on the ${ord4(R4.tries)} try`,
       // (a tag: her number and its prize, over the wire's try — data/tags.js)
@@ -45345,11 +45865,11 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   var A0 = -0.95;
   var A1 = 0.95;
   function reelGeom(r) {
-    const head = 40, foot = 22, ah = r.h - head - foot;
+    const head2 = 40, foot = 22, ah = r.h - head2 - foot;
     const R4 = Math.max(18, Math.min(r.w * 0.3, ah * 0.32)), L3 = R4 * 1.2;
-    const cx = Math.min(r.x + r.w * 0.42, r.x + r.w - L3 - 24), cy = r.y + head + ah / 2;
+    const cx = Math.min(r.x + r.w * 0.42, r.x + r.w - L3 - 24), cy = r.y + head2 + ah / 2;
     const sx = cx + L3 + 4, sy0 = cy - L3 * 0.82, sy1 = cy + L3 * 0.82;
-    return { cx, cy, L: L3, R: R4, crankL: R4 * 1.75, head, foot, rodX: cx - R4 - 6, sx, sy0, sy1, yOf: (v) => sy1 - (sy1 - sy0) * Math.max(0, Math.min(1, v)) };
+    return { cx, cy, L: L3, R: R4, crankL: R4 * 1.75, head: head2, foot, rodX: cx - R4 - 6, sx, sy0, sy1, yOf: (v) => sy1 - (sy1 - sy0) * Math.max(0, Math.min(1, v)) };
   }
   var leverAngle = (v) => A0 + (A1 - A0) * v;
   function leverValue(r, p) {
@@ -50941,18 +51461,18 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   }
   function bounce2(state, C8, what, F2, Q, rand) {
     const hop = Q.hopM[0] + (Q.hopM[1] - Q.hopM[0]) * rand(), hx = F2.tip.x - C8.at.x, hy = F2.tip.y - C8.at.y, hd = Math.hypot(hx, hy) || 1;
-    let to = null, dry = null;
+    let to = null, dry2 = null;
     for (let m = hop; m < Math.min(hd - 1, hop + 40); m += 0.5) {
       const x = C8.at.x + hx / hd * m, y = C8.at.y + hy / hd * m;
       if (snagAt(state, x, y)) continue;
-      dry ?? (dry = { x, y });
+      dry2 ?? (dry2 = { x, y });
       if (shoreAt(x, y) < -0.3) {
         to = { x, y };
         break;
       }
-      if (m - (dry ? Math.hypot(dry.x - C8.at.x, dry.y - C8.at.y) : 0) > 25) break;
+      if (m - (dry2 ? Math.hypot(dry2.x - C8.at.x, dry2.y - C8.at.y) : 0) > 25) break;
     }
-    to ?? (to = dry ?? { x: C8.at.x + hx / hd * Math.min(hop, hd * 0.5), y: C8.at.y + hy / hd * Math.min(hop, hd * 0.5) });
+    to ?? (to = dry2 ?? { x: C8.at.x + hx / hd * Math.min(hop, hd * 0.5), y: C8.at.y + hy / hd * Math.min(hop, hd * 0.5) });
     const lg = logOf(state);
     lg.bounces = (lg.bounces ?? 0) + 1;
     C8.fx.push({ kind: "bounce", t: state.t, x: C8.at.x, y: C8.at.y });
@@ -51554,16 +52074,16 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       };
       let radarSlot = null;
       if (!this.panelHidden && pr.length === 1 && screensOf(this._full?.boat).length > 1) {
-        const sc = slotOf("chart"), ss2 = slotOf("sonar");
+        const sc = slotOf("chart"), ss3 = slotOf("sonar");
         radarSlot = slotOf("radar");
         if (sc) Object.assign(this.chartRect, sc);
-        if (ss2) Object.assign(this.sonarRect, ss2);
+        if (ss3) Object.assign(this.sonarRect, ss3);
         else Object.assign(this.sonarRect, { x: CL + cw + 12, y: cy, w: cw, h: 0 });
       } else if (hasSo && !this.panelHidden && pr.length === 2) {
-        const sc = slotOf("chart"), ss2 = slotOf("sonar");
+        const sc = slotOf("chart"), ss3 = slotOf("sonar");
         radarSlot = slotOf("radar");
         Object.assign(this.chartRect, sc ?? radarSlot);
-        if (ss2) Object.assign(this.sonarRect, ss2);
+        if (ss3) Object.assign(this.sonarRect, ss3);
         else Object.assign(this.sonarRect, { x: CL + cw + 12, y: cy, w: cw, h: 0 });
       }
       this.radarSlotRect = radarSlot ?? { x: -999, y: -999, w: 0, h: 0 };
@@ -52145,10 +52665,10 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       const notch = Math.round(drag * 10), now3 = performance.now();
       if (bite?.reel) this._crank = (this._crank ?? 2.3) - Math.min(0.1, (now3 - (this._crankT ?? now3)) / 1e3) * (bite.gear === "low" ? 7 : 12);
       this._crankT = now3;
-      const head = !this.dragMag();
+      const head2 = !this.dragMag();
       const spin = this.spinSel(), star = spin && this.starSel();
       const reelO = spin ? {
-        head,
+        head: head2,
         drag,
         strike: strike2,
         breakAt: breakAt2,
@@ -52157,8 +52677,8 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         word: drag >= 1 ? "Full \xB7 100%" : `${drag < strike2 - 1.5 / N2 ? "light" : "strike"} ${notch} \xB7 ${Math.round(drag * 100)}%`,
         rod: "casting rod"
       } : {
-        head,
-        freeBig: !head,
+        head: head2,
+        freeBig: !head2,
         noFree: !!this.freeRect,
         drag,
         strike: strike2,
@@ -52501,8 +53021,8 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       for (const r of [this.viewRect, this.castRect, this.jigRect, this.boxRect, this.tripRect, this.boardRect, this.tourneyRect, this.togetherRect, this.soundRect, this.lookRect, this.glassesRect, this.splitRect, this.biteRect, this.fpsRect, this.sharpRect, this.gfxRect, this.xsharpRect, this.lessonBookRect, this.missionRect]) Object.assign(r, { x: o.x, y: o.y, w: o.w, h: o.h });
       const its = this._menuItems(), go = its.filter((i) => !i.set), st = its.filter((i) => i.set), I = ROOM.inset ?? {};
       const H9 = this._H || 800, W6 = this._W || 1280, R4 = o.x + o.w, T3 = o.y + o.h + 6, room = H9 - T3 - (I.b || 0) - 8;
-      const pad = 10, gap = 6, bh = 32, rh = 30, head = 22, top = 30;
-      const stackH = (c) => top + Math.ceil(go.length / c) * (bh + gap) + head + st.length * rh + pad;
+      const pad = 10, gap = 6, bh = 32, rh = 30, head2 = 22, top = 30;
+      const stackH = (c) => top + Math.ceil(go.length / c) * (bh + gap) + head2 + st.length * rh + pad;
       let w, x, side2 = false, cols = 3;
       if (stackH(3) <= room || W6 < 560) {
         w = Math.min(380, W6 - 16);
@@ -52515,10 +53035,10 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       const gw2 = side2 ? 2 * 108 + gap : w - 2 * pad, cw = (gw2 - (cols - 1) * gap) / cols;
       go.forEach((it, i) => Object.assign(it.r, { x: x + pad + i % cols * (cw + gap), y: T3 + top + Math.floor(i / cols) * (bh + gap), w: cw, h: bh }));
       const gridBot = T3 + top + Math.ceil(go.length / cols) * (bh + gap);
-      const sx = side2 ? x + 2 * pad + gw2 : x + pad, sw = side2 ? w - 3 * pad - gw2 : w - 2 * pad, sy = side2 ? T3 + top + head : gridBot + head;
+      const sx = side2 ? x + 2 * pad + gw2 : x + pad, sw = side2 ? w - 3 * pad - gw2 : w - 2 * pad, sy = side2 ? T3 + top + head2 : gridBot + head2;
       st.forEach((it, i) => Object.assign(it.r, { x: sx, y: sy + i * rh, w: sw, h: rh - 4 }));
       const h3 = Math.max(side2 ? Math.max(gridBot, sy + st.length * rh) : sy + st.length * rh, T3 + top) - T3 + pad - (side2 ? 0 : 0);
-      this.menuPanel = { x, y: T3, w, h: Math.min(h3, room), side: side2, head: { x: sx, y: sy - head }, close: { x: R4 - 30, y: T3 + 4, w: 24, h: 24 } };
+      this.menuPanel = { x, y: T3, w, h: Math.min(h3, room), side: side2, head: { x: sx, y: sy - head2 }, close: { x: R4 - 30, y: T3 + 4, w: 24, h: 24 } };
     }
     /** The panel drawn: its ground, the title and ✕, the buttons (paper, as the rest), the settings' rows. */
     _drawPanel(g, paper) {
@@ -58074,8 +58594,8 @@ A cup face: more marlin and dorado.`,
     }
     if (screen3 === "box" && menu?.regions) {
       const o = offsetOf2(menu.canvas, stage2), R4 = menu.regions(), st = menu.state(), cw = menu.canvas.clientWidth, ch = menu.canvas.clientHeight;
-      const list = rel2(R4.list, o), det = rel2(R4.detail, o), head = rel2(R4.head, o);
-      const hard = [head, rel2(R4.toast, o), rel2(R4.back, o)].filter(Boolean), soft = [];
+      const list = rel2(R4.list, o), det = rel2(R4.detail, o), head2 = rel2(R4.head, o);
+      const hard = [head2, rel2(R4.toast, o), rel2(R4.back, o)].filter(Boolean), soft = [];
       if (st.wide && list && det) {
         const inDet = targets2.length ? targets2.some((t) => inside(centre(t), det)) : false;
         const A2 = inDet ? list : det, B2 = inDet ? det : list;
@@ -58086,7 +58606,7 @@ A cup face: more marlin and dorado.`,
         const at3 = (P7, low2) => ({ x: P7.x + (P7.w - w) / 2, y: low2 ? P7.y + P7.h - h3 - 6 : P7.y + 6 });
         return { spots: [at3(A2, false), at3(A2, true), at3(B2, true), at3(B2, false)], hard, soft, maxH: A2.h - 12, maxH2: A2.y + A2.h - 6 - (o.y + 4) };
       }
-      const t02 = targets2[0], up2 = t02 ? centre(t02).y < o.y + ch / 2 : false, topY = (head ? head.y + head.h : o.y) + 4;
+      const t02 = targets2[0], up2 = t02 ? centre(t02).y < o.y + ch / 2 : false, topY = (head2 ? head2.y + head2.h : o.y) + 4;
       const lowSpot = { x: o.x + (cw - w) / 2, y: o.y + ch - h3 - 8 }, highSpot = { x: o.x + (cw - w) / 2, y: topY };
       return { spots: up2 || !t02 ? [lowSpot, highSpot] : [highSpot, lowSpot], hard, soft, maxH: o.y + ch - 8 - topY };
     }
@@ -58563,8 +59083,8 @@ ${POINT_CSS}`;
       const quips = (spec.quips ?? []).filter(Boolean);
       let quip = quips.length ? quips[Math.floor(Math.random() * quips.length)] : "";
       note.innerHTML = `<div class="ls-top"><img class="ls-head" alt="" draggable="false"><span><b></b></span></div><p class="ls-say"><span class="ls-typed"></span><span class="ls-rest"></span></p><p class="ls-quip"></p>`;
-      const head = note.querySelector(".ls-head");
-      head.src = who.src;
+      const head2 = note.querySelector(".ls-head");
+      head2.src = who.src;
       const span = note.querySelector(".ls-top span");
       span.querySelector("b").textContent = `${spec.who} \xB7 `;
       span.append(spec.title);
@@ -59493,10 +60013,10 @@ ${POINT_CSS}`;
         const over2 = !!S5 && !S5.fight && !S5.landing && !!P7.tourDone["f-on"];
         if (up2?.kind === "tour" && up2.T && block.includes(up2.T)) T3 = up2.T;
         else {
-          const head = block[0], live2 = block.find((b) => tourHere(b, c));
+          const head2 = block[0], live2 = block.find((b) => tourHere(b, c));
           P7.tourWait ?? (P7.tourWait = {});
-          if (head && tPlaces(head).some((p) => matchPlace(p, c.places))) P7.tourWait[head.id] = (P7.tourWait[head.id] ?? 0) + 0.25;
-          T3 = live2 ?? (head && head.wait != null && (P7.tourWait[head.id] ?? 0) > head.wait ? head : over2 && calmOf(c) ? head : null);
+          if (head2 && tPlaces(head2).some((p) => matchPlace(p, c.places))) P7.tourWait[head2.id] = (P7.tourWait[head2.id] ?? 0) + 0.25;
+          T3 = live2 ?? (head2 && head2.wait != null && (P7.tourWait[head2.id] ?? 0) > head2.wait ? head2 : over2 && calmOf(c) ? head2 : null);
           if (!T3) {
             if (up2 && !up2.closing) hideNote();
             syncHold();
@@ -59627,7 +60147,7 @@ ${POINT_CSS}`;
       seqHead = null;
       const seaBox = game && c.places[0].startsWith("sea:box");
       if (game && !seaBox && !calmNow) return null;
-      let head = null;
+      let head2 = null;
       const met = fishMet();
       for (const id of SEQ_ORDER) {
         const L3 = BY2[id];
@@ -59642,10 +60162,10 @@ ${POINT_CSS}`;
         const moment = SEQ_MOMENT.has(id);
         const here = seaBox ? placeOk(L3, c) && !!whenNow[id] && can2 : game ? sea && can2 && (task ? readyStrict(L3) && (!!whenNow[id] || SEQ_ANYTIME.has(id) && placeOk(L3, c)) : moment ? !!whenNow[id] || !!L3.debrief && P7.seen[id] != null : !boxAtSea(L3)) : !sea && can2 && !!whenNow[id] && (!task || readyStrict(L3));
         const pass = !!P7.shown[id] || task || !can2 || seaBox || boxAtSea(L3) || moment || sea && L3.optional && !game;
-        if (!head) {
+        if (!head2) {
           if (here) return L3;
           if (pass) continue;
-          head = seqHead = L3;
+          head2 = seqHead = L3;
           if (!game && sea) return null;
           continue;
         }
@@ -61976,12 +62496,12 @@ ${POINT_CSS}`;
       const sr = buf.sampleRate, d = buf.getChannelData(0), i0 = Math.max(0, Math.floor(a * sr)), i1 = Math.min(d.length, Math.floor(b * sr));
       const hop = Math.round(0.01 * sr), win = Math.round(0.04 * sr), lv = [];
       for (let i = i0; i < i1; i += hop) {
-        let ss2 = 0, n = 0;
+        let ss3 = 0, n = 0;
         for (let j = i; j < Math.min(i1, i + win); j++) {
-          ss2 += d[j] * d[j];
+          ss3 += d[j] * d[j];
           n++;
         }
-        lv.push(Math.sqrt(ss2 / Math.max(1, n)));
+        lv.push(Math.sqrt(ss3 / Math.max(1, n)));
       }
       const sm6 = lv.map((_, k) => {
         let s = 0, n = 0;
@@ -62646,7 +63166,7 @@ ${POINT_CSS}`;
       })(),
       /** The sea round her: the wash, the slaps on the hull, the wind, the rain — rough 0 (glass) to 1 (squall). */
       sea: /* @__PURE__ */ (() => {
-        let on2 = false, wash2, washLp, washG, lfo, lfoG, caps, capsG, wind, windBp, windG, wlfo, wlfoG, rain, rainG, g, slapT = null, rough3 = 0.3;
+        let on2 = false, wash2, washLp, washG, lfo, lfoG, caps, capsG, wind, windBp, windG, wlfo, wlfoG, rain2, rainG, g, slapT = null, rough3 = 0.3;
         const slaps = () => {
           if (!on2) return;
           if (Math.random() < 0.3 + rough3) play.hullSlap({ size: 0.3 + 0.7 * rough3 * Math.random() });
@@ -62680,10 +63200,10 @@ ${POINT_CSS}`;
             wlfoG = G3(250);
             chain(wlfo, wlfoG, windBp.frequency);
             wlfo.start();
-            rain = N2();
+            rain2 = N2();
             rainG = G3(0);
-            chain(rain, F2("highpass", 2500, 0.5), rainG, g);
-            rain.start(0, Math.random());
+            chain(rain2, F2("highpass", 2500, 0.5), rainG, g);
+            rain2.start(0, Math.random());
             slaps();
           },
           set({ rough: r = 0.3 } = {}) {
@@ -62703,7 +63223,7 @@ ${POINT_CSS}`;
             on2 = false;
             clearTimeout(slapT);
             g.gain.setTargetAtTime(0, now3(), 0.4);
-            const s = [wash2, lfo, caps, wind, wlfo, rain];
+            const s = [wash2, lfo, caps, wind, wlfo, rain2];
             setTimeout(() => s.forEach((n) => {
               try {
                 n.stop();
@@ -65777,7 +66297,7 @@ ${POINT_CSS}`;
     const { W: W6, H: H9 } = PORTRAIT;
     const look = L3.look ?? {};
     const back = look.back ?? "#8A2AB0", side2 = look.side ?? "#F2C4D6", belly = look.belly ?? "#F0207A";
-    const head = look.head ?? "#B8B4C8", bars = look.bars ?? "#F4F7F9";
+    const head2 = look.head ?? "#B8B4C8", bars = look.bars ?? "#F4F7F9";
     const ph = f2 / PFRAMES * Math.PI * 2;
     const x0 = 8, x1 = 108, len = x1 - x0, cy = 15;
     const P7 = (u, v) => [x0 + u * len, cy + v];
@@ -65820,7 +66340,7 @@ ${POINT_CSS}`;
       for (let j = 0; j < hgt; j++) g.fillRect(Math.round(x + j * 0.45), Math.round(yTop(x) + 1 + j), 1, 1);
       if (long && t < 0.8) for (let j = 0; j < 2; j++) g.fillRect(Math.round(x + hgt * 0.45 + 1 + j * 0.45), Math.round(yTop(x) + hgt + 3 + j), 1, 1);
     }
-    g.fillStyle = head;
+    g.fillStyle = head2;
     g.beginPath();
     g.moveTo(x0 - 2, cy + 4);
     g.lineTo(x0 - 2, cy - 12);
@@ -65828,13 +66348,13 @@ ${POINT_CSS}`;
     g.lineTo(x0 + len * 0.1, cy + 9);
     g.closePath();
     g.fill();
-    g.strokeStyle = shade3(head, 0.65);
+    g.strokeStyle = shade3(head2, 0.65);
     g.lineWidth = 1;
     g.beginPath();
     g.moveTo(x0 + len * 0.15, cy - 8);
     g.lineTo(x0 + len * 0.105, cy + 7);
     g.stroke();
-    g.fillStyle = shade3(head, 0.55);
+    g.fillStyle = shade3(head2, 0.55);
     g.fillRect(x0 - 1, cy + 1, 4, 1);
     g.restore();
     g.fillStyle = shade3(belly, 0.7);
@@ -65869,10 +66389,10 @@ ${POINT_CSS}`;
       back,
       side2,
       belly,
-      head,
+      head2,
       bars,
-      shade3(head, 0.65),
-      shade3(head, 0.55),
+      shade3(head2, 0.65),
+      shade3(head2, 0.55),
       shade3(belly, 0.7),
       "#E6E8EE",
       "#C83A5A",
@@ -68354,7 +68874,7 @@ ${POINT_CSS}`;
         g.fillRect(x + lw - 7, ty, 3, th);
       }
     }
-    function buttons2(list, bx, by, maxX, bh = 30, dry = false) {
+    function buttons2(list, bx, by, maxX, bh = 30, dry2 = false) {
       g.font = font(12);
       const x0 = bx;
       for (const b of list) {
@@ -68364,7 +68884,7 @@ ${POINT_CSS}`;
           bx = x0;
           by += bh + 6;
         }
-        if (!dry) {
+        if (!dry2) {
           panel(bx, by, bw, bh, b.fill, b.edge, 3);
           reg(`btn:${b.label}`, { x: bx, y: by, w: bw, h: bh });
           text3(label, bx + bw / 2, by + Math.round((bh - 12) / 2), 12, b.ink, 800, "center");
@@ -70330,8 +70850,8 @@ ${POINT_CSS}`;
     }
     if (i.kg) return `${i.kg} kg of ${g ? g.many : K8.many}, any sizes`;
     const n = i.n ?? 1, each = n > 1 && size ? " each" : "";
-    const head = g ? `any ${n === 1 ? "one" : NUM[n] ?? n} ${noun(n)}` : n === 1 ? `${a(noun(1))} ${noun(1)}` : `${NUM[n] ?? n} ${noun(n)}`;
-    return `${head}${size}${each}`;
+    const head2 = g ? `any ${n === 1 ? "one" : NUM[n] ?? n} ${noun(n)}` : n === 1 ? `${a(noun(1))} ${noun(1)}` : `${NUM[n] ?? n} ${noun(n)}`;
+    return `${head2}${size}${each}`;
   }
   var join = (a) => a.length > 1 ? `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}` : a[0] ?? "";
   var orderWords = (q) => join(q.items.map(itemWords));
@@ -70910,6 +71430,16 @@ ${POINT_CSS}`;
   var GUANO = 38;
   var GUANO_RGB = [[236, 233, 219], [214, 210, 192], [178, 174, 157]];
   var DEFAULT_SUN = { x: -Math.SQRT1_2, y: -Math.SQRT1_2 };
+  var STONES = {
+    1: { fam: [[62, 63, 66], [70, 68, 64], [58, 60, 60]], k: 0.62, warm: 0.15, ochre: [[38, 39, 41], [45, 46, 48], [52, 53, 54], [60, 60, 60], [68, 67, 66], [76, 75, 73]] },
+    // dark basalt
+    2: { fam: [[72, 68, 60], [64, 64, 60]], k: 0.66, warm: 0.5, ochre: [[44, 41, 37], [52, 48, 43], [60, 56, 50], [68, 63, 56], [77, 71, 62], [86, 79, 69]] },
+    // pillow basalt
+    3: { fam: [[192, 186, 164], [182, 180, 166], [198, 190, 168]], k: 0.85, warm: 0.5, ochre: [[150, 142, 120], [162, 154, 132], [174, 166, 144], [186, 178, 156], [198, 190, 168], [210, 202, 180]] },
+    // reef limestone
+    4: { fam: [[166, 136, 98], [156, 132, 100]], k: 0.9, warm: 1, ochre: OCHRE }
+    // tan sediment beds
+  };
   var TURN = { c: 1, s: 0 };
   var turned = (x, y) => ({ x: x * TURN.c - y * TURN.s, y: x * TURN.s + y * TURN.c });
   var SHADOW_STEPS = [0.1, 0.21, 0.34, 0.06, 0.11];
@@ -71749,7 +72279,7 @@ ${POINT_CSS}`;
       }
     }
   }
-  function canvasFrom(r, rng9, depth, coast = false, shadow2) {
+  function canvasFrom(r, rng9, depth, coast = false, shadow2, stone = 0) {
     const mask = shadow2?.mask;
     const dx = mask ? Math.round((mask.x - r.x) * r.res) : 0;
     const dy = mask ? Math.round((mask.y - r.y) * r.res) : 0;
@@ -71763,20 +72293,22 @@ ${POINT_CSS}`;
     c.originX = x0 ? (Math.round(r.x * r.res) + x0) / r.res : r.x;
     c.originY = y0 ? (Math.round(r.y * r.res) + y0) / r.res : r.y;
     const g = c.getContext("2d"), image = g.createImageData(width, height);
-    const family = STONE[Math.floor(rng9() * STONE.length)], variation = (rng9() - 0.5) * 15;
+    const SK2 = stone === 5 ? rng9() < 0.67 ? STONES[1] : STONES[3] : STONES[stone];
+    const family0 = STONE[Math.floor(rng9() * STONE.length)], variation = (rng9() - 0.5) * 15;
+    const family = SK2 ? SK2.fam[Math.floor(rng9() * SK2.fam.length)] : family0, rk = SK2 ? SK2.k : 1, wk = SK2 ? SK2.warm : 1;
     const tint = clamp13(depth * 0.24, 0, 0.74), alpha = Math.round(255 * clamp13(1 - depth * 0.19, 0.27, 1));
     const color = (rgb3, v = 0, t = tint) => [...rgb3.map((v0, i) => Math.round(mix6(v0 + v, WATER4[i], t))), alpha];
     const deposits = [[112, 119, 83], [129, 134, 91], [147, 149, 132], [164, 164, 145]];
     const leaves = [[62, 69, 44], [85, 94, 54], [109, 113, 60]];
-    const stone = RAMP.map((v) => color([
-      family[0] + v * 0.2 + (coast ? 4 : 0),
+    const ramp2 = RAMP.map((v) => color([
+      family[0] + v * 0.2 * wk + (coast ? 4 : 0),
       family[1] + (coast ? 2 : 0),
-      family[2] - v * 0.13 - (coast ? 3 : 0)
-    ], v + variation));
+      family[2] - v * 0.13 * wk - (coast ? 3 : 0)
+    ], SK2 ? v * rk + variation * rk : v + variation));
     const palette = [
       [0, 0, 0, 0],
-      ...stone,
-      ...OCHRE.map((rgb3) => color(rgb3, variation)),
+      ...ramp2,
+      ...(SK2 ? SK2.ochre : OCHRE).map((rgb3) => color(rgb3, variation)),
       ...deposits.map((rgb3) => color(rgb3, variation)),
       ...leaves.map((rgb3) => color(rgb3, variation)),
       color([61, 74, 68]),
@@ -71826,7 +72358,8 @@ ${POINT_CSS}`;
     reach = 23,
     sun = DEFAULT_SUN,
     shadowK = 1,
-    guano = 0
+    guano = 0,
+    stone = 0
   } = {}) {
     if (!Number.isFinite(res) || res <= 0) throw new RangeError("res must be positive");
     if (!["reef", "islet", "block", "headland"].includes(kind)) throw new RangeError("unknown rock kind");
@@ -71871,7 +72404,7 @@ ${POINT_CSS}`;
       const shadow3 = headlandShadow(shape, key, sun, res, water, shoreAt2, shadowK);
       yield;
       TURN = T0;
-      return canvasFrom(r3, random(key ^ 2276012993), depth, true, shadow3);
+      return canvasFrom(r3, random(key ^ 2276012993), depth, true, shadow3, stone);
     }
     if (kind === "islet" && Array.isArray(islandOutline) && islandOutline.length >= 3) {
       const b = bounds(islandOutline);
@@ -71909,7 +72442,7 @@ ${POINT_CSS}`;
     }
     if (water) waterline2(r, halo, key, foam, depth, void 0, void 0, block);
     const shadow2 = kind === "islet" && water ? isletShadow(foot, w, h3, key, sun, res, shadowK) : void 0;
-    return canvasFrom(r, random(key ^ 2276012993), depth, false, shadow2);
+    return canvasFrom(r, random(key ^ 2276012993), depth, false, shadow2, stone);
   }
 
   // src/render/port.js
@@ -74504,8 +75037,8 @@ ${POINT_CSS}`;
       root.innerHTML = "";
       root.dataset.view = "room";
       root.dataset.open = String(++opens);
-      const view3 = el11("div", "cn-room"), head = el11("div", "cn-head"), scene = el11("div", "cn-scene"), bg = el11("img", "cn-bg");
-      head.innerHTML = `<span>Barlow at the bar, Hank at the cards, Mabel at the wheel, Pike by the machine. <b>One tip from each, a day.</b></span><span>purse <b>$${town.purse}</b></span>`;
+      const view3 = el11("div", "cn-room"), head2 = el11("div", "cn-head"), scene = el11("div", "cn-scene"), bg = el11("img", "cn-bg");
+      head2.innerHTML = `<span>Barlow at the bar, Hank at the cards, Mabel at the wheel, Pike by the machine. <b>One tip from each, a day.</b></span><span>purse <b>$${town.purse}</b></span>`;
       bg.src = cantina_room_default;
       bg.alt = "";
       scene.append(bg);
@@ -74527,7 +75060,7 @@ ${POINT_CSS}`;
         };
         scene.append(b);
       }
-      view3.append(head, scene);
+      view3.append(head2, scene);
       const told2 = Object.keys(REG).filter((id) => C8.told[id]);
       if (told2.length) {
         const box2 = el11("div", "cn-tips", `<b>Today's tips</b>${told2.map((id) => `<p><b>${REG[id].name}:</b> ${tipOf(id)}</p>`).join("")}`);
@@ -75752,14 +76285,14 @@ ${POINT_CSS}`;
     const back = h2("div", `position:absolute;inset:0;z-index:46;display:flex;align-items:center;justify-content:center;background:rgba(10,8,14,.55);font:italic 600 15px/1.35 ${FONT}`);
     back.className = "mc-back";
     const card2 = h2("div", "width:min(640px,94vw);max-height:min(88vh,720px);display:flex;flex-direction:column;background:#E9DFC6;color:#241A10;border:4px solid #1C1410;box-shadow:inset 0 0 0 2px #5A4630,4px 4px 0 #120C0A");
-    const head = h2("div", "display:flex;align-items:center;gap:10px;padding:6px 12px;border-bottom:2px solid #2A1E14;background:#B9AC92");
-    head.append(h2("b", "font-size:clamp(17px,3vh,22px);color:#5E2414;margin-right:auto", "Mission"));
+    const head2 = h2("div", "display:flex;align-items:center;gap:10px;padding:6px 12px;border-bottom:2px solid #2A1E14;background:#B9AC92");
+    head2.append(h2("b", "font-size:clamp(17px,3vh,22px);color:#5E2414;margin-right:auto", "Mission"));
     const close = h2("button", "font:inherit;color:#241A10;background:#CDBF9F;border:2px solid #2A1E14;padding:1px 12px;cursor:pointer", "Close");
     close.className = "mc-close";
     close.onclick = () => back.remove();
-    head.append(close);
+    head2.append(close);
     const body2 = h2("div", "overflow:auto;padding:8px 14px 14px;display:grid;gap:8px");
-    card2.append(head, body2);
+    card2.append(head2, body2);
     back.append(card2);
     back.addEventListener("pointerdown", (e) => {
       e.stopPropagation();
@@ -76392,7 +76925,7 @@ ${POINT_CSS}`;
       main.append(b);
       say10(why);
     }
-    function past() {
+    function past2() {
       main.innerHTML = "";
       mark2("past");
       main.append(el14("h3", null, "Your tournaments"));
@@ -76450,7 +76983,7 @@ ${POINT_CSS}`;
     if (tagWeek().on || (town.tags ?? []).some((q) => !q.paid)) navBtn("tags", `Tagged fish${(town.tags ?? []).some((q) => !q.paid) ? " \xB7 to hand in" : ""}`, tags);
     navBtn("today", "Today's tournaments", () => pending() === "results" ? results() : pending() ? closed() : today());
     navBtn("how", "How it works", how);
-    navBtn("past", "Your tournaments", past);
+    navBtn("past", "Your tournaments", past2);
     const p = pending();
     if (p === "results") results();
     else if (p) closed();
@@ -77390,11 +77923,11 @@ ${POINT_CSS}`;
       g.textBaseline = "alphabetic";
       g.textAlign = "left";
       g.font = "italic 600 15px Fondamento, Georgia, serif";
-      const on2 = hooks.filter((f2) => f2).length, head = `bucket ${bucket}/${BUCKET} \xB7 baits ${S5.count} \xB7 earned $${S5.earned}`, hw = g.measureText(head).width;
+      const on2 = hooks.filter((f2) => f2).length, head2 = `bucket ${bucket}/${BUCKET} \xB7 baits ${S5.count} \xB7 earned $${S5.earned}`, hw = g.measureText(head2).width;
       g.fillStyle = "rgba(20,14,10,0.62)";
       g.fillRect(6, 6, hw + 16, 22);
       g.fillStyle = "#F2EBDA";
-      g.fillText(head, 14, 22);
+      g.fillText(head2, 14, 22);
       if (on2) {
         const worth = hooks.reduce((s, f2) => s + (f2 ? BAIT[f2.kind].pay : 0), 0), t = `on the string ${on2}/${HOOKS} \xB7 ${money2(Math.round(worth * 100) / 100)} \xB7 lift to land`, tw = g.measureText(t).width;
         g.fillStyle = "rgba(20,14,10,0.62)";
@@ -77816,12 +78349,12 @@ ${POINT_CSS}`;
       g.textBaseline = "alphabetic";
       g.textAlign = "left";
       g.font = "italic 600 15px Fondamento, Georgia, serif";
-      const head = `${h3.who}'s boat \xB7 ${pct}% clean`;
-      const hw = g.measureText(head).width;
+      const head2 = `${h3.who}'s boat \xB7 ${pct}% clean`;
+      const hw = g.measureText(head2).width;
       g.fillStyle = "rgba(20,14,10,0.62)";
       g.fillRect(6, 6, hw + 16, 22);
       g.fillStyle = "#F2EBDA";
-      g.fillText(head, 14, 22);
+      g.fillText(head2, 14, 22);
       g.fillStyle = "rgba(20,14,10,0.62)";
       g.fillRect(6, 32, 150, 12);
       g.fillStyle = pct > 90 ? "#8ED06A" : "#E0A63A";
@@ -78678,13 +79211,13 @@ ${POINT_CSS}`;
     fin(0.75, 1, 18, 3);
     fin(0.56, 1, 7, 2);
     for (let x = 44; x < x1; x++) {
-      const Hh = Math.max(2, Math.round(2 * hf(x / 2, len))), head = x < 68;
+      const Hh = Math.max(2, Math.round(2 * hf(x / 2, len))), head2 = x < 68;
       for (let y = CY - Hh; y < CY + Hh; y++) {
         const f2 = (y - (CY - Hh)) / (2 * Hh);
         let col2 = f2 < 0.1 ? "#143842" : f2 < 0.26 ? "#1F5A66" : f2 < 0.38 ? "#34808E" : f2 < 0.46 ? "#86BAC6" : f2 < 0.56 ? "#EAF4F6" : f2 < 0.86 ? "#C8D8DE" : "#F0F4F6";
-        if (!head && f2 >= 0.56 && f2 < 0.86 && (x + y * 3) % 6 === 0) col2 = "#AEC0C8";
-        if (!head && f2 < 0.38 && (x * 2 + y) % 7 === 0) col2 = "#2A6C78";
-        if (head && f2 >= 0.46) col2 = f2 < 0.86 ? "#D4E0E4" : "#F0F4F6";
+        if (!head2 && f2 >= 0.56 && f2 < 0.86 && (x + y * 3) % 6 === 0) col2 = "#AEC0C8";
+        if (!head2 && f2 < 0.38 && (x * 2 + y) % 7 === 0) col2 = "#2A6C78";
+        if (head2 && f2 >= 0.46) col2 = f2 < 0.86 ? "#D4E0E4" : "#F0F4F6";
         px(x, y, col2);
       }
       px(x, CY + Hh, "#8496A0");
@@ -81347,14 +81880,14 @@ ${POINT_CSS}`;
     const card2 = document.createElement("div");
     card2.style.cssText = `width:min(520px,calc(100% - 32px));max-height:min(86vh,720px);overflow:auto;padding:14px 18px 16px;color:${INK5};background:${PAPER2};border:4px solid ${EDGE};box-shadow:inset 0 0 0 2px #5A4630,4px 4px 0 #120C0A;font:italic 16px 'Fondamento',Georgia,serif`;
     root.append(card2);
-    const head = document.createElement("div");
-    head.style.cssText = "display:flex;align-items:center;justify-content:space-between;margin-bottom:6px";
-    head.innerHTML = `<b style="font-size:22px">Sound</b>`;
+    const head2 = document.createElement("div");
+    head2.style.cssText = "display:flex;align-items:center;justify-content:space-between;margin-bottom:6px";
+    head2.innerHTML = `<b style="font-size:22px">Sound</b>`;
     const x = document.createElement("button");
     x.textContent = "Close";
     x.style.cssText = `font:italic 600 15px 'Fondamento',Georgia,serif;color:${INK5};background:#CDBF9F;border:2px solid ${EDGE};padding:2px 12px;cursor:pointer`;
-    head.append(x);
-    card2.append(head);
+    head2.append(x);
+    card2.append(head2);
     const row = (label, value, onInput, key) => {
       const r = document.createElement("div");
       r.style.cssText = "display:grid;grid-template-columns:minmax(0,1fr) auto 28px;align-items:center;gap:8px;padding:3px 0";
@@ -81428,9 +81961,9 @@ ${POINT_CSS}`;
     const card2 = document.createElement("div");
     card2.style.cssText = `width:min(560px,calc(100% - 32px));max-height:min(88vh,760px);overflow:auto;padding:14px 18px 16px;color:${INK6};background:${PAPER3};border:4px solid ${EDGE2};box-shadow:inset 0 0 0 2px #5A4630,4px 4px 0 #120C0A;font:15px/1.35 ${FONT2}`;
     root.append(card2);
-    const head = document.createElement("div");
-    head.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px";
-    head.innerHTML = '<b style="font-size:22px">Keys</b>';
+    const head2 = document.createElement("div");
+    head2.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px";
+    head2.innerHTML = '<b style="font-size:22px">Keys</b>';
     const button2 = (text3, on2, extra = "") => {
       const b = document.createElement("button");
       b.textContent = text3;
@@ -81444,8 +81977,8 @@ ${POINT_CSS}`;
       resetBindings();
       draw2();
     }), button2("Close", () => close()));
-    head.append(side2);
-    card2.append(head);
+    head2.append(side2);
+    card2.append(head2);
     const note = document.createElement("p");
     note.style.cssText = "margin:2px 0 8px;font-size:13px;color:#4A3A26";
     note.textContent = "Tap a key, then press the one you want. A key another action had swaps with it. Esc leaves it as it was.";
@@ -83539,6 +84072,123 @@ ${POINT_CSS}`;
     return f2;
   }
 
+  // src/render/land-regions.js
+  var ss2 = (a, b, x) => {
+    const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  };
+  var blob = (qx, qy, cx, cy, r0, r12, s = 0) => 1 - ss2(r0, r12, Math.hypot(qx - cx, qy - cy) - s);
+  var warp = (x, y) => [
+    x + 170 * Math.sin(x * 71e-5 + y * 43e-5 + 1.3) + 90 * Math.sin(x * -151e-5 + y * 117e-5 + 4.1),
+    y + 170 * Math.sin(x * -52e-5 + y * 77e-5 + 2.6) + 90 * Math.sin(x * 133e-5 + y * 162e-5 + 0.4)
+  ];
+  var ncs = (qx, s) => [1 - ss2(7400, 11300, qx - s), Math.max(0, ss2(7400, 11300, qx + s) - ss2(17e3, 20200, qx - s)), ss2(17e3, 20200, qx + s)];
+  var head = (qx, qy, s) => Math.min(1, blob(qx, qy, 16760, 9020, 400, 1100, s) + blob(qx, qy, 16250, 8650, 250, 750, s) + blob(qx, qy, 11560, 6620, 300, 1100, s));
+  var plantWin = (qx, s) => ss2(12900, 13900, qx + s) * (1 - ss2(17300, 18e3, qx - s));
+  var past = (qx, qy, s) => ss2(0.7, 0.95, 0.5 + 0.32 * Math.sin(qx * 105e-5 + qy * 62e-5 + 0.7) + 0.24 * Math.sin(qx * -58e-5 + qy * 127e-5 + 2.9) + 74e-5 * s);
+  var dry = (qx, qy) => {
+    const a = Math.sin(qx * 93e-5 - qy * 52e-5 + 1.9), b = Math.sin(qx * 41e-5 + qy * 101e-5 + 0.4);
+    const d3 = ss2(0.1, 0.8, a), d2 = ss2(0, 0.7, b) * (1 - d3);
+    return [1 - d2 - d3, d2, d3];
+  };
+  var rain = (qx, qy) => {
+    const a = Math.sin(qx * 88e-5 + qy * 61e-5 + 0.3), b = Math.sin(qx * -72e-5 + qy * 94e-5 + 5.1);
+    const r7 = ss2(0.1, 0.8, a), r8 = 0.8 * ss2(0.2, 0.9, b) * (1 - r7);
+    return [1 - r7 - r8, r7, r8];
+  };
+  function sands(qx, qy, r) {
+    let shell2 = 0, pock = 0, blk = 0, jac = 0, cg = 0, sdk = 0;
+    if (r[0] > 0) {
+      shell2 = 0.9 * blob(qx, qy, 860, -690, 250, 1e3);
+      pock = Math.max(blob(qx, qy, 629, 1332, 200, 900), blob(qx, qy, 1126, -1256, 150, 650)) * (1 - shell2);
+    }
+    if (r[1] > 0) {
+      blk = blob(qx, qy, 12243, 7325, 200, 750);
+      jac = blob(qx, qy, 11911, 6893, 250, 900) * (1 - blk);
+      cg = (0.3 + 0.45 * ss2(-0.7, 0.7, Math.sin(qx * 83e-5 + qy * 121e-5 + 0.9))) * (1 - blk - jac);
+    }
+    if (r[2] > 0) {
+      const dom = blob(qx, qy, 19750, 10850, 600, 1600), pav = Math.max(blob(qx, qy, 25925, 18624, 300, 1200), blob(qx, qy, 24310, 18700, 250, 1e3));
+      sdk = (pav + (1 - pav) * 0.5 * ss2(-0.5, 0.8, Math.sin(qx * 102e-5 - qy * 71e-5 + 3.3))) * (1 - dom);
+    }
+    return { light: r[2] * (1 - sdk), shell: r[0] * shell2, grey: r[0] * pock * 0.5 + r[1] * (jac + cg), dkgrey: r[0] * pock * 0.5 + r[2] * sdk, black: r[1] * blk };
+  }
+  function stones(qx, qy, r, pilS = 0) {
+    const lime = 0.42 * blob(qx, qy, 2336, -2980, 400, 1500), beds = blob(qx, qy, 1925, -6687, 600, 1700);
+    const cb = 0.5 * ss2(-0.6, 0.6, Math.sin(qx * 97e-5 - qy * 68e-5 + 2.2)), pil = 0.45 * ss2(13800, 15400, qy + pilS);
+    return [r[0] * (1 - lime - beds) + r[1] * cb + r[2] * (1 - pil), r[2] * pil, r[0] * lime, r[0] * beds];
+  }
+  function stonesAt(x, y) {
+    const [qx, qy] = warp(x, y);
+    return stones(qx, qy, ncs(qx, 0));
+  }
+  function stoneAt(x, y, u) {
+    if (CFG.water?.landRegions === false) return 0;
+    const w = stonesAt(x, y);
+    let t = 1 - w[0] - w[1] - w[2] - w[3];
+    if (u < t) return 0;
+    for (let k = 0; k < 4; k++) {
+      t += w[k];
+      if (u < t) return k + 1;
+    }
+    return 4;
+  }
+  function luckOf(key) {
+    let h3 = 2166136261;
+    for (const ch of String(key)) h3 = Math.imul(h3 ^ ch.codePointAt(0), 16777619);
+    h3 = Math.imul(h3 ^ h3 >>> 15, 739982445);
+    h3 ^= h3 >>> 12;
+    return (h3 >>> 0) / 4294967296;
+  }
+  var REGION = { CELL: 125, LAYERS: 6, REACH: 24, ROCK_REACH: 15 };
+  function bakeRegions(x0, y0, widthM2, heightM2) {
+    const { CELL: CELL2, LAYERS: LAYERS2 } = REGION, w = Math.ceil(widthM2 / CELL2) + 1, h3 = Math.ceil(heightM2 / CELL2) + 1, W6 = w * LAYERS2, N2 = w * h3;
+    const data = new Uint8Array(W6 * h3 * 4);
+    const near = (v) => Math.max(0, Math.min(255, Math.round(v * 255))), up2 = (v) => Math.max(0, Math.min(255, Math.ceil(v * 255 - 1e-9))), down2 = (v) => Math.max(0, Math.min(255, Math.floor(v * 255 + 1e-9)));
+    const put = (layer, i, j, a, b, c, d) => {
+      const o = (j * W6 + layer * w + i) * 4;
+      data[o] = a;
+      data[o + 1] = b;
+      data[o + 2] = c;
+      data[o + 3] = d;
+    };
+    const hiF1 = new Uint8Array(N2), hiF3 = new Uint8Array(N2), hiF2 = new Uint8Array(N2), loF1 = new Uint8Array(N2), loF3 = new Uint8Array(N2), hiPil = new Uint8Array(N2);
+    for (let j = 0; j < h3; j++) for (let i = 0; i < w; i++) {
+      const [qx, qy] = warp(x0 + i * CELL2, y0 + j * CELL2), n = j * w + i;
+      const r = ncs(qx, 0);
+      const hd = r[1] > 0 ? head(qx, qy, 0) : 0, pw = r[1] > 0 ? plantWin(qx, 0) : 0, pa = r[0] > 0 ? past(qx, qy, 0) : 0;
+      const d = dry(qx, qy), rn = rain(qx, qy);
+      put(0, i, j, near(r[1] * hd + r[2]), near(r[1] * (1 - hd) * pw), near(r[0] * pa), near(r[0]));
+      put(1, i, j, near(d[1]), near(d[2]), near(r[2] * rn[1]), near(r[2] * rn[2]));
+      hiF1[n] = loF1[n] = near(r[1] * hd + r[2]);
+      hiF3[n] = loF3[n] = near(r[1] * (1 - hd) * pw);
+      hiF2[n] = near(r[0] * pa);
+      hiPil[n] = near(r[2] * 0.45 * ss2(13800, 15400, qy));
+      const st = stones(qx, qy, r);
+      put(3, i, j, 0, near(r[2]), near(st[3]), 0);
+      const sa = sands(qx, qy, r);
+      put(4, i, j, near(sa.shell), near(sa.grey), near(sa.dkgrey), near(sa.black));
+      put(5, i, j, near(sa.light), near(st[0]), near(st[1]), near(st[2]));
+    }
+    for (let j = 0; j < h3; j++) for (let i = 0; i < w; i++) {
+      let a = 0, b = 0, c = 0, e = 255, f2 = 255, g = 0;
+      for (let v = Math.max(0, j - 1); v <= Math.min(h3 - 1, j + 2); v++) for (let u = Math.max(0, i - 1); u <= Math.min(w - 1, i + 2); u++) {
+        const n = v * w + u;
+        a = Math.max(a, hiF1[n]);
+        b = Math.max(b, hiF3[n]);
+        c = Math.max(c, hiF2[n]);
+        e = Math.min(e, loF1[n]);
+        f2 = Math.min(f2, loF3[n]);
+        g = Math.max(g, hiPil[n]);
+      }
+      put(2, i, j, a, b, c, e);
+      const o = (j * W6 + 3 * w + i) * 4;
+      data[o] = f2;
+      data[o + 3] = g;
+    }
+    return { data, w, h: h3, x0, y0, cell: CELL2, layers: LAYERS2 };
+  }
+
   // src/render/shallows.js
   var hh2 = (s, a) => {
     const v = Math.sin(s * 12.9898 + a * 78.233) * 43758.5453;
@@ -83571,6 +84221,7 @@ ${POINT_CSS}`;
   var genBytes = 0;
   var bytesOf = (c) => c ? c.width * c.height * 4 : 0;
   function rockOf(key, opts) {
+    if (opts.stone) key += ":s" + opts.stone;
     const k = key + "|" + LIGHT.key;
     let c = GEN.get(k);
     if (c !== void 0) {
@@ -83614,6 +84265,7 @@ ${POINT_CSS}`;
     g.restore();
   }
   var keyOf6 = (kind, x, y) => `${kind}:${Math.round(x)}:${Math.round(y)}`;
+  var stoneOf = (x, y) => stoneAt(x, y, luckOf(`${Math.round(x)}:${Math.round(y)}`));
   var RUNS3 = null;
   var STEP5 = 24;
   var PIECE = 14;
@@ -83703,7 +84355,7 @@ ${POINT_CSS}`;
       const slabs = q.big ? q.heads.filter((h3) => h3.slab) : q.heads.map((h3) => ({ x: h3.x, y: h3.y, r: h3.r * 1.3, s: h3.s, top: h3.top }));
       for (const h3 of slabs) {
         const top = Math.max(0, h3.top ?? 1), a = hh2(h3.s ?? h3.x * 0.01, 3) * 6.2832, w = h3.r * 2 * (0.9 + 0.3 * hh2(h3.s ?? 1, 4)), hgt = w * (0.45 + 0.35 * hh2(h3.s ?? 1, 5));
-        lay3(g, cam, rockOf(keyOf6("reef", h3.x, h3.y) + ":" + res, { kind: "reef", w, h: hgt, angle: a, depth: top, res }), h3.x, h3.y, rot, k);
+        lay3(g, cam, rockOf(keyOf6("reef", h3.x, h3.y) + ":" + res, { kind: "reef", w, h: hgt, angle: a, depth: top, res, stone: stoneOf(h3.x, h3.y) }), h3.x, h3.y, rot, k);
       }
       for (const h3 of q.heads) if (h3.top < 1.2) {
         const p = cam.toScreen(h3.x, h3.y);
@@ -83714,14 +84366,15 @@ ${POINT_CSS}`;
       const p = cam.toScreen(q.x, q.y), wPx = q.r * 2.25 * k;
       if (!on2(p, wPx)) continue;
       surf(g, p, wPx / 2 * 0.96, wPx / 2 * 0.8, rot, swellScr, t, q.s, 1);
-      lay3(g, cam, rockOf(keyOf6("islet", q.x, q.y) + ":" + res, { kind: "islet", outline: q.pts.map((u) => ({ x: u.x - q.x, y: u.y - q.y })), depth: 0, foam: false, res, guano: q.guano ? 0.8 : 0 }), q.x, q.y, rot, k);
+      lay3(g, cam, rockOf(keyOf6("islet", q.x, q.y) + ":" + res, { kind: "islet", outline: q.pts.map((u) => ({ x: u.x - q.x, y: u.y - q.y })), depth: 0, foam: false, res, guano: q.guano ? 0.8 : 0, stone: stoneOf(q.x, q.y) }), q.x, q.y, rot, k);
     }
     let fresh2 = 0;
     if (OVER) for (const run of cliffRuns()) {
       const p = cam.toScreen(run.x, run.y);
       if (!on2(p, run.r * k)) continue;
-      if (!GEN.has(run.key + ":4|" + LIGHT.key) && !LAST.has(run.key + ":4") && fresh2++ >= HEAD_NEW) continue;
-      lay3(g, cam, rockOf(run.key + ":4", { kind: "headland", shore: run.pts, shoreAt, land: 20, reach: 24, foam: !!CFG.look?.surf, res: 4 }), 0, 0, rot, k);
+      const st = stoneOf(run.x, run.y), hk = run.key + ":4" + (st ? ":s" + st : "");
+      if (!GEN.has(hk + "|" + LIGHT.key) && !LAST.has(hk) && fresh2++ >= HEAD_NEW) continue;
+      lay3(g, cam, rockOf(run.key + ":4", { kind: "headland", shore: run.pts, shoreAt, land: 20, reach: 24, foam: !!CFG.look?.surf, res: 4, stone: st }), 0, 0, rot, k);
     }
     if (OVER) for (const q of V.rocky) {
       if (q.cliff) continue;
@@ -83729,7 +84382,7 @@ ${POINT_CSS}`;
       const pb = cam.toScreen(bx, by);
       if (!on2(pb, 40)) continue;
       const w = 1.5 + 4.5 * hh2(q.s, 6);
-      lay3(g, cam, rockOf(keyOf6("block", bx, by) + ":" + res, { kind: "block", w, h: w * (0.55 + 0.3 * hh2(q.s, 8)), angle: hh2(q.s, 7) * 6.2832, depth: 0, res }), bx, by, rot, k);
+      lay3(g, cam, rockOf(keyOf6("block", bx, by) + ":" + res, { kind: "block", w, h: w * (0.55 + 0.3 * hh2(q.s, 8)), angle: hh2(q.s, 7) * 6.2832, depth: 0, res, stone: stoneOf(bx, by) }), bx, by, rot, k);
     }
     g.restore();
   }
@@ -85759,10 +86412,14 @@ void main() {
     "uBNear",
     "uCacheMode",
     "uCacheO",
-    "uCacheInvD"
+    "uCacheInvD",
+    "uRegion",
+    "uRegA",
+    "uRegB"
   ];
   var cacheOn = () => CFG.view.light?.landCache === true;
-  var defsNow = () => lookDefines() + (cacheOn() ? "#define LAND_CACHE 1\n" : "");
+  var landVarOn = () => CFG.water.landRegions !== false;
+  var defsNow = () => lookDefines() + (cacheOn() ? "#define LAND_CACHE 1\n" : "") + (landVarOn() ? "#define LAND_VAR 1\n" : "");
   var rgb2 = (h3) => [parseInt(h3.slice(1, 3), 16) / 255, parseInt(h3.slice(3, 5), 16) / 255, parseInt(h3.slice(5, 7), 16) / 255];
   function compile(gl, type2, src, label) {
     const sh = gl.createShader(type2);
@@ -85787,6 +86444,7 @@ void main() {
       return p;
     };
     let prog = null, progL = null, looks = "", landCache = null;
+    let lvBuilt = landVarOn();
     const loc = {}, locL = {};
     const pair = (defs) => {
       const P7 = PASSES();
@@ -85892,6 +86550,23 @@ void main() {
     uni2("uShore", "uniform1i", 3);
     uni2("uShoreC", "uniform1i", 5);
     uni2("uBNear", "uniform1i", 7);
+    let regTex = null, regMs = 0, regU = null;
+    const regions = () => {
+      if (regTex || !landVarOn()) return;
+      const t02 = performance.now(), R4 = bakeRegions(WORLD.x0, WORLD.y0, WORLD.gw * WORLD.cellM, WORLD.gh * WORLD.cellM);
+      regTex = makeTex(8);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, R4.w * R4.layers, R4.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, R4.data);
+      regTex.bytes = R4.data.length;
+      regU = [R4.x0, R4.y0, 1 / R4.cell, R4.w, R4.h, R4.layers];
+      gl.activeTexture(gl.TEXTURE0);
+      regMs = performance.now() - t02;
+    };
+    regions();
+    if (regTex) {
+      uni2("uRegion", "uniform1i", 8);
+      uni2("uRegA", "uniform4f", regU[0], regU[1], regU[2], regU[3]);
+      uni2("uRegB", "uniform2f", regU[4], regU[5]);
+    }
     let daySeen = null, shoreSeen = null, groundSeen = null, win = null, next = null;
     const rivA = new Float32Array(16), rivB = new Float32Array(16), rivC = new Float32Array(16);
     let rivKey = "";
@@ -86145,6 +86820,12 @@ void main() {
       uni2("uShore", "uniform1i", 3);
       uni2("uShoreC", "uniform1i", 5);
       uni2("uBNear", "uniform1i", 7);
+      regions();
+      if (regTex) {
+        uni2("uRegion", "uniform1i", 8);
+        uni2("uRegA", "uniform4f", regU[0], regU[1], regU[2], regU[3]);
+        uni2("uRegB", "uniform2f", regU[4], regU[5]);
+      }
       if (portOn) {
         uni2("uPort", "uniform1i", 4);
         uni2("uPortR", "uniform4f", PORT.U0, PORT.V0, PORT.W * PORT.RES, PORT.H * PORT.RES);
@@ -86194,6 +86875,10 @@ void main() {
       get looks() {
         return looks;
       },
+      /** The regions' picture: how long it took to work out (ms), and its bytes (0: not made — the regions off). */
+      get regions() {
+        return { ms: +regMs.toFixed(1), bytes: regTex ? regTex.bytes ?? 0 : 0 };
+      },
       /** The share of the wake's map handed to the shader last frame (1: all of it). For drives. */
       get wakeShare() {
         return wakeShare;
@@ -86218,6 +86903,13 @@ void main() {
       },
       /** cam carries the camera pose; wake is the painted wake map. */
       draw(cam, sea, t, wake, world = null, calm3 = 0) {
+        {
+          const lv = landVarOn();
+          if (lv !== lvBuilt) {
+            lvBuilt = lv;
+            this.relook();
+          }
+        }
         const C8 = CFG.water.jigCalm ?? {}, k = Math.max(0, Math.min(1, calm3));
         if (k > 0) {
           const mix9 = (h1, h22, f2) => "#" + [0, 1, 2].map((i) => Math.round(255 * (rgb2(h1)[i] + (rgb2(h22)[i] - rgb2(h1)[i]) * f2)).toString(16).padStart(2, "0")).join("");
@@ -86453,7 +87145,7 @@ void main() {
               sun: [LIGHT.sun.x * LIGHT.low, LIGHT.sun.y * LIGHT.low, LIGHT.shadow],
               grade: [LIGHT.mul, LIGHT.lift],
               rollKey: rivKey,
-              keyOf: [looks, CFG.water.treeStyle ?? 3, CFG.water.beachK ?? 1.8, CFG.water.emptyM ?? "", mouthDay].join("|"),
+              keyOf: [looks, CFG.water.treeStyle ?? 3, String(landVarOn()), CFG.water.beachK ?? 1.8, CFG.water.emptyM ?? "", mouthDay].join("|"),
               box: [sx0, sy0, sx1 - sx0, sy1 - sy0]
             })) {
               gl.disable(gl.SCISSOR_TEST);
@@ -87330,10 +88022,10 @@ void main() {
       b.style.cssText = `font:italic 600 13px 'Fondamento',Georgia,serif;color:${INK7};background:#CDBF9F;border:2px solid ${EDGE4};padding:3px 9px;cursor:pointer`;
       return b;
     };
-    const head = document.createElement("div");
-    head.style.cssText = "display:flex;align-items:center;justify-content:space-between;margin-bottom:4px";
-    head.innerHTML = '<b style="font-size:20px">Look</b>';
-    card2.append(head);
+    const head2 = document.createElement("div");
+    head2.style.cssText = "display:flex;align-items:center;justify-content:space-between;margin-bottom:4px";
+    head2.innerHTML = '<b style="font-size:20px">Look</b>';
+    card2.append(head2);
     const title = (t) => {
       const h3 = document.createElement("div");
       h3.textContent = t;
@@ -87406,7 +88098,7 @@ void main() {
       card2.append(note);
     }
     const x = btn2("Close", () => close());
-    head.append(x);
+    head2.append(x);
     const close = () => {
       card2.remove();
       off3();
@@ -88127,8 +88819,8 @@ void main() {
       const all = state.log?.catches ?? [];
       drawnN = all.length + lost.length + [...getTogether()?.players.values() ?? []].reduce((a, p) => a + (p.box?.length ?? 0) + 1, 0) * 1e3;
       body2.innerHTML = "";
-      const head = back.querySelector(".tp-head span");
-      if (head) head.textContent = `This trip: ${clock(state.t)} at sea`;
+      const head2 = back.querySelector(".tp-head span");
+      if (head2) head2.textContent = `This trip: ${clock(state.t)} at sea`;
       if (!all.length && !lost.length) {
         body2.append(el20("p", "tb-none", "Nothing yet. Every fish you hook today goes in here: what it was, how big, where, and on what."));
         orders(body2, state);
@@ -88793,7 +89485,7 @@ void main() {
     back.addEventListener("pointerdown", (e) => {
       if (e.target === back) close();
     });
-    const head = () => {
+    const head2 = () => {
       const h3 = el21("h3", null, "Fish together"), x = el21("button", null, "\xD7");
       x.onclick = close;
       h3.append(x);
@@ -88809,7 +89501,7 @@ void main() {
     };
     function draw2() {
       box2.innerHTML = "";
-      box2.append(head());
+      box2.append(head2());
       const T3 = getTogether();
       if (!T3) {
         box2.append(el21("p", null, "Two boats on the same sea: the same day, the same water, weather and fish. You see each other at sea, what the other trolls and every fish on the line, and you share Today's box. Both need the internet for it."));
@@ -89168,8 +89860,8 @@ void main() {
       const P7 = R4.crew ? crewPrizes(D2, 1 + R4.crew.length) : R4.pair ? pairPrizes(D2) : prizesOf(D2);
       const clock2 = R4.me.dq ? "Out of it: back too late" : R4.checkedIn ? "Checked in" : R4.phase === "runout" ? `Lines in in ${hms(R4.linesIn - t)}` : R4.phase === "fishing" ? `${hms(R4.linesOut - t)} to lines out` : R4.phase === "return" ? R4.fightAtOut != null ? "Lines out \xB7 fight her in, then back" : `Lines out \xB7 back at the dock in ${hms(R4.deadline - t)}` : "Over";
       body2.innerHTML = "";
-      const head = back.querySelector(".tp-head span");
-      if (head) head.textContent = `${D2.name} \xB7 ${clock2}`;
+      const head2 = back.querySelector(".tp-head span");
+      if (head2) head2.textContent = `${D2.name} \xB7 ${clock2}`;
       const cards = el22("div", "bk-cards");
       const card2 = (h3, big, more2) => {
         const d = el22("div", "bk-card");
@@ -89555,8 +90247,8 @@ void main() {
     back.style.cssText = `position:absolute;inset:0;z-index:24;display:flex;align-items:center;justify-content:center;background:rgba(10,8,14,.55);font:italic 600 14px/1.3 ${FONT}`;
     const box2 = document.createElement("div");
     box2.style.cssText = "width:min(760px,96%);max-height:94%;display:flex;flex-direction:column;background:#B9AC92;color:#241A10;border:4px solid #1C1410;box-shadow:inset 0 0 0 2px #5A4630,3px 3px 0 #120C0A";
-    const head = document.createElement("div");
-    head.style.cssText = "display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:2px solid #2A1E14;flex-wrap:wrap";
+    const head2 = document.createElement("div");
+    head2.style.cssText = "display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:2px solid #2A1E14;flex-wrap:wrap";
     const btn2 = (t, f2, quiet) => {
       const b = document.createElement("button");
       b.textContent = t;
@@ -89583,7 +90275,7 @@ void main() {
       });
       return b;
     };
-    head.append(
+    head2.append(
       title,
       count,
       sure("The guided run", "Tap again: from Gordo on", () => {
@@ -89606,7 +90298,7 @@ void main() {
       }));
     const list = document.createElement("div");
     list.style.cssText = "overflow:auto;padding:4px 10px 10px;-webkit-overflow-scrolling:touch";
-    box2.append(head, runs, list);
+    box2.append(head2, runs, list);
     back.append(box2);
     host.append(back);
     back.addEventListener("pointerdown", (e) => {
@@ -89703,8 +90395,8 @@ void main() {
     const box2 = document.createElement("div");
     box2.style.cssText = "width:min(720px,94vw);max-height:min(88vh,760px);display:flex;flex-direction:column;background:#E9DFC6;color:#241A10;border:4px solid #1C1410;box-shadow:inset 0 0 0 2px #5A4630,4px 4px 0 #120C0A";
     const all = lessons.book?.() ?? [], had = all.filter((x) => x.had);
-    const head = document.createElement("div");
-    head.style.cssText = "display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:2px solid #2A1E14;background:#B9AC92";
+    const head2 = document.createElement("div");
+    head2.style.cssText = "display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:2px solid #2A1E14;background:#B9AC92";
     const title = document.createElement("b");
     title.textContent = "Skip's lesson book";
     title.style.cssText = "font-size:clamp(17px,3vh,22px);color:#5E2414;margin-right:auto";
@@ -89715,7 +90407,7 @@ void main() {
     close.textContent = "Close";
     close.style.cssText = "font:inherit;color:#241A10;background:#CDBF9F;border:2px solid #2A1E14;padding:1px 12px;cursor:pointer";
     close.onclick = () => back.remove();
-    head.append(title, count, close);
+    head2.append(title, count, close);
     const body2 = document.createElement("div");
     body2.style.cssText = "overflow:auto;padding:6px 14px 14px";
     try {
@@ -89745,7 +90437,7 @@ void main() {
     }
     const left = all.length - had.length;
     if (left > 0 && had.length) body2.append(Object.assign(document.createElement("p"), { textContent: `${left} more to come, as you get to them.`, style: "color:#6A5838;font-size:13px;margin-top:10px" }));
-    box2.append(head, body2);
+    box2.append(head2, body2);
     back.append(box2);
     back.addEventListener("pointerdown", (e) => {
       if (e.target === back) back.remove();
