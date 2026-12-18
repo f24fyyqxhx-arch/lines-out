@@ -5379,7 +5379,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("f8864546") : "dev";
+  var BUILD = true ? String("5adb4715") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -81250,6 +81250,7 @@ ${POINT_CSS}`;
       yaw = clamp(yaw, -w, w);
     }
     yaw += b.rudder * (c.pivotRate ?? 0) * Math.max(0, 1 - Math.abs(b.spd) / 4);
+    if (b.aground && !c.pivotRate) yaw += b.rudder * 0.5 * Math.min(1, Math.abs(b.throttle ?? 0) * 2);
     b.yawRate = (b.yawRate ?? 0) + (yaw - (b.yawRate ?? 0)) * (1 - Math.exp(-dt / (c.yawTau ?? 0.9)));
     b.hdg += b.yawRate * dt;
     const driftTarget = clamp(b.yawRate / b.pace * c.driftGain, -c.driftMax, c.driftMax);
@@ -81297,7 +81298,7 @@ ${POINT_CSS}`;
       }
       return;
     }
-    if (bedAt(nx, ny)) {
+    if (bedAt(nx, ny) && boatOf(b).id !== "skiff") {
       const dr = DRAFT[boatOf(b).id] ?? 1, dn = depthAt(nx, ny, true);
       if (dn < dr && dn < depthAt(b.x, b.y, true) - 1e-6) {
         b.spd = 0;
@@ -81330,10 +81331,10 @@ ${POINT_CSS}`;
       }
       return;
     }
-    const inRiver = RIVER_OK.has(boatOf(b).id) && riverDepth(nx, ny) > 0;
+    const inRiver = RIVER_OK.has(boatOf(b).id) && (riverDepth(nx, ny) > 0 || boatOf(b).id === "skiff");
     const dNext = depthAt(nx, ny, true), touch2 = bedAt(nx, ny)?.k > 0.3 ? 0 : inRiver ? Math.min(CFG.world?.groundAt ?? 2, (DRAFT[boatOf(b).id] ?? 0.5) + (CFG.world?.riverKeelM ?? 0.3)) : CFG.world?.groundAt ?? 2;
-    const sHere = shoreAt(b.x, b.y), sNext = shoreAt(nx, ny);
-    if (dNext < touch2 && sNext >= sHere - 1e-4) {
+    const sHere = shoreAt(b.x, b.y), sNext = shoreAt(nx, ny), dHere = depthAt(b.x, b.y, true);
+    if (dNext < touch2 && sNext >= sHere - 1e-4 && dNext < dHere - 1e-3) {
       b.spd = Math.min(b.spd, 1.5);
       b.aground = true;
       if (!b.agroundT || state.t - b.agroundT > 5) {
