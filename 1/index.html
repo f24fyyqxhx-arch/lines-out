@@ -5379,7 +5379,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("e129949a") : "dev";
+  var BUILD = true ? String("afa8f2c8") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -42659,6 +42659,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   var radarStep = (d) => step(d);
   function drawRadarBig(g, state, W6, H9) {
     const R4 = Math.min(W6, H9 - 120) / 2 - 36, cx = W6 / 2, cy = H9 / 2 - 8;
+    RADAR.frame = { x: cx - R4 - 30, y: cy - R4 - 30, w: 2 * (R4 + 30), h: 2 * (R4 + 30) };
     g.save();
     g.fillStyle = "rgba(2,10,16,0.62)";
     g.fillRect(0, 0, W6, H9);
@@ -51274,7 +51275,12 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         ROOM.fightTextLeft = this.reelRect.x;
         ROOM.fightTextRight = this.rodSlider.x - 12;
         {
-          const top2 = pad2 + 236 + (this._desk ? Math.round(78 * ((CFG.view.deskSpoolK ?? 1.4) - 1)) + 20 : 0), bot = this.dragRect.y - 40, sh2 = Math.round(Math.max(90, Math.min(200, bot - top2))), sw = Math.round(Math.min(300, Math.max(200, W6 * 0.22)));
+          const top2 = pad2 + 236 + (this._desk ? Math.round(78 * ((CFG.view.deskSpoolK ?? 1.4) - 1)) + 20 : 0);
+          if (H9 >= 500 && (this._full?.jig || this._full?.jigOn) && this.dragRect.y - 40 - top2 < 90) {
+            const y = top2 + 130;
+            Object.assign(this.dragRect, { y, h: Math.max(90, H9 - pad2 - y) });
+          }
+          const bot = this.dragRect.y - 40, sh2 = Math.round(Math.max(90, Math.min(200, bot - top2))), sw = Math.round(Math.min(300, Math.max(200, W6 * 0.22)));
           Object.assign(this.jigSonarRect, { x: pad2, y: top2 + 20, w: sw, h: sh2 });
           if (H9 < 500) {
             const x1 = this.gearRect.x + this.gearRect.w + 14, w1 = Math.round(Math.min(240, this.rodSlider.x - 14 - x1)), h1 = Math.round(Math.min(96, H9 * 0.25));
@@ -87287,6 +87293,7 @@ void main() {
       }
     });
     game.controls.onBoard = toggle;
+    let boxWH = [0, 0];
     function draw() {
       const R4 = S5.tourney;
       if (!R4) return;
@@ -87298,7 +87305,10 @@ void main() {
       box2.style.right = `${Math.max(4, right)}px`;
       box2.style.top = `${top}px`;
       box2.classList.toggle("fold", fold);
-      box2.style.display = C8.menuOpen ? "none" : "";
+      if (box2.offsetWidth) boxWH = [box2.offsetWidth * kS / k, box2.offsetHeight * kS / k];
+      const big = !C8._desk || fight ? null : CFG.world?.fullMap ? CHART.frame : CFG.world?.fullRadar ? RADAR.frame : null, bx1 = o.x + o.w, by0 = fight ? 4 : o.y + o.h + 8;
+      const covers = !!big && big.w > 0 && big.x + big.w > bx1 - boxWH[0] && big.x < bx1 && big.y + big.h > by0 && big.y < by0 + boxWH[1];
+      box2.style.display = C8.menuOpen || covers ? "none" : "";
       const B2 = boardOf(S5), me = B2.findIndex((b2) => b2.me), u = unitOf2(R4.def), now3 = S5.t;
       const clock2 = R4.me.dq ? "Out of it: back too late" : R4.checkedIn || R4.inMarina && R4.phase !== "fishing" ? "Checked in" : R4.phase === "runout" ? `Lines in in ${mmss3(R4.linesIn - now3)}` : R4.phase === "fishing" ? `${mmss3(R4.linesOut - now3)} to lines out` : R4.phase === "return" ? R4.fightAtOut != null ? "Lines out \xB7 fight her in" : `Lines out \xB7 back by ${mmss3(R4.deadline - now3)}` : "Over";
       const short3 = R4.me.dq ? "Out" : R4.checkedIn || R4.inMarina && R4.phase !== "fishing" ? "In" : R4.phase === "runout" ? `Start ${mmss3(R4.linesIn - now3)}` : R4.phase === "fishing" ? mmss3(R4.linesOut - now3) : R4.phase === "return" ? R4.fightAtOut != null ? "Lines out" : `Back ${mmss3(R4.deadline - now3)}` : "Over";
