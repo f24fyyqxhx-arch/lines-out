@@ -5379,7 +5379,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("3d222335") : "dev";
+  var BUILD = true ? String("d9f05e4d") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -52264,7 +52264,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
             } else openPair(this._full?.boat);
             continue;
           }
-          if (!fighting2 && !this.panelHidden && CFG.world?.chart !== false && CFG.world?.plotter !== false && near(p, this.chartRect)) {
+          if ((!fighting2 || this._full?.cast && !this._full?.fight) && !this.panelHidden && CFG.world?.chart !== false && CFG.world?.plotter !== false && near(p, this.chartRect)) {
             if (CFG.world.radar && this._full?.boat?.radar && !(CHART.ui && touchUI()) && !this._desk) {
               CFG.world.fullRadar = true;
               CFG.world.fullSonar = false;
