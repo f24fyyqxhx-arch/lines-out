@@ -5366,7 +5366,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("1820567") : "dev";
+  var BUILD = true ? String("41e39bf") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -10063,7 +10063,7 @@ void main() {
     const skip = /* @__PURE__ */ new Set([...Object.keys(LIVE_ITEMS), ...Object.keys(USED_BAIT), SARDINE_ID, SARDINE_USED_ID, SARDINE_PACK_ID]);
     let added = 0;
     for (const id of shopIds()) {
-      if (skip.has(id)) continue;
+      if (skip.has(id) || catalogue()[id]?.retired) continue;
       const have = (town.shop.owned?.[id] ?? 0) + w.rodsWith(id).length, k = n - have;
       if (k > 0) {
         w.give(id, k);
