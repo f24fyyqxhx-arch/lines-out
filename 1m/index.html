@@ -5379,7 +5379,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = true ? Number(1e6) : null;
-  var BUILD = true ? String("5adb4715") : "dev";
+  var BUILD = true ? String("6c1a5adc") : "dev";
   var ROCK_WP = true;
   var FILL_BOX = true;
   var NO_SECRET = typeof __NOSECRET__ !== "undefined" && __NOSECRET__ === true;
@@ -51790,6 +51790,22 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         g.fillText(`Rod away${keyHint(this._full?.cast ? "cast" : "jig")}`, r.x + r.w / 2, r.y + 17);
         g.textAlign = "left";
       }
+      this.jigMapRect = this._full?.jig && !this._full.fight && CFG.world?.chart !== false && CFG.world?.plotter !== false ? { x: this.jigOffRect.x - this.jigOffRect.w - 8, y: this.jigOffRect.y, w: this.jigOffRect.w, h: this.jigOffRect.h } : null;
+      if (this.jigMapRect && !CFG.world?.fullMap) {
+        const r = this.jigMapRect;
+        roundRect(g, r.x, r.y, r.w, r.h, 8);
+        g.fillStyle = paperFill(g);
+        g.fill();
+        g.strokeStyle = ON_PAPER.edge;
+        g.lineWidth = 1;
+        g.stroke();
+        g.textAlign = "center";
+        g.font = type(10);
+        g.letterSpacing = "0px";
+        g.fillStyle = ON_PAPER.ink;
+        g.fillText(`Chart${touchUI() ? "" : " (M)"}`, r.x + r.w / 2, r.y + 17);
+        g.textAlign = "left";
+      }
       if (!fight || this._full?.cast && !this._full.fight) {
         const paper = (r, label, on3) => {
           roundRect(g, r.x, r.y, r.w, r.h, 8);
@@ -52207,6 +52223,12 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
           if (this._full?.fight?.wire) continue;
           if (this._full?.jig && !this._full.fight && this.onJig && near(p, this.jigOffRect, 4)) {
             this.onJig();
+            continue;
+          }
+          if (this.jigMapRect && !CFG.world?.fullMap && near(p, this.jigMapRect, 4)) {
+            CFG.world.fullMap = true;
+            CFG.world.fullSonar = false;
+            CFG.world.fullRadar = false;
             continue;
           }
           if (this._full?.cast && !this._full.fight && this.onCast && near(p, this.jigOffRect, 4)) {
