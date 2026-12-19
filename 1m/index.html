@@ -549,8 +549,7 @@ float lrStands(vec2 c, float fam, float gate, float h) {
 }
 // the sand's kinds at a place (shares, summing to 1): a.x the light sand (today's), a.y white shell, a.z golden, a.w grey, b.x dark grey,
 // b.y black (layers 4 and 5)
-// (18 Dec, after v891 \u2014 'all beaches are still too white': no beach on the light sand any more, its share 0 everywhere; layer 5's R holds the
-// least pasture about a cell now, landLook's famHi)
+// (18 Dec, after v891 \u2014 'all beaches are still too white': no beach on the light sand any more, its share 0 everywhere)
 void lrSands(vec2 p, out vec4 a, out vec2 b) {
   vec4 l4 = lrTex(p, 4.0);
   a = vec4(0.0, l4.r, max(0.0, 1.0 - l4.r - l4.g - l4.b - l4.a), l4.g);
@@ -571,7 +570,9 @@ float lrStonePick(vec2 c, float h) {
 // the south's share at a place (the mangrove's crowns ask it at their own middles: the south's mangrove, taller and darker)
 float lrSouthAt(vec2 c) { return lrTex(c, 3.0).g; }
 bool lrSouthPick(vec2 c, float h) { float s = lrSouthAt(c); return s > 0.0 && lrLuck(c + 5.3, h) < s; }
-bool gLrPaNear = false;   // (any pasture within reach of this pixel: landLook \u2014 else no crown needs its gate)
+vec4 gLrL0 = vec4(0.0), gLrL2 = vec4(0.0); bool gLrL2On = false;   // (gLrL2: layer 2's bounds of this cell, where main read them already)   // (the shares at this pixel, layer 0: main reads them once \u2014 the far canopy, the beach's lone trees, landLook)
+bool gLrPaNear = false;
+float gLrGapHi = 1.0;   // (the most dry share of any crown's middle about this pixel: landLook \u2014 the north's share changes under 0.02 in 24 m)   // (any pasture within reach of this pixel: landLook \u2014 else no crown needs its gate)
 float gLrDryK = 0.0, gLrRainK = 0.0;   // (the dry north's and the wet south's shares here: the bushes)
 float gStone = 0.0, gPillow = 0.0;     // (the rock block being drawn: its stone, and whether it is pillow basalt \u2014 shoreSlabs sets them)
 float gPilHi = 0.0; vec4 gStoneW = vec4(0.0);   // (about this pixel: whether pillow basalt may be near, and the stones' shares here \u2014 landLook)
@@ -631,10 +632,10 @@ vec3 lrOrganic(vec2 p, float k, float salt) {   // (k: the first octave's freque
 }
 // what lies between the crowns of each kind (0..1): today's forest floor, dry grass and leaf litter, pale pasture, the palms' dark floor,
 // the rainforest's deep shade
-vec3 floorOf(float k, vec2 p) {
+vec3 floorOf(float k, vec2 p, float org) {
   if (k < 0.5) return understory(3.0);
   if (k < 3.5) return (k < 1.5 ? vec3(128.0, 116.0, 76.0) : k < 2.5 ? vec3(114.0, 110.0, 74.0) : vec3(140.0, 124.0, 84.0)) / 255.0 * (0.97 + 0.045 * step(0.5, noise(p * 0.33 + 7.0)));
-  if (k < 4.5) return mix(vec3(0.67, 0.65, 0.42), vec3(0.71, 0.69, 0.45), smoothstep(0.43, 0.53, lrOrganic(p, 0.045, 3.0).x));   // (the pasture's two tones: organic, soft outlines)
+  if (k < 4.5) return mix(vec3(0.67, 0.65, 0.42), vec3(0.71, 0.69, 0.45), smoothstep(0.47, 0.57, 1.0 - org));   // (the pasture's two tones: organic, soft outlines \u2014 org: the pixel's one organic noise, lrOrganic, the ground's patches' own turned over)
   if (k < 5.5) return vec3(0.23, 0.28, 0.17);
   return vec3(26.0, 46.0, 36.0) / 255.0;
 }
@@ -653,7 +654,8 @@ void lrGrassSmooth(vec4 sh, vec3 L0, vec3 D0, out vec3 L, out vec3 D) {
   D = (sh.x + sh.w) * D0 + sh.y * dD + sh.z * pD + sR * rD;
 }
 // a place's patch luck: patches of some 10 to 40 m, for the ground's kind (so the next kind's ground comes in as patches that grow and merge)
-float lrPatch(vec2 p, float salt) { return lrSpread(clamp(lrOrganic(p, 0.045, salt).x, 0.0, 1.0), 1.4); }
+float lrPatchOf(float org) { return lrSpread(clamp(org, 0.0, 1.0), 1.4); }
+float lrPatch(vec2 p, float salt) { return lrPatchOf(lrOrganic(p, 0.045, salt).x); }
 // a dry-season crown without its leaves: limbs out from the middle and twigs, the ground through the rest (a 0 where the ground shows)
 vec4 bareCrown(vec2 q, float seed, vec4 pads, vec2 sunD, vec3 base) {
   float rq = length(q);
@@ -725,23 +727,37 @@ vec4 plantAt(vec2 p, vec2 sunD, float cov, vec2 gc, out float shade, float famLo
 // through them. gapOn: the north about this pixel (its gaps asked at all)
 // the dry gap's depth at a crown's middle (how much cover it takes off for a dry share of 1: up to 1.3 x 1.15)
 float lrGapAt(vec2 ctr) { float t = clamp((treeNoise(ctr * 0.042 + 61.0) - 0.59) / 0.21, 0.0, 1.0); return 1.495 * t * t * (3.0 - 2.0 * t); }
-float lrStandsGap(vec2 ctr, float fam, float chance, float cover, float famLo, float gapOn, float gapLo, float zwLo) {
+// (the north's speed pass, 18 Dec \u2014 his note from the phone: 'the Guanacaste colour trees are too laggy'): the lone Guanacaste trees over
+// the pasture are no longer a second grid of their own (15 m, asked again at every pixel); they are crowns of the forest's own grid \u2014 a cell
+// may hold one, and where the pasture takes its middle (the family's luck under the pasture's share there) it does: one wide deep-green
+// crown, as big as the grid holds (0.90-1.04 of a cell), alone in the grass. The rest of the pasture's cells stand empty as before. Only one
+// cell of each block of three by three may (lrGCell: the one its block's luck picks), and that one where its own chance is under LR_GK of
+// the cover there \u2014 so they stand apart as on the 15 m grid (never in clumps), as many to the hectare, each a little smaller
+const float LR_GK = 0.25;
+bool lrGCell(vec2 id) { vec2 b = floor(id / 3.0), o = id - b * 3.0; return floor(hash(b + 83.1) * 9.0) == o.y * 3.0 + o.x; }
+// does a crown of the forest's grid stand here (1) or not (-1); isG: 1 where it is a lone Guanacaste of the pasture; gt: the pasture's gate
+// at its middle where it was read (else -1). gC: it may be a Guanacaste (its chance under LR_GK of the cover, pasture about)
+float lrStandsGap(vec2 ctr, float chance, float cover, float famLo, float gapOn, float gapLo, float zwLo, float paHi, bool gC, out float isG, out float gt, out vec4 aR) {
   // (the speed pass: first what needs no read of the picture \u2014 the gap's noise against the least dry share about here (gapLo), the family's
-  // luck against the least pasture and oil palms about here (zwLo; for the pasture's own trees the most pasture): where those already take
-  // it out, it is out \u2014 the exact answer, as the shares at its middle are within those)
+  // luck against the least pasture and oil palms about here (zwLo): where those already take it out, it is out \u2014 the exact answer, as the
+  // shares at its middle are within those. Not for a possible Guanacaste: the pasture that takes a forest crown out is where it stands)
+  isG = 0.0; gt = -1.0; aR = vec4(-1.0);   // (aR: the shares at its middle where they were read \u2014 the kind's pick takes them, forestAt)
   float tg = gapOn > 0.0 ? lrGapAt(ctr) : 0.0;
-  if (tg > 0.0 && chance > cover - tg * gapLo) return -1.0;
+  if (!gC && tg > 0.0 && chance > cover - tg * gapLo) return -1.0;
+  // (the north's speed pass, 18 Dec: and the other way \u2014 where even the most dry share about here (gLrGapHi) leaves it standing, and the
+  // family's luck is over the most pasture and oil palms about (paHi), it stands: no read of the picture)
+  bool gapOk = tg <= 0.0 || chance <= cover - tg * gLrGapHi;
   float u = 0.0;
-  if (famLo < 1.0) { u = lrSpread(0.25 * chance + 0.75 * treeNoise(ctr * 0.035 + 17.0), 1.65); if (fam < 1.5 ? u < zwLo : fam < 2.5 && u >= zwLo) return -1.0; }   // (the pasture's trees: zwLo the most pasture about here)
-  else if (tg <= 0.0) return 1.0;
+  if (famLo < 1.0) { u = lrSpread(0.25 * chance + 0.75 * treeNoise(ctr * 0.035 + 17.0), 1.65); if (!gC && u < zwLo) return -1.0; if (gapOk && u >= paHi) return 1.0; }
+  else if (gapOk) return 1.0;
   vec4 a = lrTex(ctr, 0.0);   // (one read for both: lrStands' own, inline)
-  float st = 1.0, gate = famLo < 1.0 && gLrPaNear && a.b > 0.0 ? lrGate(ctr) : 1.0;   // (the pasture's gate at its middle, read only where it counts)
+  aR = a;
+  float st = 1.0, gate = 1.0;
   if (famLo < 1.0) {
+    if (gLrPaNear && a.b > 0.0) { gate = lrGate(ctr); gt = gate; }   // (the pasture's gate at its middle, read only where it counts)
     float z = a.b * gate;
-    vec4 w = vec4(max(0.0, 1.0 - a.r - a.g - z), a.r, z, a.g);
-    if (fam > 2.5) st = w.w > 0.0 && u >= w.z && u < w.z + w.w ? 1.0 : -1.0;
-    else if (fam > 1.5) st = w.z > 0.0 && u < w.z ? 1.0 : -1.0;
-    else st = u < w.z + w.w || w.x + w.y <= 0.0 ? -1.0 : 1.0;
+    if (u < z) { if (gC) isG = 1.0; return gC ? 1.0 : -1.0; }   // (the pasture's: its lone Guanacaste, or the open grass)
+    st = u < z + a.g || max(0.0, 1.0 - a.r - a.g - z) + a.r <= 0.0 ? -1.0 : 1.0;
   }
   if (st > 0.0 && tg > 0.0) {
     // (the dry forest's share at its middle through the pasture's gate there \u2014 where the forest is whole about here (famLo 1) the gate is 0
@@ -751,18 +767,16 @@ float lrStandsGap(vec2 ctr, float fam, float chance, float cover, float famLo, f
   }
   return st;
 }
-#define FOREST_ARGS , float fam, float famLo, float kindFix, float rainMode, float kindFixR, out float topH, float gapOn, float gapLo, float zwLo
+#define FOREST_ARGS , float famLo, out float topH, float gapOn, float gapLo, float zwLo, float paHi
 #else
 #define FOREST_ARGS
 #endif
 vec4 forestAt(vec2 p, vec2 sunD, float style, float cov, vec2 gc, out float shade FOREST_ARGS) {
   float cell = style > 4.5 ? 7.5 : 6.5;
 #ifdef LAND_VAR
-  // (each family its own grid: the rainforest's crowns bigger, the lone Guanacaste trees wide and few)
-  float coverK = 1.0;
-  if (fam > 1.5) { cell = 15.0; coverK = 0.15; }
   topH = 0.0;
-  float topCover = 0.0;
+  float topG = 0.0, topGt = -1.0;   // (the crown on top: a lone Guanacaste or not, and the pasture's gate at its middle if read)
+  vec4 topA = vec4(-1.0);            // (and the shares at its middle, layer 0, if read)
 #endif
   vec2 c = floor(p / cell);
   float best = 0.0, shadowTop = 0.0;
@@ -780,31 +794,55 @@ vec4 forestAt(vec2 p, vec2 sunD, float style, float cov, vec2 gc, out float shad
     int y = j == 0 ? 0 : (j == 1 ? -1 : 1);
     vec2 id = c + vec2(float(x), float(y));
     float chance = hash(id + 5.5);
-#ifdef LAND_VAR
-    if (chance > highCover * coverK) continue;
-#else
     if (chance > highCover) continue;
-#endif
     vec2 ctr = (id + 0.23 + 0.54 * hash22(id + 7.7)) * cell;
     vec2 d = p - ctr;
     float cover = (cov - dot(gc, d)) * 1.15;
 #ifdef LAND_VAR
-    if (chance > cover * coverK) continue; // Project cover to the tree's own centre.
+    if (chance > cover) continue; // Project cover to the tree's own centre.
     // (its family: whether it stands here at all, asked at its own middle \u2014 only where the family is not whole about this pixel, and only
     // once it would show: its shadow, its trunk, its crown)
     // (the pasture's gate at its own middle: a crown's choices use nothing worked out from this pixel. Today's, the dry and the rainforest
-    // share this grid and its crowns' sizes: which of them a crown is, is its colour only, asked of the one drawn \u2014 lrKindsPick below)
-    float st = famLo >= 1.0 && gapOn <= 0.0 ? 1.0 : 0.0;
+    // share this grid and its crowns' sizes: which of them a crown is, is its colour only, asked of the one drawn \u2014 lrKindsPick below.
+    // A possible lone Guanacaste (gC) is asked at once: its size is its kind's)
+    float st = famLo >= 1.0 && gapOn <= 0.0 ? 1.0 : 0.0, isG = 0.0, gt = -1.0; vec4 aC = vec4(-1.0);
+    bool gC = paHi > 0.0 && chance < cover * LR_GK && lrGCell(id);
+    if (gC) { st = lrStandsGap(ctr, chance, cover, famLo, gapOn, gapLo, zwLo, paHi, gC, isG, gt, aC); if (st < 0.0) continue; }
+    float h = hash(id + 2.2);
+    float r = cell * mix(0.52, 0.93, h * h) *
+              mix(0.71, 1.0, smoothstep(0.0, 0.32, cover - chance));
+    if (isG > 0.5) r = cell * mix(0.90, 1.04, h); else if (h > 0.90) r = min(r * 1.36, cell * 1.04);
+    vec2 q = d / r;
+    float height = r + 0.27 * chance;
+    float shadeR = min(r, 0.98 * cell);
+    // (the north's speed pass, 18 Dec): what of it would show here \u2014 its shadow, its trunk, its crown \u2014 worked out first, and whether it
+    // stands asked once, in one place: the pixels side by side ask it together (in four places they asked it one after another). The same
+    // tests, the same crowns
+    bool shHit = height > shadowTop && treeDist2((r <= shadeR ? q : d / shadeR) + sunD * (0.32 * uShadowL)) < 0.85;
+    // The trunk descends into the gap beneath the crown at the forest edge.
+    bool trHit = false;
+    if (best == 0.0 && !bark && cover < 0.78 && r < 0.95 * cell && isG < 0.5 && q.y > 0.38 && q.y < 1.27 && abs(q.x) < 0.31) {
+      vec2 lean = vec2((chance - 0.5) * 0.37, 0.86);
+      vec2 neck = q - vec2(0.0, 0.38);
+      trHit = treeSegment2(neck, lean) < 0.0034 || treeSegment2(neck - lean * 0.58, vec2(0.25, -0.31)) < 0.0017;
+    }
+    int rank = (y + 1) * 3 + x + 1;
+    bool crHit = !(height < best || (height == best && rank >= firstAtHeight) || treeDist2(q) > 1.35);
+    vec4 pads = vec4(0.0);
+    if (crHit) { pads = treePads(q, h, true); crHit = treeSilhouette(pads) < 1.0; }
+    if (!shHit && !trHit && !crHit) continue;
+    if (st == 0.0) st = lrStandsGap(ctr, chance, cover, famLo, gapOn, gapLo, zwLo, paHi, gC, isG, gt, aC);
+    if (st < 0.0) continue;
+    if (shHit) { shade = 1.0; shadowTop = height; }
+    if (trHit) bark = true;
+    if (!crHit) continue;
+    topG = isG; topGt = gt; topA = aC;
 #else
     if (chance > cover) continue; // Project cover to the tree's own centre.
-#endif
 
     float h = hash(id + 2.2);
     float r = cell * mix(0.52, 0.93, h * h) *
               mix(0.71, 1.0, smoothstep(0.0, 0.32, cover - chance));
-#ifdef LAND_VAR
-    if (coverK < 1.0) r = cell * mix(0.50, 0.78, h);
-#endif
     if (h > 0.90) r = min(r * 1.36, cell * 1.04);
     vec2 q = d / r;
     float height = r + 0.27 * chance;
@@ -812,32 +850,18 @@ vec4 forestAt(vec2 p, vec2 sunD, float style, float cov, vec2 gc, out float shad
     if (height > shadowTop) {
       vec2 shadowQ = r <= shadeR ? q : d / shadeR;
       if (treeDist2(shadowQ + sunD * (0.32 * uShadowL)) < 0.85) {
-#ifdef LAND_VAR
-        if (st == 0.0) st = lrStandsGap(ctr, fam, chance, cover, famLo, gapOn, gapLo, zwLo);
-        if (st > 0.0) {
-#endif
         shade = 1.0;
         shadowTop = height;
-#ifdef LAND_VAR
-        }
-#endif
       }
     }
 
     // The trunk descends into the gap beneath the crown at the forest edge.
     if (best == 0.0 && !bark && cover < 0.78 && r < 0.95 * cell &&
-#ifdef LAND_VAR
-        coverK == 1.0 &&
-#endif
         q.y > 0.38 && q.y < 1.27 && abs(q.x) < 0.31) {
       vec2 lean = vec2((chance - 0.5) * 0.37, 0.86);
       vec2 neck = q - vec2(0.0, 0.38);
       if (treeSegment2(neck, lean) < 0.0034 ||
           treeSegment2(neck - lean * 0.58, vec2(0.25, -0.31)) < 0.0017) {
-#ifdef LAND_VAR
-        if (st == 0.0) st = lrStandsGap(ctr, fam, chance, cover, famLo, gapOn, gapLo, zwLo);
-        if (st > 0.0)
-#endif
         bark = true;
       }
     }
@@ -847,10 +871,6 @@ vec4 forestAt(vec2 p, vec2 sunD, float style, float cov, vec2 gc, out float shad
         treeDist2(q) > 1.35) continue;
     vec4 pads = treePads(q, h, true);
     if (treeSilhouette(pads) >= 1.0) continue;
-#ifdef LAND_VAR
-    if (st == 0.0) st = lrStandsGap(ctr, fam, chance, cover, famLo, gapOn, gapLo, zwLo);
-    if (st < 0.0) continue;
-    topCover = gLrPaNear ? lrGate(ctr) : 1.0;
 #endif
     best = height;
     firstAtHeight = rank;
@@ -878,7 +898,7 @@ vec4 forestAt(vec2 p, vec2 sunD, float style, float cov, vec2 gc, out float shad
 #ifdef LAND_VAR
   topH = best;
   // its kind in its family, by its own luck at its own middle (where the family's kinds are mixed about here; else the one there is)
-  float TV = fam > 1.5 ? 4.0 : lrKindsPick(center, topCover, lrLuck(center + 9.1, seed), -1.0, 8.0);   // (-1: the forest's grid \u2014 today's, the dry, the rainforest)
+  float TV = topG > 0.5 ? 4.0 : lrKindsPickAB(topA.x >= 0.0 ? topA : lrTex(center, 0.0), lrTex(center, 1.0), topGt >= 0.0 ? topGt : gLrPaNear ? lrGate(center) : 1.0, lrLuck(center + 9.1, seed), -1.0, 8.0);   // (-1: the forest's grid \u2014 today's, the dry, the rainforest)
   if (TV > 0.5) {
     vec4 vb = treeVarBase(TV, hue, seed, radius > 0.90 * cell);
     base = vb.rgb;
@@ -1954,38 +1974,40 @@ vec3 quayLook(vec2 world, float sdf, vec2 sunD) {
 float edgeMgOf(vec2 world, float edge, float kb) { return mix(edge + 4.0 + 12.0 * noise(world * 0.03 + 21.0), -99.0, smoothstep(0.3, 0.7, kb)); }
 #ifdef LAND_VAR
 // (the coast by region) the sand's colours by kind: dry light and mid, the wrack, wet, damp, the ridge's lit face and the shine the water
-// leaves. 0 today's (the light sand), 1 white shell (Conchal), 2 golden, 3 grey (Jac\xF3), 4 dark grey, 5 black volcanic (Playa Hermosa)
-void sandPal(float SV, out vec3 L, out vec3 M, out vec3 Wk, out vec3 Wet, out vec3 Damp, out vec3 Berm, out vec3 Shine) {
-  if (SV < 0.5) { L = vec3(0.95, 0.88, 0.68); M = vec3(0.90, 0.81, 0.60); Wk = vec3(0.80, 0.70, 0.52); Wet = vec3(0.70, 0.62, 0.47); Damp = vec3(0.80, 0.72, 0.55); Berm = vec3(0.985, 0.93, 0.76); Shine = vec3(0.83, 0.82, 0.74); }
-  else if (SV < 1.5) { L = vec3(0.93, 0.87, 0.76); M = vec3(0.89, 0.82, 0.71); Wk = vec3(0.83, 0.74, 0.65); Wet = vec3(0.76, 0.71, 0.64); Damp = vec3(0.86, 0.81, 0.73); Berm = vec3(0.99, 0.975, 0.93); Shine = vec3(0.88, 0.88, 0.84); }
-  else if (SV < 2.5) { L = vec3(0.93, 0.80, 0.53); M = vec3(0.88, 0.74, 0.47); Wk = vec3(0.76, 0.62, 0.41); Wet = vec3(0.66, 0.54, 0.37); Damp = vec3(0.78, 0.66, 0.45); Berm = vec3(0.97, 0.87, 0.62); Shine = vec3(0.82, 0.78, 0.66); }
-  else if (SV < 3.5) { L = vec3(0.63, 0.60, 0.56); M = vec3(0.57, 0.545, 0.51); Wk = vec3(0.50, 0.46, 0.41); Wet = vec3(0.42, 0.41, 0.39); Damp = vec3(0.53, 0.51, 0.48); Berm = vec3(0.69, 0.66, 0.62); Shine = vec3(0.66, 0.68, 0.68); }
-  else if (SV < 4.5) { L = vec3(0.50, 0.48, 0.46); M = vec3(0.45, 0.43, 0.41); Wk = vec3(0.39, 0.35, 0.30); Wet = vec3(0.30, 0.30, 0.30); Damp = vec3(0.39, 0.38, 0.37); Berm = vec3(0.56, 0.54, 0.51); Shine = vec3(0.56, 0.58, 0.60); }
-  else { L = vec3(0.285, 0.285, 0.29); M = vec3(0.25, 0.25, 0.255); Wk = vec3(0.36, 0.32, 0.26); Wet = vec3(0.17, 0.18, 0.19); Damp = vec3(0.22, 0.22, 0.23); Berm = vec3(0.37, 0.36, 0.35); Shine = vec3(0.46, 0.49, 0.52); }
-}
-// the sand here: every kind's palette blended by its share, and over that patches of one kind (picked by a patch luck against the shares),
-// so the next sand comes in as flecks and patches that grow and merge, the colour drifting under them. shellK, blackK: how much of the
-// shell's pink and tan bits and the black sand's glints
-void lrSandHere(vec2 p, inout vec3 L, inout vec3 M, inout vec3 Wk, inout vec3 Wet, inout vec3 Damp, inout vec3 Berm, inout vec3 Shine, out float shellK, out float blackK) {
-  vec4 a; vec2 b; lrSands(p, a, b);
-  float u = lrSpread(0.6 * treeNoise(p * 0.05 + 71.0) + 0.4 * treeNoise(p * 0.23 + 5.0), 1.9), acc = 0.0, pick = 5.0, edgeU = 1.0;
-  vec3 sL = vec3(0.0), sM = vec3(0.0), sWk = vec3(0.0), sWet = vec3(0.0), sDamp = vec3(0.0), sBerm = vec3(0.0), sShine = vec3(0.0);
-  vec3 pL, pM, pWk, pWet, pDamp, pBerm, pShine;
-  for (int k = 0; k < 6; k++) {
-    float w = k == 0 ? a.x : k == 1 ? a.y : k == 2 ? a.z : k == 3 ? a.w : k == 4 ? b.x : b.y;
-    if (w <= 0.0) continue;
-    vec3 cL, cM, cWk, cWet, cDamp, cBerm, cShine;
-    sandPal(float(k), cL, cM, cWk, cWet, cDamp, cBerm, cShine);
-    sL += w * cL; sM += w * cM; sWk += w * cWk; sWet += w * cWet; sDamp += w * cDamp; sBerm += w * cBerm; sShine += w * cShine;
-    if (u >= acc && u < acc + w) { pick = float(k); pL = cL; pM = cM; pWk = cWk; pWet = cWet; pDamp = cDamp; pBerm = cBerm; pShine = cShine;
-      edgeU = min(acc > 0.001 ? u - acc : 1.0, acc + w < 0.999 ? acc + w - u : 1.0); }
-    acc += w;
-  }
-  if (u >= acc) sandPal(pick, pL, pM, pWk, pWet, pDamp, pBerm, pShine);   // (a last bit of rounding: the last kind)
+// leaves \u2014 1 white shell (Conchal), 2 golden, 3 grey (Jac\xF3), 4 dark grey, 5 black volcanic (Playa Hermosa); today's light sand no beach's
+// any more. The sand here: every kind's palette blended by its share, and over that patches of one kind (picked by a patch luck against the
+// shares), so the next sand comes in as flecks and patches that grow and merge, the colour drifting under them
+// (the north's speed pass, 18 Dec): the mix worked out once a pixel (lrSandMix: the shares, the patch's kind, how much of it) and each colour
+// blended from it only where it is used (lrSandC) \u2014 the dry sand's two everywhere on the beach, the wrack, wet, damp, ridge and shine within
+// 15 m of the water and on the wrack's faint lines: the same colours, most of them not worked out up the beach
+vec4 gSw = vec4(0.0); float gSg = 0.0, gSpick = 2.0, gSP = 0.0;   // (the shares: shell, grey, dark grey, black, and golden; the patch's kind 1..5, its weight)
+void lrSandMix(vec2 p, out float shellK, out float blackK) {
+  vec4 l4 = lrTex(p, 4.0);
+  float g = max(0.0, 1.0 - l4.r - l4.g - l4.b - l4.a);
+  float u = lrSpread(0.6 * treeNoise(p * 0.05 + 71.0) + 0.4 * treeNoise(p * 0.23 + 5.0), 1.9);
+  float c1 = l4.r, c2 = c1 + g, c3 = c2 + l4.g, c4 = c3 + l4.b, c5 = c4 + l4.a;   // (the shares laid end to end: shell, golden, grey, dark grey, black)
+  float s1 = step(c1, u), s2 = step(c2, u), s3 = step(c3, u), s4 = step(c4, u);
+  float lo = s4 > 0.5 ? c4 : s3 > 0.5 ? c3 : s2 > 0.5 ? c2 : s1 > 0.5 ? c1 : 0.0, hi = s4 > 0.5 ? c5 : s3 > 0.5 ? c4 : s2 > 0.5 ? c3 : s1 > 0.5 ? c2 : c1;
+  float edgeU = min(lo > 0.001 ? u - lo : 1.0, hi < 0.999 ? hi - u : 1.0);
   // (18 Dec, after v891 \u2014 the sands now dark beside golden: a patch's rim fades into the blend over a metre or two, never a drawn edge)
-  float P = 0.55 * smoothstep(0.0, 0.12, edgeU);   // (a thin share between two others a faint tint, not a ring)
-  L = mix(sL, pL, P); M = mix(sM, pM, P); Wk = mix(sWk, pWk, P); Wet = mix(sWet, pWet, P); Damp = mix(sDamp, pDamp, P); Berm = mix(sBerm, pBerm, P); Shine = mix(sShine, pShine, P);
-  shellK = mix(a.y, pick > 0.5 && pick < 1.5 ? 1.0 : 0.0, P); blackK = mix(b.y, pick > 4.5 ? 1.0 : 0.0, P);
+  gSw = l4; gSg = g; gSpick = 1.0 + s1 + s2 + s3 + s4; gSP = 0.55 * smoothstep(0.0, 0.12, edgeU);   // (a thin share between two others a faint tint, not a ring)
+  shellK = mix(l4.r, gSpick < 1.5 ? 1.0 : 0.0, gSP); blackK = mix(l4.a, gSpick > 4.5 ? 1.0 : 0.0, gSP);
+}
+vec3 lrSandC(vec3 sh, vec3 go, vec3 gr, vec3 dg, vec3 bk) {
+  vec3 m = gSw.x * sh + gSg * go + gSw.y * gr + gSw.z * dg + gSw.w * bk;
+  return mix(m, gSpick < 1.5 ? sh : gSpick < 2.5 ? go : gSpick < 3.5 ? gr : gSpick < 4.5 ? dg : bk, gSP);
+}
+vec3 lrSandL() { return lrSandC(vec3(0.93, 0.87, 0.76), vec3(0.93, 0.80, 0.53), vec3(0.63, 0.60, 0.56), vec3(0.50, 0.48, 0.46), vec3(0.285, 0.285, 0.29)); }
+vec3 lrSandM() { return lrSandC(vec3(0.89, 0.82, 0.71), vec3(0.88, 0.74, 0.47), vec3(0.57, 0.545, 0.51), vec3(0.45, 0.43, 0.41), vec3(0.25, 0.25, 0.255)); }
+vec3 lrSandWk() { return lrSandC(vec3(0.83, 0.74, 0.65), vec3(0.76, 0.62, 0.41), vec3(0.50, 0.46, 0.41), vec3(0.39, 0.35, 0.30), vec3(0.36, 0.32, 0.26)); }
+vec3 lrSandWet() { return lrSandC(vec3(0.76, 0.71, 0.64), vec3(0.66, 0.54, 0.37), vec3(0.42, 0.41, 0.39), vec3(0.30, 0.30, 0.30), vec3(0.17, 0.18, 0.19)); }
+vec3 lrSandDamp() { return lrSandC(vec3(0.86, 0.81, 0.73), vec3(0.78, 0.66, 0.45), vec3(0.53, 0.51, 0.48), vec3(0.39, 0.38, 0.37), vec3(0.22, 0.22, 0.23)); }
+vec3 lrSandBerm() { return lrSandC(vec3(0.99, 0.975, 0.93), vec3(0.97, 0.87, 0.62), vec3(0.69, 0.66, 0.62), vec3(0.56, 0.54, 0.51), vec3(0.37, 0.36, 0.35)); }
+vec3 lrSandShine() { return lrSandC(vec3(0.88, 0.88, 0.84), vec3(0.82, 0.78, 0.66), vec3(0.66, 0.68, 0.68), vec3(0.56, 0.58, 0.60), vec3(0.46, 0.49, 0.52)); }
+// every colour of it at once (the one-pass way's sand)
+void lrSandHere(vec2 p, inout vec3 L, inout vec3 M, inout vec3 Wk, inout vec3 Wet, inout vec3 Damp, inout vec3 Berm, inout vec3 Shine, out float shellK, out float blackK) {
+  lrSandMix(p, shellK, blackK);
+  L = lrSandL(); M = lrSandM(); Wk = lrSandWk(); Wet = lrSandWet(); Damp = lrSandDamp(); Berm = lrSandBerm(); Shine = lrSandShine();
 }
 // the white shell's bits of pink and tan shell; the black sand's glints: a speck a fifth of a metre, the odd one, as many as there is of each
 vec3 sandFleck(vec2 world, vec3 c, float shellK, float blackK) {
@@ -1997,10 +2019,10 @@ vec3 sandFleck(vec2 world, vec3 c, float shellK, float blackK) {
 #ifdef LAND_VAR
 // the floor between the crowns here: its kind's (picked in patches), and the oil palms' tracks across it, fading in with the oil palms'
 // share and the canopy's closing (a track never ends at a line: it pales out)
-vec3 lrFloorHere(float k, vec2 p, float plS, float cov, vec4 sh) {
+vec3 lrFloorHere(float k, vec2 p, float plS, float cov, vec4 sh, float org) {
   float sR = max(0.0, 1.0 - sh.x - sh.y - sh.z - sh.w);
   vec3 sm = sh.x * understory(3.0) + sh.y * vec3(0.50, 0.46, 0.30) + sh.z * vec3(0.69, 0.67, 0.435) + sh.w * vec3(0.23, 0.28, 0.17) + sR * vec3(26.0, 46.0, 36.0) / 255.0;   // (the kinds' floors, flat)
-  vec3 g = mix(sm, floorOf(k, p), 0.5);   // (half the shares' blend, half the patch's own kind: the next ground comes in as soft patches)
+  vec3 g = mix(sm, floorOf(k, p, org), 0.5);   // (half the shares' blend, half the patch's own kind: the next ground comes in as soft patches)
   if (plS > 0.0 && mod(floor(dot(p, vec2(-PLANT_AX.y, PLANT_AX.x)) / PLANT_CELL.y), 7.0) < 0.5) g = mix(g, vec3(0.46, 0.39, 0.28), smoothstep(0.45, 0.95, plS) * smoothstep(0.55, 1.0, cov));
   return g;
 }
@@ -2011,7 +2033,14 @@ vec3 lrFloorHere(float k, vec2 p, float plS, float cov, vec4 sh) {
 // never over the wet sand, the foam or the water (its middle at least 1.1 radii + 8 m up the beach, and at most 41 m: its crown and shadow
 // within the 63 m the shore's distance reaches, where main asks). One big spreading crown, deep green,
 // and its long shadow on the sand. Drawn over everything else of the land (main: before landLook), its shadow over what is under it.
-vec4 lrBeachTree(vec2 p, vec2 sunD, out float shade) {
+// the shore at a tree's middle, from the one picture that holds it there (the fine window inside it, else the coarse field \u2014 landShore's
+// mix of the two, read as a branch: the same for every pixel that asks about this tree)
+vec4 lrShoreAt(vec2 c) {
+  vec2 u = (c - uShoreW.xy) / uShoreW.zw;
+  if (u.x >= 0.0 && u.x <= 1.0 && u.y >= 0.0 && u.y <= 1.0) return texture2D(uShore, u);
+  return vec4(texture2D(uShoreC, shoreCUv(c)).r, 0.0, 0.0, 1.0);
+}
+vec4 lrBeachTree(vec2 p, vec2 sunD, out float shade, float hMax) {
   // (a crown reaches at most 1.17 x 12 m from its middle, its shadow 0.91 x 12 + 0.55 x 1.55 x 12 m: 21.2 m. The middles lie 6.1 to 27.9 m
   // into their cells, so a cell before this one reaches only pixels under 15.4 m into it, the cell after only those over 18.6 m: of the
   // three each way, the two on this pixel's side \u2014 four cells, not nine, the same trees)
@@ -2022,17 +2051,18 @@ vec4 lrBeachTree(vec2 p, vec2 sunD, out float shade) {
   for (int j = 0; j <= 1; ++j) for (int i = 0; i <= 1; ++i) {
     vec2 id = c + vec2(float(i), float(j)) * sd2;
     float h = hash(id * 1.31 + 41.7);
-    if (h > 0.62) continue;   // (the most of them anywhere: the north's whole share by a pasture)
+    if (h > hMax) continue;   // (the most of them about here: the north's whole share by the most pasture about \u2014 0.62 at most; hMax, main)
     vec2 ctr = (id + 0.18 + 0.64 * hash22(id + 3.3)) * CELL, d = p - ctr;
     float s2 = hash(id + 9.1), r = 8.0 + 4.0 * s2;
     vec2 sh = sunD * (0.55 * uShadowL * r);
     if (min(dot(d, d), dot(d + sh, d + sh)) > 1.36 * r * r) continue;   // (beyond its crown and its shadow)
-    // its place, all asked at its own middle
-    vec4 a0 = lrTex(ctr, 0.0);
-    if (a0.a < 0.05 || h > a0.a * (0.16 + 0.46 * a0.b)) continue;   // (a few per beach in the north, more where its pasture is)
-    vec4 ls = landShore(ctr);
+    // its place, all asked at its own middle (the north's speed pass, 18 Dec: the shore there first \u2014 most fail it \u2014 and from the one picture
+    // that holds it, the fine window's or the coarse field's: a read, not two; then the shares)
+    vec4 ls = lrShoreAt(ctr);
     float cs = (ls.r * 255.0 - 128.0) * 0.5;
     if (cs < 1.1 * r + 8.0 || cs > 41.0 || ls.g > 0.02 || ls.a < 0.97 || (ls.b > 0.03 && ls.b < 0.115) || ls.b > 0.33) continue;   // (off the wet sand; no quay, river, rocky rim, cliff or harbour)
+    vec4 a0 = lrTex(ctr, 0.0);
+    if (a0.a < 0.05 || h > a0.a * (0.16 + 0.46 * a0.b)) continue;   // (a few per beach in the north, more where its pasture is)
     float bz = step(0.12, ls.b);   // (a beach he asked for: sand there whatever the rocks' stretch)
     float rS = smoothstep(0.58, 0.70, fbm(ctr * 0.004 + 37.0)) * (1.0 - bz);
     if (rS > 0.3) continue;   // (no rocky stretch)
@@ -2050,6 +2080,21 @@ vec4 lrBeachTree(vec2 p, vec2 sunD, out float shade) {
   }
   return top;
 }
+#endif
+#ifdef LAND_VAR
+#define LR_SAND_WK lrSandWk()
+// the ground's kind here (gKind) and the grass's colours by it, in patches of 10 to 40 m picked against the shares: the next kind's ground
+// comes in as patches (where all about is the one kind's ground \u2014 the rainforest's three share theirs, today's is its own \u2014 no patches to
+// pick); gOrg the one organic noise for its patches and the pasture's two tones. Asked only where the ground or the grass shows (landLook)
+void lrGroundKind(vec2 world, vec4 L0, float lrG, vec4 lrSh, inout vec3 grassL, inout vec3 grassD, out float gKind, out float gOrg) {
+  gOrg = L0.r < 1.0 && L0.a + L0.r + L0.g > 0.0 ? lrOrganic(world, 0.045, 31.0).x : 0.5;
+  gKind = L0.r >= 1.0 ? 6.0 : L0.a + L0.r + L0.g <= 0.0 ? 0.0 : lrKindsPickAB(L0, L0.a + L0.r > 0.0 ? lrTex(world, 1.0) : vec4(0.0), lrG, lrPatchOf(gOrg), 0.0, 8.0);
+  vec3 pL = grassL, pD = grassD; grassOf(gKind, pL, pD); vec3 sL, sD; lrGrassSmooth(lrSh, grassL, grassD, sL, sD); grassL = mix(sL, pL, 0.5); grassD = mix(sD, pD, 0.5);   // (half the shares' blend, half the patch's own: patches, not cut-outs)
+}
+#define LR_GROUND lrGroundKind(world, L0, lrG, lrSh, grassL, grassD, gKind, gOrg);
+#else
+#define LR_SAND_WK sandWrack
+#define LR_GROUND
 #endif
 vec3 landLook(vec2 world, float sdf, float quay, float noSand, float rv, vec2 gS, vec2 gR, float fmW) {
   vec2 sunD = normalize(uSun + vec2(1e-4));
@@ -2092,7 +2137,9 @@ vec3 landLook(vec2 world, float sdf, float quay, float noSand, float rv, vec2 gS
   // river mouth was a hard circle round it \u2014 now its edge wanders)
   // and the beach narrows into a rocky stretch over some tens of metres, not at once along a blob's edge (a 'bite' out of the sand): rS the
   // smooth share for the widths, rocky the stretch itself where it is over half
-  float rS = smoothstep(0.58, 0.70, fbm(world * 0.004 + 37.0)) * (1.0 - noSand) * (1.0 - gBeachZ) * (1.0 - smoothstep(-0.06, 0.06, mn - 0.01 - 0.5 * noise(world * 0.006 + 13.0))) * (1.0 - smoothstep(0.4, 0.6, kb));
+  // (the north's speed pass, 18 Dec: the mouth's wandering edge worked out only where there is a rocky stretch to take off \u2014 the same sum)
+  float rS = smoothstep(0.58, 0.70, fbm(world * 0.004 + 37.0)) * (1.0 - noSand) * (1.0 - gBeachZ);
+  if (rS > 0.0) rS = rS * (1.0 - smoothstep(-0.06, 0.06, mn - 0.01 - 0.5 * noise(world * 0.006 + 13.0))) * (1.0 - smoothstep(0.4, 0.6, kb));
   // (his pins, 14 Dec: 'rocky shores here are not it', 'no rock sides on estuaries'): a cliff's rock not along a river's bank either
   rS = max(rS, gCliffZ * (1.0 - smoothstep(0.4, 0.6, kb)));
   rS = max(rS, (gRockB >= 0.0 ? gRockB : gRockZ * (1.0 - gBeachZ)) * (1.0 - noSand) * (1.0 - smoothstep(0.4, 0.6, kb)));
@@ -2118,18 +2165,25 @@ vec3 landLook(vec2 world, float sdf, float quay, float noSand, float rv, vec2 gS
   if (!closed) {
   // (a river's bank's width: none off a river \u2014 bankW 0 there, and 0 times anything is 0, so its noise is read only where there is a bank)
   bw = bankW == 0.0 ? 0.0 : bankW * (0.55 + 0.9 * fbm(world * 0.035 + 2.0));
-  edge = mix(eC, bw, kb) + (fbm(world * 0.12 + 9.0) - 0.5) * 3.0 * (1.0 - 0.6 * kb);   // where the beach (or the bank) gives way
+  // (the north's speed pass, 18 Dec): off a river, and further up than the edge's widest wander (+-1.5 m: fbm stays in 0..0.97), every test of
+  // the edge below \u2014 the sand's, the rock's, the grass's, the bushes', the palms' fringe \u2014 comes out the same with eC: its noise not worked
+  // out there (the same pixels)
+  edge = rv <= 0.04 && sdf >= eC + 2.5 ? eC : mix(eC, bw, kb) + (fbm(world * 0.12 + 9.0) - 0.5) * 3.0 * (1.0 - 0.6 * kb);   // where the beach (or the bank) gives way
   // (his pins, 14 Dec: 'better transition here and all similar', 'still a ton of trees cut in half'): the mangrove well back from the sand,
   // 4 to 16 m, the grass and the bushes between \u2014 edgeMgOf, read only where a mangrove is asked for (both of its places need a river's land)
   if (Mv > MB && !mgEarly) { float st; vec3 mc = mangroveAny(world, sdf, sunD, gS, Mv, gMf, edgeMgOf(world, edge, kb), st); if (st > 0.5) return mc; if (st < -0.5) return vec3(-1.0); }   // (-1: the swamp's water, the sea pass's)
-  float gC = 3.0 + 5.0 * fbm(world * 0.02 + 3.0), gB = 2.0 + 4.0 * fbm(world * 0.06 + 8.0);
+  float gC = 3.0 + 5.0 * fbm(world * 0.02 + 3.0);
   // the forest (cov 0 open .. 1 the canopy closed, gc its slope): behind the beach from partway into the grass over bC metres,
   // wide here and narrow there; by a river from just behind its bank over 7 m, as far as the river's land reaches toward the
   // beach (kr), where it thins out toward the sea over some 40 m, further here than there (bC, above)
   cov = (sdfT - eC - 0.3 * gC) / bC; gc = gS / bC;
   cov = max(cov, mix(cov, 1.2 * smoothstep(eC + 1.0, eC + 6.0, sdf), gForestK));   // (his forest: the trees right behind the sand or the rock \u2014 on a little island's top too, his pin 11 of 18 Dec; elsewhere cov as it was)
+  // (the north's speed pass, 18 Dec: off a river kr is -9, so the bank's cover never wins over a cover above that \u2014 its noise not worked out)
+  if (rv > 0.04 || cov <= -9.0) {
+  float gB = 2.0 + 4.0 * fbm(world * 0.06 + 8.0);
   float cB = (sdf - bw - 0.3 * gB) / 7.0, cR = min(cB, kr);
   if (cR > cov) { cov = cR; gc = cB < kr ? gS / 7.0 : gKr; }
+  }
   }
   vec3 sandL = vec3(0.95, 0.88, 0.68), sandM = vec3(0.90, 0.81, 0.60), sandWrack = vec3(0.80, 0.70, 0.52);
   vec3 sandWet = vec3(0.70, 0.62, 0.47), sandDamp = vec3(0.80, 0.72, 0.55);
@@ -2141,17 +2195,19 @@ vec3 landLook(vec2 world, float sdf, float quay, float noSand, float rv, vec2 gS
   // (the coast by region: the kinds' shares here, exact \u2014 for the ground's patches, the grass, the bushes, the gaps of the dry forest and the
   // oil palms' tracks \u2014 and each family's bounds over every crown that can reach this pixel (24 m), so a family's grid is drawn only where
   // one of its crowns can stand: where its bound is 0 none of its crowns about can, and nothing of it is cut)
-  // (the shares here, layer 0 \u2014 layer 1, the kinds within the dry and the rainforest, only where there is of them; the bounds about here,
-  // layers 2 and 3 of this cell, only where trees are near: the speed pass)
-  vec4 L0 = lrTex(world, 0.0), L1 = L0.a + L0.r > 0.0 ? lrTex(world, 1.0) : vec4(0.0), L2 = vec4(0.0), L3r = vec4(0.0);
+  // (the shares here, layer 0 \u2014 read once by main for the beach's lone trees too, gLrL0; the bounds about here, layer 2 of this cell, only
+  // where trees are near; layer 1, the kinds within the dry and the rainforest, only where the ground shows: the speed passes)
+  // (the north's speed pass, 18 Dec: the bounds the shader asks are all in layer 2 now \u2014 the least and the most pasture, the most and the
+  // least oil palms \u2014 so one read where there were three; the shore's distance for the pasture's gate is main's own read of it, fmW)
+  vec4 L0 = gLrL0, L2 = vec4(0.0);
   bool treesAbout = min(cov, 1.1) - 1.4 * mgK + 8.0 * length(gc - 0.7 * gM) > 0.08;   // (as treesNear below)
-  float loPa = 0.0;   // (the least pasture about this cell \u2014 the forest's grid not drawn where the pasture takes all)
-  if (treesAbout) { L2 = lrCell(world, 2.0); L3r = lrCell(world, 3.0); if (L0.b > 0.0) loPa = lrCell(world, 5.0).r; }
-  gLrDryK = L0.a; gLrRainK = L0.r;
+  if (treesAbout) L2 = gLrL2On ? gLrL2 : lrCell(world, 2.0);
+  float loPa = L2.r;   // (the least pasture about this cell \u2014 the forest's grid not drawn where the pasture takes all)
+  gLrDryK = L0.a; gLrRainK = L0.r; gLrGapHi = min(1.0, L0.a + 0.02);
   // (the pasture's gate here, and its upper bound over the 24 m about: the shore's distance moves at most a metre a metre)
   bool lrPaNear = L2.b > 0.0 || L0.b > 0.0;   // (any pasture within reach)
   gLrPaNear = lrPaNear;
-  float lrFarM = lrPaNear ? texture2D(uShoreC, (world - uShoreCF.xy) / uShoreCF.zw).a * 2550.0 : 0.0;
+  float lrFarM = fmW;
   float lrG = lrPaNear ? lrGateM(lrFarM) : 0.0, lrGHi = lrPaNear ? lrGateM(lrFarM + 24.0) : 0.0;
   float dryW = max(0.0, L0.a - L0.b * lrG), plS = L0.g;
   // the families' shares here: today's forest, the dry forest, the pasture, the oil palms; the rainforest the rest
@@ -2159,11 +2215,7 @@ vec3 landLook(vec2 world, float sdf, float quay, float noSand, float rv, vec2 gS
   // each grid's bounds over its reach: the forest's (today's, dry, rainforest) at most all but the least oil palms, at least all but the most
   // oil palms and pasture; the pasture's trees' and the oil palms' at most their most
   float lrGLo = loPa > 0.0 ? lrGateM(lrFarM - 24.0) : 0.0;
-  vec4 famHi = vec4(1.0 - L3r.r - loPa * lrGLo, 0.0, L2.b * lrGHi, L2.g), famLo = vec4(1.0 - L2.g - L2.b * lrGHi, 0.0, 0.0, L3r.r);
-  // the ground's and the grass's kind here, in patches of 10 to 40 m picked against the shares: the next kind's ground comes in as patches
-  // (where all about is the one kind's ground \u2014 the rainforest's three share theirs, today's is its own \u2014 no patches to pick)
-  float gKind = L0.r >= 1.0 ? 6.0 : L0.a + L0.r + L0.g <= 0.0 ? 0.0 : lrKindsPickAB(L0, L1, lrG, lrPatch(world, 31.0), 0.0, 8.0);
-  { vec3 pL = grassL, pD = grassD; grassOf(gKind, pL, pD); vec3 sL, sD; lrGrassSmooth(lrSh, grassL, grassD, sL, sD); grassL = mix(sL, pL, 0.5); grassD = mix(sD, pD, 0.5); }   // (half the shares' blend, half the patch's own: patches, not cut-outs)
+  vec4 famHi = vec4(1.0 - L2.a - loPa * lrGLo, 0.0, L2.b * lrGHi, L2.g), famLo = vec4(1.0 - L2.g - L2.b * lrGHi, 0.0, 0.0, L2.a);
 #endif
   // the trees, standing on their own out at the edge, closing up behind it
   // (toward a mangrove they thin out whole, MB above: its reach taken off their cover, and its slope off theirs; the mangrove between them)
@@ -2181,25 +2233,30 @@ vec3 landLook(vec2 world, float sdf, float quay, float noSand, float rv, vec2 gS
   // the tallest crown of them on top: where two meet, their crowns mix whole, the one over the other)
   if (treesNear) {
     float topH = -1.0, sk, hk; vec4 fk;
-    if (famHi.x > 0.0) { fk = forestAt(world, sunD, max(uTreeStyle, 1.0), covF, gcF, sk, 0.0, famLo.x, -1.0, 0.0, -1.0, hk, L0.a > 0.0 ? 1.0 : 0.0, treesAbout ? max(0.0, L0.a - 0.02 - L2.b * lrGHi) : 0.0, L3r.r + loPa * lrGLo); fs = max(fs, sk); if (fk.a > 0.5 && hk > topH) { fo = fk; topH = hk; } }   // (its dry gaps asked by each crown: lrStandsGap)
-    if (famHi.z > 0.0) { fk = forestAt(world, sunD, max(uTreeStyle, 1.0), covF, gcF, sk, 2.0, 0.0, 4.0, 0.0, 4.0, hk, 0.0, 0.0, famHi.z); fs = max(fs, sk); if (fk.a > 0.5 && hk > topH) { fo = fk; topH = hk; } }
+    // (the forest's grid also holds the pasture's lone Guanacastes now \u2014 famHi.z the most of the pasture about: LR_GK)
+    if (famHi.x > 0.0 || famHi.z > 0.0) { fk = forestAt(world, sunD, max(uTreeStyle, 1.0), covF, gcF, sk, famLo.x, hk, L0.a > 0.0 ? 1.0 : 0.0, treesAbout ? max(0.0, L0.a - 0.02 - L2.b * lrGHi) : 0.0, L2.a + loPa * lrGLo, famHi.z + famHi.w); fs = max(fs, sk); if (fk.a > 0.5 && hk > topH) { fo = fk; topH = hk; } }   // (its dry gaps asked by each crown: lrStandsGap)
     if (famHi.w > 0.0) { fk = plantAt(world, sunD, covF, gcF, sk, famLo.w, hk); fs = max(fs, sk); if (fk.a > 0.5 && hk > topH) { fo = fk; topH = hk; } }
     crown = fo.a > 0.5;
   }
 #else
   if (treesNear) { fo = forestAt(world, sunD, max(uTreeStyle, 1.0), covF, gcF, fs); crown = fo.a > 0.5; }
 #endif
+#ifdef LAND_VAR
+  float gKind = 0.0, gOrg = 0.5;   // (the ground's kind and its noise: lrGroundKind, LR_GROUND \u2014 only on the branches below where the ground or the grass shows)
+#endif
   vec3 ground;
   if (crown) ground = fo.rgb;
 #ifdef LAND_VAR
-  else if (closed) { ground = lrFloorHere(gKind, world, plS, 1.1, lrSh); if (fs > 0.0) { ground *= vec3(0.68, 0.70, 0.80); inShade = true; } }
+  else if (closed) { LR_GROUND ground = lrFloorHere(gKind, world, plS, 1.1, lrSh, gOrg); if (fs > 0.0) { ground *= vec3(0.68, 0.70, 0.80); inShade = true; } }
 #else
   else if (closed) { ground = understory(uTreeStyle); if (fs > 0.0) { ground *= vec3(0.68, 0.70, 0.80); inShade = true; } }   // (the closed canopy's floor: below, the grass's last line there, in a crown's shadow)
 #endif   // (the closed canopy's floor: below, the grass's last line there, in a crown's shadow)
   else {
   // the grass over the back of the beach in patches, closing up behind it
-  bool grassy = sdf > 2.0 && fbm(world * 0.11 + 17.0) < mix(0.08, 0.95, max(smoothstep(edge - 8.0 * (1.0 - 0.75 * kb), edge + 2.0, sdf), smoothstep(0.05, 0.7, cov)));
-  if (rS > 0.3 + 0.4 * noise(world * 0.12 + 5.0) && sdf < edge) {
+  // (the north's speed pass, 18 Dec: asked only before the edge \u2014 behind it the ground is the grass whatever this says; the same pixels)
+  bool grassy = false;
+  if (sdf < edge) grassy = sdf > 2.0 && fbm(world * 0.11 + 17.0) < mix(0.08, 0.95, max(smoothstep(edge - 8.0 * (1.0 - 0.75 * kb), edge + 2.0, sdf), smoothstep(0.05, 0.7, cov)));
+  if (sdf < edge && rS > 0.3 && rS > 0.3 + 0.4 * noise(world * 0.12 + 5.0)) {   // (the edge and the least share asked first: the same test)
 #ifdef LAND_VAR
     gStoneW = lrStones(world); gPilHi = lrCell(world, 3.0).a;   // (the stones here; whether pillow basalt may be among the blocks about)
 #endif
@@ -2226,12 +2283,15 @@ vec3 landLook(vec2 world, float sdf, float quay, float noSand, float rv, vec2 gS
       ground = mix(mudC, grav, bankSand);
       if (sdf < 0.7) ground *= 0.78;
     } else {
-      ground = fbm(world * 0.07 + 21.0) > 0.56 ? sandM : sandL;                         // soft patches of dry sand
 #ifdef LAND_VAR
-      // (the coast by region: this sand's palette, its kinds' shares blended with patches of one over them; every line below takes it)
+      // (the coast by region: this sand's palette, its kinds' shares blended with patches of one over them; every line below takes it \u2014 the
+      // colours of the lower beach only within 15 m of the water, where they are used: the ridge lies under 14.6 m, the rest under 9 m)
       float shellK, blackK;
-      lrSandHere(world, sandL, sandM, sandWrack, sandWet, sandDamp, sandBerm, sandShine, shellK, blackK);
+      lrSandMix(world, shellK, blackK); sandL = lrSandL(); sandM = lrSandM();
+      if (sdf < 15.0) { sandWrack = lrSandWk(); sandWet = lrSandWet(); sandDamp = lrSandDamp(); sandBerm = lrSandBerm(); sandShine = lrSandShine(); }
       ground = sandFleck(world, fbm(world * 0.07 + 21.0) > 0.56 ? sandM : sandL, shellK, blackK);
+#else
+      ground = fbm(world * 0.07 + 21.0) > 0.56 ? sandM : sandL;                         // soft patches of dry sand
 #endif
 #ifdef LOOK_BEACH
       // (the design pass, the beach \u2014 his note, 25 Nov: "the beach needs more work"; his sand colours and the 11 Nov layout kept)
@@ -2239,7 +2299,7 @@ vec3 landLook(vec2 world, float sdf, float quay, float noSand, float rv, vec2 gS
       // tides build at the top of it \u2014 its face to the sun a step lighter, a thin shade on the other
       if (kb < 0.5) {
         vec2 bdir = normalize(gS + vec2(1e-5));
-        if (sdf > 3.0) { if (fract(sdf * 0.62 + fbm(world * 0.09 + 31.0) * 5.0) < 0.07) { if (fbm(world * 0.33 + 8.0) > 0.50) ground = mix(ground, sandWrack, 0.38); } }
+        if (sdf > 3.0) { if (fract(sdf * 0.62 + fbm(world * 0.09 + 31.0) * 5.0) < 0.07) { if (fbm(world * 0.33 + 8.0) > 0.50) ground = mix(ground, LR_SAND_WK, 0.38); } }
         float berm0 = 6.5 + 5.0 * coastN;                                                 // (the ridge lies between berm0 and berm0 + 2.5 m up the beach)
         if (sdf > berm0 - 0.6 && sdf < berm0 + 3.1) {
           float bermD = min(edge - 3.0, berm0 + 2.5 * fbm(world * 0.045 + 12.0)), bd = sdf - bermD;
@@ -2310,13 +2370,23 @@ vec3 landLook(vec2 world, float sdf, float quay, float noSand, float rv, vec2 gS
         }
 #endif
       }
-      if (sdf > 6.0 && fbm(world * 0.05 + 4.0) > 0.62) ground = fbm(world * 0.4) > 0.5 ? grassL : grassD;   // dune grass in patches
+      if (sdf > 6.0 && fbm(world * 0.05 + 4.0) > 0.62) { LR_GROUND ground = fbm(world * 0.4) > 0.5 ? grassL : grassD; }   // dune grass in patches
     }
+  } else if ((cov - 0.55) * 2.2 >= 0.97) {
+    LR_GROUND
+    // (the north's speed pass, 18 Dec \u2014 the pasture and the dry forest's gaps behind the beach: the floor's test below is sure here, fbm
+    // staying under 0.97, so the grass it covers is not worked out; the same pixels)
+#ifdef LAND_VAR
+    ground = lrFloorHere(gKind, world, plS, cov, lrSh, gOrg);
+#else
+    ground = understory(uTreeStyle);
+#endif
   } else {
+    LR_GROUND
     ground = fbm(world * 0.25 + 2.0) > 0.52 ? grassL : grassD;                          // the grass
 #ifdef LAND_VAR
     ground *= 1.0 - (gKind > 0.5 && gKind < 4.5 ? 0.08 : 0.28) * clamp(cov, 0.0, 1.0);   // darker in under the trees (less under the dry forest's)
-    if (fbm(world * 0.2 + 3.3) < (cov - 0.55) * 2.2) ground = lrFloorHere(gKind, world, plS, cov, lrSh);   // and the forest floor where they close
+    if (fbm(world * 0.2 + 3.3) < (cov - 0.55) * 2.2) ground = lrFloorHere(gKind, world, plS, cov, lrSh, gOrg);   // and the forest floor where they close
 #else
     ground *= 1.0 - 0.28 * clamp(cov, 0.0, 1.0);                                         // darker in under the trees
     if (fbm(world * 0.2 + 3.3) < (cov - 0.55) * 2.2) ground = understory(uTreeStyle);    // and the forest floor, dark, where they close
@@ -2411,12 +2481,15 @@ void main() {
     // cross it, and the noise is not worked out: the same test)
     // (the coast speed pass, 16 Dec: and further past it than 15 m it can't come back over it \u2014 the noise not worked out there either)
     float fmE = farM(world);
+#ifdef LAND_VAR
+    gLrL0 = lrTex(world, 0.0);
+#endif
     if (uEmptyM > 0.0 && fmE + 15.0 > uEmptyM && (fmE - 15.01 > uEmptyM || fmE + 30.0 * (noise(world * 0.012 + 3.0) - 0.5) > uEmptyM)) {
       float t = noise(world * 0.004 + 11.0) * 0.6 + noise(world * 0.02 + 5.0) * 0.4;
 #ifdef LAND_VAR
       // (the coast by region: the far canopy the colour of the region's own, blended smoothly by its kinds' shares \u2014 gold-olive over the dry
       // north, pale over its pasture, the oil palms' and the rainforest's darker greens)
-      { vec4 a = lrTex(world, 0.0); float pa = a.b * lrGate(world);
+      { vec4 a = gLrL0; float pa = a.b * lrGateM(fmE);
         vec3 c = max(0.0, 1.0 - a.a - a.r - a.g) * mix(vec3(0.13, 0.27, 0.11), vec3(0.19, 0.35, 0.14), t)
                + max(0.0, a.a - pa) * mix(vec3(0.45, 0.41, 0.25), vec3(0.52, 0.47, 0.29), t) + pa * mix(vec3(0.62, 0.60, 0.38), vec3(0.68, 0.66, 0.43), t)
                + a.g * mix(vec3(0.16, 0.24, 0.13), vec3(0.20, 0.29, 0.15), t) + a.r * mix(vec3(0.09, 0.20, 0.11), vec3(0.13, 0.26, 0.13), t);
@@ -2432,7 +2505,9 @@ void main() {
     // (the lone Guanacaste trees on the north's beaches: over everything of the land, whole \u2014 lrBeachTree; only within reach of the sand and
     // where the north is)
     float btS = 0.0;
-    if (lsdf < 63.0 && lrTex(world, 0.0).a > 0.0) { vec4 bt = lrBeachTree(world, normalize(uSun + vec2(1e-4)), btS); if (bt.a > 0.5) { LAND_OUT(bt.rgb); return; } }
+    // (the north's speed pass, 18 Dec: only the cells whose luck can pass with the most pasture about \u2014 layer 2's bound, read here once for
+    // landLook too \u2014 are asked: where no pasture is near, a quarter of them)
+    if (lsdf < 63.0 && gLrL0.a > 0.0) { gLrL2 = lrCell(world, 2.0); gLrL2On = true; vec4 bt = lrBeachTree(world, normalize(uSun + vec2(1e-4)), btS, 0.16 + 0.46 * gLrL2.b); if (bt.a > 0.5) { LAND_OUT(bt.rgb); return; } }
 #endif
     if (smoothstep(0.4, 0.6, lsh.g) > 0.5) { LAND_OUT(quayLook(world, lsdf, normalize(uSun + vec2(1e-4)))); return; }
     // the slopes a metre of the shore's distance and of the river's bank, over 4 m (for the trees at the forest's edge)
@@ -6018,7 +6093,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = true ? Number(1e6) : null;
-  var BUILD = true ? String("2936b030") : "dev";
+  var BUILD = true ? String("611648b7") : "dev";
   var ROCK_WP = true;
   var FILL_BOX = true;
   var NO_SECRET = typeof __NOSECRET__ !== "undefined" && __NOSECRET__ === true;
@@ -84400,7 +84475,7 @@ ${POINT_CSS}`;
       data[o + 2] = c;
       data[o + 3] = d;
     };
-    const hiF1 = new Uint8Array(N2), hiF3 = new Uint8Array(N2), hiF2 = new Uint8Array(N2), loF2 = new Uint8Array(N2), loF1 = new Uint8Array(N2), loF3 = new Uint8Array(N2), hiPil = new Uint8Array(N2);
+    const hiF3 = new Uint8Array(N2), hiF2 = new Uint8Array(N2), loF2 = new Uint8Array(N2), loF3 = new Uint8Array(N2), hiPil = new Uint8Array(N2);
     for (let j = 0; j < h3; j++) for (let i = 0; i < w; i++) {
       const [qx, qy] = warp(x0 + i * CELL2, y0 + j * CELL2), n = j * w + i;
       const r = ncs(qx, 0);
@@ -84408,7 +84483,6 @@ ${POINT_CSS}`;
       const d = dry(qx, qy), rn = rain(qx, qy);
       put(0, i, j, near(r[1] * hd + r[2]), near(r[1] * (1 - hd) * pw), near(r[0] * pa), near(r[0]));
       put(1, i, j, near(d[1]), near(d[2]), near(r[2] * rn[1]), near(r[2] * rn[2]));
-      hiF1[n] = loF1[n] = near(r[1] * hd + r[2]);
       hiF3[n] = loF3[n] = near(r[1] * (1 - hd) * pw);
       hiF2[n] = loF2[n] = near(r[0] * pa);
       hiPil[n] = near(r[2] * 0.6 * ss2(13800, 15400, qy));
@@ -84419,22 +84493,17 @@ ${POINT_CSS}`;
       put(5, i, j, 0, near(st[0]), near(st[1]), near(st[2]));
     }
     for (let j = 0; j < h3; j++) for (let i = 0; i < w; i++) {
-      let a = 0, b = 0, c = 0, e = 255, f2 = 255, g = 0, k = 255;
+      let b = 0, c = 0, f2 = 255, g = 0, k = 255;
       for (let v = Math.max(0, j - 1); v <= Math.min(h3 - 1, j + 2); v++) for (let u = Math.max(0, i - 1); u <= Math.min(w - 1, i + 2); u++) {
         const n = v * w + u;
-        a = Math.max(a, hiF1[n]);
         b = Math.max(b, hiF3[n]);
         c = Math.max(c, hiF2[n]);
-        e = Math.min(e, loF1[n]);
         f2 = Math.min(f2, loF3[n]);
         g = Math.max(g, hiPil[n]);
         k = Math.min(k, loF2[n]);
       }
-      put(2, i, j, a, b, c, e);
-      const o = (j * W6 + 3 * w + i) * 4;
-      data[o] = f2;
-      data[o + 3] = g;
-      data[(j * W6 + 5 * w + i) * 4] = k;
+      put(2, i, j, k, b, c, f2);
+      data[(j * W6 + 3 * w + i) * 4 + 3] = g;
     }
     return { data, w, h: h3, x0, y0, cell: CELL2, layers: LAYERS2 };
   }
