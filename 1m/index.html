@@ -6093,7 +6093,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = true ? Number(1e6) : null;
-  var BUILD = true ? String("e2dd44a0") : "dev";
+  var BUILD = true ? String("e6c6dcf6") : "dev";
   var ROCK_WP = true;
   var FILL_BOX = true;
   var NO_SECRET = typeof __NOSECRET__ !== "undefined" && __NOSECRET__ === true;
@@ -11110,6 +11110,7 @@ void main() {
           * 'leader' (the leader parted, bitten or chafed through) take the lure for good and cost the line (snap) and the leader a
           * snap each, the line going after its four, the leader after its own four or five; 'spooled' takes lure, leader and line;
       * 'baitTaken' (a fish hooked on a bait has eaten it) takes the bait and nothing else.
+          * 'bitten' (the tutorials' one bite-off, sim/cutoff.js) takes the lure and nothing else.
           * Nothing goes back in the box. Returns what went: { lost: [parts], used, lineLeft, leaderLeft }.
           */
       seaTook(i, what) {
@@ -11169,6 +11170,10 @@ void main() {
           if (p === "lure") W6.baitM = 0;
         };
         gone("lure");
+        if (what === "bitten") {
+          changed();
+          return { lost, lineLeft: r.line ? X.lineSnaps - (W6.lineSnaps ?? 0) : 0, leaderLeft: 0 };
+        }
         if (what === "spooled" || what === "snagged") {
           gone("leader");
           gone("line");
@@ -23911,6 +23916,21 @@ void main() {
     };
   }
 
+  // src/sim/cutoff.js
+  var SCRIPT_S = 2.5;
+  var CUT_PAST = ["sierra", "jigCubera", "wahoo"];
+  var cutDue = (story2, run) => !!story2 && !story2.free && typeof run === "string" && run.startsWith("fish:") && !story2.seen?.cutoff && !CUT_PAST.some((id) => story2.done?.[id]);
+  var cutsOn = (state) => !state?.tutorial && !state?.sureFish;
+  function armCut(state, F2) {
+    if (state?.cutScript !== "armed" || !F2?.cut || F2.leaderKind === "wire") return false;
+    F2.scriptCutT = SCRIPT_S;
+    state.cutScript = "set";
+    return true;
+  }
+  function disarmCut(state, F2) {
+    if (state?.cutScript === "set" && F2?.scriptCutT != null && !F2.scripted) state.cutScript = "armed";
+  }
+
   // src/data/tags.js
   var TAG_DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
   var T = () => CFG.tags ?? {};
@@ -24072,7 +24092,7 @@ void main() {
           ...(() => {
             const rec3 = recordOf(f2.species), kg2 = kgAt(f2.species, f2.sizeM), Ch = T3.chafe ?? {};
             const rough3 = (Ch.rough ?? {})[prof.rough ?? (BILLFISH.includes(f2.species) ? "bill" : prof.tuna ? "tuna" : "other")] ?? 0;
-            return { kg: kg2, leaderLb: O.leaderLb, lineLb: O.lineLb, lineKind: O.lineKind, teethK: teethK(O, T3), chafeRate: chafeRate(O, kg2, rough3, T3) * (prof.chafeK ?? 1), snapK: snapK(O, kg2, T3) };
+            return { kg: kg2, leaderLb: O.leaderLb, leaderKind: O.leader ?? null, lineLb: O.lineLb, lineKind: O.lineKind, teethK: teethK(O, T3), chafeRate: chafeRate(O, kg2, rough3, T3) * (prof.chafeK ?? 1), snapK: snapK(O, kg2, T3) };
           })()
         };
       })(),
@@ -24196,6 +24216,7 @@ void main() {
     if (jig && (CFG.jig?.reel?.heavy ?? []).includes(f2.species)) state.fight.heavy = true;
     nextPhase(state, f2, state.fight, rand, true);
     if (state.tutorFish != null && state.fight?.fishId === state.tutorFish) state.fight.tutor = true;
+    armCut(state, state.fight);
     state.bite.selected = line3;
     state.bite.rodTarget = 0.3;
     state.bite.rodSide = 0;
@@ -25002,14 +25023,21 @@ void main() {
         }
       } else if (f2.depth < floor - 8) F2.bottomSaid = false;
     }
-    if (F2.cut) {
+    if (F2.scriptCutT != null && state.t - F2.t0 >= F2.scriptCutT) {
+      F2.scripted = true;
+      state.cutScript = "done";
+      state.cutOff = { t: state.t, line: F2.line, cast: !!F2.cast || !!state.castOn, jig: !!F2.jig || state.jigOn?.line === F2.line, species: f2.species, lure: state.jigOn?.line === F2.line ? state.jigRig?.jigId ?? ln?.lure : ln?.lure };
+      end(state, "broke", "Bit off! She cut straight through the leader!");
+      return;
+    }
+    if (F2.cut && cutsOn(state)) {
       const lc = F2.teethK ?? 1;
       if (r() < 1 - Math.exp(-F2.cut.hazard * Math.exp(-(state.t - F2.t0) / F2.cut.tau) * lc * dt)) {
         end(state, "broke", r() < 0.5 ? "Bit off! She cut the leader!" : "She bit through it \u2014 gone!");
         return;
       }
     }
-    if (F2.gillCut) {
+    if (F2.gillCut && cutsOn(state)) {
       const G3 = F2.gillCut;
       F2.gillCutT ?? (F2.gillCutT = r() < G3.p * clamp(Math.pow((G3.refLb ?? 40) / Math.max(1, F2.leaderLb ?? 40), G3.pow ?? 0.5), 0.5, 1.6) ? G3.s[0] + r() * (G3.s[1] - G3.s[0]) : -1);
       if (F2.gillCutT > 0 && state.t - F2.t0 >= F2.gillCutT) {
@@ -25353,7 +25381,7 @@ void main() {
   }
   function end(state, result, text3, r) {
     var _a4;
-    if (state.tutorFish != null && state.fight?.fishId === state.tutorFish && result !== "landed") {
+    if (state.tutorFish != null && state.fight?.fishId === state.tutorFish && result !== "landed" && !state.fight.scripted) {
       const F0 = state.fight;
       F0.tutor = true;
       if (state.t - (F0.tutorSaid ?? -99) > 5) {
@@ -25368,6 +25396,7 @@ void main() {
     }
     const F2 = state.fight, ln = state.spread.lines[F2.line];
     const f2 = state.fish?.find((x) => x.id === F2.fishId);
+    disarmCut(state, F2);
     if (F2.jig && state.jigOn && result !== "landed") state.jigOn.lastF = {
       title: "Jigging",
       jig: true,
@@ -25393,7 +25422,7 @@ void main() {
     state.fightEnd = { result, text: text3, t: state.t, secs: state.t - F2.t0, L: F2.L };
     if (result === "broke") {
       const what = /Spooled/.test(text3) ? "spooled" : /leader|bit|teeth|chafe/i.test(text3) ? "leader" : "snap";
-      (state.tackleEvents ?? (state.tackleEvents = [])).push({ t: state.t, line: F2.line, what, lure: state.jigOn?.line === F2.line ? state.jigRig?.jigId ?? ln?.lure : ln?.lure, why: text3 });
+      (state.tackleEvents ?? (state.tackleEvents = [])).push({ t: state.t, line: F2.line, what, lure: state.jigOn?.line === F2.line ? state.jigRig?.jigId ?? ln?.lure : ln?.lure, why: text3, ...F2.scripted ? { scripted: true, cast: !!state.cutOff?.cast, jig: !!state.cutOff?.jig } : {} });
     }
     if (F2.jig && result === "landed" && f2 && state.jigOn?.G?.rock && rockTook(state, state.jigOn.G.rock, kgAt(f2.species, f2.sizeM), r ?? Math.random)) say4(state, "They've gone quiet down there after that one. Give it a while, or try another rock");
     const landed = result === "landed" && f2 ? startLanding(state, f2, F2, ln, r) : null;
@@ -26419,7 +26448,7 @@ void main() {
       }
       state.log.eats++;
       const cutP = (CFG.fight.profiles?.[f2.species]?.cut?.atBite ?? 0) * teethK(rodOutfit(state, st.line), CFG.tackle);
-      if (cutP > 0 && chance(cutP)) {
+      if (cutP > 0 && cutsOn(state) && chance(cutP)) {
         state.log.cuts = (state.log.cuts ?? 0) + 1;
         st.result = "cut";
         (state.tackleEvents ?? (state.tackleEvents = [])).push({ t: state.t, line: st.line, what: "leader", lure: ln.lure, why: "bitten off at the take" });
@@ -29124,6 +29153,7 @@ void main() {
     state.castLeft = { t: state.t, fx: C8.fx.slice(), trail: (C8.trail ?? []).slice() };
     state.castOn = { ...state.castOn ?? {}, line: line3, keep: C8.keep, hooked: { t: state.t, species: f2.species }, lureWas: was.lure, kindWas: was.kind };
     state.cast = null;
+    if (ch.tutor) state.tutorFish = f2.id;
     startFight(state, f2, line3, rand, { set: 1, hookup: Math.min(0.97, (B2.hook[styleOf(C8)] ?? 0.6) * (B2.blind[blindKey(f2.species)]?.hook ?? 1) * (1 + DRY.hookK * (state.castDryWas ?? 0))), cast: true });
     if (state.fight) state.fight.cast = true;
     (state.calls ?? (state.calls = [])).push({ t: state.t, text: `FISH ON! ${NAMES3[f2.species] ?? "A fish"} on the ${styleOf(C8) === "popper" ? "popper" : styleOf(C8) === "swim" ? "Scad" : styleOf(C8) === "diver" ? "Slasher" : C8.lure?.cast?.style === "plug" ? "Undertow" : "Breaker"}` });
@@ -60888,7 +60918,7 @@ A cup face: more marlin and dorado.`,
       const follow = like(CAST["k-follow"], id, id === "castJack" ? {} : { say: "Something's behind it, see the dark shape? Don't stop and don't rip it away: keep it coming the same way. When she hits it, keep winding so the hook goes in." });
       const basics = id === "castJack" ? ["k-pad", "k-bail", "k-throw", "k-short", "k-wind"].map((k) => like(CAST[k], id)) : [];
       steps = [...story2, rig, go, stop, like(CAST["k-c"], id), ...basics, work2, follow, like(CAST["k-take"], id, { say: T3.on }), land2, like(CAST["k-away"], id)];
-      R4 = { castTutor: T3.species, after: `${id}-work`, folds: ["casting"], ok: (c) => rigReady(id, c.town ?? townStore()) };
+      R4 = { castTutor: T3.species, after: `${id}-work`, resume: `${id}-work`, folds: ["casting"], ok: (c) => rigReady(id, c.town ?? townStore()) };
     } else if (T3.kind === "jig") {
       const stop = {
         id: `${id}-stop`,
@@ -60902,11 +60932,11 @@ A cup face: more marlin and dorado.`,
       };
       const work2 = { id: `${id}-work`, who: "Gordo", title: "Work it", place: "sea", any: true, skipIf: onFish, task: true, check: (c) => (JJ(c)?.lifts ?? 0) >= 3, point: ["ctl:pad", "ctl:reel"], say: T3.act };
       steps = [...story2, rig, go, stop, like(JIG2["j-j"], id), like(JIG2["j-drop"], id), like(JIG2["j-bottom"], id), like(JIG2["j-strike"], id), work2, on2, land2, like(JIG2["j-away"], id)];
-      R4 = { jigTutor: T3.species, after: `${id}-work`, folds: ["jigging"] };
+      R4 = { jigTutor: T3.species, after: `${id}-work`, resume: `${id}-j-drop`, folds: ["jigging"] };
     } else if (T3.kind === "live") {
       const liveRig = like(LIVEB["b-rig"], id);
       steps = [...story2, like(LIVEB["b-buy"], id, { skipIf: (c) => WELL(c) > 0 || sardineRig(c) }), liveRig, go, ...["b-out", "b-slow", "b-wait", "b-free", "b-count"].map((k) => like(LIVEB[k], id)), on2, land2];
-      R4 = { raise: T3.species, raiseLine: sardineOut, after: `${id}-b-wait`, folds: ["liveBait"], sureS: 25 };
+      R4 = { raise: T3.species, raiseLine: sardineOut, after: `${id}-b-wait`, resume: `${id}-b-out`, folds: ["liveBait"], sureS: 25 };
     } else {
       const line3 = herLine(T3);
       const act = {
@@ -60948,17 +60978,133 @@ A cup face: more marlin and dorado.`,
         point: (c) => `sea:lure:${c.keyOf?.(tutor(c)?.strike?.line) ?? 1}`
       };
       steps = [...story2, rig, go, act, watch, up2, on2, land2];
-      R4 = { troll: { species: (c) => ringOf(c, id)?.species ?? T3.species, line: line3, kn: T3.kn }, after: `${id}-watch`, sureS: 15 };
+      R4 = { troll: { species: (c) => ringOf(c, id)?.species ?? T3.species, line: line3, kn: T3.kn }, after: `${id}-watch`, resume: `${id}-act`, sureS: 15 };
     }
     return { title: M4.title, steps, tut: id, fish: M4.fish, ring: true, ...R4 };
   }
+  var CUT_FISH = { sierra: "Spanish mackerel", wahoo: "wahoo", cubera: "cubera snapper", silk: "silk snapper" };
+  var cutOf = (c) => c.cut ?? {};
+  var cutTown = (c) => c.town ?? townStore();
+  var cutRig = (c) => cutTown(c)?.shop?.rigs?.[cutOf(c).slot] ?? null;
+  var cutWhole = (c) => {
+    const r = cutRig(c);
+    return !!r && partsOf(cutOf(c).slot).every(([p]) => !!r[p]);
+  };
+  var cutRod = (c) => (slotLabel(cutTown(c)?.boat?.kind ?? c.S?.boat?.kind, cutOf(c).slot) ?? slotName(cutOf(c).slot)).replace(/\s*\([^)]*\)$/, "");
+  var shortLure = (id) => (itemOf(id)?.name ?? "lure").replace(/^(Saarni|Coralline|Kaimana|Pūhala|Harrow & Pike|Hoshida|Dos Puntas|Mahoe|Bluewater Voodoo|Voodoo|Tío Beto's)\s+/i, "").replace(/,.*$/, "");
+  var cutKey = (c) => c.keyOf?.(cutOf(c).line) ?? "1";
+  var boxOnRod = (c) => !!c.box && (c.box.phone ? c.box.prig ?? c.box.rig : c.box.rig) === cutOf(c).slot;
+  var kindWord = (c) => ({ cast: "casting", jig: "jigging" })[cutOf(c).kind] ?? "trolling";
+  var CUTOFF = [
+    {
+      id: "x-bit",
+      who: "Skip",
+      title: "Bitten off",
+      place: ["sea", "sea:box*"],
+      any: true,
+      say: (c) => `Gone! That ${CUT_FISH[cutOf(c).species] ?? "fish"} bit straight through the leader. Spanish mackerel and wahoo have teeth like razors, and now and then one cuts the line, most often in the first seconds after she takes the lure. It happens to everyone. The lure went with her, and it's gone for good.`
+    },
+    {
+      id: "x-wire",
+      who: "Gordo",
+      title: "Teeth and leaders",
+      place: ["sea", "sea:box*"],
+      any: true,
+      say: (c) => `Only a wire leader stops those teeth: nothing bites through wire. ${shopLock(cutTown(c), "wire174") ? "I sell it once you go after wahoo." : "I sell it at the shop."} But every other fish can see wire, and fewer of them bite, so use it only where the wahoo are. On the trolling rods, a thicker leader is bitten through less often. On the light casting rod it makes no difference: now and then you lose one, and you put on another.`
+    }
+  ];
+  var REWIRE = [
+    {
+      id: "r-open",
+      who: "Gordo",
+      title: "Open the tackle box",
+      place: ["sea", "sea:box*"],
+      any: true,
+      task: true,
+      check: (c) => !!c.box || cutWhole(c),
+      point: "ctl:box",
+      say: (c) => `Now a new lure on the ${cutRod(c).toLowerCase()}. With no lure on it, it can't fish. I put a spare ${shortLure(cutOf(c).spare)} in your box for you. First open the tackle box: open Options and tap Tackle box${c.keys ? ", or press B" : ""}.`
+    },
+    {
+      id: "r-rod",
+      who: "Gordo",
+      title: "Pick the rod",
+      place: ["sea", "sea:box*"],
+      any: true,
+      task: true,
+      check: (c) => boxOnRod(c) || cutWhole(c),
+      point: (c) => !c.box ? "ctl:box" : c.box.phone ? `box:rig:${cutOf(c).slot}` : c.box.rigKind !== kindWord(c) ? c.box.kindOpen ? `box:rigkind:${kindWord(c)}` : "box:rigkind" : `box:rig:${cutOf(c).slot}`,
+      say: (c) => c.box?.phone ? `These are your rods, one tab each along the top. Tap ${cutRod(c)}.` : `These are your rods. ${cutOf(c).kind === "troll" ? "" : `The list shows one kind at a time: tap the button at its top right and pick ${kindWord(c).toUpperCase()}. Then `}tap ${cutRod(c)}.`
+    },
+    {
+      id: "r-part",
+      who: "Gordo",
+      title: "Its lure place",
+      place: ["sea", "sea:box*"],
+      any: true,
+      task: true,
+      check: (c) => cutWhole(c) || !!c.box && (c.box.phone ? boxOnRod(c) && c.box.ppart === "lure" : c.box.target?.slot === cutOf(c).slot && c.box.target?.part === "lure"),
+      point: (c) => !c.box ? "ctl:box" : !boxOnRod(c) && c.box.target?.slot !== cutOf(c).slot ? `box:rig:${cutOf(c).slot}` : `box:part:${cutOf(c).slot}:lure`,
+      say: (c) => `Every rod has five places: the rod, the reel, the line, the leader and the ${cutOf(c).kind === "jig" ? "jig" : "lure"}. Four are still on. The last one is empty: tap the ${cutOf(c).kind === "jig" ? "JIG" : "LURE"} place, the one with the +.`
+    },
+    {
+      id: "r-lure",
+      who: "Gordo",
+      title: "Put the new one on",
+      place: ["sea", "sea:box*"],
+      any: true,
+      task: true,
+      check: cutWhole,
+      point: (c) => {
+        const id = cutOf(c).spare;
+        if (!c.box) return "ctl:box";
+        if (c.box.phone) return `box:item:${id}`;
+        return c.box.sel === id && c.box.target ? "box:btn:FIT ON" : `box:item:${id}`;
+      },
+      say: (c) => c.box?.phone ? `These are the ${cutOf(c).kind === "jig" ? "jigs" : "lures"} in your box that go on this rod. Tap the ${shortLure(cutOf(c).spare)}, or any other one you like, and it goes on. One that comes in several colours shows them first: then tap a colour.` : `These are the ${cutOf(c).kind === "jig" ? "jigs" : "lures"} in your box that go on this rod. Tap the ${shortLure(cutOf(c).spare)}, or any other one you like, to open its card, then tap FIT ON ${cutRod(c)}.`
+    },
+    {
+      id: "r-close",
+      who: "Gordo",
+      title: "Close the box",
+      place: ["sea", "sea:box*"],
+      any: true,
+      task: true,
+      check: (c) => !c.box && cutWhole(c),
+      point: "box:close",
+      say: (c) => `It's on: the ${cutRod(c).toLowerCase()} is whole again, all five places full. Tap CLOSE, top right${c.keys ? ", or press B" : ""}, to go back to the boat.`
+    },
+    {
+      id: "r-out",
+      who: "Gordo",
+      title: "Back in the water",
+      place: "sea",
+      any: true,
+      task: true,
+      check: (c) => {
+        const q = cutOf(c);
+        if (q.kind === "cast") return !!c.S?.cast || !!c.S?.castOn;
+        if (q.kind === "jig") return !!c.S?.jig || !!c.S?.jigOn;
+        const ln = c.S?.spread?.lines?.[q.line];
+        return !!ln && ln.inWater !== false && (ln.out ?? 0) > 0.3;
+      },
+      point: (c) => ({ cast: "ctl:cast", jig: "ctl:jig" })[cutOf(c).kind] ?? `ctl:rod:${cutKey(c)}`,
+      say: (c) => ({
+        cast: `Now the casting rod back in your hands: ${c.keys ? "press C, or " : ""}open Options and tap Casting. Then cast it out again, the same as before. Any time a rod loses its lure, this is how a new one goes on.`,
+        jig: `Now the jigging rod back in your hands: ${c.keys ? "press J, or " : ""}open Options and tap Jigging. Then let the jig down again, the same as before. Any time a rod loses its jig, this is how a new one goes on.`
+      })[cutOf(c).kind] ?? `Now put it back out: tap its rod button, ${cutKey(c)}, at the bottom${c.keys ? `, or press ${cutKey(c)}` : ""}. The lure goes back out behind the boat. Any time a rod loses its lure, this is how a new one goes on.`
+    }
+  ];
   var RUNS2 = {
     console: { title: "The center console", steps: CONSOLE },
     liveBait: { title: "Live bait", steps: LIVE, raise: "snook", raiseLine: sardineOut, after: "b-wait" },
     offshore: { title: "Offshore", steps: OFFSHORE },
     jigging: { title: "Jigging", steps: JIGGING, jigTutor: true, after: "j-work" },
     casting: { title: "Casting", steps: CASTING, castTutor: "jack", after: "k-work" },
-    charts: { title: "Reading the charts", steps: CHARTS, covers: ["sst", "break", "green", "rich", "both", "current", "windday", "seastate"] }
+    charts: { title: "Reading the charts", steps: CHARTS, covers: ["sst", "break", "green", "rich", "both", "current", "windday", "seastate"] },
+    // (a detour from a tutorial: lessons/engine.js cutWatch, then back where it was)
+    biteoff: { title: "Bitten off", steps: CUTOFF, next: "rerig", detour: true },
+    rerig: { title: "A new lure on", steps: REWIRE, detour: true }
   };
   for (const id of Object.keys(TUTORIALS)) {
     const R4 = fishRun(id);
@@ -61456,6 +61602,8 @@ ${POINT_CSS}`;
         dom: (sel) => stage2.querySelector(sel),
         done: (id) => isDone2(id),
         tour: P7.phase === "tour",
+        cut: P7.cut ?? null,
+        // (cut: the tutorials' bite-off, for its two lessons — cutWatch)
         houseSide: (id) => {
           const r = town?.placeRect?.(id), W6 = stage2.clientWidth;
           return !r ? null : r.x + r.w < 0 ? "left" : r.x > W6 ? "right" : null;
@@ -62020,6 +62168,7 @@ ${POINT_CSS}`;
           up2.lastPlace = 0;
         }
       }
+      if (game) cutWatch(c);
       if (P7.phase === "skip") return forced2(c);
       if (P7.phase === "tour") return tour(c, now3);
       if (game) {
@@ -62278,6 +62427,31 @@ ${POINT_CSS}`;
       syncHold();
     }
     function tourEnd() {
+      if (P7.run && RUNS2[P7.run]?.next) {
+        Object.assign(P7, { run: RUNS2[P7.run].next, tour: 0, tourDone: {}, tourWait: {} });
+        store();
+        if (up2) hideNote();
+        return;
+      }
+      if (P7.run && RUNS2[P7.run]?.detour) {
+        (P7.runsDone ?? (P7.runsDone = {}))[P7.run] = true;
+        const d = P7.detour;
+        P7.detour = null;
+        P7.cut = null;
+        if (d && RUNS2[d.run]) Object.assign(P7, { phase: "tour", run: d.run, tour: d.tour, tourDone: d.tourDone ?? {}, tourWait: {}, runFish: false });
+        else Object.assign(P7, { phase: "open", run: null, tour: 0, tourDone: {} });
+        runRaisedT = 0;
+        tourHookT = 0;
+        runTutorT = 0;
+        if (game) {
+          game.state.hold = false;
+          game.state.slow = 0;
+          game.state.tutorFish = null;
+        }
+        store();
+        if (up2) hideNote();
+        return;
+      }
       if (P7.run) {
         const R4 = RUNS2[P7.run];
         (P7.runsDone ?? (P7.runsDone = {}))[P7.run] = true;
@@ -62368,7 +62542,7 @@ ${POINT_CSS}`;
           game.castTutor?.(R4.castTutor);
         }
         const herKind = (sp) => !R4.fish || R4.fish.includes(bookKey(sp ?? ""));
-        if ((R4.castTutor || R4.jigTutor) && S5.fight && S5.tutorFish == null && (S5.fight.cast || S5.fight.jig) && !P7.runFish && herKind(S5.fight.species)) {
+        if ((R4.castTutor || R4.jigTutor) && S5.fight && (S5.tutorFish == null || S5.tutorFish === S5.fight.fishId) && (S5.fight.cast || S5.fight.jig) && !P7.runFish && herKind(S5.fight.species)) {
           S5.tutorFish = S5.fight.fishId;
           P7.runFish = true;
           store();
@@ -62539,6 +62713,56 @@ ${POINT_CSS}`;
         if (lead) tourShow(T3, c, "lead", lead);
       }
       syncHold();
+    }
+    function cutWatch(c) {
+      const S5 = game.state;
+      S5.tutorial = P7.phase === "tour" || P7.phase === "skip";
+      if (P7.run === "rerig" && P7.cut?.spare) {
+        const m = seaTackle()?.isOpen ? seaTackle().menu : null;
+        m?.prefer?.(P7.cut.spare);
+      }
+      if (S5.cutOff) {
+        if (!S5.cutOff.told) {
+          S5.cutOff.told = true;
+          cutDetour(S5.cutOff);
+        }
+        return;
+      }
+      if (S5.cutScript === "set" || S5.cutScript === "done") return;
+      let due2 = false;
+      try {
+        due2 = cutDue(storyOf(townStore()), P7.run);
+      } catch {
+        due2 = false;
+      }
+      S5.cutScript = due2 ? "armed" : null;
+    }
+    function cutDetour(e) {
+      var _a4;
+      const T3 = townStore(), St = storyOf(T3);
+      if (St) (St.seen ?? (St.seen = {})).cutoff = 1;
+      const slot2 = e.cast ? CAST_SLOT : e.jig ? JIG_SLOT : slotOfLine(e.line), kind = e.cast ? "cast" : e.jig ? "jig" : "troll";
+      const spare = e.lure && safeItem(e.lure) ? e.lure : null;
+      if (spare && T3) {
+        T3.shop ?? (T3.shop = { owned: {}, rigs: [] });
+        (_a4 = T3.shop).owned ?? (_a4.owned = {});
+        T3.shop.owned[spare] = (T3.shop.owned[spare] ?? 0) + 1;
+      }
+      saveTown();
+      P7.cut = { slot: slot2, kind, line: e.line, lure: e.lure ?? null, spare, species: e.species ?? null };
+      if (P7.run && !RUNS2[P7.run]?.detour) {
+        const R4 = RUNS2[P7.run], ri = R4?.resume ? R4.steps.findIndex((x) => x.id === R4.resume) : -1, at3 = ri >= 0 ? Math.min(P7.tour ?? 0, ri) : P7.tour ?? 0, done = {};
+        (R4?.steps ?? []).slice(0, at3).forEach((x) => {
+          if (P7.tourDone?.[x.id]) done[x.id] = true;
+        });
+        P7.detour = { run: P7.run, tour: at3, tourDone: done };
+      }
+      Object.assign(P7, { phase: "tour", run: "biteoff", tour: 0, tourDone: {}, tourWait: {}, runFish: false });
+      game.state.tutorFish = null;
+      runRaisedT = 0;
+      tourHookT = 0;
+      store();
+      if (up2) hideNote();
     }
     function syncHold() {
       if (!game) return;
@@ -70761,7 +70985,8 @@ ${POINT_CSS}`;
       const goes = (x) => !whyNot(i, x) && !clash(i, x);
       const fits2 = lures.filter((x) => partFor(i, x) === p).sort((a, b) => goes(b) - goes(a) || (a.lb ?? 0) - (b.lb ?? 0)), inBox3 = (x) => (wallet?.count(x.id) ?? 0) > 0;
       usual.sort((a, b) => goes(b) - goes(a));
-      const mine2 = usual.find(inBox3) ?? fits2.find(inBox3);
+      const pref = st.prefer ? fits2.find((x) => x.id === st.prefer && inBox3(x)) : null;
+      const mine2 = pref ?? usual.find(inBox3) ?? fits2.find(inBox3);
       const L3 = mine2 ?? usual[0] ?? fits2[0];
       if (!L3) return;
       goMode(mine2 ? "box" : "shop", sectionOfItem(L3));
@@ -71046,6 +71271,7 @@ ${POINT_CSS}`;
         panel(cx2, pad + 6, cw, 28, C5.cardHi, "#2A1E14", 2);
         text3("CLOSE", cx2 + 15, pad + 13, 14, C5.bright, 800);
         hit({ x: cx2, y: pad + 6, w: cw, h: 28, act: () => onClose(), label: "CLOSE" });
+        reg("close", { x: cx2, y: pad + 6, w: cw, h: 28 });
         right = cx2 - 8;
       }
       if (short3 && !onClose && !atSea2) right -= 38;
@@ -71532,9 +71758,10 @@ ${POINT_CSS}`;
       };
       const clsName = (c) => KINDS3.find((t) => t.key === c)?.label ?? (CHIP[c] ?? SECTION[c] ?? c).toUpperCase();
       const classes = [...new Set(mine2.map(clsOf))], fitted2 = r[p] && byId2(r[p]);
+      const pref = st.prefer && mine2.find((q) => q.id === st.prefer);
       if (st.pclassFor !== `${i}:${p}`) {
         st.pclassFor = `${i}:${p}`;
-        st.pclass = fitted2 && classes.includes(clsOf(fitted2)) ? clsOf(fitted2) : classes[0];
+        st.pclass = fitted2 && classes.includes(clsOf(fitted2)) ? clsOf(fitted2) : pref ? clsOf(pref) : classes[0];
         st.pmodel = null;
       }
       if (!classes.includes(st.pclass)) st.pclass = classes[0];
@@ -71547,7 +71774,7 @@ ${POINT_CSS}`;
       if (st.pmodel && !groups.has(st.pmodel)) st.pmodel = null;
       const grp = st.pmodel ? groups.get(st.pmodel) : null, sizes = grp ? [...new Set(grp.map((q) => sizeKey2(q) ?? q.id))] : [];
       if (grp && !sizes.includes(st.psize)) st.psize = sizeKey2(grp.find((q) => q.id === r[p]) ?? grp[0]) ?? grp[0].id;
-      const cards = st.pmodel ? grp.filter((q) => sizes.length < 2 || (sizeKey2(q) ?? q.id) === st.psize).map((q) => ({ q, n: 1 })) : [...groups.entries()].map(([k, v]) => ({ q: v.find((q) => q.id === r[p]) ?? v.find(goes) ?? v[0], n: v.length, k })).sort((a, b) => (FAM_ORDER.get(secOf(a.q)) ?? 99) - (FAM_ORDER.get(secOf(b.q)) ?? 99));
+      const cards = st.pmodel ? grp.filter((q) => sizes.length < 2 || (sizeKey2(q) ?? q.id) === st.psize).map((q) => ({ q, n: 1 })) : [...groups.entries()].map(([k, v]) => ({ q: v.find((q) => q.id === r[p]) ?? (pref && v.includes(pref) ? pref : null) ?? v.find(goes) ?? v[0], n: v.length, k })).sort((a, b) => (FAM_ORDER.get(secOf(a.q)) ?? 99) - (FAM_ORDER.get(secOf(b.q)) ?? 99));
       const clsBtns = st.pmodel ? [
         { label: "\u25C0\uFE0E ALL", ...BTN.plain, act: () => {
           st.pmodel = null;
@@ -71585,6 +71812,7 @@ ${POINT_CSS}`;
         const mk = modelKey(q), sk = sizeKey2(q), label = st.pmodel && sk && q.name.startsWith(sk) ? q.name.slice(sk.length).replace(/^[\s,]+/, "") || q.name : n2 > 1 ? mk ?? q.name : q.name;
         text3(fit2(label, cardW - 14, 10, 700), qx + cardW / 2, rowY + cardH - 30, 10, isOn ? C5.ink : C5.note, 700, "center");
         text3(fit2(n2 > 1 ? `${n2} colours and sizes` : isOn ? "on this rod" : bad ? "won't go with the rest" : `\xD7${wallet.count(q.id)} in the box`, cardW - 14, 9, 700), qx + cardW / 2, rowY + cardH - 16, 9, n2 > 1 ? C5.amber : isOn ? C5.amber : bad ? "#B0603A" : C5.faint, 700, "center");
+        for (const v of n2 > 1 ? groups.get(gk) ?? [q] : [q]) reg(`item:${v.id}`, { x: qx, y: rowY, w: cardW, h: cardH });
         hit({ x: qx, y: rowY, w: cardW, h: cardH, act: () => {
           if (n2 > 1) {
             st.pmodel = gk;
@@ -72261,6 +72489,10 @@ ${POINT_CSS}`;
           st.detY = 0;
         }
       },
+      /** A lure the lessons want picked first (lessons/tour.js RUNS.rerig: the spare Gordo put in): offered first when a rod's lure place is opened; null: as ever. */
+      prefer(id) {
+        st.prefer = id ?? null;
+      },
       rigKind(k) {
         if (["trolling", "jigging", "casting"].includes(k)) {
           draw2();
@@ -72284,7 +72516,7 @@ ${POINT_CSS}`;
       },
       // for tests: re-measure the host now
       state() {
-        return { mode: st.mode, shop: st.shop, kind: st.kind, sel: st.sel, rig: st.rig, rigKind: st.rigKind ?? "trolling", kindOpen: !!st.kindOpen, target: st.target, narrowDet: st.narrowDet, detY: st.detY, detMax: st.detMax, listY: st.listY, pickX: st.pickX ?? 0, toast: st.toastT > 0 ? st.toast : "", wide: w >= 760 };
+        return { mode: st.mode, shop: st.shop, kind: st.kind, sel: st.sel, rig: st.rig, rigKind: st.rigKind ?? "trolling", kindOpen: !!st.kindOpen, target: st.target, narrowDet: st.narrowDet, detY: st.detY, detMax: st.detMax, listY: st.listY, pickX: st.pickX ?? 0, toast: st.toastT > 0 ? st.toast : "", wide: w >= 760, phone: h3 < 440, prig: st.prig ?? null, ppart: st.ppart ?? null };
       },
       /** Where things are this frame, by name, in canvas CSS px (the lessons' outlines and notes: lessons/point.js). */
       regions() {
@@ -89828,7 +90060,7 @@ void main() {
         if (!(town.shop?.owned?.[BAND_ID] > 0)) say10("That was the last rubber band. Buy a bag at La Carnada, the bait shack");
         return;
       }
-      const W6 = wallet ?? makeWallet(), lure8 = e.lure ? itemOf(e.lure)?.name ?? "lure" : "lure", r = W6.seaTook(slot2, e.what === "castSnag" ? "leader" : e.what);
+      const W6 = wallet ?? makeWallet(), lure8 = e.lure ? itemOf(e.lure)?.name ?? "lure" : "lure", r = W6.seaTook(slot2, e.what === "castSnag" ? "leader" : e.scripted ? "bitten" : e.what);
       if (e.what === "castSnag") {
         if (r.lost.length) say10(`Rig the casting rod again from the box (B): a new lure${r.lost.includes("leader") ? " and a leader" : ""}`);
         return;
