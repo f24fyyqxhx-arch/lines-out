@@ -6469,7 +6469,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("a48d59e9") : "dev";
+  var BUILD = true ? String("a68e8a73") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -21102,6 +21102,37 @@ void main() {
       air: 1 - 0.2 * slow
     };
   }
+  var SWAY = {
+    cup: { side: 0.56, per: 2.1, shake: 0.05, hold: 0.42 },
+    bore: { side: 0.42, per: 1.8, shake: 0.05, hold: 0.4 },
+    slant: { side: 0.4, per: 1.7, shake: 0.06, hold: 0.55 },
+    flat: { side: 0.24, per: 1.25, shake: 0.06, hold: 0.4 },
+    round: { side: 0.07, per: 1, shake: 0.02, hold: 0.4 },
+    point: { side: 0.05, per: 0.9, shake: 0.015, hold: 0.4 }
+  };
+  function swayOf(L3) {
+    const F3 = SWAY[(L3.action.ripple ?? 0) > 0.5 && L3.nose !== "point" ? "round" : L3.nose] ?? SWAY.flat, z = (L3.sizeCm ?? 30) / 36, fam2 = L3.family === "straightRunner" ? 0.4 : L3.family === "reversePlunger" ? 0.75 : 1;
+    return { side: F3.side * fam2 * clamp(z, 0.4, 1.25) * (0.65 + 1.1 * (L3.action.wiggle?.amp ?? 0.3)), per: F3.per * clamp(z ** 0.5, 0.65, 1.2), shake: F3.shake * (0.5 + 0.5 * fam2), hold: F3.hold, hz: clamp(5.2 / z ** 0.5, 4, 8) };
+  }
+  function headSway(ln, L3, i, b, dt, { off: off3, turn, popped }) {
+    const W7 = swayOf(L3), U2 = Math.max(1.5, b.spd * 0.5144), v8 = clamp(b.spd / 8.5, 0.6, 1.4), per = W7.per / v8 ** 0.6, w0 = 6.2832 / per;
+    ln.swT = (ln.swT ?? 0) - dt;
+    if (ln.swT <= 0 || popped) {
+      const n = ln.swN = (ln.swN ?? 0) + 1, r = (k) => hash2(i * 13 + k, n) / 4294967296, was = ln.swSide ?? (i & 1 ? 1 : -1);
+      ln.swSide = r(211) < 0.74 ? -was : was;
+      ln.swMag = 0.3 + 0.7 * r(223);
+      ln.swT = per * W7.hold * (0.6 + 0.9 * r(227));
+    }
+    const dig = 0.55 + 0.45 * clamp((ln.lureDepth ?? 0) / 0.4, 0, 1), want = turn ? turn * 1.5 : (ln.swSide ?? 1) * (ln.swMag ?? 0.6) * dig;
+    ln.swLean = (ln.swLean ?? 0) + (want - (ln.swLean ?? 0)) * (1 - Math.exp(-dt / (0.1 * per)));
+    const y = ln.wig ?? 0;
+    ln.swV = clamp((ln.swV ?? 0) + (w0 * w0 * (W7.side * (1 + 0.12 * off3) * ln.swLean - y) - 0.9 * w0 * (ln.swV ?? 0)) * dt, -2.2, 2.2);
+    ln.wig = clamp(y + ln.swV * dt, -1.4, 1.4);
+    ln.shk = ((ln.shk ?? i * 0.37) + W7.hz * v8 * dt) % 1;
+    const yaw = -clamp(1.05 * Math.atan2(ln.swV, U2) + 0.06 * ln.swLean * (W7.side / 0.4), -0.36, 0.36);
+    ln.swYaw = (ln.swYaw ?? 0) + (yaw - (ln.swYaw ?? 0)) * (1 - Math.exp(-dt / 0.07));
+    ln.yaw = ln.swYaw + W7.shake * Math.sin(ln.shk * 6.2832);
+  }
   function airLeft(A2, u, roll4) {
     if (A2.ripple > 0.5) return 0.55 + 0.35 * Math.sin(u * 6.2832);
     if (u < 0.03) return 0.25;
@@ -21129,6 +21160,7 @@ void main() {
       if (!floatUp(ln, spec, dt)) ln.lureDepth = Math.max(0, ln.lureDepth) * 0.9 + 0.03;
       ln.wig = 0;
       ln.yaw = 0;
+      ln.swV = ln.swLean = ln.swYaw = 0;
       ln.pop = 0;
       return 0;
     }
@@ -21171,21 +21203,22 @@ void main() {
       ln.popN = (ln.popN ?? 0) + 1;
     }
     ln.lastU = u;
-    const w = A2.wiggle, sp = 0.6 + 0.4 * Math.min(1, b.spd / 7);
-    let wig;
-    if (w.kind === "tight") wig = w.amp * Math.sin(state.t * 9 + i * 1.9);
+    const w = A2.wiggle, sp = 0.6 + 0.4 * Math.min(1, b.spd / 7), tq = way?.turn && u > 0.22 && u < 0.5;
+    if (isSkirt2(L3) && spec.kind !== "teaser") headSway(ln, L3, i, b, dt, { off: way?.off ?? speedOff(L3, b.spd), turn: tq ? way.turn : 0, popped: ln.popT === state.t });
     else {
-      const side2 = hash2(i + 31, cyc) & 1 ? 1 : -1;
-      const dart = u < 0.35 ? Math.sin(u / 0.35 * Math.PI) : 0;
-      wig = w.amp * (0.65 * Math.sin(state.t * 4.1 + i * 1.9) + 0.35 * Math.sin(state.t * 9.7 + i * 3.1)) * (0.6 + 0.4 * Math.sin(state.t * 1.7 + i * 2)) + w.amp * 0.6 * side2 * dart;
+      let wig;
+      if (w.kind === "tight") wig = w.amp * Math.sin(state.t * 9 + i * 1.9);
+      else {
+        const side2 = hash2(i + 31, cyc) & 1 ? 1 : -1;
+        const dart = u < 0.35 ? Math.sin(u / 0.35 * Math.PI) : 0;
+        wig = w.amp * (0.65 * Math.sin(state.t * 4.1 + i * 1.9) + 0.35 * Math.sin(state.t * 9.7 + i * 3.1)) * (0.6 + 0.4 * Math.sin(state.t * 1.7 + i * 2)) + w.amp * 0.6 * side2 * dart;
+      }
+      wig *= sp;
+      if (spec.kind === "teaser") wig = w.amp * 0.3 * Math.sin(state.t * 2.3 + i) * sp;
+      const yawWant = clamp((wig - (ln.wig ?? 0)) / Math.max(dt, 1e-3) * 0.05, -0.3, 0.3);
+      ln.yaw = (ln.yaw ?? 0) + (yawWant - (ln.yaw ?? 0)) * (1 - Math.exp(-dt / 0.06));
+      ln.wig = wig;
     }
-    const tq = way?.turn && u > 0.22 && u < 0.66 ? (u - 0.22) / 0.44 : 0;
-    if (tq) wig += way.turn * (0.45 + w.amp) * Math.sin(tq * Math.PI) ** 2;
-    wig *= sp;
-    if (spec.kind === "teaser") wig = w.amp * 0.3 * Math.sin(state.t * 2.3 + i) * sp;
-    const yawWant = clamp((wig - (ln.wig ?? 0)) / Math.max(dt, 1e-3) * 0.05, -0.3, 0.3) + (tq ? way.turn * 0.32 * Math.sin(tq * 2 * Math.PI) : 0);
-    ln.yaw = (ln.yaw ?? 0) + (yawWant - (ln.yaw ?? 0)) * (1 - Math.exp(-dt / 0.06));
-    ln.wig = wig;
     ln.push = A2.push;
     if (ln.air != null) return A2.smoke * (A2.ripple > 0.5 ? 0.5 : 1) * Math.max(0.03, ln.air);
     if (A2.ripple > 0.5) return A2.smoke * 0.5;
@@ -41293,8 +41326,8 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     GLASS_LIT = LAMP_K > 0.02 ? litGlass(LAMP_K) : null;
     AGE = CFG.look?.paint ? VESSEL_AGE.k ?? 0.1 : 0;
     AGE_SEED = VESSEL_AGE.seed ?? 1;
-    const SWAY = jigSway(state);
-    const bo = b.bounce, roll4 = ((b.roll ?? 0) + (bo?.r ?? 0)) * SWAY, pitch = ((b.pitch ?? 0) + (b.airPitch ?? 0) + (bo?.p ?? 0)) * SWAY, heave = ((b.heave ?? 0) + (bo?.h ?? 0)) * SWAY, aLift = (b.airH ?? 0) * (CFG.boat.hop?.view ?? 1.6);
+    const SWAY2 = jigSway(state);
+    const bo = b.bounce, roll4 = ((b.roll ?? 0) + (bo?.r ?? 0)) * SWAY2, pitch = ((b.pitch ?? 0) + (b.airPitch ?? 0) + (bo?.p ?? 0)) * SWAY2, heave = ((b.heave ?? 0) + (bo?.h ?? 0)) * SWAY2, aLift = (b.airH ?? 0) * (CFG.boat.hop?.view ?? 1.6);
     const loads = spreadLoads(state);
     const jigFish = !!state?.fight?.jig || !state?.fight && !!state?.landing && !!state?.jigOn;
     loads.jig = !!state?.jig || jigFish;
@@ -45242,6 +45275,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       add2({ k: "wake", x: P7.x + nx * sd * 0.09 * z, y: P7.y + ny * sd * 0.09 * z, vx: (nx * sd * 0.3 + P7.bx * 0.15) * z, vy: (ny * sd * 0.3 + P7.by * 0.15) * z, life: 0.7 + 0.3 * rnd() });
     if (d < 0 && K7.spray) spray(rate("skip", (bait ? 38 : 24) * K7.spray), 0.8, false, 0.3);
   }
+  var ZIG = { cup: 0.055, slant: 0.065, flat: 0.045, bore: 0.04, round: 0.015, point: 0.012 };
   var FACE3 = {
     cup: { n: 110, a0: 0, a1: 1.2, v: 1.05, life: 0.34, big: 0.4, lift: 1 },
     slant: { n: 80, a0: 0.55, a1: 1.3, v: 1.1, life: 0.32, big: 0.35, lift: 0.9, side: "one" },
@@ -45251,6 +45285,12 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   function stepSkirt(S5, P7, { K: K7, A: A2, z, nx, ny, add: add2, rate, dt }) {
     S5.fine = K7.finePx > 0;
     const q2 = S5.fine ? K7.fineN ?? 2 : 1;
+    if (P7.yaw) {
+      const c = Math.cos(P7.yaw), s = Math.sin(P7.yaw), x = P7.bx, y = P7.by;
+      P7 = { ...P7, bx: x * c - y * s, by: x * s + y * c };
+      nx = -P7.by;
+      ny = P7.bx;
+    }
     const d = P7.depth, pw = Math.min(1.15, P7.popK ?? A2.pop ?? 0.4), fan = Math.max(0, Math.min(1, ((A2.push ?? 0.4) - 0.35) / 0.6));
     const zm = Math.max(0.3, Math.min(1, ((P7.ppm ?? 3.2) * z - 5) / 10)), dn = P7.dn ?? 0;
     if ((P7.pop ?? -9) > S5.popT + 1e-6) {
@@ -45263,8 +45303,9 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     }
     const air = d > -0.02 ? P7.air * Math.min(1, 0.35 + 0.75 * (A2.smoke ?? 0.6)) : 0;
     const bullet = (A2.ripple ?? 0) > 0.5, fast = Math.max(0, P7.off ?? 0);
+    const zig = (bullet ? 0.012 : ZIG[P7.nose] ?? 0.045) * Math.max(0.4, Math.min(1.1, (P7.cm ?? 30) / 32));
     if (air > 0.04 && K7.bubbles) for (let k = rate("rope", (bullet ? 9 : (22 + 62 * air) * q2) * (0.4 + 0.6 * zm) * K7.bubbles); k > 0; k--) {
-      const wob = Math.sin(P7.t * 7.3 + (S5.ph ?? (S5.ph = rnd() * 6.28))) * 0.045 * z, side2 = wob + (rnd() + rnd() - 1) * (0.05 + 0.07 * air) * (1 + 0.5 * fast) * z, along2 = (0.5 + 0.42 * rnd()) * z;
+      const wob = Math.sin((P7.shk ?? P7.t * 1.16) * 6.2832) * zig * z, side2 = wob + (rnd() + rnd() - 1) * (0.05 + 0.07 * air) * (1 + 0.5 * fast) * z, along2 = (0.5 + 0.42 * rnd()) * z;
       add2({ k: "rope", x: P7.x + P7.bx * along2 + nx * side2, y: P7.y + P7.by * along2 + ny * side2, vx: (P7.bx * 0.22 + nx * (rnd() - 0.5) * 0.07) * z, vy: (P7.by * 0.22 + ny * (rnd() - 0.5) * 0.07) * z, life: (0.75 + 0.75 * rnd()) * (0.7 + 0.45 * air) * (bullet ? 0.6 : 1 - 0.2 * fast), z: d, e: Math.min(1, Math.abs(side2 - wob) / (0.09 * z)), c: rnd() * 0.5 - 0.2, n: bullet ? 2 : rnd() < 0.3 * air * zm ? 3 : rnd() < 0.5 ? 2 : 1, s: !bullet && rnd() < (0.35 + 0.4 * air) * zm ? 2 : 1, big: !bullet && zm > 0.8 });
     }
     if (d < 0.1 && K7.spray && !((A2.ripple ?? 0) > 0.5)) {
@@ -46051,7 +46092,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       const tzFx = spec.kind === "teaser" && gone < 0.5;
       if (fxOn || tzFx) {
         const wl = Math.hypot(ddx, ddy) || 1, TL = lureOfLine(ln), tzK = tzFx || ln.air != null ? Math.min(2.2, Math.max(0.45, (TL?.spec?.skirtIn ? TL.spec.skirtIn * 2.54 : TL?.sizeCm ?? 40) / 40)) : 1;
-        stepLureFx(ln, { t, x: lw.x, y: lw.y, bx: ddx / wl, by: ddy / wl, depth: ln.lureDepth ?? 0, load: tzFx ? Math.max(ln.load ?? 0, 0.6) : ln.act ?? ln.load, kind: spec.kind, teaser: tzFx, A: TL?.action ?? {}, pop: ln.popT, popK: ln.pop, air: tzFx ? null : ln.air, dn: Math.max(0, Math.sin(ang)), nose: TL?.nose, popN: ln.popN, off: ln.off, ppm: cam.pxPerM, sz: lureScale(cam, tzFx) * GLYPH_PX * tzK * (tzFx ? CFG.view.lureShrink?.teaser ?? 1 : lureShrinkOf(TL)) / Math.max(1e-3, cam.pxPerM) });
+        stepLureFx(ln, { t, x: lw.x, y: lw.y, bx: ddx / wl, by: ddy / wl, depth: ln.lureDepth ?? 0, load: tzFx ? Math.max(ln.load ?? 0, 0.6) : ln.act ?? ln.load, kind: spec.kind, teaser: tzFx, A: TL?.action ?? {}, pop: ln.popT, popK: ln.pop, air: tzFx ? null : ln.air, dn: Math.max(0, Math.sin(ang)), nose: TL?.nose, popN: ln.popN, off: ln.off, yaw: tzFx || ln.air == null ? 0 : ln.yaw ?? 0, shk: ln.shk, cm: TL?.sizeCm, ppm: cam.pxPerM, sz: lureScale(cam, tzFx) * GLYPH_PX * tzK * (tzFx ? CFG.view.lureShrink?.teaser ?? 1 : lureShrinkOf(TL)) / Math.max(1e-3, cam.pxPerM) });
         SK("lureFx") || drawLureFx(g, cam, ln, "under");
       } else if (spec.kind !== "teaser" && gone < 0.5) lureAction(g, cam, ln, b, ang, depth, since, t, i);
       const under = Math.min(1, depth / 2 + (ride ? ride.dip : 0));
