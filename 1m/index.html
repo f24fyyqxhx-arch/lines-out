@@ -6476,7 +6476,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = true ? Number(1e6) : null;
-  var BUILD = true ? String("4b7b6bad") : "dev";
+  var BUILD = true ? String("f7179224") : "dev";
   var ROCK_WP = true;
   var FILL_BOX = true;
   var NO_SECRET = typeof __NOSECRET__ !== "undefined" && __NOSECRET__ === true;
@@ -33235,12 +33235,15 @@ void main() {
     bestM: [3, 6],
     farM: 13,
     // (a lure coming down: nearer than the first she is gone, up to the second she may be; seen best at bestM ahead, not at all past farM)
-    goP: 0.68,
-    waryK: 0.65,
+    goP: 0.5,
+    waryK: 0.8,
     waryMax: 3,
     castM: 14,
     passM: 5,
     // (a lure she sees: her chance to go for it, less each time; worked past within passM in front of her she may still see it)
+    // (his note, 24 Dec: 'decided between the first two, three is rare; each consecutive cast will likely scare it more; it's a one time go mostly'):
+    // the chance that the 1st, 2nd, 3rd, 4th lure to come down near them (within castM of any of them) sends them off, however well it lands
+    againP: [0, 0.4, 0.85, 1],
     alone: 0.5,
     more: [0.42, 0.28, 0.18, 0.12],
     // (alone; else 2, 3, 4 or 5 of them)
@@ -33536,6 +33539,18 @@ void main() {
     if (!L3.length) return;
     const lure10 = state.cast?.stage === "water" ? state.cast : null, plop = !!lure10 && lure10.castNo !== G6.castNo;
     if (lure10) G6.castNo = lure10.castNo;
+    if (plop) {
+      const near = /* @__PURE__ */ new Set();
+      for (const f2 of L3) if (!f2.gone && f2.cr.fleeT == null && !f2.lureChase && offBody(f2, lure10.at.x, lure10.at.y) < C11.castM) near.add(f2.cr.pack);
+      for (const K7 of near) {
+        K7.casts = (K7.casts ?? 0) + 1;
+        const f2 = L3.find((g) => g.cr.pack === K7);
+        if (hash10(f2.cr.seed, K7.casts, 37) < C11.againP[Math.min(K7.casts, C11.againP.length) - 1]) {
+          scare(state, f2.cr.key, t);
+          (state.calls ?? (state.calls = [])).push({ t, text: K7.casts > 2 ? "Too many casts, she is gone" : "That second cast scared her, she is gone" });
+        }
+      }
+    }
     if (plop) for (const f2 of L3) {
       const q = f2.cr;
       if (f2.gone || q.fleeT != null || f2.lureChase) continue;
@@ -67015,7 +67030,7 @@ A cup face: more marlin and dorado.`,
       sea: true,
       after: [],
       at: { place: "sea", when: (c) => !!c.S?.boat && !c.S?.fight && (c.S?.cruisers ?? []).some((f2) => f2.cr?.fleeT == null && Math.hypot(f2.x - c.S.boat.x, f2.y - c.S.boat.y) < 60), why: "the first fish cruising the coast close enough to be on the screen" },
-      say: "Look, a fish swimming along near the top! Now and then one cruises the shore, a river or round a rock. The boat scares her: stay more than 25 metres off in the skiff or the small center console, 40 in a bigger boat, and cast long. Land the lure about 4 metres ahead of her. Closer than 2 and she is gone. Behind her she does not see it, at her side maybe. Even a good cast is not always a bite, and after two or three she has had enough. She is a lucky find, not a sign of a good place. They come and go, more of them early and late, and most of them where the water is clear.",
+      say: "Look, a fish swimming along near the top! Now and then one cruises the shore, a river or round a rock. The boat scares her: stay more than 25 metres off in the skiff or the small center console, 40 in a bigger boat, and cast long. Land the lure about 4 metres ahead of her. Closer than 2 and she is gone. Behind her she does not see it, at her side maybe. The first cast is the one that counts: a second one near her often scares her, a third nearly always does. Even a good cast is not always a bite. She is a lucky find, not a sign of a good place. They come and go, more of them early and late, and most of them where the water is clear.",
       quip: ["Ahead of her. AHEAD of her. Never mind.", "I waved at one once. Do not wave.", "She saw you before you saw her. She always does."]
     },
     // (his note, 24 Dec: 'small lures can catch small fish or big fish, but big lures will not catch smaller fish … bigger but less fish'; sim/lure-size.js)
