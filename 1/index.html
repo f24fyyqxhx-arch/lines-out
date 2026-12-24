@@ -6469,7 +6469,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("a2c09b53") : "dev";
+  var BUILD = true ? String("8c0043ea") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -21077,6 +21077,17 @@ void main() {
     const yawW = clamp((ln.liveSwim - was) / Math.max(dt, 1e-3) * 0.35, -0.5, 0.5);
     ln.liveYaw = (ln.liveYaw ?? 0) + (yawW - (ln.liveYaw ?? 0)) * (1 - Math.exp(-dt / 0.25));
   }
+  var isSkirt2 = (L3) => !!L3 && !L3.hard && !L3.live && !L3.cast && !["bait", "daisyChain", "birdChain", "spreaderBar", "cedarPlug", "fishChain"].includes(L3.family);
+  function popRoll(i, cyc) {
+    const h3 = hash2(i + 131, cyc) / 4294967296, g = hash2(i + 257, cyc) / 4294967296;
+    return h3 < 0.5 ? 0.85 + 0.3 * g : 0.35 + 0.45 * g;
+  }
+  function airLeft(A2, u, roll4) {
+    if (A2.ripple > 0.5) return 0.55 + 0.35 * Math.sin(u * 6.2832);
+    if (u < 0.03) return 0.25;
+    const till = 0.22 + 0.42 * clamp((roll4 - 0.35) / 0.8, 0, 1) * (0.6 + 0.4 * (A2.smoke ?? 0.6));
+    return clamp((till + 0.14 - u) / 0.14, 0, 1);
+  }
   function actLoad(ln) {
     if (!/^ballyhoo/.test(ln?.lure ?? "") || ln.hooked != null || ln.held != null) return ln?.load ?? 0;
     const k = CFG.bait?.slackK ?? 0.12;
@@ -21094,6 +21105,7 @@ void main() {
     liveSwim(state, ln, dt);
     ln.act = actLoad(ln);
     if (ln.act < 0.15) {
+      if (ln.air != null) ln.air = 0;
       if (!floatUp(ln, spec, dt)) ln.lureDepth = Math.max(0, ln.lureDepth) * 0.9 + 0.03;
       ln.wig = 0;
       ln.yaw = 0;
@@ -21118,15 +21130,19 @@ void main() {
       }
     } else if (A2.ripple > 0.5) {
       d = 0.1 + 0.12 * Math.sin(ln.phase * 6.2832) + 0.08 * (1 - A2.ripple);
-      if (u < 0.05 && Math.sin(ln.phase * 0.7 + i) > 0.6) d = -0.03;
+      if (isSkirt2(L3)) d = 0.2 + 0.09 * Math.sin(ln.phase * 6.2832);
+      else if (u < 0.05 && Math.sin(ln.phase * 0.7 + i) > 0.6) d = -0.03;
     } else if (u < 0.08) d = -0.06 * A2.pop;
     else if (u < 0.55) d = dig * diveM * Math.sin((u - 0.08) / 0.47 * Math.PI / 2);
     else d = dig * diveM * Math.cos((u - 0.55) / 0.45 * Math.PI / 2);
     if (blow2 > 0 && !(L3.hard && !L3.topwater) && Math.sin(state.t * 2.1 + i * 1.3) > 1 - blow2 * 1.3) d = -0.12;
     ln.lureDepth = Number.isFinite(d) ? d : 0;
-    if (u < 0.08 && ln.lastU >= 0.08 && (!L3.hard || L3.topwater)) {
+    const roll4 = isSkirt2(L3) ? popRoll(i, cyc) : 1;
+    ln.air = isSkirt2(L3) ? airLeft(A2, u, roll4) : null;
+    if (u < 0.08 && ln.lastU >= 0.08 && (!L3.hard || L3.topwater) && !(isSkirt2(L3) && A2.ripple > 0.5)) {
       ln.popT = state.t;
-      ln.pop = A2.pop;
+      ln.pop = A2.pop * roll4;
+      ln.popN = (ln.popN ?? 0) + 1;
     }
     ln.lastU = u;
     const w = A2.wiggle, sp = 0.6 + 0.4 * Math.min(1, b.spd / 7);
@@ -21143,6 +21159,7 @@ void main() {
     ln.yaw = (ln.yaw ?? 0) + (yawWant - (ln.yaw ?? 0)) * (1 - Math.exp(-dt / 0.06));
     ln.wig = wig;
     ln.push = A2.push;
+    if (ln.air != null) return A2.smoke * (A2.ripple > 0.5 ? 0.5 : 1) * Math.max(0.03, ln.air);
     if (A2.ripple > 0.5) return A2.smoke * 0.5;
     return u > 0.08 && u < 0.55 ? A2.smoke : u >= 0.55 ? A2.smoke * 0.3 * (1 - (u - 0.55) / 0.45) : 0.03;
   }
@@ -45144,6 +45161,11 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         add2({ k: "drop", x: P7.x, y: P7.y, vx: ux * sp * z, vy: uy * sp * z, life: life * (0.6 + 0.6 * rnd()), s: rnd() < 0.3 ? 2 : 1, z });
       }
     };
+    if (P7.air != null) {
+      stepSkirt(S5, P7, { K: K7, A: A2, z, nx, ny, add: add2, rate, dt });
+      S5.d = P7.depth;
+      return;
+    }
     const was = S5.d, d = P7.depth;
     S5.d = d;
     if (was <= 0.05 && d > 0.05 && K7.spray) {
@@ -45191,6 +45213,38 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       add2({ k: "wake", x: P7.x + nx * sd * 0.09 * z, y: P7.y + ny * sd * 0.09 * z, vx: (nx * sd * 0.3 + P7.bx * 0.15) * z, vy: (ny * sd * 0.3 + P7.by * 0.15) * z, life: 0.7 + 0.3 * rnd() });
     if (d < 0 && K7.spray) spray(rate("skip", (bait ? 38 : 24) * K7.spray), 0.8, false, 0.3);
   }
+  var FACE3 = {
+    cup: { n: 110, a0: 0, a1: 1.2, v: 1.05, life: 0.34, big: 0.4, lift: 1 },
+    slant: { n: 80, a0: 0.55, a1: 1.3, v: 1.1, life: 0.32, big: 0.35, lift: 0.9, side: "one" },
+    flat: { n: 70, a0: 0.95, a1: 1.55, v: 0.85, life: 0.26, big: 0.2, lift: 0.45 },
+    bore: { n: 60, a0: 0, a1: 0.16, v: 1.5, life: 0.3, big: 0.1, lift: 1.1 }
+  };
+  function stepSkirt(S5, P7, { K: K7, A: A2, z, nx, ny, add: add2, rate, dt }) {
+    const d = P7.depth, pw = Math.min(1.15, P7.popK ?? A2.pop ?? 0.4), fan = Math.max(0, Math.min(1, ((A2.push ?? 0.4) - 0.35) / 0.6));
+    const zm = Math.max(0.3, Math.min(1, ((P7.ppm ?? 3.2) * z - 5) / 10)), dn = P7.dn ?? 0;
+    if ((P7.pop ?? -9) > S5.popT + 1e-6) {
+      S5.popT = P7.pop;
+      if (K7.spray) for (let k = Math.round((10 + 30 * pw) * zm * K7.spray); k > 0; k--) {
+        const c = rnd() + rnd() - 1, out = c * (0.07 + 0.2 * fan) * (0.5 + 0.6 * pw) * z, up2 = (0.3 + 0.7 * rnd()) * (1 - 0.55 * Math.abs(c)) * (0.2 + 0.55 * pw) * (1 - 0.4 * dn) * z, back = (0.12 + 0.3 * dn + 0.14 * rnd()) * z;
+        add2({ k: "jet", x: P7.x + P7.bx * back, y: P7.y + P7.by * back, out, up: up2, t0: rnd() * 0.07, life: 0.34 + 0.26 * pw + 0.12 * rnd(), s: rnd() < 0.55 * zm - 0.1 ? 2 : 1 });
+      }
+      if (K7.foam) add2({ k: "foam", x: P7.x + P7.bx * (0.2 + 0.25 * dn) * z, y: P7.y + P7.by * (0.2 + 0.25 * dn) * z, r0: 0.07 * z, r1: (0.1 + 0.17 * pw) * z, life: 0.45 + 1.1 * pw, seed: rnd() });
+    }
+    const air = d > -0.02 ? P7.air * Math.min(1, 0.35 + 0.75 * (A2.smoke ?? 0.6)) : 0;
+    if (air > 0.04 && K7.bubbles) for (let k = rate("rope", (22 + 62 * air) * (0.4 + 0.6 * zm) * K7.bubbles); k > 0; k--) {
+      const wob = Math.sin(P7.t * 7.3 + (S5.ph ?? (S5.ph = rnd() * 6.28))) * 0.045 * z, side2 = wob + (rnd() + rnd() - 1) * (0.05 + 0.07 * air) * z, along2 = (0.5 + 0.42 * rnd()) * z;
+      add2({ k: "rope", x: P7.x + P7.bx * along2 + nx * side2, y: P7.y + P7.by * along2 + ny * side2, vx: (P7.bx * 0.22 + nx * (rnd() - 0.5) * 0.07) * z, vy: (P7.by * 0.22 + ny * (rnd() - 0.5) * 0.07) * z, life: (0.75 + 0.75 * rnd()) * (0.7 + 0.45 * air), z: d, s: rnd() < (0.35 + 0.4 * air) * zm ? 2 : 1, big: zm > 0.8 });
+    }
+    if (d < 0.1 && K7.spray && !((A2.ripple ?? 0) > 0.5)) {
+      const F3 = FACE3[P7.nose] ?? FACE3.flat, sd0 = (P7.popN ?? 0) & 1 ? 1 : -1;
+      for (let k = rate("face", F3.n * (0.35 + 0.8 * (A2.push ?? 0.4)) * zm * K7.spray); k > 0; k--) {
+        const sd = F3.side === "one" ? rnd() < 0.85 ? sd0 : -sd0 : rnd() < 0.5 ? 1 : -1, a = sd * (F3.a0 + (F3.a1 - F3.a0) * rnd()), sp = F3.v * (0.7 + 0.6 * rnd()) * z;
+        add2({ k: "drop", x: P7.x - P7.bx * 0.03 * z, y: P7.y - P7.by * 0.03 * z, vx: -P7.bx * (0.6 * z + Math.cos(a) * sp) + nx * Math.sin(a) * sp, vy: -P7.by * (0.6 * z + Math.cos(a) * sp) + ny * Math.sin(a) * sp, life: F3.life * (0.7 + 0.6 * rnd()), s: rnd() < F3.big * zm ? 2 : 1, z: z * F3.lift });
+      }
+    }
+    if (d < 0.06 && K7.wake) for (let k = rate("wake", 16 * K7.wake); k > 0; k--) for (const sd of [-1, 1])
+      add2({ k: "wake", x: P7.x + nx * sd * 0.09 * z, y: P7.y + ny * sd * 0.09 * z, vx: (nx * sd * 0.3 + P7.bx * 0.15) * z, vy: (ny * sd * 0.3 + P7.by * 0.15) * z, life: 0.6 + 0.3 * rnd() });
+  }
   function drawLureFx(g, cam, ln, layer) {
     const S5 = FX.get(ln);
     if (!S5 || !S5.p.length) return;
@@ -45201,7 +45255,20 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     };
     for (const q of S5.p) {
       const u = q.age / q.life, x = q.x + (q.vx ?? 0) * q.age, y = q.y + (q.vy ?? 0) * q.age, p = cam.toScreen(x, y);
-      if (layer === "under" ? q.k === "drop" : q.k !== "drop") continue;
+      const over2 = q.k === "drop" || q.k === "jet";
+      if (layer === "under" ? over2 : !over2) continue;
+      if (q.k === "rope") {
+        const a = 0.92 * (1 - u) * (1 - 0.25 * Math.min(1, q.z)), n = u < 0.3 && q.big ? q.s + 1 : u < 0.65 ? q.s : 1;
+        dot4(p.x, p.y, Math.min(2, n), u < 0.22 ? `rgba(236,247,251,${a.toFixed(2)})` : u < 0.55 ? `rgba(186,222,238,${a.toFixed(2)})` : `rgba(120,178,214,${a.toFixed(2)})`);
+        continue;
+      }
+      if (q.k === "jet") {
+        const v = (q.age - q.t0) / (q.life - q.t0);
+        if (v < 0) continue;
+        const h3 = 4 * v * (1 - v) * q.up * m, w = q.out * m * (0.35 + 0.65 * v);
+        dot4(p.x + w, p.y - h3, v < 0.6 ? q.s : 1, `rgba(246,251,253,${(0.95 * (1 - v * v)).toFixed(2)})`);
+        continue;
+      }
       if (q.k === "bub") {
         const a = (0.4 + 0.55 * u) * (1 - u * u);
         dot4(p.x, p.y, u > 0.35 ? 2 : 1, `rgba(214,240,248,${a.toFixed(2)})`);
@@ -45886,7 +45953,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       const ang = Math.atan2(b.y - a.y, b.x - a.x);
       const depth = Math.max(0, ln.lureDepth ?? 0) + (ln.duck ?? 0);
       const since = t - (ln.popT ?? -9);
-      if (since < 0.35 && (ln.pop ?? 0) > 0 && !ln.bare) {
+      if (since < 0.35 && (ln.pop ?? 0) > 0 && !ln.bare && ln.air == null) {
         const k = 1 - since / 0.35, r = (0.5 + ln.pop * 0.6) * cam.pxPerM * (0.6 + 0.8 * (1 - k));
         g.fillStyle = `rgba(240,248,252,${(0.5 * k * ln.pop).toFixed(2)})`;
         g.beginPath();
@@ -45898,14 +45965,14 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       const fxOn = spec.kind !== "teaser" && gone < 0.5 && !diverLine(state, i);
       const tzFx = spec.kind === "teaser" && gone < 0.5;
       if (fxOn || tzFx) {
-        const wl = Math.hypot(ddx, ddy) || 1, TL = lureOfLine(ln), tzK = tzFx ? Math.min(2.2, Math.max(0.45, (TL?.spec?.skirtIn ? TL.spec.skirtIn * 2.54 : TL?.sizeCm ?? 40) / 40)) : 1;
-        stepLureFx(ln, { t, x: lw.x, y: lw.y, bx: ddx / wl, by: ddy / wl, depth: ln.lureDepth ?? 0, load: tzFx ? Math.max(ln.load ?? 0, 0.6) : ln.act ?? ln.load, kind: spec.kind, teaser: tzFx, A: TL?.action ?? {}, pop: ln.popT, sz: lureScale(cam, tzFx) * GLYPH_PX * tzK * (tzFx ? CFG.view.lureShrink?.teaser ?? 1 : lureShrinkOf(TL)) / Math.max(1e-3, cam.pxPerM) });
+        const wl = Math.hypot(ddx, ddy) || 1, TL = lureOfLine(ln), tzK = tzFx || ln.air != null ? Math.min(2.2, Math.max(0.45, (TL?.spec?.skirtIn ? TL.spec.skirtIn * 2.54 : TL?.sizeCm ?? 40) / 40)) : 1;
+        stepLureFx(ln, { t, x: lw.x, y: lw.y, bx: ddx / wl, by: ddy / wl, depth: ln.lureDepth ?? 0, load: tzFx ? Math.max(ln.load ?? 0, 0.6) : ln.act ?? ln.load, kind: spec.kind, teaser: tzFx, A: TL?.action ?? {}, pop: ln.popT, popK: ln.pop, air: tzFx ? null : ln.air, dn: Math.max(0, Math.sin(ang)), nose: TL?.nose, popN: ln.popN, ppm: cam.pxPerM, sz: lureScale(cam, tzFx) * GLYPH_PX * tzK * (tzFx ? CFG.view.lureShrink?.teaser ?? 1 : lureShrinkOf(TL)) / Math.max(1e-3, cam.pxPerM) });
         SK("lureFx") || drawLureFx(g, cam, ln, "under");
       } else if (spec.kind !== "teaser" && gone < 0.5) lureAction(g, cam, ln, b, ang, depth, since, t, i);
       const under = Math.min(1, depth / 2 + (ride ? ride.dip : 0));
       const show = 1 - (1 - (DV.lureShow ?? 0)) * gone;
       if (show < 0.02) return;
-      const UL = fxOn ? depth : null;
+      const UL = fxOn ? ln.air != null && depth > 0 ? depth * 1.35 : depth : null;
       const shrink = spec.kind === "teaser" ? CFG.view.lureShrink?.teaser ?? 1 : lureShrinkOf(lureOfLine(ln));
       if (!SK("lures") && /^ballyhoo/.test(ln.lure ?? "") && depth < 0.6 && (state.boat?.spd ?? 0) > 2) tailBulge(g, b, ang + (ln.yaw ?? 0), lureScale(cam) * shrink * GLYPH_PX * (ride ? ride.sc : 1), t, i, show);
       if (!SK("lures")) drawLure(g, b.x, b.y, ang + (ln.yaw ?? 0) + (ln.liveYaw ?? 0) + (ln.kickYaw ?? 0), rigOf(ln, i), { load: ln.act ?? ln.load, t, i, skip: skip * (depth < 0.15 ? 1 : 0), grainK: shrink, scale: lureScale(cam, spec.kind === "teaser") * shrink * (ride ? ride.sc : 1) * (fxOn ? 1 - 0.14 * Math.min(1, depth / 1.4) : 1 - 0.3 * under), under, alpha: show, body: diverLine(state, i), depth: UL });
@@ -100123,9 +100190,10 @@ void main() {
           }
           if (ln.load > 0.15) {
             const since = state.t - (ln.popT ?? -9);
-            if (since < 0.45 && (ln.pop ?? 0) > 0) stamp3(FOAM2, ln.x, ln.y, 0.4 + ln.pop * 0.6, ln.pop * 0.45 * (1 - since / 0.45));
-            if ((ln.push ?? 0) > 0.2 && (ln.lureDepth ?? 0) < 0.3) stamp3(CHURN, ln.x + bf * 0.5, ln.y + bfy * 0.5, 0.4 + ln.push * 0.4, ln.push * 0.3 * ln.load);
+            if (since < 0.45 && (ln.pop ?? 0) > 0 && ln.air == null) stamp3(FOAM2, ln.x, ln.y, 0.4 + ln.pop * 0.6, ln.pop * 0.45 * (1 - since / 0.45));
+            if (ln.air == null && (ln.push ?? 0) > 0.2 && (ln.lureDepth ?? 0) < 0.3) stamp3(CHURN, ln.x + bf * 0.5, ln.y + bfy * 0.5, 0.4 + ln.push * 0.4, ln.push * 0.3 * ln.load);
           }
+          if (ln.air != null) continue;
           const n = ln.trail.length, LS = CFG.wake.lureSmoke ?? {}, life = LS.life ?? 3.5;
           for (let k = 0; k < n; k++) {
             const p = ln.trail[k], age = state.t - p.t;
