@@ -6476,7 +6476,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = true ? Number(1e6) : null;
-  var BUILD = true ? String("b24e6fad") : "dev";
+  var BUILD = true ? String("e5d785f7") : "dev";
   var ROCK_WP = true;
   var FILL_BOX = true;
   var NO_SECRET = typeof __NOSECRET__ !== "undefined" && __NOSECRET__ === true;
@@ -33164,11 +33164,63 @@ void main() {
     if (L3 && L3.mahiN > 0) L3.mahiN--;
   }
 
+  // src/sim/clarity.js
+  var smooth4 = (a, b, v) => {
+    const u = Math.max(0, Math.min(1, (v - a) / (b - a)));
+    return u * u * (3 - 2 * u);
+  };
+  var lat = (i, j, s) => hash2(i * 7919 + s, j * 104729 - s) / 4294967296;
+  function vnoise3(x, y, s) {
+    const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+    const a = lat(i, j, s), b = lat(i + 1, j, s), c = lat(i, j + 1, s), d = lat(i + 1, j + 1, s);
+    return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
+  }
+  var daySeed = (day) => (Number.isFinite(day?.n) ? day.n : Math.floor((day?.eddy ?? 0) * 13)) | 0;
+  function coastClarity(x, y, day) {
+    const C11 = CFG.world?.coastClear;
+    if (!C11 || C11.on === false) return 0;
+    const off3 = -shoreCoarse(x, y);
+    if (!(off3 > 0)) return 0;
+    const near = 1 - smooth4(C11.nearM ?? 900, C11.farM ?? 2200, off3);
+    if (near <= 0) return 0;
+    if (C11.force != null) return C11.force * near;
+    const s = daySeed(day), k = C11.scaleM ?? 2600;
+    const n = (vnoise3(x / k, y / k, s) * 0.7 + vnoise3(x / (k * 0.45), y / (k * 0.45), s + 31) * 0.3) * 2 - 1 + (lat(s, 5, 77) * 2 - 1) * (C11.bias ?? 0.25);
+    const c = Math.sign(n) * smooth4(C11.from ?? 0.28, C11.full ?? 0.62, Math.abs(n));
+    return Math.max(-1, Math.min(1, c)) * near;
+  }
+  var clearWord = (c) => c >= 0.25 ? "clear" : c <= -0.25 ? "murky" : "half clear";
+  function townClarity(day, towns, r = 2400) {
+    const out = [];
+    for (const t of towns) {
+      let a = 0, n = 0;
+      for (let i = -8; i <= 8; i++) for (let j = -8; j <= 8; j++) {
+        const x = t.x + i * r / 8, y = t.y + j * r / 8, off3 = -shoreCoarse(x, y);
+        if (off3 > 20 && off3 < 500) {
+          a += coastClarity(x, y, day);
+          n++;
+        }
+      }
+      if (n) out.push({ name: t.name, x: t.x, y: t.y, c: a / n });
+    }
+    return out.sort((a, b) => b.c - a.c);
+  }
+  function clarityK(x, y, day) {
+    const c = coastClarity(x, y, day), C11 = CFG.world?.coastClear ?? {};
+    return c < 0 ? 1 + c * (C11.murkK ?? 0.7) : 1 + c * (C11.clearK ?? 0.35);
+  }
+
   // src/sim/cruisers.js
   var CRUISE = {
+    // (his note, 24 Dec: 'only in specific areas, and sometimes, not always; clear water should help a lot'): stretches of areaN cells hold them (areaP
+    // of the coast's), placeP of the cells there; murky, half clear, clear: how often they show, how much of what the water hides is given back,
+    // her shadow, and how far off she notices a lure (sim/clarity.js, the water as drawn)
     on: true,
     cellM: 400,
-    placeP: 0.5,
+    areaN: 4,
+    areaP: 0.5,
+    placeP: 0.65,
+    clear: { show: [0.04, 0.45, 2.8], eye: [0.2, 0.65, 0.88], shadow: [1, 1.6, 1.9], far: [0.6, 1, 1.25], full: 0.5 },
     onMin: [20, 60],
     offMin: [25, 90],
     p: 0.8,
@@ -33202,8 +33254,8 @@ void main() {
     // (his note, 24 Dec: 'make them dive a bit but come up and so on, a little'): near the top for upS, then down by downM for downS and up again,
     // now and then (backP) right up under the surface, her back almost out; never nearer the bottom than floorM
     dive: { upS: [7, 20], downM: [0.9, 2.4], downS: [3, 8], backP: 0.35, backD: 0.18, backS: [2, 4], floorM: 0.5, v: 0.55 },
-    look: { eye: 0.7, shadow: 1.7, rippleM: 0.95, ripple: 0.42 },
-    // (drawn: this much of what the murk hides given back, her shadow darker, the V of ripples she pushes from rippleM up)
+    look: { rippleM: 0.95, ripple: 0.42 },
+    // (drawn: the V of ripples she pushes from rippleM up)
     callM: 30,
     callP: 0.4,
     callS: 300
@@ -33231,6 +33283,10 @@ void main() {
     h3 = Math.imul(h3 ^ h3 >>> 15, 739982445);
     h3 = Math.imul(h3 ^ h3 >>> 12, 695872825);
     return ((h3 ^ h3 >>> 15) >>> 0) / 4294967296;
+  };
+  var byClear = (r, c = 0, full = CRUISE.clear.full) => {
+    const u = clamp(c / full, -1, 1);
+    return u < 0 ? r[1] + (r[0] - r[1]) * -u : r[1] + (r[2] - r[1]) * u;
   };
   var mix3 = (r, u) => r[0] + (r[1] - r[0]) * u;
   var okAt = (x, y) => !isLand(x, y) && !solidAt(x, y) && depthAt(x, y, true) >= 1 && !rockNear(x, y, 1.5, 2);
@@ -33293,7 +33349,7 @@ void main() {
     const key2 = `${i},${j}`;
     if (PLACES.has(key2)) return PLACES.get(key2);
     const cell2 = C11.cellM, fit2 = () => {
-      if (hash10(i, j, 1) >= C11.placeP) return null;
+      if (hash10(Math.floor(i / C11.areaN), Math.floor(j / C11.areaN), 8) >= C11.areaP || hash10(i, j, 1) >= C11.placeP) return null;
       const cx = (i + 0.5) * cell2, cy = (j + 0.5) * cell2;
       if (Math.abs(shoreCoarse(cx, cy)) > cell2 * 1.6 && !rocksIn(i, j, cell2).length) return null;
       const good = (x, y) => inGrounds(x, y, 60) && harbourK(x, y) >= 0.9, id = (i + 4096) * 8192 + j + 4096 | 0;
@@ -33344,6 +33400,7 @@ void main() {
     if (P7.dayN !== n) {
       P7.dayN = n;
       P7.who = whoAt(state, P7);
+      P7.clr = coastClarity(P7.x, P7.y, state.day);
       P7.seen = /* @__PURE__ */ new Map();
     }
     if (!(P7.who.tot > 0)) return null;
@@ -33353,7 +33410,7 @@ void main() {
       if (tau < t) return null;
       if (tau <= t + on2) {
         if (P7.seen.has(w2)) return P7.seen.get(w2);
-        const p = C11.p * mix3(C11.dayK, hash10(n, 77, 9)) * hourK(state, C11) * Math.min(1.35, 0.25 + 1.3 * P7.who.tot);
+        const p = C11.p * mix3(C11.dayK, hash10(n, 77, 9)) * hourK(state, C11) * byClear(C11.clear.show, P7.clr) * Math.min(1.35, 0.25 + 1.3 * P7.who.tot);
         let S5 = null;
         if (hash10(P7.id, n, 102 + w2 * 4) < p) {
           let r = hash10(P7.id, n, 103 + w2 * 4) * P7.who.tot, sp = null;
@@ -33411,7 +33468,7 @@ void main() {
       const f2 = createFish({ id: 95e4 + (G6.n = (G6.n ?? 0) + 1), species: S5.sp, sizeM, x: q.x, y: q.y, hdg, depth: W7.d + 2, spd: W7.v });
       f2.t = state.t;
       f2.veil = 1;
-      f2.cr = { key: S5.key, path, pack: pack3, s, dir, step: step2, off: off3, v: W7.v * (0.85 + 0.3 * rand()), d: W7.d * (0.8 + 0.5 * rand()), side: side2, wary: 0, nerve: rand(), until: S5.until, ph: rand() * 6, ph2: rand() * 6, seed: Math.floor(rand() * 1e6), born: state.t };
+      f2.cr = { key: S5.key, path, pack: pack3, s, dir, step: step2, off: off3, v: W7.v * (0.85 + 0.3 * rand()), d: W7.d * (0.8 + 0.5 * rand()), side: side2, clr: P7.clr ?? 0, wary: 0, nerve: rand(), until: S5.until, ph: rand() * 6, ph2: rand() * 6, seed: Math.floor(rand() * 1e6), born: state.t };
       out.push(f2);
     }
     state.cruisers.push(...out);
@@ -33450,7 +33507,7 @@ void main() {
   var boatScareM = (state, C11 = cfgCruise()) => C11.boatM[state.boat?.kind ?? CFG.boat.current] ?? C11.boatM.other;
   function sightOf(f2, x, y, C11 = cfgCruise()) {
     const dx = x - f2.x, dy = y - f2.y, d = Math.hypot(dx, dy) || 1e-3, c = (Math.sin(f2.hdg) * dx - Math.cos(f2.hdg) * dy) / d, turn = c > 0.5 ? 1 : c > -0.25 ? 0.1 + 0.4 * (c + 0.25) / 0.75 : 0;
-    return turn * (d < C11.bestM[0] ? 0.8 : d <= C11.bestM[1] ? 1 : clamp(1 - (d - C11.bestM[1]) / (C11.farM - C11.bestM[1]), 0, 1));
+    return turn * (d < C11.bestM[0] ? 0.8 : d <= C11.bestM[1] ? 1 : clamp(1 - (d - C11.bestM[1]) / (C11.farM * byClear(C11.clear.far, f2.cr?.clr) - C11.bestM[1]), 0, 1));
   }
   var offBody = (f2, x, y) => {
     const hx2 = Math.sin(f2.hdg), hy = -Math.cos(f2.hdg), a = clamp((x - f2.x) * hx2 + (y - f2.y) * hy, -f2.sizeM / 2, f2.sizeM / 2);
@@ -37511,7 +37568,7 @@ void main() {
     h3 = Math.imul(h3 ^ h3 >>> 16, 2146121005);
     return ((h3 ^ h3 >>> 15) >>> 0) / 4294967295;
   };
-  function vnoise3(x, y) {
+  function vnoise4(x, y) {
     const i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, fx = a * a * (3 - 2 * a), fy = b * b * (3 - 2 * b);
     const p = hashI(i, j), q = hashI(i + 1, j), r = hashI(i, j + 1), s = hashI(i + 1, j + 1);
     return p + (q - p) * fx + (r - p + (s - r - q + p) * fx) * fy;
@@ -37519,7 +37576,7 @@ void main() {
   function cloudShadeAt(x, y, cloud) {
     if (!(cloud > 0)) return 0;
     const M4 = SKY.cloudM, px = x - DRIFT.x, py = y - DRIFT.y;
-    const n = 0.62 * vnoise3(px / M4[0], py / M4[0]) + 0.38 * vnoise3((px * 0.8 + py * 0.6) / M4[1] + 31.7, (py * 0.8 - px * 0.6) / M4[1] + 11.3);
+    const n = 0.62 * vnoise4(px / M4[0], py / M4[0]) + 0.38 * vnoise4((px * 0.8 + py * 0.6) / M4[1] + 31.7, (py * 0.8 - px * 0.6) / M4[1] + 11.3);
     const th = 0.72 - 0.34 * cloud;
     return sstep5(th - 0.15, th + 0.15, n);
   }
@@ -39184,7 +39241,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     } catch {
     }
   }
-  function daySeed() {
+  function daySeed2() {
     if (DAILY) return togetherDay() ?? dailySeed();
     try {
       const v = Number(globalThis.localStorage?.getItem(KEY6));
@@ -39194,7 +39251,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     return FIRST;
   }
   function changeDay() {
-    if (DAILY) return daySeed();
+    if (DAILY) return daySeed2();
     const next = 1 + Math.floor(Math.random() * 2147483e3);
     try {
       globalThis.localStorage?.setItem(KEY6, String(next));
@@ -41007,7 +41064,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       }
     };
     const send = (k, data = {}) => relay.send({ k, from: id, n: ++n, ...data });
-    const hello = () => send("hi", { name, host: !!host, day: daySeed(), build: BUILD, where });
+    const hello = () => send("hi", { name, host: !!host, day: daySeed2(), build: BUILD, where });
     const playerOf = (m) => {
       let p = players.get(m.from);
       if (!p) {
@@ -41034,7 +41091,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
             hello();
             emit({ type: "join", player: p });
           }
-          if (m.host && !host && m.day && m.day !== daySeed()) emit({ type: "day", player: p, day: m.day });
+          if (m.host && !host && m.day && m.day !== daySeed2()) emit({ type: "day", player: p, day: m.day });
         } else if (m.k === "st") {
           p.where = "sea";
           p.samples.push({ at: performance.now(), s: m.s });
@@ -46551,7 +46608,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         }
       }
       const wetM = spec.kind === "teaser" ? 0 : Math.max((CFG.view.wetM ?? 3) + (CFG.view.wetPerM ?? 4) * Math.max(0, ln.lureDepth ?? 0), wetOfLine(dl)), u1 = wetM > 0 ? Math.max(0, 1 - wetM / Math.max(0.1, dl)) : 1;
-      const DVL = CFG.view.divers ?? {}, down2 = ln.hooked == null && !inMouth && !ln.bare && diverLine(state, i) ? smooth4(DVL.fadeFromM ?? 0.3, DVL.lineFullM ?? 2.5, Math.max(0, ln.lureDepth ?? 0)) * (1 - Math.min(1, Math.max(0, slackNow ?? 0))) : 0;
+      const DVL = CFG.view.divers ?? {}, down2 = ln.hooked == null && !inMouth && !ln.bare && diverLine(state, i) ? smooth5(DVL.fadeFromM ?? 0.3, DVL.lineFullM ?? 2.5, Math.max(0, ln.lureDepth ?? 0)) * (1 - Math.min(1, Math.max(0, slackNow ?? 0))) : 0;
       if (SK("lines")) {
       } else if (down2 > 0) strokeDiver(g, pts, u0, lineRgb, lineAl, dl, down2, u1);
       else strokeSplit(g, pts, u0, lineRgb, lineAl, u1);
@@ -46597,7 +46654,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   }
   var TIP_H = 2.2;
   var CURRENT = { x: -Math.SQRT1_2, y: -Math.SQRT1_2 };
-  var smooth4 = (a, b, x) => {
+  var smooth5 = (a, b, x) => {
     const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
     return t * t * (3 - 2 * t);
   };
@@ -46673,7 +46730,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     const hm = mouth ? mouth.h : -Math.max(0, f2.depth);
     const sagV = Math.max(1, Math.min(30, out * (0.045 + 0.05 * (1 - Tn))));
     const uT = Math.min(0.4, 5 / out), uH = Math.min(0.4, (2 + 2 * Math.abs(hm)) / out), ON = 0.1;
-    const dSlack = (u) => (u < uT ? -TIP_H + (TIP_H + ON) * smooth4(0, 1, u / uT) : ON) + (u > 1 - uH ? (-hm - ON) * smooth4(0, 1, (u - 1 + uH) / uH) : 0);
+    const dSlack = (u) => (u < uT ? -TIP_H + (TIP_H + ON) * smooth5(0, 1, u / uT) : ON) + (u > 1 - uH ? (-hm - ON) * smooth5(0, 1, (u - 1 + uH) / uH) : 0);
     const depthAt2 = (u) => (-TIP_H + (TIP_H - hm) * u + sagV * Math.sin(Math.PI * u)) * (1 - slackK) + dSlack(u) * slackK;
     const vis = (d) => d <= 0.2 ? 1 : Math.pow(Math.max(0, 1 - (d - 0.2) / 2.3), 1.6);
     const LIFT2 = cam.pxPerM * CFG.view.fishHero * 0.45;
@@ -46752,13 +46809,13 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     }
     if (!E || E.result === "landed" || Math.abs(E.t - G6.t) > 0.1) return;
     const n = G6.P.length - 1, P7 = G6.P, fade2 = Math.pow(1 - age / GHOST_S, 1.5), drop2 = Math.exp(-age / 0.25);
-    const keep6 = 1 - (E.result === "broke" ? 0.12 : 0.06) * smooth4(0, 0.35, age);
+    const keep6 = 1 - (E.result === "broke" ? 0.12 : 0.06) * smooth5(0, 0.35, age);
     const at3 = (u) => {
       const c = Math.max(0, Math.min(1, u)) * n, k = Math.min(n - 1, Math.floor(c)), f2 = c - k, p = P7[k], q = P7[k + 1];
       return { x: p.x + (q.x - p.x) * f2, y: p.y + (q.y - p.y) * f2, lift: p.lift + (q.lift - p.lift) * f2, d: p.d + (q.d - p.d) * f2 };
     };
     const e0 = P7[0], e1 = at3(keep6), cl = Math.hypot(e1.x - e0.x, e1.y - e0.y) || 1, nx = -(e1.y - e0.y) / cl, ny = (e1.x - e0.x) / cl;
-    const bowM = G6.lenM * 0.04 * smooth4(0, 0.6, age) * (i % 2 ? 1 : -1);
+    const bowM = G6.lenM * 0.04 * smooth5(0, 0.6, age) * (i % 2 ? 1 : -1);
     const b0 = G6.boat, bn = state.boat, dh = (bn.hdg ?? 0) - b0.h, rx = e0.x - b0.x, ry = e0.y - b0.y, cR = Math.cos(dh), sR = Math.sin(dh);
     const tip0 = cam.toScreen(e0.x, e0.y), tipN = cam.toScreen(bn.x + rx * cR - ry * sR, bn.y + rx * sR + ry * cR), dTip = { x: tipN.x - tip0.x, y: tipN.y - tip0.y };
     const vis = (d) => d <= 0.2 ? 1 : Math.pow(Math.max(0, 1 - (d - 0.2) / 2.3), 1.6);
@@ -46883,36 +46940,6 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       g.fillRect(x + i, at3(i) - th + 1, 1, th);
     }
     return c;
-  }
-
-  // src/sim/clarity.js
-  var smooth5 = (a, b, v) => {
-    const u = Math.max(0, Math.min(1, (v - a) / (b - a)));
-    return u * u * (3 - 2 * u);
-  };
-  var lat = (i, j, s) => hash2(i * 7919 + s, j * 104729 - s) / 4294967296;
-  function vnoise4(x, y, s) {
-    const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
-    const a = lat(i, j, s), b = lat(i + 1, j, s), c = lat(i, j + 1, s), d = lat(i + 1, j + 1, s);
-    return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
-  }
-  var daySeed2 = (day) => (Number.isFinite(day?.n) ? day.n : Math.floor((day?.eddy ?? 0) * 13)) | 0;
-  function coastClarity(x, y, day) {
-    const C11 = CFG.world?.coastClear;
-    if (!C11 || C11.on === false) return 0;
-    const off3 = -shoreCoarse(x, y);
-    if (!(off3 > 0)) return 0;
-    const near = 1 - smooth5(C11.nearM ?? 900, C11.farM ?? 2200, off3);
-    if (near <= 0) return 0;
-    if (C11.force != null) return C11.force * near;
-    const s = daySeed2(day), k = C11.scaleM ?? 2600;
-    const n = (vnoise4(x / k, y / k, s) * 0.7 + vnoise4(x / (k * 0.45), y / (k * 0.45), s + 31) * 0.3) * 2 - 1 + (lat(s, 5, 77) * 2 - 1) * (C11.bias ?? 0.25);
-    const c = Math.sign(n) * smooth5(C11.from ?? 0.28, C11.full ?? 0.62, Math.abs(n));
-    return Math.max(-1, Math.min(1, c)) * near;
-  }
-  function clarityK(x, y, day) {
-    const c = coastClarity(x, y, day), C11 = CFG.world?.coastClear ?? {};
-    return c < 0 ? 1 + c * (C11.murkK ?? 0.7) : 1 + c * (C11.clearK ?? 0.35);
   }
 
   // src/render/fish/mill.js
@@ -50214,7 +50241,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         y = Math.round(y);
       }
       g.save();
-      g.globalAlpha = Math.min(1, a * share * fade2 * (f2.cr ? cfgCruise().look.shadow : 1));
+      g.globalAlpha = Math.min(1, a * share * fade2 * (f2.cr ? byClear(cfgCruise().clear.shadow, f2.cr.clr) : 1));
       g.imageSmoothingEnabled = false;
       g.drawImage(sho, 0, 0, size, size, x, y, size * pix, size * pix);
       g.restore();
@@ -50236,7 +50263,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   }
   function glare(f2, state, D2, heat) {
     if (D2 <= 0.05 || f2.awash > 0 || f2.strike?.stage === "hooked" || state?.fight?.fishId === f2.id || state?.tutorFish === f2.id) return null;
-    const eye0 = Math.max(0.15, Math.min(1.4, Math.min(1, CFG.view.sight ?? 1) * clarityK(f2.x, f2.y, state?.day))) * (f2.veil ? 1 - f2.veil : 1), eye = f2.cr && !f2.veil && eye0 < 1 ? eye0 + (1 - eye0) * cfgCruise().look.eye : eye0, blind = CFG.view.glasses === false;
+    const eye0 = Math.max(0.15, Math.min(1.4, Math.min(1, CFG.view.sight ?? 1) * clarityK(f2.x, f2.y, state?.day))) * (f2.veil ? 1 - f2.veil : 1), eye = f2.cr && !f2.veil && eye0 < 1 ? eye0 + (1 - eye0) * byClear(cfgCruise().clear.eye, f2.cr.clr) : eye0, blind = CFG.view.glasses === false;
     const NS2 = nightSight(LIGHT2.nightK, LIGHT2.moonK), nv = NS2 >= 1 ? 1 : NS2 + (1 - NS2) * Math.max(0, Math.min(1, 1 - (D2 - 0.05) / (CFG.night?.sight?.clearM ?? 0.5)));
     if (!blind) {
       const v = eye * nv;
@@ -66376,6 +66403,21 @@ A cup face: more marlin and dorado.`,
       ]
     },
     {
+      id: "clear-water",
+      who: "Chispa",
+      title: "Clear or murky",
+      info: true,
+      after: ["parts"],
+      at: { place: "weather:clarity", why: "the Clear or murky page" },
+      point: "dom:.wr-legend",
+      say: `Bzzt! Close to shore the water is clear in some places and murky in others, and it changes every day. In clear water fish cruise near the top far more often, you see them better, and they see your lure from further off. In murky water you will hardly see one. If you want to cast at a fish you can see, go where it is clear.`,
+      quip: [
+        "Clear water. You can see the fish. The fish can see you. Fair is fair.",
+        "Murky days, I look at the sky instead. It looks back.",
+        "I dropped a wrench off the pier. On clear days I wave at it."
+      ]
+    },
+    {
       id: "green",
       who: "Chispa",
       title: "Green meets blue",
@@ -66980,7 +67022,7 @@ A cup face: more marlin and dorado.`,
       sea: true,
       after: [],
       at: { place: "sea", when: (c) => !!c.S?.boat && !c.S?.fight && (c.S?.cruisers ?? []).some((f2) => f2.cr?.fleeT == null && Math.hypot(f2.x - c.S.boat.x, f2.y - c.S.boat.y) < 60), why: "the first fish cruising the coast close enough to be on the screen" },
-      say: "Look, a fish swimming along near the top! Now and then one cruises the shore, a river or round a rock. The boat scares her: stay more than 25 metres off in the skiff or the small center console, 40 in a bigger boat, and cast long. Land the lure about 4 metres ahead of her. Closer than 2 and she is gone. Behind her she does not see it, at her side maybe. Even a good cast is not always a bite, and after two or three she has had enough. She is a lucky find, not a sign of a good place. They come and go, more of them early and late.",
+      say: "Look, a fish swimming along near the top! Now and then one cruises the shore, a river or round a rock. The boat scares her: stay more than 25 metres off in the skiff or the small center console, 40 in a bigger boat, and cast long. Land the lure about 4 metres ahead of her. Closer than 2 and she is gone. Behind her she does not see it, at her side maybe. Even a good cast is not always a bite, and after two or three she has had enough. She is a lucky find, not a sign of a good place. They come and go, more of them early and late, and most of them where the water is clear.",
       quip: ["Ahead of her. AHEAD of her. Never mind.", "I waved at one once. Do not wave.", "She saw you before you saw her. She always does."]
     },
     // (his note, 24 Dec: 'small lures can catch small fish or big fish, but big lures will not catch smaller fish … bigger but less fish'; sim/lure-size.js)
@@ -67385,6 +67427,7 @@ A cup face: more marlin and dorado.`,
     "current",
     "windday",
     "seastate",
+    "clear-water",
     "green",
     "rich",
     "both",
@@ -68436,6 +68479,7 @@ A cup face: more marlin and dorado.`,
     { id: "v-current", lesson: "current", place: "weather:current", lead: wx("Currents", 4) },
     { id: "v-wind", lesson: "windday", place: "weather:current", lead: wx("Currents", 4) },
     { id: "v-sea", lesson: "seastate", place: "weather:seastate", lead: wx("Sea state", 5) },
+    { id: "v-clear", lesson: "clear-water", place: "weather:clarity", lead: wx("Clear or murky", 7) },
     // La Cantina
     { id: "v-tip", lesson: "tip", place: "cantina:room", lead: page("cantina", "room", "Tap Back to the room.", "opt:back to the room") },
     { id: "v-barlow", lesson: "run-day", place: "cantina:barlow", lead: page("cantina", "barlow", "Tap Barlow, at the bar.", "opt:barlow") },
@@ -76296,6 +76340,12 @@ ${POINT_CSS}`;
     s.style.top = `${Math.max(9, Math.min(97, (p.y - WY02) / WORLD.heightM * 100))}%`;
   };
   var CHL_RAMP = ["#0B3A45", "#1F6B78", "#2E9E7A", "#5FAE45", "#9BD36A"];
+  var CLEAR_RAMP = ["#7D6B3C", "#2F7480", "#3FA9A6", "#7FE6D8"];
+  var homeWater = (T4) => clearWord(T4.find((t) => t.name === "Quepos")?.c ?? 0);
+  var waterSay = (T4) => {
+    const h3 = homeWater(T4), a = T4[0], z = T4[T4.length - 1], more2 = [a.c >= 0.25 && a.name !== "Quepos" && `clearest off ${a.name}`, z.c <= -0.25 && z.name !== "Quepos" && `murkiest off ${z.name}`].filter(Boolean).join(", ");
+    return `The water close to shore is ${h3} off Quepos today${more2 ? `, ${more2}` : ", and much the same along the coast"}.`;
+  };
   var chlTone = (v) => v > 0.7 ? CHL_RAMP[4] : v > 0.5 ? CHL_RAMP[3] : v > 0.3 ? CHL_RAMP[2] : v > 0.15 ? CHL_RAMP[1] : CHL_RAMP[0];
   var SST_RAMP = ["#2F5FB8", "#2FA6A8", "#8FD8B8", "#F2C53D", "#F28A2E", "#D8352B"];
   var EXAMPLE_DAYS = [104729, 208651, 311447];
@@ -76533,6 +76583,26 @@ ${POINT_CSS}`;
         say: "Fzzt! My notes on lures. Read the day, then the luck, then watch your rods. Close is nearly as good as right, amigo."
       };
     },
+    // the water close to shore, clear or murky (his note, 24 Dec: 'Chispa should specifically say if the water is clear or not'; sim/clarity.js, the
+    // same the boat meets): it matters to whoever casts at the fish he can see (sim/cruisers.js)
+    clarity(day) {
+      const c = canvas(), g = c.getContext("2d"), T4 = townClarity(day, WORLD.towns), best2 = T4[0], worst2 = T4[T4.length - 1], home2 = homeWater(T4);
+      eachCell(g, (x, y) => {
+        const off3 = -shoreCoarse(x, y);
+        if (off3 > 1700) return "#0B2C3C";
+        const v = coastClarity(x, y, day);
+        return v >= 0.25 ? CLEAR_RAMP[3] : v >= 0.08 ? CLEAR_RAMP[2] : v > -0.25 ? CLEAR_RAMP[1] : CLEAR_RAMP[0];
+      });
+      const pins = [best2.c >= 0.25 && { x: best2.x, y: best2.y, text: "clearest", kind: "grn" }, worst2.c <= -0.25 && { x: worst2.x, y: worst2.y, text: "murkiest", kind: "no" }].filter(Boolean);
+      return {
+        c,
+        pins,
+        title: "Clear or murky",
+        status: `${home2} off Quepos`,
+        legend: `<span>murky</span><i class="wr-ramp">${CLEAR_RAMP.map((k) => `<b style="background:${k}"></b>`).join("")}</i><span>clear, close to shore</span>`,
+        say: `${waterSay(T4)} In clear water you can see the fish cruising near the shore, and cast at them. In murky water, don't bother looking. Tomorrow it is another map.`
+      };
+    },
     // the moon's own page (his note, 22 Dec: the line under Chispa's words 'looks bad — make a page where you see the exact moon state'):
     // her picture, how much of her is lit, her age, the nights of the next full and new moon, the nights ahead, and what she does to the
     // fishing in plain words (sim/world.js moonFactor, sim/ocean-game.js moonBillK, the river mouths' tides, sim/night.js)
@@ -76633,7 +76703,7 @@ ${POINT_CSS}`;
       };
     }
   };
-  var ALL_ORDER = ["sst", "chlorophyll", "examples", "current", "seastate", "moon", "lures"];
+  var ALL_ORDER = ["sst", "chlorophyll", "examples", "current", "seastate", "moon", "clarity", "lures"];
   var baseOrder = () => inGuidedRun() ? ALL_ORDER : ALL_ORDER.filter((k) => k !== "examples");
   function chartGrid(box2) {
     const G6 = el4("div", "wr-grid"), L3 = gridLines(WORLD.widthM, WORLD.heightM);
@@ -76767,6 +76837,7 @@ ${POINT_CSS}`;
 .mn-strip{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;background:#0E1626;border:3px solid #241A10;padding:8px 10px}
 .mn-night{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:3px 0;border:2px solid transparent}.mn-night.on{border-color:#E0A63A}
 .mn-night canvas{width:30px;height:30px;image-rendering:pixelated}.mn-night span{font-size:11px;color:#DCE7E7;white-space:nowrap}.tp-back .lg .mn-night b{font-size:10px;color:#E0A63A !important;text-transform:uppercase;letter-spacing:.06em}
+@media (max-height:500px){.tp-back .wr-main[data-page=welcome]>.wr-opts{gap:4px}.tp-back .wr-main[data-page=welcome]>.wr-opts>.wr-opt{padding:1px 10px!important;min-height:0!important;line-height:1.12!important}.tp-back .wr-main[data-page=welcome]>.wr-bubble{padding-top:3px!important;padding-bottom:3px!important}}   /* (seven readings on a phone without scrolling, the \u22EF in the free corner: 24 Dec) */
 @media (max-height:520px){.mn-top{padding:6px 10px;gap:12px}.mn-pic canvas{width:104px;height:104px}.mn-v{font-size:13px}.mn-k{font-size:11px}.mn-strip{grid-template-columns:repeat(7,1fr)}.mn-night canvas{width:26px;height:26px}}
 .tp-back .lg p,.tp-back .lg li{margin:0;font-size:14px;line-height:1.4;color:#241A10 !important}
 .lg ul{margin:2px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:3px}.tp-back .lg b{color:#7A2E14 !important}.lg i{color:#5A4A32}
@@ -76950,7 +77021,8 @@ ${POINT_CSS}`;
       }
       const m = day?.moon ?? 0.3, moon = moonWords(m).name;
       const front = frontToday(day) ? " A front came through in the night. The wind is up and the fish are sulking: a slow day, I think." : "";
-      say10(first ? `${line3} The moon tonight is ${moon}.${front}` : `${line3}${front}`, reveal);
+      const water = waterSay(townClarity(day, WORLD.towns));
+      say10(first ? `${line3} ${water} The moon tonight is ${moon}.${front}` : `${line3}${front}`, reveal);
     }
     const groupOf2 = (i) => i < BASE_ORDER.length ? [0, BASE_ORDER.length] : [BASE_ORDER.length, ORDER5.length];
     function showPage2(n, from = n) {
@@ -87900,7 +87972,7 @@ ${POINT_CSS}`;
   }
   var TODAY = null;
   function todayDay() {
-    const seed5 = daySeed();
+    const seed5 = daySeed2();
     if (TODAY?.seed !== seed5) TODAY = { seed: seed5, day: rollDay(rng2(seed5 ^ 625341585)) };
     return TODAY.day;
   }
@@ -92961,7 +93033,7 @@ ${POINT_CSS}`;
   }
 
   // src/core/state.js
-  function createState({ seed: seed5 = daySeed(), sea = "blueWater" } = {}) {
+  function createState({ seed: seed5 = daySeed2(), sea = "blueWater" } = {}) {
     return {
       version: 1,
       seed: seed5,
@@ -104116,7 +104188,7 @@ void main() {
       onTogether: TOGETHER ? () => openTogetherPanel(stage2, town.town, { onChange: () => togetherTown?.refresh() }) : void 0
     });
     {
-      const T4 = town.town, seed5 = daySeed();
+      const T4 = town.town, seed5 = daySeed2();
       if (T4.timeDay !== seed5) {
         T4.timeDay = seed5;
         T4.dayTime = "morning";
