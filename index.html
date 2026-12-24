@@ -6469,7 +6469,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("7ba69889") : "dev";
+  var BUILD = true ? String("ffd6f6b5") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -7922,7 +7922,7 @@ void main() {
     // Snow Globe
     bigDrum: { attraction: 1, strike: 0.25, hookup: 0.43, action: { pop: 1, push: 0.96, smoke: 1, dive: 0.67 }, waterTop: 0.93, speedTop: 8.7 },
     // Big Drum
-    magpie: { attraction: 0.85, strike: 0.5, hookup: 0.6, action: { pop: 0.7, push: 0.6, smoke: 0.75, dive: 0.95 }, waterTop: 0.7, speedTop: 10 },
+    magpie: { attraction: 0.85, strike: 0.5, hookup: 0.6, action: { pop: 0.7, push: 0.6, smoke: 0.75, dive: 0.2 }, waterTop: 0.7, speedTop: 10 },
     // Magpie
     operaHouse: { attraction: 1, strike: 0.25, hookup: 0.46, action: { pop: 0.95, push: 0.94, smoke: 0.93, dive: 0.84 }, waterTop: 1, speedTop: 8.9 },
     // Opera House
@@ -8000,11 +8000,11 @@ void main() {
     // Ruler 8" (24 Dec, by hand, inside its shape's range)
     lampPost: { attraction: 0.72, strike: 0.7, hookup: 0.8, action: { pop: 0.7, push: 0.75, smoke: 0.6, dive: 0.4 }, waterTop: 1, speedTop: 9.4 },
     // Lamp Post 14"
-    acorn6: { attraction: 0.45, strike: 0.8, hookup: 0.83, action: { pop: 0.5, push: 0.35, smoke: 0.5, dive: 0.8 }, waterTop: 0.5, speedTop: 11.5 },
+    acorn6: { attraction: 0.45, strike: 0.8, hookup: 0.83, action: { pop: 0.5, push: 0.35, smoke: 0.5, dive: 0.25 }, waterTop: 0.5, speedTop: 11.5 },
     // Acorn 6"
-    suitcase: { attraction: 0.8, strike: 0.56, hookup: 0.64, action: { pop: 0.72, push: 0.62, smoke: 0.9, dive: 0.98 }, waterTop: 0.8, speedTop: 9.5 },
+    suitcase: { attraction: 0.8, strike: 0.56, hookup: 0.64, action: { pop: 0.72, push: 0.62, smoke: 0.9, dive: 0.18 }, waterTop: 0.8, speedTop: 9.5 },
     // Suitcase 11"
-    armchair: { attraction: 0.96, strike: 0.4, hookup: 0.54, action: { pop: 0.8, push: 0.82, smoke: 0.92, dive: 1 }, waterTop: 0.95, speedTop: 8.8 },
+    armchair: { attraction: 0.96, strike: 0.4, hookup: 0.54, action: { pop: 0.8, push: 0.82, smoke: 0.92, dive: 0.14 }, waterTop: 0.95, speedTop: 8.8 },
     // Armchair 14"
     townCrier: { attraction: 1, strike: 0.49, hookup: 0.42, action: { pop: 0.96, push: 1, smoke: 0.86, dive: 0.05 }, waterTop: 0.77, speedTop: 8.8 }
     // Town Crier teaserr
@@ -8072,11 +8072,11 @@ void main() {
     },
     reversePlunger: {
       label: "reverse-taper plunger",
-      note: "wider at the back than the front; heavy-shouldered, dives aggressively",
+      note: "wider at the back than the front, the face cut down: stays on top, barely goes under and sprays as it goes",
       headFrac: 0.27,
       nose: "slant",
       taper: "reverse",
-      action: { pop: 0.7, push: 0.6, dive: 0.95, smoke: 0.75, wiggle: { amp: 0.35, kind: "tight" }, ripple: 0, periodS: 3.4 },
+      action: { pop: 0.7, push: 0.6, dive: 0.2, smoke: 0.75, wiggle: { amp: 0.35, kind: "tight" }, ripple: 0, periodS: 3.4 },
       hookup: 0.6,
       attraction: 0.75,
       strike: 0.5,
@@ -9715,7 +9715,7 @@ void main() {
       look: { head: "#E0D5C4", insertCol: ["#8C6A44", "#573E24"], mark: "bands", markCol: "#C9A878", eyes: "small", eyeColor: "#F4F7F9", skirt: ["#B5683A", "#F0E6D0", "#4E7A3C"] },
       spec: { skirtIn: 6, headOz: 1.8 },
       target: { species: SMALL2, sizeM: [0.7, 2.2] },
-      note: "A little round-shouldered head that ducks under and pops up again. For light rods: tuna, dorado and the odd sailfish."
+      note: "A little round-shouldered head that stays up and spits water as it goes. For light rods: tuna, dorado and the odd sailfish."
     }),
     suitcase: lure7({
       id: "suitcase",
@@ -9727,7 +9727,7 @@ void main() {
       look: { head: "#D6CCD2", insertCol: ["#8A4A62", "#5A2A3E"], mark: "check", markCol: "#B98A9C", eyes: "big", eyeColor: "#F4F7F9", skirt: ["#C4487A", "#2A2C3A", "#8FA6D0"] },
       spec: { skirtIn: 11, headOz: 6 },
       target: { species: ["striped", ...BIG3, "sail", "tuna"], sizeM: [1.6, 3.6] },
-      note: "Square and heavy at the back. It dives hard, comes up in a cloud of smoke and does it again. Best on the riggers."
+      note: "Square and heavy at the back. It stays on top, spraying, with a cloud of smoke behind it. Best on the riggers."
     }),
     armchair: lure7({
       id: "armchair",
@@ -9739,7 +9739,7 @@ void main() {
       look: { head: "#C6D0C8", insertCol: ["#3F6B52", "#22402F"], mark: "dots", markCol: "#9CBFA6", eyes: "big", eyeColor: "#F2D23A", skirt: ["#2F6B4A", "#1C2420", "#5C8FC4"] },
       spec: { skirtIn: 14, headOz: 11 },
       target: { species: BIG3, sizeM: [2.6, 4.45] },
-      note: "The big one with wide shoulders. It digs deep on every wave and drags a long trail of smoke. It brings big marlin up, but not every one of them gets the hook."
+      note: "The big one with wide shoulders. It stays up, throws water off its face and drags a long trail of smoke. It brings big marlin up, but not every one of them gets the hook."
     }),
     /* ------------------------------------------------------------------------------ cedar plugs --- */
     cedarPlug4: lure7({
@@ -21132,8 +21132,8 @@ void main() {
       d = 0.1 + 0.12 * Math.sin(ln.phase * 6.2832) + 0.08 * (1 - A2.ripple);
       if (isSkirt2(L3)) d = 0.2 + 0.09 * Math.sin(ln.phase * 6.2832);
       else if (u < 0.05 && Math.sin(ln.phase * 0.7 + i) > 0.6) d = -0.03;
-    } else if (L3.family === "straightRunner" && isSkirt2(L3) && u >= 0.08) {
-      d = (0.08 + 0.09 * (hash2(i + 61, cyc) / 4294967296)) * Math.sin((u - 0.08) / 0.92 * Math.PI);
+    } else if (L3.family === "reversePlunger" && isSkirt2(L3) && u >= 0.08) {
+      d = (0.06 + 0.06 * (hash2(i + 61, cyc) / 4294967296)) * Math.sin((u - 0.08) / 0.92 * Math.PI);
     } else if (u < 0.08) d = -0.06 * A2.pop;
     else if (u < 0.55) d = dig * diveM * Math.sin((u - 0.08) / 0.47 * Math.PI / 2);
     else d = dig * diveM * Math.cos((u - 0.55) / 0.45 * Math.PI / 2);
