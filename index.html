@@ -6469,7 +6469,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("1ef91c92") : "dev";
+  var BUILD = true ? String("33152365") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -20918,6 +20918,11 @@ void main() {
       const who = ln.hooked ?? ln.held;
       if (who == null) ln.tight = false;
       if (who != null) {
+        ln.wig = 0;
+        ln.swV = ln.swLean = ln.swYaw = 0;
+        ln.yaw = 0;
+        ln.seenX = null;
+        ln.kick = null;
         const f2 = state.fish?.find((x) => x.id === who);
         if (f2) {
           const fwd = (0.5 - mouthS(f2.species)) * f2.sizeM * heroFish(f2);
@@ -20992,6 +20997,12 @@ void main() {
         ln.slack += (Math.min(1, (len - dist) / Math.max(len, 1) * 3) - ln.slack) * (1 - Math.exp(-4 * dt));
       }
       const smoke = runLure(state, ln, rigOf(ln, i), i, len, dt);
+      {
+        const ax = ln.x - tw.x, ay = ln.y - tw.y, al = Math.hypot(ax, ay) || 1, q = swimOff(ln);
+        ln.seenX = ln.x - ay / al * q;
+        ln.seenY = ln.y + ax / al * q;
+        ln.seenT = state.t;
+      }
       const last2 = ln.trail[ln.trail.length - 1];
       if (!last2 || Math.hypot(ln.x - last2.x, ln.y - last2.y) > 0.9) {
         ln.trail.push({ x: ln.x, y: ln.y, t: state.t, smoke });
@@ -21003,7 +21014,7 @@ void main() {
     if (!ln || !f2 || ln.lifted || ln.inWater === false) return;
     const K7 = CFG.spread?.hitKick ?? {}, b = state.boat, sz = Math.max(0.6, Math.min(1.3, (f2.sizeM ?? 2) / 2.5)) * (bill ? 1 : K7.noBillK ?? 0.5);
     const bv = (b?.spd ?? 0) * 0.5144, rvx = Math.sin(f2.hdg ?? 0) * (f2.spd ?? 0) - Math.sin(b?.hdg ?? 0) * bv, rvy = -Math.cos(f2.hdg ?? 0) * (f2.spd ?? 0) + Math.cos(b?.hdg ?? 0) * bv;
-    const rv = Math.hypot(rvx, rvy), nx0 = ln.x - (tip?.x ?? f2.x), ny0 = ln.y - (tip?.y ?? f2.y), nl = Math.hypot(nx0, ny0);
+    const rv = Math.hypot(rvx, rvy), nx0 = (ln.seenX ?? ln.x) - (tip?.x ?? f2.x), ny0 = (ln.seenY ?? ln.y) - (tip?.y ?? f2.y), nl = Math.hypot(nx0, ny0);
     let dx = (rv > 0.1 ? rvx / rv : 0) * 0.55 + (nl > 0.05 ? nx0 / nl : 0) * 0.45, dy = (rv > 0.1 ? rvy / rv : 0) * 0.55 + (nl > 0.05 ? ny0 / nl : 0) * 0.45;
     const dl = Math.hypot(dx, dy);
     if (dl < 1e-3) {
@@ -21077,6 +21088,7 @@ void main() {
     const yawW = clamp((ln.liveSwim - was) / Math.max(dt, 1e-3) * 0.35, -0.5, 0.5);
     ln.liveYaw = (ln.liveYaw ?? 0) + (yawW - (ln.liveYaw ?? 0)) * (1 - Math.exp(-dt / 0.25));
   }
+  var swimOff = (ln) => (ln.wig ?? 0) * (0.5 + 0.5 * (ln.act ?? ln.load ?? 0)) * (CFG.view.lureSwimGain ?? 1);
   var isSkirt2 = (L3) => !!L3 && !L3.hard && !L3.live && !L3.cast && !["bait", "daisyChain", "birdChain", "spreaderBar", "cedarPlug", "fishChain"].includes(L3.family);
   function popRoll(i, cyc) {
     const h3 = hash2(i + 131, cyc) / 4294967296, g = hash2(i + 257, cyc) / 4294967296;
@@ -31361,6 +31373,15 @@ void main() {
     const sd = (CFG.bite.moodDrift ?? 0.05) * Math.sqrt(dt);
     for (const k of ["aggression", "caution", "hunger"]) mood[k] = clamp(mood[k] + gauss(rand) * sd, 0, 1);
     const lure10 = { x: ln.x, y: ln.y };
+    if (ln.seenX != null && Math.abs(state.t - (ln.seenT ?? -9)) < 0.1) {
+      const d = Math.hypot(ln.seenX - f2.x, ln.seenY - f2.y) - 0.5 * f2.sizeM * heroFish(f2), k = clamp((5 - d) / 3.5, 0, 1), e = k * k * (3 - 2 * k);
+      lure10.x += (ln.seenX - ln.x) * e;
+      lure10.y += (ln.seenY - ln.y) * e;
+    }
+    {
+      const V = st.lureV, on2 = V && V.line === st.line && dt > 0 && Math.hypot(lure10.x - V.px, lure10.y - V.py) < 25 * dt + 0.3, q = 1 - Math.exp(-dt / 0.06);
+      st.lureV = { line: st.line, px: lure10.x, py: lure10.y, x: on2 ? V.x + ((lure10.x - V.px) / dt - V.x) * q : V?.x ?? 0, y: on2 ? V.y + ((lure10.y - V.py) / dt - V.y) * q : V?.y ?? 0 };
+    }
     const mps = b.spd * 0.5144;
     const fx = Math.sin(b.hdg), fy = -Math.cos(b.hdg), sx = Math.cos(b.hdg), sy = Math.sin(b.hdg);
     const Lm = f2.sizeM * heroFish(f2);
@@ -31416,6 +31437,7 @@ void main() {
     st.windT = windingHers ? (st.windT ?? 0) + dt : 0;
     const goose = dSpd > 1.2 || st.windT > (CFG.bite.reelGooseS ?? 0.4), slow = dSpd < -1.2;
     const go = (stage2, how) => {
+      st.home = null;
       st.stage = stage2;
       st.stageT = 0;
       st.spdAtStage = b.spd;
@@ -31570,8 +31592,49 @@ void main() {
       }
       seenCall(state, st.line, text3);
     };
-    const take = (how) => {
-      if (st.stage !== "lunge" && !onIt()) {
+    const homing = () => {
+      const H10 = st.home;
+      H10.t += dt;
+      const gone = ln.inWater === false || ln.lifted || ln.held != null && ln.held !== f2.id || ln.hooked != null;
+      if (gone) {
+        st.home = null;
+        return false;
+      }
+      ln.kick = null;
+      const reach = (0.5 - mouthS(f2.species)) * Lm, ex0 = lure10.x - f2.x - hx2 * reach, ey0 = lure10.y - f2.y - hy * reach;
+      if (Math.hypot(ex0, ey0) < 0.08 && f2.depth < 0.9 || H10.t > 1.2) {
+        const how = H10.how;
+        st.home = null;
+        take(how, true);
+        return true;
+      }
+      const lat2 = ex0 * -hy + ey0 * hx2, dh = clamp(clamp(Math.atan2(lat2, reach), -0.6, 0.6) * (1 - Math.exp(-9 * dt)) * 0.8, -3.6 * dt, 3.6 * dt);
+      f2.hdg += dh;
+      const ex = lure10.x - f2.x - Math.sin(f2.hdg) * reach, ey = lure10.y - f2.y + Math.cos(f2.hdg) * reach, left = Math.hypot(ex, ey);
+      const go1 = Math.min(left * (1 - Math.exp(-13 * dt)), (1.5 + 24 * H10.t) * dt);
+      if (left > 1e-4) {
+        f2.x += ex / left * go1;
+        f2.y += ey / left * go1;
+      }
+      const V = st.lureV, vk = Math.min(1, 9 / Math.max(0.1, Math.hypot(V.x, V.y))), own = f2.spd * (b.pace ?? 1) * dt;
+      f2.x += V.x * vk * dt - Math.sin(f2.hdg) * own;
+      f2.y += V.y * vk * dt + Math.cos(f2.hdg) * own;
+      w.x = f2.x + hx2 * 4;
+      w.y = f2.y + hy * 4;
+      w.vx = hx2 * Math.max(2.5, mps);
+      w.vy = hy * Math.max(2.5, mps);
+      w.closeMax = 0.01;
+      w.accel = 12;
+      w.agile = 0.6;
+      w.depth = 0.2;
+      w.vzMax = 4;
+      w.lit = 1;
+      w.vMax = topV;
+      w.turnR = 0;
+      return true;
+    };
+    const take = (how, there = false) => {
+      if (!there && st.stage !== "lunge" && !onIt()) {
         st.lungeHow = how;
         st.lungeS = clamp(1.2 + mouthToLure / 4, 1.5, 5);
         go("lunge");
@@ -31579,8 +31642,14 @@ void main() {
       }
       st.how = how;
       if (st.kind === "teaser") {
-        st.excite = Math.min(1, st.excite + 0.15);
-        if (chance(0.22 + st.excite * 0.1)) {
+        if (!there) {
+          st.excite = Math.min(1, st.excite + 0.15);
+          if (chance(0.22 + st.excite * 0.1)) {
+            st.home = { how, t: 0 };
+            return;
+          }
+        }
+        if (there) {
           go("teased");
           ln.held = f2.id;
           st.excite = Math.min(1, st.excite + 0.2);
@@ -31595,7 +31664,7 @@ void main() {
         return;
       }
       const WF = CFG.bite.whiff?.[f2.species];
-      if (WF && !st.whiffed && chance(WF)) {
+      if (!there && WF && !st.whiffed && chance(WF)) {
         st.whiffed = true;
         struck();
         seenCall(state, st.line, "She missed it!");
@@ -31605,6 +31674,11 @@ void main() {
         } else leave(null);
         return;
       }
+      if (!there) {
+        st.home = { how, t: 0 };
+        return;
+      }
+      ln.heldT = state.t;
       state.log.eats++;
       const cutP = (CFG.fight.profiles?.[f2.species]?.cut?.atBite ?? 0) * teethK(rodOutfit(state, st.line), CFG.tackle);
       if (cutP > 0 && cutsOn(state) && chance(cutP)) {
@@ -31869,6 +31943,7 @@ void main() {
       call(state, "FISH ON!");
       startFight(state, f2, st.line, rand, { set, hookup: hookK, circle: bait, swallowed: !!st.swallowed });
     };
+    if (st.home && homing()) return;
     if (st.kind === "teaser" && ln.lifted && !["search", "fade", "hooked", "teased"].includes(st.stage)) {
       ln.held = null;
       const onIt2 = st.strikes > 0 || st.stage === "hunting";
@@ -45436,6 +45511,12 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     CFG.view.lureM * cam.pxPerM * CFG.view.fishHero / GLYPH_PX,
     floorK() * zoomK(cam) * (teaser ? CFG.view.lookAft ? CFG.view.teaserAftMinPx ?? 26 : CFG.view.teaserMinPx ?? 11 : CFG.view.lookAft ? CFG.view.aftLureMinPx : CFG.view.lureMinPx) / GLYPH_PX
   );
+  var trollScale = (cam, teaser = false) => {
+    const z0 = cam.trollZ;
+    if (!(z0 > 0)) return lureScale(cam, teaser);
+    const aft = CFG.view.lookAft, px = floorK() * (teaser ? aft ? CFG.view.teaserAftMinPx ?? 26 : CFG.view.teaserMinPx ?? 11 : aft ? CFG.view.aftLureMinPx : CFG.view.lureMinPx);
+    return Math.max(CFG.view.lureM * cam.pxPerM * CFG.view.fishHero, px * Math.min(cam.trollMax ?? Infinity, cam.pxPerM) / z0) / GLYPH_PX;
+  };
   var grainCache = /* @__PURE__ */ new Map();
   var palCache = /* @__PURE__ */ new WeakMap();
   var phoneLook = () => smallTouch() ? CFG.view.phoneLure ?? null : null;
@@ -45950,6 +46031,35 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     }
     g.restore();
   }
+  var STILL = /* @__PURE__ */ new Map();
+  function stillK(ln, t, at3) {
+    const Q2 = STILL.get(ln) ?? { k: at3 ? 0 : 1, t };
+    STILL.set(ln, Q2);
+    const dt = Math.max(0, Math.min(0.25, t - Q2.t));
+    Q2.t = t;
+    Q2.k += ((at3 ? 0 : 1) - Q2.k) * (1 - Math.exp(-dt / 0.25));
+    return Q2.k;
+  }
+  function restFx(g, cam, ln, t) {
+    if (SK("lureFx")) return;
+    stepLureFx(ln, { t, load: 0, depth: 0 });
+    drawLureFx(g, cam, ln, "under");
+    drawLureFx(g, cam, ln, "over");
+  }
+  function gulpClip(g, f2, state, b, px) {
+    const H10 = f2?.strike?.home, m = f2?.mouthScr;
+    if (!H10 || !m || m.t !== state.t) return false;
+    const k = Math.min(1, H10.t / 0.14), a = m.ang ?? 0, c = Math.cos(a), s = Math.sin(a), off3 = px * (1 - k * k * (3 - 2 * k)), R4 = px * 6 + 60, x = m.x + c * off3, y = m.y + s * off3;
+    g.save();
+    g.beginPath();
+    g.moveTo(x - s * R4, y + c * R4);
+    g.lineTo(x + s * R4, y - c * R4);
+    g.lineTo(x + s * R4 - c * R4, y - c * R4 - s * R4);
+    g.lineTo(x - s * R4 - c * R4, y + c * R4 - s * R4);
+    g.closePath();
+    g.clip();
+    return true;
+  }
   function drawSpread(g, cam, state, view3) {
     const sp = state.spread;
     if (!sp) return;
@@ -46004,6 +46114,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         if (X) a1 = X.tip;
       }
       if (hookedF) {
+        restFx(g, cam, ln, t);
         drawHookedLine(g, cam, state, ln, i, a1, tw, hookedF);
         return;
       }
@@ -46020,8 +46131,10 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       const ddx = ln.x - tw.x, ddy = ln.y - tw.y, dl = Math.hypot(ddx, ddy) || 1;
       const nx = -ddy / dl, ny = ddx / dl;
       const inMouth = spec.kind !== "teaser" && (ln.hooked != null || ln.held != null);
-      const swim = inMouth ? 0 : (ln.wig ?? 0) * (0.5 + 0.5 * (ln.act ?? ln.load)) * CFG.view.lureSwimGain + (ln.liveSwim ?? 0) * lureScale(cam) * 15 / Math.max(1e-3, cam.pxPerM) * Math.min(1, lineLenM(ln, i) / 8);
-      const nod = inMouth || ln.air == null || spec.kind === "teaser" ? 0 : -Math.sin(ln.yaw ?? 0) * 0.14 * lureScale(cam) * GLYPH_PX * lureShrinkOf(lureOfLine(ln)) / Math.max(1e-3, cam.pxPerM);
+      const eater = inMouth ? null : state.fish?.find((f2) => !f2.gone && f2.strike?.line === i && f2.strike.stage !== "fade" && Math.hypot(f2.x - ln.x, f2.y - ln.y) < 3 + 0.5 * f2.sizeM * heroFish(f2));
+      const still = stillK(ln, t, !!eater);
+      const swim = inMouth ? 0 : (ln.wig ?? 0) * (0.5 + 0.5 * (ln.act ?? ln.load)) * CFG.view.lureSwimGain + (ln.liveSwim ?? 0) * still * trollScale(cam) * 15 / Math.max(1e-3, cam.pxPerM) * Math.min(1, lineLenM(ln, i) / 8);
+      const nod = inMouth || ln.air == null || spec.kind === "teaser" ? 0 : -Math.sin(ln.yaw ?? 0) * 0.14 * still * trollScale(cam) * GLYPH_PX * lureShrinkOf(lureOfLine(ln)) / Math.max(1e-3, cam.pxPerM);
       const lw = { x: ln.x + nx * (swim + nod), y: ln.y + ny * (swim + nod) };
       const ride = CFG.look?.lures && !inMouth && state.sea ? lureRide(state, ln, i, lw) : null;
       if (ride) {
@@ -46029,6 +46142,13 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         lw.y += ride.dy;
       }
       const b = cam.toScreen(lw.x, lw.y);
+      if (inMouth && ln.held != null) {
+        const m = state.fish?.find((f2) => f2.id === ln.held)?.mouthScr, k = Math.min(1, Math.max(0, (t - (ln.heldT ?? -9)) / 0.2)), e = k * k * (3 - 2 * k);
+        if (m?.t === t) {
+          b.x += (m.x - b.x) * e;
+          b.y += (m.y - b.y) * e;
+        }
+      }
       g.lineWidth = spec.kind === "teaser" ? 1 : trollLineW(state, i);
       const lineAl = (0.42 + ln.load * 0.3).toFixed(2), lineRgb = rgbOfLine(state, i);
       const u0 = spec.kind === "teaser" || ln.bare ? 1 : Math.max(0, Math.min(1, 1 - leaderM() / Math.max(0.1, dl)));
@@ -46087,13 +46207,14 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         g.ellipse(b.x, b.y, r * 1.3, r * 0.8, ang, 0, 6.2832);
         g.fill();
       }
+      if (inMouth) restFx(g, cam, ln, t);
       if (inMouth || ln.bare) return;
       const DV = CFG.view.divers ?? {}, gone = diverLine(state, i) ? Math.max(0, Math.min(1, (depth - (DV.fadeFromM ?? 0.3)) / ((DV.fadeFullM ?? 1.4) - (DV.fadeFromM ?? 0.3)))) : 0;
       const fxOn = spec.kind !== "teaser" && gone < 0.5 && !diverLine(state, i);
       const tzFx = spec.kind === "teaser" && gone < 0.5;
       if (fxOn || tzFx) {
         const wl = Math.hypot(ddx, ddy) || 1, TL = lureOfLine(ln), tzK = tzFx || ln.air != null ? Math.min(2.2, Math.max(0.45, (TL?.spec?.skirtIn ? TL.spec.skirtIn * 2.54 : TL?.sizeCm ?? 40) / 40)) : 1;
-        stepLureFx(ln, { t, x: lw.x, y: lw.y, bx: ddx / wl, by: ddy / wl, depth: ln.lureDepth ?? 0, load: tzFx ? Math.max(ln.load ?? 0, 0.6) : ln.act ?? ln.load, kind: spec.kind, teaser: tzFx, A: TL?.action ?? {}, pop: ln.popT, popK: ln.pop, air: tzFx ? null : ln.air, dn: Math.max(0, Math.sin(ang)), nose: TL?.nose, popN: ln.popN, off: ln.off, yaw: tzFx || ln.air == null ? 0 : ln.yaw ?? 0, shk: ln.shk, cm: TL?.sizeCm, ppm: cam.pxPerM, sz: lureScale(cam, tzFx) * GLYPH_PX * tzK * (tzFx ? CFG.view.lureShrink?.teaser ?? 1 : lureShrinkOf(TL)) / Math.max(1e-3, cam.pxPerM) });
+        stepLureFx(ln, { t, x: lw.x, y: lw.y, bx: ddx / wl, by: ddy / wl, depth: ln.lureDepth ?? 0, load: tzFx ? Math.max(ln.load ?? 0, 0.6) : ln.act ?? ln.load, kind: spec.kind, teaser: tzFx, A: TL?.action ?? {}, pop: ln.popT, popK: ln.pop, air: tzFx ? null : ln.air, dn: Math.max(0, Math.sin(ang)), nose: TL?.nose, popN: ln.popN, off: ln.off, yaw: tzFx || ln.air == null ? 0 : ln.yaw ?? 0, shk: ln.shk, cm: TL?.sizeCm, ppm: cam.pxPerM, sz: trollScale(cam, tzFx) * GLYPH_PX * tzK * (tzFx ? CFG.view.lureShrink?.teaser ?? 1 : lureShrinkOf(TL)) / Math.max(1e-3, cam.pxPerM) });
         SK("lureFx") || drawLureFx(g, cam, ln, "under");
       } else if (spec.kind !== "teaser" && gone < 0.5) lureAction(g, cam, ln, b, ang, depth, since, t, i);
       const under = Math.min(1, depth / 2 + (ride ? ride.dip : 0));
@@ -46101,8 +46222,10 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       if (show < 0.02) return;
       const UL = fxOn ? ln.air != null && depth > 0 ? depth * 1.35 : depth : null;
       const shrink = spec.kind === "teaser" ? CFG.view.lureShrink?.teaser ?? 1 : lureShrinkOf(lureOfLine(ln));
-      if (!SK("lures") && /^ballyhoo/.test(ln.lure ?? "") && depth < 0.6 && (state.boat?.spd ?? 0) > 2) tailBulge(g, b, ang + (ln.yaw ?? 0), lureScale(cam) * shrink * GLYPH_PX * (ride ? ride.sc : 1), t, i, show);
-      if (!SK("lures")) drawLure(g, b.x, b.y, ang + (ln.yaw ?? 0) + (ln.liveYaw ?? 0) + (ln.kickYaw ?? 0), rigOf(ln, i), { load: ln.act ?? ln.load, t, i, skip: skip * (depth < 0.15 ? 1 : 0), grainK: shrink, scale: lureScale(cam, spec.kind === "teaser") * shrink * (ride ? ride.sc : 1) * (fxOn ? 1 - 0.14 * Math.min(1, depth / 1.4) : 1 - 0.3 * under), under, alpha: show, body: diverLine(state, i), depth: UL });
+      if (!SK("lures") && /^ballyhoo/.test(ln.lure ?? "") && depth < 0.6 && (state.boat?.spd ?? 0) > 2) tailBulge(g, b, ang + (ln.yaw ?? 0), trollScale(cam) * shrink * GLYPH_PX * (ride ? ride.sc : 1), t, i, show);
+      const gulp = gulpClip(g, eater, state, b, trollScale(cam) * shrink * GLYPH_PX);
+      if (!SK("lures")) drawLure(g, b.x, b.y, ang + (ln.yaw ?? 0) + (ln.liveYaw ?? 0) + (ln.kickYaw ?? 0), rigOf(ln, i), { load: ln.act ?? ln.load, t, i, skip: skip * (depth < 0.15 ? 1 : 0), grainK: shrink, scale: trollScale(cam, spec.kind === "teaser") * shrink * (ride ? ride.sc : 1) * (fxOn ? 1 - 0.14 * Math.min(1, depth / 1.4) : 1 - 0.3 * under), under, alpha: show, body: diverLine(state, i), depth: UL });
+      if (gulp) g.restore();
       if ((fxOn || tzFx) && !SK("lureFx")) drawLureFx(g, cam, ln, "over");
     });
   }
@@ -98815,6 +98938,12 @@ ${POINT_CSS}`;
       const cap2 = aftView ? CFG.view.aftBiteZoom : biteZoom;
       const bz = CFG.view.boatZoom?.[boatOf(state.boat).id] ?? 1;
       let zoom = base2 * bz * (own?.zoomK ?? 1);
+      {
+        const la = CFG.view.lookAft, st = smallTouch(), id = boatOf(state.boat).id;
+        const aftZ = bz * CFG.view.aftPxPerM * (st ? CFG.view.phoneAftK ?? 1 : 1) * (ROOM.desk ? CFG.view.aftBoat?.[id]?.zoomK ?? 1 : 1);
+        cam.trollMax = aftZ * (CFG.view.lureFixMax ?? 2.1);
+        cam.trollZ = la ? aftZ : bz * CFG.view.forePxPerM * (st ? CFG.view.phoneForeK ?? 1 : 1) * (SZ && SZ.on !== false ? SZ.farKBoat?.[id] ?? SZ.farK : 1);
+      }
       const f2 = state.fish?.find((x) => x.strike && !x.gone && x.strike.stage !== "fade" && !unseenFish(state, x));
       {
         const DZ = CFG.view.jigDeepZoom, on2 = !!(DZ && jig), zM = state.jig ? state.jig.anchor?.z ?? state.jig.z ?? 0 : state.fight ? state.fish?.find((x) => x.id === state.fight.fishId)?.depth ?? 0 : 0;
@@ -98883,6 +99012,8 @@ ${POINT_CSS}`;
       pxPerM,
       W: W7,
       H: H10,
+      trollZ: pose.trollZ,
+      trollMax: pose.trollMax,
       heroPxPerM: pxPerM * CFG.view.hero,
       // px per metre for things drawn at the boat's scale
       x: pose.x,
