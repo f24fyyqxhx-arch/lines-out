@@ -6469,7 +6469,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("8c0043ea") : "dev";
+  var BUILD = true ? String("7ba69889") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -21132,6 +21132,8 @@ void main() {
       d = 0.1 + 0.12 * Math.sin(ln.phase * 6.2832) + 0.08 * (1 - A2.ripple);
       if (isSkirt2(L3)) d = 0.2 + 0.09 * Math.sin(ln.phase * 6.2832);
       else if (u < 0.05 && Math.sin(ln.phase * 0.7 + i) > 0.6) d = -0.03;
+    } else if (L3.family === "straightRunner" && isSkirt2(L3) && u >= 0.08) {
+      d = (0.08 + 0.09 * (hash2(i + 61, cyc) / 4294967296)) * Math.sin((u - 0.08) / 0.92 * Math.PI);
     } else if (u < 0.08) d = -0.06 * A2.pop;
     else if (u < 0.55) d = dig * diveM * Math.sin((u - 0.08) / 0.47 * Math.PI / 2);
     else d = dig * diveM * Math.cos((u - 0.55) / 0.45 * Math.PI / 2);
@@ -45231,9 +45233,10 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       if (K7.foam) add2({ k: "foam", x: P7.x + P7.bx * (0.2 + 0.25 * dn) * z, y: P7.y + P7.by * (0.2 + 0.25 * dn) * z, r0: 0.07 * z, r1: (0.1 + 0.17 * pw) * z, life: 0.45 + 1.1 * pw, seed: rnd() });
     }
     const air = d > -0.02 ? P7.air * Math.min(1, 0.35 + 0.75 * (A2.smoke ?? 0.6)) : 0;
-    if (air > 0.04 && K7.bubbles) for (let k = rate("rope", (22 + 62 * air) * (0.4 + 0.6 * zm) * K7.bubbles); k > 0; k--) {
+    const bullet = (A2.ripple ?? 0) > 0.5;
+    if (air > 0.04 && K7.bubbles) for (let k = rate("rope", (bullet ? 9 : 22 + 62 * air) * (0.4 + 0.6 * zm) * K7.bubbles); k > 0; k--) {
       const wob = Math.sin(P7.t * 7.3 + (S5.ph ?? (S5.ph = rnd() * 6.28))) * 0.045 * z, side2 = wob + (rnd() + rnd() - 1) * (0.05 + 0.07 * air) * z, along2 = (0.5 + 0.42 * rnd()) * z;
-      add2({ k: "rope", x: P7.x + P7.bx * along2 + nx * side2, y: P7.y + P7.by * along2 + ny * side2, vx: (P7.bx * 0.22 + nx * (rnd() - 0.5) * 0.07) * z, vy: (P7.by * 0.22 + ny * (rnd() - 0.5) * 0.07) * z, life: (0.75 + 0.75 * rnd()) * (0.7 + 0.45 * air), z: d, s: rnd() < (0.35 + 0.4 * air) * zm ? 2 : 1, big: zm > 0.8 });
+      add2({ k: "rope", x: P7.x + P7.bx * along2 + nx * side2, y: P7.y + P7.by * along2 + ny * side2, vx: (P7.bx * 0.22 + nx * (rnd() - 0.5) * 0.07) * z, vy: (P7.by * 0.22 + ny * (rnd() - 0.5) * 0.07) * z, life: (0.75 + 0.75 * rnd()) * (0.7 + 0.45 * air) * (bullet ? 0.6 : 1), z: d, s: !bullet && rnd() < (0.35 + 0.4 * air) * zm ? 2 : 1, big: !bullet && zm > 0.8 });
     }
     if (d < 0.1 && K7.spray && !((A2.ripple ?? 0) > 0.5)) {
       const F3 = FACE3[P7.nose] ?? FACE3.flat, sd0 = (P7.popN ?? 0) & 1 ? 1 : -1;
