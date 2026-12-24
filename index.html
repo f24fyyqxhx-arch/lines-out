@@ -6469,7 +6469,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("a68e8a73") : "dev";
+  var BUILD = true ? String("1ef91c92") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -21119,9 +21119,9 @@ void main() {
     ln.swT = (ln.swT ?? 0) - dt;
     if (ln.swT <= 0 || popped) {
       const n = ln.swN = (ln.swN ?? 0) + 1, r = (k) => hash2(i * 13 + k, n) / 4294967296, was = ln.swSide ?? (i & 1 ? 1 : -1);
-      ln.swSide = r(211) < 0.74 ? -was : was;
-      ln.swMag = 0.3 + 0.7 * r(223);
-      ln.swT = per * W7.hold * (0.6 + 0.9 * r(227));
+      ln.swSide = r(211) < 0.71 ? -was : was;
+      ln.swMag = 0.26 + 0.82 * r(223);
+      ln.swT = per * W7.hold * (0.48 + 1.1 * r(227));
     }
     const dig = 0.55 + 0.45 * clamp((ln.lureDepth ?? 0) / 0.4, 0, 1), want = turn ? turn * 1.5 : (ln.swSide ?? 1) * (ln.swMag ?? 0.6) * dig;
     ln.swLean = (ln.swLean ?? 0) + (want - (ln.swLean ?? 0)) * (1 - Math.exp(-dt / (0.1 * per)));
@@ -21129,7 +21129,7 @@ void main() {
     ln.swV = clamp((ln.swV ?? 0) + (w0 * w0 * (W7.side * (1 + 0.12 * off3) * ln.swLean - y) - 0.9 * w0 * (ln.swV ?? 0)) * dt, -2.2, 2.2);
     ln.wig = clamp(y + ln.swV * dt, -1.4, 1.4);
     ln.shk = ((ln.shk ?? i * 0.37) + W7.hz * v8 * dt) % 1;
-    const yaw = -clamp(1.05 * Math.atan2(ln.swV, U2) + 0.06 * ln.swLean * (W7.side / 0.4), -0.36, 0.36);
+    const yaw = -clamp(0.92 * Math.atan2(ln.swV, U2) + 0.055 * ln.swLean * (W7.side / 0.4), -0.32, 0.32);
     ln.swYaw = (ln.swYaw ?? 0) + (yaw - (ln.swYaw ?? 0)) * (1 - Math.exp(-dt / 0.07));
     ln.yaw = ln.swYaw + W7.shake * Math.sin(ln.shk * 6.2832);
   }
@@ -46021,7 +46021,8 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       const nx = -ddy / dl, ny = ddx / dl;
       const inMouth = spec.kind !== "teaser" && (ln.hooked != null || ln.held != null);
       const swim = inMouth ? 0 : (ln.wig ?? 0) * (0.5 + 0.5 * (ln.act ?? ln.load)) * CFG.view.lureSwimGain + (ln.liveSwim ?? 0) * lureScale(cam) * 15 / Math.max(1e-3, cam.pxPerM) * Math.min(1, lineLenM(ln, i) / 8);
-      const lw = { x: ln.x + nx * swim, y: ln.y + ny * swim };
+      const nod = inMouth || ln.air == null || spec.kind === "teaser" ? 0 : -Math.sin(ln.yaw ?? 0) * 0.14 * lureScale(cam) * GLYPH_PX * lureShrinkOf(lureOfLine(ln)) / Math.max(1e-3, cam.pxPerM);
+      const lw = { x: ln.x + nx * (swim + nod), y: ln.y + ny * (swim + nod) };
       const ride = CFG.look?.lures && !inMouth && state.sea ? lureRide(state, ln, i, lw) : null;
       if (ride) {
         lw.x += ride.dx;
