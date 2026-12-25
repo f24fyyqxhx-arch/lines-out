@@ -6476,7 +6476,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("4113b8f9") : "dev";
+  var BUILD = true ? String("a8cc65e8") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -25441,7 +25441,7 @@ void main() {
     F3.spookArmed = false;
     if (rand() < (F3.nerve.p ?? S5.p ?? 0.75)) {
       F3.spookUntil = state.t + (S5.minS ?? 600) + ((S5.maxS ?? 1500) - (S5.minS ?? 600)) * rand();
-      (state.calls ?? (state.calls = [])).push({ t: state.t, box: true, text: "Ran right over them \u2014 they went down" });
+      (state.calls ?? (state.calls = [])).push({ t: state.t, text: "Ran right over them \u2014 they went down" });
     }
   }
   function stepFrenzies(state, rt, dt) {
@@ -26151,7 +26151,7 @@ void main() {
         if (rand() < Sc.p) {
           pod.scat = { t: state.t, until: state.t + Sc.minS + (Sc.maxS - Sc.minS) * rand(), away: Math.atan2(pod.x - b.x, -(pod.y - b.y)) };
           if (pod.frenzy) pod.frenzy.spookUntil = pod.scat.until;
-          (state.calls ?? (state.calls = [])).push({ t: state.t, box: true, text: "Ran through the dolphins. They dived, and the tuna went down" });
+          (state.calls ?? (state.calls = [])).push({ t: state.t, text: "Ran through the dolphins. They dived, and the tuna went down" });
         }
       }
       stepShy(b, pod, d, dt, P7);
@@ -30766,14 +30766,14 @@ void main() {
   var HEARD = /FISH ON|Rod \d|hit it|clip|drag|going with it|came out|jumping|Pulled it out/;
   var hush = false;
   var SPREAD_CALL = /on the teaser|deep behind the|Something's chasing the|looking for it|back on it, looking|circling|coming up|Here she comes|lit up|under the boat/i;
-  function call(state, text3, box2 = false) {
+  function call(state, text3) {
     if (!text3) return;
     if (hush && !HEARD.test(text3)) return;
     {
       const k = CFG.hand?.callK ?? 1;
       if (k < 1 && SPREAD_CALL.test(text3) && !HEARD.test(text3) && Math.random() > k) return;
     }
-    (state.calls ?? (state.calls = [])).push({ t: state.t, text: spice(text3), ...box2 ? { box: box2 } : null });
+    (state.calls ?? (state.calls = [])).push({ t: state.t, text: spice(text3) });
     if (state.calls.length > 6) state.calls.shift();
   }
   function rollMood(rand, cond = null, target = null, species = "blackMarlin") {
@@ -32974,7 +32974,7 @@ void main() {
       state.nextRaiseT = Math.max(state.nextRaiseT, state.t + 6);
       if (trollK < 0.2 && !Fz.trollSaid) {
         Fz.trollSaid = true;
-        call(state, "They're keyed on tiny bait \u2014 they won't look at the trolled lures. Stop off the edge and cast to them.", true);
+        call(state, "They're keyed on tiny bait \u2014 they won't look at the trolled lures. Stop off the edge and cast to them.");
       }
       return;
     }
@@ -33107,7 +33107,7 @@ void main() {
       if (mine2.length && d < (M4.spookM ?? 12) && Math.abs(b.spd ?? 0) > (M4.spookKn ?? 3) && !(L3.spookUntil > t)) {
         L3.spookUntil = t + 600 + 600 * hash9(L3.seed + t);
         for (const f2 of mine2) if (!f2.lureChase && !f2.hooked) f2.fleeT = t;
-        (state.calls ?? (state.calls = [])).push({ t, box: true, text: "Too close \u2014 the dorado under the log spooked" });
+        (state.calls ?? (state.calls = [])).push({ t, text: "Too close \u2014 the dorado under the log spooked" });
       }
       if (!mine2.length && L3.mahiN > 0 && d < see && !(L3.spookUntil > t) && !L3.mahiMade) {
         L3.mahiMade = true;
@@ -33547,7 +33547,7 @@ void main() {
         const f2 = L3.find((g) => g.cr.pack === K7);
         if (hash10(f2.cr.seed, K7.casts, 37) < C11.againP[Math.min(K7.casts, C11.againP.length) - 1]) {
           scare(state, f2.cr.key, t);
-          (state.calls ?? (state.calls = [])).push({ t, box: true, text: K7.casts > 2 ? "Too many casts, she is gone" : "That second cast scared her, she is gone" });
+          (state.calls ?? (state.calls = [])).push({ t, text: K7.casts > 2 ? "Too many casts, she is gone" : "That second cast scared her, she is gone" });
         }
       }
     }
@@ -33559,7 +33559,7 @@ void main() {
       q.landS = sightOf(f2, lure10.at.x, lure10.at.y, C11);
       if (d < C11.scareM[0] || d < C11.scareM[1] && hash10(q.seed, lure10.castNo, 31) < 0.7 * (C11.scareM[1] - d) / (C11.scareM[1] - C11.scareM[0])) {
         scare(state, q.key, t);
-        (state.calls ?? (state.calls = [])).push({ t, box: true, text: "Too close to her, she is gone! Land it about 4 metres ahead of her" });
+        (state.calls ?? (state.calls = [])).push({ t, text: "Too close to her, she is gone! Land it about 4 metres ahead of her" });
         break;
       }
     }
@@ -33617,7 +33617,7 @@ void main() {
           scare(state, q.key, t);
           if (db < 60 && !(t - (G6.spookSaid ?? -99) < 20) && !state.fight) {
             G6.spookSaid = t;
-            (state.calls ?? (state.calls = [])).push({ t, box: true, text: `She saw the boat and went. Stay more than ${far} metres off and cast long` });
+            (state.calls ?? (state.calls = [])).push({ t, text: `She saw the boat and went. Stay more than ${far} metres off and cast long` });
           }
         } else if (q.wary >= C11.waryMax) q.fleeT = t;
         else if (db < far + C11.callM && !q.called && !state.fight) {
@@ -33626,7 +33626,7 @@ void main() {
           if (q.nerve < C11.callP && t - G6.calledT > C11.callS) {
             G6.calledT = t;
             const n = L3.filter((g) => g.cr.key === q.key).length;
-            (state.calls ?? (state.calls = [])).push({ t, box: true, text: n > 1 ? `Look there, ${MANY[f2.species]} cruising!` : `Look there, ${NAME2[f2.species]} cruising!` });
+            (state.calls ?? (state.calls = [])).push({ t, text: n > 1 ? `Look there, ${MANY[f2.species]} cruising!` : `Look there, ${NAME2[f2.species]} cruising!` });
           }
         }
       }
@@ -34187,7 +34187,7 @@ void main() {
       if (o.taken >= quota) {
         o.feed = false;
         o.left = true;
-        (state.calls ?? (state.calls = [])).push({ t: state.t, box: true, text: "They have gone down off that bait \u2014 find another" });
+        (state.calls ?? (state.calls = [])).push({ t: state.t, text: "They have gone down off that bait \u2014 find another" });
       }
     }
   }
@@ -34809,14 +34809,14 @@ void main() {
     if (state.cruisers?.length) for (const f2 of cruisersFor(state, C11, x, y, R4, rand, (sp) => prefOf(B2.blind[sp] ?? {}, C11, state, sp))) out.push({ f: f2, bu: null, crF: true });
     return out;
   }
-  var say5 = (state, text3, box2 = false) => {
+  var say5 = (state, text3) => {
     const C11 = state.cast;
     if (C11 && C11.biteSaid === text3 && state.t - (C11.biteSaidT ?? -9) < 2.5) return;
     if (C11) {
       C11.biteSaid = text3;
       C11.biteSaidT = state.t;
     }
-    (state.calls ?? (state.calls = [])).push({ t: state.t, text: text3, ...box2 ? { box: box2 } : null });
+    (state.calls ?? (state.calls = [])).push({ t: state.t, text: text3 });
   };
   var logOf = (state) => {
     var _a4;
@@ -35135,7 +35135,7 @@ void main() {
         drop(C11, ch);
         if (!(state.t < (C11.shySaidT ?? -1e9) + 20)) {
           C11.shySaidT = state.t;
-          say5(state, ch.hid ? "Something down there turned away from it \u2014 it saw your leader and line. Shy fish want them lighter" : "She came right up to it and turned away \u2014 she saw your leader and line. Shy fish want them lighter", true);
+          say5(state, ch.hid ? "Something down there turned away from it \u2014 it saw your leader and line. Shy fish want them lighter" : "She came right up to it and turned away \u2014 she saw your leader and line. Shy fish want them lighter");
         }
         continue;
       }
@@ -38390,7 +38390,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       b.spd = Math.max(P7.slowKn, b.spd - 4 * dt);
       if (!(nearG.slowSaid > state.t - 300)) {
         nearG.slowSaid = state.t;
-        (state.calls ?? (state.calls = [])).push({ t: state.t, box: true, text: "Whales close \u2014 easing off" });
+        (state.calls ?? (state.calls = [])).push({ t: state.t, text: "Whales close \u2014 easing off" });
       }
     }
     if (nearest3 < 320 && !nearG.seen) {
@@ -52999,14 +52999,14 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     // (if armTire: SPACE held too long, his arm tires — far less than jigging's)
   };
   var castCfg = () => ({ ...DEF, ...CFG.cast ?? {} });
-  var call2 = (state, text3, box2 = false) => {
+  var call2 = (state, text3) => {
     const C11 = state.cast;
     if (C11 && C11.lastCall === text3 && state.t - (C11.lastCallT ?? -9) < 2) return;
     if (C11) {
       C11.lastCall = text3;
       C11.lastCallT = state.t;
     }
-    (state.calls ?? (state.calls = [])).push({ t: state.t, text: text3, ...box2 ? { box: box2 } : null });
+    (state.calls ?? (state.calls = [])).push({ t: state.t, text: text3 });
     if (state.calls.length > 6) state.calls.shift();
   };
   function castReach(outfit2, lure10) {
@@ -53062,7 +53062,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     const C11 = state.cast, b = state.boat;
     if (C11) {
       if (C11.stage === "flight" || C11.stage === "water" && C11.L > castCfg().readyM + 2) {
-        call2(state, "Wind the lure in to the boat first", true);
+        call2(state, "Wind the lure in to the boat first");
         return false;
       }
       stopCast(state);
@@ -53070,32 +53070,32 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       return true;
     }
     if (state.jig || state.jigOn) {
-      call2(state, "The jigging rod first: J to put it away", true);
+      call2(state, "The jigging rod first: J to put it away");
       return false;
     }
     if (state.fight || state.landing || state.hooked || state.hold) return false;
     if (state.fish?.some((f2) => f2.strike && !f2.gone)) {
-      call2(state, "A fish is up behind the lures: not now", true);
+      call2(state, "A fish is up behind the lures: not now");
       return false;
     }
     if (Math.abs(b.spd ?? 0) >= castCfg().maxKn) {
-      call2(state, `Too fast to cast: slow her to under ${castCfg().maxKn} knots`, true);
+      call2(state, `Too fast to cast: slow her to under ${castCfg().maxKn} knots`);
       return false;
     }
     if (state.tourney?.phase === "return" && (state.tourney.def?.legs ?? 1) <= 1) {
-      call2(state, "Lines out was called: no more fishing. Back to the dock.", true);
+      call2(state, "Lines out was called: no more fishing. Back to the dock.");
       return false;
     }
     {
       const n = trollLinesOut(state);
       if (n) {
-        call2(state, `Bring the trolling lines in first: ${n === 1 ? "one is" : `${n} are`} still out`, true);
+        call2(state, `Bring the trolling lines in first: ${n === 1 ? "one is" : `${n} are`} still out`);
         return false;
       }
     }
     const short3 = state.castShort?.() ?? (rigOf2(state) ? null : "No casting rod made up: a spinning rod, a spinning reel, line, a leader and a lure. B for the tackle box");
     if (short3 || !rigOf2(state)) {
-      call2(state, short3 ?? "The casting rod is not ready. B for the tackle box", true);
+      call2(state, short3 ?? "The casting rod is not ready. B for the tackle box");
       return false;
     }
     startCast(state);
@@ -53890,15 +53890,15 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     dartTau: JIG.dartTau,
     upK: 1
   };
-  var call3 = (state, text3, box2 = false) => {
-    (state.calls ?? (state.calls = [])).push({ t: state.t, text: text3, ...box2 ? { box: box2 } : null });
+  var call3 = (state, text3) => {
+    (state.calls ?? (state.calls = [])).push({ t: state.t, text: text3 });
     if (state.calls.length > 6) state.calls.shift();
   };
   function tryJig(state) {
     const J = state.jig, b = state.boat;
     if (J) {
       if (J.fishHold || J.z > (CFG.jig?.awayM ?? 3)) {
-        call3(state, "Wind the jig up to the boat first", true);
+        call3(state, "Wind the jig up to the boat first");
         return false;
       }
       stopJig(state);
@@ -53907,35 +53907,35 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     }
     if (state.fight || state.landing || state.hooked || state.hold || state.jigOn) return false;
     if (state.cast && (state.cast.stage === "flight" || state.cast.stage === "water" && state.cast.L > castCfg().readyM + 2)) {
-      call3(state, "Wind the casting lure in to the boat first", true);
+      call3(state, "Wind the casting lure in to the boat first");
       return false;
     }
     if (state.fish?.some((f2) => f2.strike && !f2.gone)) {
-      call3(state, "A fish is up behind the lures: not now", true);
+      call3(state, "A fish is up behind the lures: not now");
       return false;
     }
     if (Math.abs(b.spd ?? 0) >= (CFG.jig?.maxKn ?? 3)) {
-      call3(state, `Too fast to jig: slow her to under ${CFG.jig?.maxKn ?? 3} knots`, true);
+      call3(state, `Too fast to jig: slow her to under ${CFG.jig?.maxKn ?? 3} knots`);
       return false;
     }
     if (state.tourney?.phase === "return" && (state.tourney.def?.legs ?? 1) <= 1) {
-      call3(state, "Lines out was called: no more fishing. Back to the dock.", true);
+      call3(state, "Lines out was called: no more fishing. Back to the dock.");
       return false;
     }
     {
       const n = trollLinesOut(state);
       if (n) {
-        call3(state, `Bring the trolling lines in first: ${n === 1 ? "one is" : `${n} are`} still out`, true);
+        call3(state, `Bring the trolling lines in first: ${n === 1 ? "one is" : `${n} are`} still out`);
         return false;
       }
     }
     const short3 = state.jigShort?.() ?? (state.jigRig ? null : "No jigging rod made up: a jigging rod, a reel, line, a leader and a jig. B for the tackle box");
     if (short3 || !state.jigRig) {
-      call3(state, short3 ?? "The jigging rod is not ready. B for the tackle box", true);
+      call3(state, short3 ?? "The jigging rod is not ready. B for the tackle box");
       return false;
     }
     if (bottomAt(b.x, b.y) < (CFG.jig?.minDepthM ?? 6)) {
-      call3(state, "Too shallow to jig here", true);
+      call3(state, "Too shallow to jig here");
       return false;
     }
     if (state.cast || state.castOn) stopCast(state);
@@ -58072,7 +58072,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     const here = hereOf(b, b.x, b.y, onRock2(b, b.x, b.y));
     if (b.pinT > PIN_LOOSE_S && (here.riv || !(b.trail?.length >= 2)) && !(b.looseT > state.t)) {
       b.looseT = state.t + PIN_LOOSE_S;
-      (state.calls ?? (state.calls = [])).push({ t: state.t, box: true, text: "She's stuck fast \u2014 I'll ease her off, dead slow." });
+      (state.calls ?? (state.calls = [])).push({ t: state.t, text: "She's stuck fast \u2014 I'll ease her off, dead slow." });
       if (state.calls.length > 6) state.calls.shift();
     }
     here.loose = b.looseT > state.t && b.looseT - state.t <= PIN_LOOSE_S + 0.01;
@@ -58115,7 +58115,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       const say10 = (key2, gap, text3) => {
         if (!b[key2] || state.t - b[key2] > gap || b[key2] > state.t) {
           b[key2] = state.t;
-          (state.calls ?? (state.calls = [])).push({ t: state.t, box: true, text: text3 });
+          (state.calls ?? (state.calls = [])).push({ t: state.t, text: text3 });
           if (state.calls.length > 6) state.calls.shift();
         }
       };
@@ -58172,7 +58172,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     if (!hit && !b.aground) return false;
     b.retreat = { m: RETREAT_M };
     b.boxX = null;
-    (state.calls ?? (state.calls = [])).push({ t: state.t, box: true, text: "We're boxed in here \u2014 I'll take her back out the way we came." });
+    (state.calls ?? (state.calls = [])).push({ t: state.t, text: "We're boxed in here \u2014 I'll take her back out the way we came." });
     if (state.calls.length > 6) state.calls.shift();
     return true;
   }
@@ -58367,7 +58367,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     }
     const out = Math.atan2(ds[1], -ds[2]), off3 = Math.atan2(Math.sin(b.hdg - out), Math.cos(b.hdg - out));
     const say10 = (t) => {
-      (state.calls ?? (state.calls = [])).push({ t: state.t, box: true, text: t });
+      (state.calls ?? (state.calls = [])).push({ t: state.t, text: t });
       if (state.calls.length > 6) state.calls.shift();
     };
     if (!b.edgeSaid && Math.abs(off3) < Math.PI / 2) {
@@ -58402,7 +58402,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     b.turningBack = true;
     if (!b.rangeSaidT || state.t - b.rangeSaidT > (CFG.boat.rangeSay ?? 8)) {
       b.rangeSaidT = state.t;
-      (state.calls ?? (state.calls = [])).push({ t: state.t, box: true, text: `That's as far as ${boatOf(b).short} goes. Turning back.` });
+      (state.calls ?? (state.calls = [])).push({ t: state.t, text: `That's as far as ${boatOf(b).short} goes. Turning back.` });
       if (state.calls.length > 6) state.calls.shift();
       state.rangeHit = (state.rangeHit ?? 0) + 1;
     }
@@ -58475,7 +58475,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       b.holding = true;
       if (!b.holdSaidT || state.t - b.holdSaidT > (H10.sayS ?? 90)) {
         b.holdSaidT = state.t;
-        (state.calls ?? (state.calls = [])).push({ t: state.t, box: true, text: inFight ? L3.kind === "rock" ? "I'll keep her off the rocks \u2014 you stay on that fish." : "I'll keep her off the shore \u2014 you stay on that fish." : L3.kind === "rock" ? "I'll hold her off the rocks \u2014 fish away." : "I'll hold her off the shore \u2014 fish away." });
+        (state.calls ?? (state.calls = [])).push({ t: state.t, text: inFight ? L3.kind === "rock" ? "I'll keep her off the rocks \u2014 you stay on that fish." : "I'll keep her off the shore \u2014 you stay on that fish." : L3.kind === "rock" ? "I'll hold her off the rocks \u2014 fish away." : "I'll hold her off the shore \u2014 fish away." });
         if (state.calls.length > 6) state.calls.shift();
       }
     }
@@ -58520,7 +58520,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       if (!b.keepSaidT || state.t - b.keepSaidT > (K7.sayS ?? 20)) {
         b.keepSaidT = state.t;
         const text3 = KO.kind === "rock" ? "Too close to the rocks \u2014 I'm taking her out." : KO.kind === "shoal" ? "Too shallow here \u2014 I'm taking her out." : "Too close to the shore \u2014 I'm taking her out.";
-        (state.calls ?? (state.calls = [])).push({ t: state.t, box: true, text: text3 });
+        (state.calls ?? (state.calls = [])).push({ t: state.t, text: text3 });
         if (state.calls.length > 6) state.calls.shift();
       }
     }
@@ -59649,22 +59649,9 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     g.textAlign = "left";
   }
   var ACT = /washed out|took the|spooled|rig rod|still needs|tackle box|new line|leader's had it|Clear the other lines/i;
-  var boxed2 = null;
-  var boxS = (c) => Math.max(4, Math.min(7.5, 2 + c.text.length * 0.065));
   function drawCalls(g, state, W7, y) {
-    const calls = state.calls ?? [], last2 = calls[calls.length - 1];
-    const age = (c) => state.t - c.t, live2 = (c) => c && !c.hidden && age(c) >= 0 && age(c) < boxS(c);
-    if (!live2(boxed2)) boxed2 = null;
-    for (let i = calls.length - 1; i >= 0; i--) if (calls[i].box && live2(calls[i])) {
-      if (!boxed2 || calls[i].t >= boxed2.t) boxed2 = calls[i];
-      break;
-    }
-    const shows = last2 && age(last2) < 4 && !last2.hidden && (CFG.view.callsText === "all" || last2.show || ACT.test(last2.text));
-    if (boxed2 && !(shows && last2.t > boxed2.t)) {
-      drawCaptainBox(g, boxed2, boxS(boxed2) - age(boxed2), W7, y);
-      return;
-    }
-    if (!shows) {
+    const last2 = state.calls?.[state.calls.length - 1];
+    if (!last2 || state.t - last2.t >= 4 || last2.hidden || CFG.view.callsText !== "all" && !last2.show && !ACT.test(last2.text)) {
       HUD.calls = null;
       return;
     }
@@ -59692,59 +59679,6 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     g.shadowBlur = 0;
     g.globalAlpha = 1;
     g.textAlign = "left";
-  }
-  function drawCaptainBox(g, c, left, W7, y) {
-    const text3 = touchWords(c.text), fs = 14, lh = fs + 4, room = Math.min(400, Math.max(260, W7 - 2 * 230)), name = (CFG.hand?.name ?? "Captain").toUpperCase();
-    g.save();
-    g.globalAlpha = Math.max(0, Math.min(1, left / 0.6));
-    g.font = type(fs);
-    g.textAlign = "left";
-    const wrap3 = (m) => {
-      const out = [];
-      let l = "";
-      for (const w3 of text3.split(" ")) {
-        const q = l ? `${l} ${w3}` : w3;
-        if (l && g.measureText(q).width > m) {
-          out.push(l);
-          l = w3;
-        } else l = q;
-      }
-      if (l) out.push(l);
-      return out;
-    };
-    let lines = wrap3(room);
-    {
-      const n = lines.length;
-      if (n > 1) for (let m = g.measureText(text3).width / n; m < room; m += 12) {
-        const q = wrap3(m);
-        if (q.length === n) {
-          lines = q;
-          break;
-        }
-      }
-    }
-    let tw = Math.max(...lines.map((q) => g.measureText(q).width));
-    g.font = type(11);
-    tw = Math.max(tw, g.measureText(name).width);
-    const w2 = Math.round(tw + 24), h3 = 24 + lines.length * lh + 6, x = Math.round(W7 / 2 - w2 / 2);
-    const sh = document.querySelector(".ashore-btn"), y0 = Math.round(y + (sh?.offsetParent && !sh.hidden ? 44 : 0));
-    g.fillStyle = "rgba(8,18,24,0.82)";
-    g.beginPath();
-    g.roundRect(x, y0, w2, h3, 6);
-    g.fill();
-    g.strokeStyle = "rgba(224,166,58,0.75)";
-    g.lineWidth = 1.2;
-    g.beginPath();
-    g.roundRect(x + 0.5, y0 + 0.5, w2 - 1, h3 - 1, 6);
-    g.stroke();
-    g.fillStyle = PALETTE.amber;
-    g.fillText(name, x + 12, y0 + 16);
-    g.fillStyle = PALETTE.ink;
-    g.font = type(fs);
-    lines.forEach((q, i) => g.fillText(q, x + 12, y0 + 33 + i * lh));
-    g.restore();
-    g.textAlign = "left";
-    HUD.calls = { x, y: y0, w: w2, h: h3 };
   }
   function drawFightScreen(g, state, W7, H10, pad, F3 = state.fight) {
     const C11 = CFG.fight, ln = state.spread.lines[F3.line], spec = SPREAD[F3.line], b = state.boat;
@@ -83447,16 +83381,16 @@ ${POINT_CSS}`;
     } catch {
     }
     return setInterval(() => {
-      const boxed3 = state.log?.boxed ?? [], rel3 = state.log?.released ?? [];
-      if (boxed3.length <= seenBox && rel3.length <= seenRel) return;
+      const boxed2 = state.log?.boxed ?? [], rel3 = state.log?.released ?? [];
+      if (boxed2.length <= seenBox && rel3.length <= seenRel) return;
       const t = townStore(), list = ordersToday(t, state.day), fresh2 = [];
       for (const R4 of rel3.slice(seenRel)) {
         const p = { photo: true, speciesId: R4.speciesId, lengthM: R4.lengthM, day: state.day?.n ?? null, at: Date.now() };
         (t.photos ?? (t.photos = [])).push(p);
         fresh2.push(p);
       }
-      for (const R4 of boxed3.slice(seenBox)) fresh2.push(R4);
-      seenBox = boxed3.length;
+      for (const R4 of boxed2.slice(seenBox)) fresh2.push(R4);
+      seenBox = boxed2.length;
       seenRel = rel3.length;
       if (rel3.length) saveTown();
       for (const f2 of fresh2) {
