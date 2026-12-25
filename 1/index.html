@@ -6476,7 +6476,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("341d47de") : "dev";
+  var BUILD = true ? String("58cefd53") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -38106,6 +38106,9 @@ ${P7} .wr-opt span{font-size:14px}
 ${P7} .wr-title{font-size:17px}
 ${P7} .wr-bubble b{font-size:15px}
 ${P7} .wr-board{font-size:16px}
+/* (his note, 24 Dec, on the catch log: the Back button under a long list keeps its full size and stays put, the list above it scrolls; and no white scrollbar) */
+${P7} .wr-main:has(>.wr-board)>.wr-opts{flex:0 0 auto;overflow:visible}${P7} .wr-main>.wr-board{flex:0 1 auto;min-height:0;overflow:auto}
+${P7} .wr-board,${P7} .wr-opts,${P7} .tp-body,${P7} .wr-bubble{scrollbar-width:thin;scrollbar-color:#7A5A3A transparent}
 ${P7} .wr-board h4,${P7} .tp-body h3{font-size:16px}
 ${P7} .tp-fact{font-size:14px}
 ${P7} .wr-legend{font-size:14px}
@@ -56712,10 +56715,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       g.fillText(text3, x, y);
     };
     const free = o.drag === 0, over2 = o.drag >= o.breakAt, DARK = "rgba(10,16,20,0.9)";
-    if (o.head !== false) {
-      tag(o.word, mid, r.y + 12, 15, free ? "#FFD54A" : over2 ? "#FF7A5A" : "#F6F0DC", "center", DARK, o.on ? "#FFD54A" : "rgba(246,240,220,0.55)", o.on ? 2.5 : 1.5);
-      tag(o.rod, mid, r.y + 32, 10, "#DCE7E7", "center", "rgba(10,16,20,0.7)", "rgba(246,240,220,0.25)", 1);
-    }
+    if (o.head !== false) hudWord(g, `${Math.round((o.drag ?? 0) * 100)}%`, mid, r.y + 28, 20, free ? "#FFD54A" : over2 ? "#FF8A6A" : "#F2EEDF");
     if (!o.noFree) {
       const px = o.freeBig ? 14 : 11;
       tag(free ? "Free spool" : "free (tap)", r.x + (o.freeBig ? 6 : 10), r.y + r.h - (o.freeBig ? 2 : 5), px, free ? "#1A0E06" : "#F6F0DC", "left", free ? "#FFD54A" : DARK, free ? "#1A0E06" : "rgba(246,240,220,0.55)", free ? 2.5 : 1.5);
@@ -60363,7 +60363,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     let wh = wl.length;
     for (const q of wl) wh = (wh * 31 + Math.round(q.x) * 7 + Math.round(q.y) + q.name.length + (wpShown(q, going) ? 1 : 0) + q.icon.length) % 1e9;
     const key2 = [Math.round(w2), Math.round(h3), s, dpr, PAPER5, show, wh, going?.id ?? "", V.sel ?? "", V.pending?.id ?? "", strip ? 1 : 0, b.kind].join("|");
-    let remake = C11.key !== key2 || !C11.c || Math.abs(ox - C11.ox) > M4 || Math.abs(oy - C11.oy) > M4;
+    let remake = C11.key !== key2 || !C11.c || Math.abs(ox - x - C11.ox) > M4 || Math.abs(oy - y - C11.oy) > M4;
     if (!remake && !C11.done) {
       const allIn = fineWork(), t = performance.now();
       remake = fineMade() !== C11.made && (allIn || t - (C11.at ?? 0) >= 200);
@@ -60383,8 +60383,8 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       q.setTransform(dpr, 0, 0, dpr, -FX2.x * dpr, -FX2.y * dpr);
       C11.done = chartStill(q, state, V, FX2, img2, at3, lvl, going, show, WPK, PAPER5, wl);
       C11.key = key2;
-      C11.ox = ox;
-      C11.oy = oy;
+      C11.ox = ox - x;
+      C11.oy = oy - y;
       C11.M = M4;
       C11.w = FX2.w;
       C11.h = FX2.h;
@@ -60394,7 +60394,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     g.rect(x, y, w2, h3);
     g.clip();
     {
-      const k = 1 / dpr, dx = Math.round((ox - C11.ox) * dpr) * k, dy = Math.round((oy - C11.oy) * dpr) * k;
+      const k = 1 / dpr, dx = Math.round((ox - x - C11.ox) * dpr) * k, dy = Math.round((oy - y - C11.oy) * dpr) * k;
       g.imageSmoothingEnabled = false;
       g.drawImage(C11.c, x - C11.M + dx, y - C11.M + dy, C11.w, C11.h);
       g.imageSmoothingEnabled = true;
@@ -62432,7 +62432,7 @@ ${P7} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         const sx = x0 + ww * k2 + 30;
         const ky = drawDragSlot(g, sx, top, top + slotH, { drag, strike: strike2, breakAt: breakAt2, N: N4, strikeAt: strike2 - 1.5 / N4, arm: 30 });
         {
-          const tt = drag === 0 ? "free spool" : `${drag < strike2 - 1.5 / N4 ? "light" : drag >= 1 ? "full" : "strike"} ${o.notch} \xB7 ${Math.round(drag * 100)}%`;
+          const tt = `${Math.round(drag * 100)}%`;
           g.globalAlpha = 1;
           g.font = type(22);
           g.textAlign = "left";
@@ -67852,6 +67852,10 @@ A cup face: more marlin and dorado.`,
     tourney: (c) => at(c, "room:tourney"),
     shipyard: (c) => at(c, "room:shipyard")
   };
+  var outWord = () => {
+    const x = document.querySelector(".tp-back .tp-x");
+    return x ? `Tap ${x.textContent.trim()}` : "Say goodbye";
+  };
   var NAME5 = {
     tackle: "Tackle",
     weather: "the Weather Station",
@@ -67866,7 +67870,7 @@ A cup face: more marlin and dorado.`,
   function toHouse(c, id, why = "") {
     const name = NAME5[id] ?? id, then = why ? ` ${why}` : "";
     if (!ashore(c)) return { say: `Next, ${name}, ashore.${then} Bring her back into the harbour and tap Go ashore.`, point: "dom:.ashore-btn" };
-    if (inSomeRoom(c) && !ROOM2[id]?.(c)) return { say: `Next, ${name}.${then} Tap \xD7 to go back out to the village.`, point: "dom:.tp-x" };
+    if (inSomeRoom(c) && !ROOM2[id]?.(c)) return { say: `Next, ${name}.${then} ${outWord()} to go back out to the village.`, point: "dom:.tp-x" };
     const side2 = c.houseSide?.(id);
     const walk = side2 === "left" ? " It is along to your left." : side2 === "right" ? " It is along to your right." : "";
     return { say: `Next, ${name}.${then} Tap the house to walk there and go in, or walk to its door and press Enter.${walk}`, point: `door:${id}`, go: id };
@@ -68516,14 +68520,14 @@ A cup face: more marlin and dorado.`,
     },
     // the Dock
     { id: "v-together", lesson: "together", place: "dock:menu", lead: page("dock", "menu", "Tap Back.", "opt:back") },
-    { id: "v-keys", lesson: "keys", place: "town", lead: (c) => inSomeRoom(c) ? { say: "Tap \xD7 to go back out to the village.", point: "dom:.tp-x" } : toHouse(c, "dock") },
+    { id: "v-keys", lesson: "keys", place: "town", lead: (c) => inSomeRoom(c) ? { say: `${outWord()} to go back out to the village.`, point: "dom:.tp-x" } : toHouse(c, "dock") },
     {
       id: "v-end",
       who: "Do\xF1a Rosa",
       title: "That's all of it",
       place: "town",
       say: "That's everything the town can teach you, mijo. The sea teaches you the rest, and it never explains itself. Now and then Skip still has a word when something new comes up. Go on, catch something I can cook.",
-      lead: (c) => inSomeRoom(c) ? { say: "Tap \xD7 to go back out to the village.", point: "dom:.tp-x" } : null
+      lead: (c) => inSomeRoom(c) ? { say: `${outWord()} to go back out to the village.`, point: "dom:.tp-x" } : null
     }
   ];
   function tourIndexFromV1(i) {
@@ -80612,7 +80616,7 @@ ${POINT_CSS}`;
   function createLureMenu(host, { ids, spec, wallet, onPick = () => {
   }, inGame = null, atSea: atSea2 = false, inWater: inWater2 = () => false, onClose = null, rules: rules2 = null, tube = null, boat = null, locked = null, chartUse = null, sells = null }) {
     const PLACES5 = boxSlots(boat) ?? SLOT_ORDER, RODS_HERE = PLACES5.filter((i) => i !== TEASER_SLOT);
-    const placeName = (i) => slotLabel(boat, i) ?? slotName(i), placeWords = (i, cap3 = false) => slotWordsOn(boat, i, cap3, slotWords(i, cap3));
+    const placeName = (i) => slotLabel(boat, i) ?? slotName(i), placeWords2 = (i, cap3 = false) => slotWordsOn(boat, i, cap3, slotWords(i, cap3));
     const cv = document.createElement("canvas");
     cv.style.cssText = "display:block;width:100%;height:100%;touch-action:none";
     host.appendChild(cv);
@@ -80695,11 +80699,11 @@ ${POINT_CSS}`;
     const rigWhyNot = (i) => i === TEASER_SLOT ? null : rigRefusal(wallet?.rig(i) ?? {}, { jig: i === JIG_SLOT });
     const rigReady2 = (i) => rigFull(i) && !rigWhyNot(i);
     const byId2 = (id) => lures.find((l) => l.id === id);
-    const where = (i) => placeWords(i);
+    const where = (i) => placeWords2(i);
     const partLabel = (i, p) => partsOf(i).find(([q]) => q === p)?.[1] ?? p;
     const wet3 = (i) => !!inWater2(i);
     const reelFirst = (i) => {
-      say10(`${placeWords(i, true)} is in the water: reel it all the way in first`);
+      say10(`${placeWords2(i, true)} is in the water: reel it all the way in first`);
       return false;
     };
     const whyNot = (i, L3) => wallet?.whyNot?.(i, L3) ?? null;
@@ -87045,6 +87049,12 @@ ${POINT_CSS}`;
     }
   };
 
+  // assets/town/rooms/sign-green.webp
+  var sign_green_default = "data:image/webp;base64,UklGRpoEAABXRUJQVlA4TI4EAAAvgIAGEG/BJgCANLjrRQHCE9Btq8FGAAAV1x3axObZXmfubowiyXbyX74RTxQu8O8BCWjI8b1X8x/eDakgWCHCERKA/AKogFVBBYEyUSigDEQBJhFX4rVqHZ9/R29GcGZ0TPMG5/5s6NTn6h3w5+qPYlZ77pP2BozIdU5wg2In/4ou0pEbGr407sF8kaoLaia5HJV6dvUKtAQAjdtK3hq7WzK1kSrFqez6WUKDldz/fBJW9/+I/kNw28iRZO1eaExQVfeEN9xut1GPH1Km8TIZaM09vsJO71Vn/LTOWn1Ks4wwAa1vCV0Wi2Ugpu3WdbWIGKxFu9oMmLHCHEtOCneOTJcLB+bzkTAlF2fRIh67UqdvcbREG9JGhLjRttFKtBEmGaRIsBTJWW3E2BARd0aBaeFGxKSY0JrMoidmhbctjSMRksUNQ6Xj3w/J9/V8ej4ppTSu1q5SSSkRXWeDlhGltZQZq3WVEdB7Ga2S5mR7Ked57vvTIpXSZ70gol2FyAmDPFsb9FnJyIIYulGXXSBaLwAgFESGtC8AKLksYZ2HAUACI2NlQ4AcKimbdwABnFQoE+hjelAqJ5w0lZIKmMBKFLqxOG3olgv7pO3meZ6Yaa8ATiZfYaYukTdRaZoEKAbkSRpiLzhFBsgiYLZ0jDnSsvQXBUoJAZ9H7PJRH8QHVX5ONztngzE8/U40gs8pToECJaVUAr6OSQXAz6E4IqGkUpJsyqbhz/CJxlJ4Sxnh70KPMcGeAc7jWf21lKOOuT7EkII32vzz38oZN+9eY/qYo5bOPfsndlcCye4OUgKo758LJXOLS+QvZaWEUmlrZiOUEIXz3r/Ka4qjs6wer00NfwpdHZ9rgC3F0qjUOI6vfypKqHHUCuiY/gnFH96N3YEDFZffFGPMBGC+y/FE1xTUQ25KvnbbEiq3tjk/eStUAJA5kDQAIH7pGuP1qa/8w0JkzMtsDM/k2GtVmhk+h8bw+ZyM+f5Mk0UkROcESwghs0SsvVj31I3FE9nQDwP7NSwDgJAChWDzyx/M7MH1Uf8mA+arx80+7QPsFomUgkn3qZkA5P5/jnmw6OzxhS+HXXMXOM2nsK5fqAtgDuH9PWTc1J7swHldFgAzzZl2LZFgwxsMDofVe//4MJZ154jQrv8Ql/f9xEwLEiKuq10Nos0tlj3IoGVZgXOa5+xLx8tgAFfCdTD7BRP+TVMI1lHyRe+t9y60d+NY3h+R0CHSyyUAwO6wlvBkrbMWLsP+glNqAJiIbMx/RIQEYHbbW0SZ2d6EHiQh4e7lJbkhJv93S96HQN4fnb+2VTHe4tDjvbuiR3RRh4jc9Uof48h7T8i3uNrkgRH/jFfvneOT4RNsRth2IXAT8o6fgNB79Iie/ifyvr1v4/d2K4vivmu7uj4c2kPTdV0SaNtDhiaNN3G/u8POoNmJNYwo0O4M63pnd2A6zKrturaNom9tOkFzyNBW5XhLFEUUrppsHXXTNF3b3N21kapJ3UgGZRfdE3XLOFS8vvumSpRV1R66Q82K6vYVxooidSqFNY0Jt5GmTH/fAA==";
+
+  // assets/town/rooms/sign-blue.webp
+  var sign_blue_default = "data:image/webp;base64,UklGRvYDAABXRUJQVlA4TOoDAAAvfEAGEAfBJgDAJHP3DW4y0D8MDdy1BttGkhQdo8cU4mV7UaD73q/ENADAJHP3DUtEIn9zGc0h2fxHdH3MMSwQrAGsECQQxBFAfwgDSEJIAFQh1D4UBNt7/ItYv9NTNg0eQOh88DLWUXIx95P2RA+zDa9Kk+pY0f/omLd2QB2dGHzLtl23tW1b1oVqHL1bAgcA3johwf7/zyRFqd3ec47o/wR8w6wWrgtrFYVpnJf50wIs7FRxnCzgZGF2EWYnGK8zwIRryqKV9aI4ThZnWT4X1ur32rnU3eBOUMW94DtBvZdN9+MafIqiis5cv2Fc/q1qUe9PBSh3pXgvcH9RXi/T/YHrCeRO1YLA/anwKPeqAqyYbb5P17nqcotA3h+YYJxSIL+ccsiQMhBziOSQ96ZMGQtwHYeQd6YciIWJkCPXUCrLfLSbq3JLZMbenFBlnYnT0K8TbuaE66Ff5yQx+U6QTALVnHA9sI4ZUj+GWNXusCrLrTcxJvSh9urD3vjYMimCL6L6Ul6twaF/59xvXiNjLd2hWUok9eRtX2aVcA0vvMjWzozvBRKQIRS6YzfVW6I34589oeSUXSfgWg3H88b6LfxBxN3ArZZwaIohEcjv+SX5ZXYTIIZqc7iUe0ixWsLv8hum/E/1K8Tq5XBeakD9+jenPYCg7IJfg+38EwxVvz67QntolhIofH59Zki5T+whJ5AnGXhLeuXdoIACXeH/X59HCN5KDXwu5b8u9z+d5J8x/yj811kJh1AMubM5hPTz/ph0ng2xev5YpRxDzP3vmvjllMhItfkIk7eY+r/wtXr5OM/1OvTbQ3oPTzJ7EpkEb+IND9nFxq3QHrvpHjIQc6+Q3vF83+uPQq9p43lOOpSHwDT2Oky9JskxK7dawrEtlTGN1347PQpw116HV5LvLcPqZyeyL5bpWjUcznPVyEjsdWIYV0z2asqmJzlpfoaadOgtwKPXYV9mK6GgPkamfij2OmIal1upavNxuhaot2sMpLGHOEYw4eCUSXlnzCSgl7wpQ1KnknqHKZFfHWM2EQHLOjrGDMQcZ5dqgfBxauelbhdkfR1hYrHwGKdRZXtyDaNEJqtaABUfIzAo64cCU7WAgGvcCTqz3A7foXwuFdhYL4rWp6i4VPXudtHFuj27egoKLHWNa65Sd4KgAvPS8A3H1s5Tpx4PogZQT54vjYK2nri0oXt6OtrqxcbDsfPYeb40tHqBNsCZwA0IJzvPejq+evK4/b0+wEm7czg2wEUCNGfAhvbHmUvYbEJrd6KFC63+uJybzgA0cL60AZqzGm403T/tDf7XdJfWQMOp2zxD4+kc1u3xGwA=";
+
   // src/ui/old-papers.js
   var PX = 2;
   var rng9 = (seed5) => {
@@ -87168,6 +87178,7 @@ ${POINT_CSS}`;
     }
     return c;
   }
+  var inWorld2 = (v, from, size) => Math.max(from + 60, Math.min(from + size - 60, v));
   function seaChart(T4, home2, w2 = 172, h3 = 78) {
     const c = document.createElement("canvas");
     c.width = w2;
@@ -87181,7 +87192,7 @@ ${POINT_CSS}`;
       g.fillRect(x, y, 1, 1);
     };
     for (let j = 0; j < h3; j++) for (let i = 0; i < w2; i++) {
-      const x = cx + (i - w2 / 2) * m, y = cy + (j - h3 / 2) * m, k = j * w2 + i;
+      const x = inWorld2(cx + (i - w2 / 2) * m, WORLD.x0 ?? 0, WORLD.widthM), y = inWorld2(cy + (j - h3 / 2) * m, WORLD.y0 ?? 0, WORLD.heightM), k = j * w2 + i;
       land2[k] = isLand(x, y) ? 1 : 0;
       const d = land2[k] ? 0 : depthAt(x, y);
       deep2[k] = d < 50 ? 0 : d < 300 ? 1 : 2;
@@ -87275,15 +87286,25 @@ ${POINT_CSS}`;
   }
   var SCENE = `
 .tp-back .tp-panel.tp-scene{position:relative;display:block;width:min(1300px,100%,calc((100vh - 12px)*1.967));height:auto;aspect-ratio:480/244;max-height:none;overflow:hidden;background:#1B1420;border:4px solid #1C1410;border-image:none;box-shadow:0 0 0 2px #8A6A32,0 0 0 5px #1C1410,0 14px 30px rgba(8,6,12,.7)}
-.tp-back .tp-scene .tp-head{position:absolute;z-index:6;right:.6%;top:1.2%;padding:0;border:0;background:none;box-shadow:none}
+.tp-back .tp-scene .tp-head{position:absolute;z-index:6;right:3.2%;top:3%;padding:0;border:0;background:none;box-shadow:none}
 .tp-scene .tp-head b,.tp-scene .tp-head span{display:none!important}
-.tp-back .tp-scene .tp-x{width:36px;height:36px;padding:0;border:2px solid #1C1410;border-image:none;border-radius:50%;background:#C49A3E;color:#241A10;font-size:22px;line-height:1;box-shadow:inset 0 2px 0 #EBCB74,inset 0 -3px 0 #8A6424,0 2px 0 rgba(10,8,14,.6)}
+.tp-back .tp-panel .tp-x.tp-tag{position:relative;margin:0;padding:1.05em .8em .3em;border:0;border-image:none;background:#A8743E;color:#2A160A;font:italic 600 15px/1 Fondamento,Georgia,serif;clip-path:polygon(0 .5em,.5em 0,calc(100% - .5em) 0,100% .5em,100% 100%,0 100%);box-shadow:inset 0 2px 0 #CB975A,inset 0 -3px 0 #74492A;filter:none;transform:rotate(3deg);transform-origin:50% 0}
+.tp-tag:before{content:'';position:absolute;left:calc(50% - 4px);top:.28em;width:8px;height:8px;background:#1C1410;box-shadow:inset 0 0 0 2px #D8B468}
+.tp-back .tp-panel .tp-x.tp-tag:hover{color:#2A160A;background:#BC854B}
+.tp-back .tp-panel .tp-x.tp-rib{position:relative;height:100%;min-height:28px;margin:0;padding:0 1em .5em;border:0;border-image:none;font:italic 600 1em/1.2 Fondamento,Georgia,serif;color:#F1DFAE;background:#4A3626;box-shadow:inset 3px 0 0 #6E523A,inset -3px 0 0 #33241A;clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - .5em),0 100%);white-space:nowrap;filter:none}
+.tp-back .tp-panel:is(.tp-scene,.tp-cap){container-type:inline-size}.tp-back .tp-panel .tp-x.tp-tag{font-size:max(14px,2.1cqw)}.tp-back .tp-panel .tp-x.tp-rib{font-size:max(13px,1.95cqw)}
+.tp-back .tp-scene .tp-head:has(.tp-rib){right:8.4%;top:0;height:8.6%}
 .tp-scene .tp-body{position:absolute;inset:0;padding:0;overflow:hidden;display:block}
 .op-bg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 .op-sheet{background-repeat:no-repeat;background-size:100% 100%;image-rendering:pixelated;filter:drop-shadow(3px 4px 0 rgba(12,6,12,.5))}
 .op-brass{position:relative;font:italic 600 1em/1.15 Fondamento,Georgia,serif;min-height:2.4em;padding:.15em 1.7em;color:#2A1A0C;background:#C49A3E;border:2px solid #1C1410;box-shadow:inset 0 2px 0 #EBCB74,inset 0 -3px 0 #8A6424,0 3px 0 rgba(20,12,16,.55);cursor:pointer}
 .op-brass:before,.op-brass:after{content:'';position:absolute;top:calc(50% - 3px);width:6px;height:6px;background:#6E4E1A;box-shadow:inset 0 0 0 1px #3A280E,inset 2px 2px 0 1px #E6C56A}.op-brass:before{left:.5em}.op-brass:after{right:.5em}
 .op-brass:active{transform:translateY(2px);box-shadow:inset 0 2px 0 #EBCB74,0 1px 0 rgba(20,12,16,.55)}
+.op-sign.op-sign{position:relative;margin:0;font:italic 600 1.15em/1 Fondamento,Georgia,serif;letter-spacing:0;text-transform:none;color:#EBCB74;text-shadow:0 2px 0 #0E1812;min-height:2.2em;padding:0 1.35em .1em;border:0;outline:0;box-shadow:none;background:none;cursor:pointer;white-space:nowrap;isolation:isolate}
+.op-sign.op-sign:before{content:'';display:block;position:absolute;z-index:-1;inset:0;left:0;right:0;top:0;width:auto;height:auto;background:none;box-shadow:none;border-style:solid;border-width:.5em 1.1em;border-image:url(${sign_green_default}) 5 11 6 11 fill/.5em 1.1em .6em 1.1em stretch;image-rendering:pixelated;filter:brightness(.74)}
+.op-sign.op-sign.blue{color:#F1DFAE;text-shadow:0 2px 0 #1A2434}.op-sign.op-sign.blue:before{border-image-source:url(${sign_blue_default});filter:none}
+.op-sign.op-sign:after{display:none}.op-sign.op-sign:hover:before,.op-sign.op-sign.on:before{filter:brightness(1.18)}.op-sign.op-sign.on{color:#FFE9A8}.op-sign.op-sign:active{transform:translateY(2px)}
+.op-sign.op-sign[disabled]{opacity:.6;cursor:default}
 .op-brass[disabled]{color:#4A3A22;background:#A8946A;box-shadow:inset 0 1px 0 #C4B184,inset 0 -2px 0 #84714A;cursor:default}
 .op-stamp{display:inline-block;padding:.05em .55em .12em;border:2px solid #A02A1C;outline:1px solid #A02A1C;outline-offset:2px;color:#A02A1C;transform:rotate(-8deg);opacity:.85}
 `;
@@ -88635,9 +88656,8 @@ ${POINT_CSS}`;
 .tc-bubble b{display:none}
 .tc-main{position:absolute;left:37.4%;right:4%;top:16.6%;bottom:13.4%;overflow:auto;scrollbar-width:thin;scrollbar-color:#8A6A32 transparent;display:flex;flex-direction:column;gap:.65em;padding:.35em .3em .5em .2em;box-sizing:border-box}
 .tc-main>*{flex:none}
-.tc-nav{position:absolute;left:36.2%;right:2.4%;bottom:1%;height:9.6%;display:flex;gap:.5em;align-items:stretch}
-.tc-nav button{flex:1 1 auto;min-width:0;min-height:0;padding:0 .3em;font-size:.98em;white-space:nowrap}.tc-nav u{display:inline-block;width:.62em;height:.62em;margin-left:.4em;background:#A02A1C;box-shadow:inset 0 0 0 1px #4A120C,inset 2px 2px 0 1px #D8685A;vertical-align:.04em}.tc-nav button:before,.tc-nav button:after{display:none}
-.tp-back .tc .tc-nav button.on{color:#2A1A0C!important;border-color:#1C1410!important;outline:0;background:#EBCB74;box-shadow:inset 0 2px 0 #FFF0B8,inset 0 -3px 0 #A67C2E,0 3px 0 rgba(20,12,16,.55)}
+.tc-nav{position:absolute;left:36.2%;right:2.4%;bottom:.8%;height:10.2%;display:flex;gap:.3em;align-items:stretch}
+.tc-nav .op-sign.op-sign{flex:1 1 auto;min-width:0;min-height:0;padding:0 .5em .1em;font-size:1.15em}.tc-nav u{display:inline-block;width:.62em;height:.62em;margin-left:.4em;background:#A02A1C;box-shadow:inset 0 0 0 1px #4A120C,inset 2px 2px 0 1px #D8685A;vertical-align:.04em}
 .tp-back .tp-body .tc h3{margin:0;color:#EBCB74;font-size:1.5em;line-height:1.1;text-align:center;text-shadow:0 2px 0 #0E1812}
 .tc-wall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45em .7em}
 .tc-main>.tc-wall:first-child:not(.many){height:100%;grid-auto-rows:minmax(0,1fr)}.tc-main:has(>.tc-wall:first-child:not(.many)){padding-bottom:.25em}
@@ -88732,7 +88752,7 @@ ${POINT_CSS}`;
       [...nav.children].forEach((b) => b.classList.toggle("on", b.dataset.k === key2));
     };
     const navBtn = (k, label, fn) => {
-      const b = el14("button", "op-brass", label);
+      const b = el14("button", "op-sign", label);
       b.dataset.k = k;
       b.onclick = () => {
         getSfx()?.play.tap?.();
@@ -91623,9 +91643,8 @@ ${POINT_CSS}`;
 .cp-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .cp-btn{font:italic 600 15px Fondamento,Georgia,serif;color:#241A10;background:#CDBF9F;border:2px solid #241A10;min-height:36px;padding:2px 12px;cursor:pointer}.cp-btn[disabled]{opacity:.5;cursor:default}
 .tp-back .tp-panel.tp-cap{position:relative;display:block;width:min(1240px,100%,calc((100vh - 34px)*1.967));aspect-ratio:480/244;max-height:none;overflow:hidden;background:#1B1420;border:4px solid #1C1410;border-image:none;box-shadow:0 0 0 2px #8A6A32,0 0 0 5px #1C1410,0 14px 30px rgba(8,6,12,.7)}
-.tp-back .tp-cap .tp-head{position:absolute;z-index:5;right:1.2%;top:2%;padding:0;border:0;background:none;box-shadow:none}
+.tp-back .tp-cap .tp-head{position:absolute;z-index:5;right:2.2%;top:0;padding:0;border:0;background:none;box-shadow:none}
 .tp-cap .tp-head b,.tp-cap .tp-head span{display:none!important}
-.tp-back .tp-cap .tp-x{width:36px;height:36px;padding:0;border:2px solid #1C1410;border-image:none;border-radius:50%;background:#C49A3E;color:#241A10;font-size:22px;line-height:1;box-shadow:inset 0 2px 0 #EBCB74,inset 0 -3px 0 #8A6424,0 2px 0 rgba(10,8,14,.6)}
 .tp-cap .tp-body{position:absolute;inset:0;padding:0;overflow:hidden}
 .cpq{position:absolute;inset:0;font:italic 600 14px/1.28 Fondamento,Georgia,serif;color:#2A1A10}
 .cpq-bg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
@@ -91637,7 +91656,7 @@ ${POINT_CSS}`;
 .cpq-who b{display:block;font-size:1.3em}.cpq-who span{color:#D9BE84}
 .cpq-r{position:absolute;left:38.6%;right:3.6%;top:4%;bottom:2.2%;display:flex;flex-direction:column;gap:.55em;min-height:0}
 .op-sheet{background-repeat:no-repeat;background-size:100% 100%;image-rendering:pixelated;filter:drop-shadow(3px 4px 0 rgba(12,6,12,.5))}
-.cpq-say{padding:.62em 1.1em .7em 1.9em;font-size:1.14em;margin-right:44px;flex:none}
+.cpq-say{padding:.62em 1.1em .7em 1.9em;font-size:1.14em;margin-right:5.6em;flex:none}
 .cpq-cards{display:grid;grid-template-columns:1.22fr 1fr;gap:.7em;flex:1;min-height:0;align-items:start}
 .cpq-c{padding:.75em 1em .85em 1.6em;display:grid;gap:.32em;align-content:start;min-width:0;box-sizing:border-box}
 .cpq-c.map{padding:.75em .9em .8em}
@@ -91653,11 +91672,29 @@ ${POINT_CSS}`;
 .cpq .cp-btn:before,.cpq .cp-btn:after{content:'';position:absolute;top:calc(50% - 3px);width:6px;height:6px;background:#6E4E1A;box-shadow:inset 0 0 0 1px #3A280E,inset 2px 2px 0 1px #E6C56A}.cpq .cp-btn:before{left:.55em}.cpq .cp-btn:after{right:.55em}
 .cpq .cp-btn:active{transform:translateY(2px);box-shadow:inset 0 2px 0 #EBCB74,0 1px 0 rgba(20,12,16,.55)}
 .cpq .cp-btn[disabled]{opacity:1;color:#4A3A22;background:#A8946A;box-shadow:inset 0 1px 0 #C4B184,inset 0 -2px 0 #84714A}
+.cpq-c>.op-stamp{justify-self:center;font-size:1.5em;margin:.35em 0 .2em}
+.cp-over{position:absolute;inset:0;z-index:3;box-sizing:border-box;padding:inherit;display:flex;align-items:center;justify-content:center;background:rgba(4,14,20,.6)}
+.tp-back.tp-street{background:none;display:block}
+.ct{position:absolute;left:0;top:0;display:grid;grid-template-rows:auto 1fr;grid-template-columns:8.4em minmax(0,1fr);gap:.1em .55em;width:39em;max-width:calc(100% - 12px);font:italic 600 14px/1.27 Fondamento,Georgia,serif;color:#2A1A10;align-items:start}
+.ct-pic{position:relative;grid-row:1/3;height:9.4em;margin-top:.9em;border:.24em solid #5A3220;outline:2px solid #1C1410;box-shadow:inset 0 0 0 1px #1C1410,4px 5px 0 rgba(12,6,12,.5);background-repeat:no-repeat;background-size:29em auto;background-position:-1.1em -2.9em;image-rendering:pixelated}
+.ct-pic i{position:absolute;inset:.5em 0 0;overflow:hidden}.ct-pic i:before{content:'';position:absolute;left:-.55em;right:-.55em;top:.25em;aspect-ratio:118/144;background:var(--man) var(--at) 0/1600% 100% no-repeat;image-rendering:pixelated}
+.ct-board{position:absolute;left:-.5em;right:-.5em;top:-1em;padding:.16em .2em .2em;text-align:center;color:#F1DFAE;background:#2F4A66;border:2px solid #B98A58;outline:2px solid #1C1410;font-size:1.1em;line-height:1.05;white-space:nowrap;text-shadow:0 2px 0 #12202C;box-shadow:inset 0 -2px 0 #22384E}
+.ct-name{position:absolute;left:0;right:0;bottom:0;padding:.7em 0 .12em;text-align:center;color:#F1DFAE;line-height:1;text-shadow:0 2px 0 #14101A,0 0 3px #14101A;background:linear-gradient(transparent,rgba(20,12,20,.8) 55%)}
+.ct-say{padding:.85em 1.2em .95em 1.95em;font-size:1.1em;min-height:3.4em;display:grid;gap:.3em;align-content:center;box-sizing:border-box}
+.ct-say.with{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:.3em .9em;align-items:center}
+.ct-say .me{grid-column:1/-1;color:#7E5A34;font-size:.86em;line-height:1}
+.ct-say .dim{color:#54402A;font-size:.9em}
+.ct-say .cpq-n{gap:.5em}.ct-say .op-tally{height:1.7em}
+.ct-say .cpt-fish{display:flex;flex-wrap:wrap;gap:.1em .9em}
+.ct-say .cpq-lure{height:3.3em}
+.ct-re{grid-column:2;display:flex;flex-wrap:wrap;gap:.35em;padding:.1em 0 0 .6em}
+.ct-re .op-sign.op-sign{font-size:1.02em;padding:0 1.15em .1em;min-height:2.4em}.ct-re .op-sign.bye.bye.bye:before{filter:brightness(.72)}.ct-re .op-sign.bye.bye.bye:hover:before{filter:brightness(.9)}
 .cps{display:grid;gap:7px;color:#241A10;font:italic 600 14px/1.3 Fondamento,Georgia,serif}
 .cps-row{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);gap:2px 12px;align-items:center;padding:5px 4px 8px;background:repeating-linear-gradient(90deg,rgba(58,36,18,.55) 0 6px,transparent 6px 10px) 0 100%/100% 1px no-repeat}
 .cps-row.ready>div,.cps-row.told>div{padding-right:74px}.cps-stamp{position:absolute;right:4px;top:12px;padding:1px 9px 2px;border:2px solid #A02A1C;outline:1px solid #A02A1C;outline-offset:2px;color:#A02A1C;font-size:16px;transform:rotate(-8deg);opacity:.82}.cps-row.told .cps-stamp{border-color:#2F5A1E;outline-color:#2F5A1E;color:#2F5A1E}
 .cps-row canvas{image-rendering:pixelated;justify-self:center}
 .cps-row b{color:#7A2E14;font-style:normal;font-size:16px}.cps-row i{color:#3E2E1C}.cps-row .st{color:#241A10}.cps-row .st u{text-decoration:none;color:#2F5A1E}
+.cps button.cps-row{width:100%;text-align:left;font:inherit;color:inherit;background-color:transparent;border:0;cursor:pointer}.cps button.cps-row:hover{background-color:rgba(120,84,40,.12)}.cps-row em{color:#7A2E14}
 .cps h4{margin:6px 0 0;font-size:18px;color:#7A2E14;border-bottom:3px double #7A2E14}
 .cps-note{font-size:13px;color:#3A2E1E}
 `;
@@ -91826,86 +91863,147 @@ ${POINT_CSS}`;
     });
     return root;
   }
-  function captainRoom(boat, { town, day, save: save4, walkTo = null }) {
-    css8();
-    const c = captainsToday(day).find((q) => q.boat === boat), own = c && ownWords(c);
-    if (!c) return el17("div", "cp-say", "He shrugs and walks on.");
-    const go = (id, text3) => {
-      if (!walkTo) return null;
-      const b = el17("button", "cp-btn", text3);
-      b.type = "button";
-      b.onclick = () => walkTo(id);
-      return b;
-    };
-    const gives = () => card2("log", "His tip after", el17("div", "big", "Where he fished, and what they ate."), el17("div", "dim", "His day in the catch log:"), fishRow(c));
-    if (!paid2(town, day)) return talk(
-      c,
-      `"${LOCKED[(c.i + (day?.n ?? 0)) % LOCKED.length]}"`,
-      card2("log", "First", el17("div", "big", "Read today's catch log"), el17("div", "dim", "At the harbour office, on the old quay. Then you know who caught what, and the captains will talk."), go("capitania", "Walk there")),
-      card2("log", "After that", el17("div", "big", "A favour for a tip"), el17("div", "dim", "Each captain wants something small done. Then he tells you where he fished, and what they ate."))
-    );
-    const again = () => root.replaceWith(captainRoom(boat, { town, day, save: save4, walkTo }));
-    let root = null;
-    if (!heardToday(town, day).includes(boat)) {
-      askTold(town, day, c);
-      const st = askState(town, day, c), K7 = c.ask.kind;
-      if (!st.done) {
-        const need = card2("log", "His favour", el17("div", "big", `${Up(askShort(c))}.`)), at3 = askPlace(c, town, day);
-        if (st.job && st.need > 1) {
-          const p = el17("div", "cpq-n");
-          p.append(tally(st.got, st.need), el17("span", "dim", `${st.got} of ${st.need} done`));
-          need.append(p);
-        }
-        if (K7 === "ice" && town.ice?.day === (day?.n ?? -1)) need.append(el17("div", "dim", "You are carrying the ice now."));
-        if (at3) need.append(el17("div", "dim", `Where: ${at3[1]}.`), go(at3[0], "Walk there") ?? "");
-        if (K7 === "money") {
-          const b = el17("button", "cp-btn", `Give him $${c.ask.cash}`);
-          b.type = "button";
-          b.disabled = (town.purse ?? 0) < c.ask.cash;
-          b.onclick = () => {
-            if ((town.purse ?? 0) < c.ask.cash) return;
-            town.purse -= c.ask.cash;
-            askDone(town, day, c);
-            save4();
-            again();
-          };
-          need.append(el17("div", "dim", `You have $${(town.purse ?? 0).toLocaleString("en-US")}.`), b);
-        }
-        if (K7 === "lure") {
-          const L4 = spareLure(town), b = el17("button", "cp-btn", L4 ? `Give him the ${L4.name}` : "No spare one in your box");
-          b.type = "button";
-          b.disabled = !L4;
-          b.onclick = () => {
-            if (giveLure(town, save4)) {
-              askDone(town, day, c);
-              save4();
-              again();
-            }
-          };
-          need.append(el17("div", "dim", L4 ? "Your cheapest spare one." : "Gordo sells them at Tackle, on the front."), b);
-        }
-        save4();
-        return root = talk(c, `"${own.hi} ${askWords(c)}"`, need, gives());
-      }
-      askDone(town, day, c);
+  function favourBits(c, town, day) {
+    const st = askState(town, day, c), out = [];
+    if (st.job && st.need > 1) {
+      const p = el17("div", "cpq-n");
+      p.append(tally(st.got, st.need), el17("span", "dim", `${st.got} of ${st.need} done`));
+      out.push(p);
     }
-    const first = hear(town, day, boat), W7 = captainParts(c), T4 = c.tolds ?? [c.told];
-    save4();
-    const where = card2("chart", "Where", el17("div", null, `"${W7.where}"`), seaChart(T4, H0()), el17("div", "dim", T4.map((q, k) => `${T4.length > 1 ? `<b>${k + 1}</b>: ` : ""}${T4.length > 1 ? fromHarbour(q).replace(" of the harbour", "") : Up(fromHarbour(q))}`).join(", ") + (T4.length > 1 ? ", from the harbour." : ".")), chartButton(c, town, save4));
-    const what = card2("log", "What they ate"), L3 = c.lure && itemOf(c.lure.id);
-    if (L3) {
-      const model = lureModel(L3.name), box2 = el17("div", "cpq-lure"), src = lurePortrait(L3, 0), pic2 = document.createElement("canvas");
-      pic2.width = src.width || src.naturalWidth || 128;
-      pic2.height = src.height || src.naturalHeight || 44;
-      pic2.getContext("2d").drawImage(src, 0, 0);
-      box2.append(pic2);
-      const mine2 = Object.entries(town.shop?.owned ?? {}).some(([id, n]) => n > 0 && lureModel(itemOf(id)?.name ?? "") === model);
-      what.append(el17("div", null, `"${W7.lure}"`), box2, el17("div", "dim", mine2 ? "You have one in your box. Which colour? He won't say." : "Gordo sells it at Tackle. Which colour? He won't say."));
-    } else what.append(el17("div", "dim", "Nothing worth telling today."));
-    what.append(fishRow(c, c.fish.length > 2));
-    return root = talk(c, `"${first ? own.thx : "I told you already. Once more, then."} ${W7.fish} ${W7.bye}"`, where, what);
+    if (c.ask.kind === "ice" && town.ice?.day === (day?.n ?? -1)) out.push(el17("div", "dim", "You are carrying the ice now."));
+    return out;
   }
-  function captainsPage({ town, day, save: save4, say: say10 }) {
+  var placeWords = (T4) => T4.map((q, k) => `${T4.length > 1 ? `<b>${k + 1}</b>: ` : ""}${T4.length > 1 ? fromHarbour(q).replace(" of the harbour", "") : Up(fromHarbour(q))}`).join(", ") + (T4.length > 1 ? ", from the harbour." : ".");
+  function lureBits(c, town) {
+    const L3 = c.lure && itemOf(c.lure.id);
+    if (!L3) return null;
+    const model = lureModel(L3.name), box2 = el17("div", "cpq-lure"), src = lurePortrait(L3, 0), pic2 = document.createElement("canvas");
+    pic2.width = src.width || src.naturalWidth || 128;
+    pic2.height = src.height || src.naturalHeight || 44;
+    pic2.getContext("2d").drawImage(src, 0, 0);
+    box2.append(pic2);
+    const mine2 = Object.entries(town.shop?.owned ?? {}).some(([id, n]) => n > 0 && lureModel(itemOf(id)?.name ?? "") === model);
+    return [box2, el17("div", "dim", mine2 ? "You have one in your box. Which colour? He won't say." : "Gordo sells it at Tackle. Which colour? He won't say.")];
+  }
+  var street = { front: "on the front", quay: "on the old quay" };
+  var STILL2 = ["And? Is it done?", "Not yet, I see.", "I am still waiting.", "You again. Well?", "So?", "Tell me it is done."];
+  function captainRoom(boat, { town, day, save: save4, walkTo = null, close = null }) {
+    sceneCss();
+    css8();
+    const c = captainsToday(day).find((q) => q.boat === boat), root = el17("div", "ct");
+    if (!c) return root;
+    const own = ownWords(c), W7 = captainParts(c), T4 = c.tolds ?? [c.told], pic2 = el17("div", "ct-pic"), man = el17("i"), re = el17("div", "ct-re");
+    let say10 = null;
+    pic2.style.backgroundImage = `url(${captain_scene_default})`;
+    man.style.setProperty("--man", `url(${captain_figures_default})`);
+    man.style.setProperty("--at", `${c.i % 16 / 15 * 100}%`);
+    pic2.append(man, el17("div", "ct-name", c.name.split(" ")[0]), el17("div", "ct-board", c.boat));
+    root.append(pic2, re);
+    const fit2 = () => {
+      root.style.fontSize = `${Math.max(11.5, Math.min(21, innerWidth / 852 * 14, innerHeight / 393 * 14)).toFixed(1)}px`;
+    };
+    fit2();
+    const turn = (me, words2, answers, { side: side2 = [], under = [] } = {}) => {
+      const p = el17("div", `ct-say${side2.length ? " with" : ""}`), t = el17("div");
+      if (me) p.append(el17("div", "me", `You: ${me}`));
+      t.append(el17("div", null, `"${words2}"`), ...under);
+      p.append(t);
+      if (side2.length) {
+        const q = el17("div");
+        q.append(...side2);
+        p.append(q);
+      }
+      sheetOn(p, "say", c.i * 37 + words2.length);
+      if (say10) say10.replaceWith(p);
+      else pic2.after(p);
+      say10 = p;
+      re.innerHTML = "";
+      for (const a of answers.filter(Boolean)) {
+        if (a instanceof Element) {
+          a.className = "op-sign blue";
+          re.append(a);
+          continue;
+        }
+        const b = el17("button", `op-sign blue${a[2]?.bye ? " bye" : ""}`, a[0]);
+        b.type = "button";
+        b.disabled = !!a[2]?.off;
+        b.onclick = () => {
+          getSfx()?.play.tap?.();
+          a[1]();
+        };
+        re.append(b);
+      }
+    };
+    const bye = (w2 = "Later") => [w2, () => close?.(), { bye: true }];
+    const lure10 = (me) => {
+      const L3 = lureBits(c, town);
+      turn(me, `${W7.lure} ${W7.bye}`, [["Where was it again?", () => where("Where was it again?")], bye("Thanks, captain")], { side: [L3[0]], under: [L3[1]] });
+    };
+    const where = (me, before = "") => {
+      hear(town, day, boat);
+      save4();
+      turn(me, `${before}${W7.where}`, [c.lure && itemOf(c.lure.id) ? ["What did they eat?", () => lure10("What did they eat?")] : null, chartButton(c, town, save4), bye("Thanks")], { side: [seaChart(T4, H0(), 172, 74)], under: [el17("div", "dim", placeWords(T4))] });
+    };
+    const tip = (me) => {
+      askDone(town, day, c);
+      save4();
+      turn(me, `${own.thx} ${W7.fish}`, [["Where was that?", () => where("Where was that?")], bye("Later")], { under: [fishRow(c, true)] });
+    };
+    const favour = (me, before = "") => {
+      askTold(town, day, c);
+      save4();
+      const K7 = c.ask.kind, at3 = askPlace(c, town, day), under = favourBits(c, town, day), A2 = [];
+      if (at3 && walkTo) {
+        under.push(el17("div", "dim", `${Up(at3[1])}.`));
+        A2.push(["I will go now", () => walkTo(at3[0])]);
+      }
+      if (K7 === "money") {
+        under.push(el17("div", "dim", `You have $${(town.purse ?? 0).toLocaleString("en-US")}.`));
+        A2.push([`Here, $${c.ask.cash}`, () => {
+          if ((town.purse ?? 0) < c.ask.cash) return;
+          town.purse -= c.ask.cash;
+          getSfx()?.play.coins?.();
+          tip(`Here, $${c.ask.cash}.`);
+        }, { off: (town.purse ?? 0) < c.ask.cash }]);
+      }
+      if (K7 === "lure") {
+        const L3 = spareLure(town);
+        under.push(el17("div", "dim", L3 ? "Your cheapest spare one." : "No spare one in your box. Gordo sells them at Tackle."));
+        if (L3) A2.push([`Take my ${lureModel(L3.name)}`, () => {
+          if (giveLure(town, save4)) tip(`Take my ${lureModel(L3.name)}.`);
+        }]);
+      }
+      turn(me, `${before}${askWords(c)}`, [...A2, bye("Later")], { under });
+    };
+    const st = askState(town, day, c);
+    if (!paid2(town, day)) turn(null, LOCKED[(c.i + (day?.n ?? 0)) % LOCKED.length], [walkTo ? ["Walk to the harbour office", () => walkTo("capitania")] : null, bye("Later, captain")]);
+    else if (heardToday(town, day).includes(boat)) where(null, "I told you already. Once more, then. ");
+    else if (st.told && st.done) tip(st.job ? "It is done." : null);
+    else if (st.told) favour(null, `${STILL2[(c.i + (day?.n ?? 0)) % STILL2.length]} `);
+    else turn(null, own.hi, [["Where did you fish today?", () => favour("Where did you fish today?")], ["How was your day?", () => turn("How was your day?", W7.fish, [["Where was that?", () => favour("Where was that?")], bye("Bye")], { under: [fishRow(c, true)] })], bye("Bye")]);
+    return root;
+  }
+  function captainCard(c, { town, day, save: save4, walkTo = null }) {
+    const st = askState(town, day, c), told2 = heardToday(town, day).includes(c.boat), T4 = c.tolds ?? [c.told], W7 = captainParts(c), find = `He is ${street[c.street] ?? "in town"} today: ${lookWords(c.look)}.`;
+    if (told2) {
+      const what = card2("log", "What they ate"), L3 = lureBits(c, town);
+      if (L3) what.append(el17("div", null, `"${W7.lure}"`), ...L3);
+      else what.append(el17("div", "dim", "Nothing worth telling today."));
+      what.append(fishRow(c, c.fish.length > 2));
+      return talk(c, `He told you today: "${W7.fish}"`, card2("chart", "Where", el17("div", null, `"${W7.where}"`), seaChart(T4, H0()), el17("div", "dim", placeWords(T4)), chartButton(c, town, save4)), what);
+    }
+    const did = card2("log", "His day", el17("div", "dim", "In the catch log:"), fishRow(c));
+    if (!st.told) return talk(c, find, did, card2("log", "His tip", el17("div", "big", "Go and talk to him."), el17("div", "dim", "He will want a favour first. Then he tells you where he fished, and what they ate.")));
+    if (st.done) return talk(c, find, card2("log", "His favour", el17("div", "big", `${Up(askShort(c))}.`), el17("span", "op-stamp", "Done"), el17("div", "dim", "Go and hear his tip.")), did);
+    const at3 = askPlace(c, town, day), go = at3 && walkTo ? el17("button", "cp-btn", "Walk there") : null;
+    if (go) {
+      go.type = "button";
+      go.onclick = () => walkTo(at3[0]);
+    }
+    return talk(c, find, card2("log", "His favour", el17("div", "big", `${Up(askShort(c))}.`), ...favourBits(c, town, day), el17("div", "dim", at3 ? `Where: ${at3[1]}.` : "Give it to him yourself."), go), did);
+  }
+  function captainsPage({ town, day, save: save4, say: say10, walkTo = null }) {
+    sceneCss();
     css8();
     const root = el17("div", "cps"), cs = captainsToday(day), heard = heardToday(town, day);
     if (!paid2(town, day)) {
@@ -91923,28 +92021,42 @@ ${POINT_CSS}`;
       return heard.includes(c.boat) ? "told" : st.done ? "ready" : st.told ? "asked" : "new";
     };
     root.append(el17("div", "cps-note", `Find a captain in town, do him a favour, and he tells you where he fished and what they ate. ${heard.length} of ${cs.length} have told you today.`));
-    const street = { front: "on the front", quay: "on the old quay" };
+    const open5 = (c) => {
+      const back = root.closest(".tp-back");
+      if (!back) return;
+      getSfx()?.play.paper?.();
+      const over2 = el17("div", "cp-over"), box2 = el17("div", "tp-panel tp-cap", '<div class="tp-head"><button class="tp-x tp-tag" aria-label="back">Back</button></div>'), body2 = el17("div", "tp-body");
+      body2.append(captainCard(c, { town, day, save: save4, walkTo }));
+      box2.append(body2);
+      over2.append(box2);
+      back.append(over2);
+      const shut = () => {
+        over2.remove();
+        root.replaceWith(captainsPage({ town, day, save: save4, say: say10, walkTo }));
+      };
+      box2.querySelector(".tp-x").onclick = shut;
+      over2.addEventListener("pointerdown", (e) => {
+        if (e.target === over2) shut();
+      });
+    };
     for (const [k, title] of [["ready", "Favour done: go and hear his tip"], ["asked", "Favours to do"], ["told", "They told you"], ["new", "Still to ask"]]) {
       const mine2 = cs.filter((c) => of(c) === k);
       if (!mine2.length) continue;
       root.append(el17("h4", null, title));
       for (const c of mine2) {
-        const row = el17("div", `cps-row ${k}`), t = el17("div"), st = askState(town, day, c), W7 = k === "told" ? captainParts(c) : null, caught = c.fish.map((f2) => `${f2.n} ${f2.name.toLowerCase()}`).join(", ");
+        const row = el17("button", `cps-row ${k}`), t = el17("div"), st = askState(town, day, c), caught = c.fish.map((f2) => `${f2.n} ${f2.name.toLowerCase()}`).join(", ");
         t.append(el17("div", null, `<b>${c.name}</b> \xB7 ${c.boat} \xB7 ${caught}`));
-        if (k === "told") {
-          t.append(el17("div", "st", `${W7.where} ${W7.lure}`));
-          const a = el17("div", "cp-acts");
-          a.style.marginTop = "3px";
-          a.append(chartButton(c, town, save4));
-          t.append(a);
-        } else if (k === "new") t.append(el17("div", null, `<i>${Up(street[c.street] ?? "in town")}: ${lookWords(c.look)}</i>`));
+        if (k === "told") t.append(el17("div", "st", `${captainParts(c).where} <em>His chart and his lure are on his page.</em>`));
+        else if (k === "new") t.append(el17("div", null, `<i>${Up(street[c.street] ?? "in town")}: ${lookWords(c.look)}</i>`));
         else t.append(el17("div", "st", k === "ready" ? `He is ${street[c.street] ?? "in town"}: ${lookWords(c.look)}.` : `He wants ${askShort(c)}${st.job && st.need > 1 ? ` (${st.got} of ${st.need})` : ""}.`));
         row.append(portrait(c.look, 1), t);
         if (k === "ready" || k === "told") row.append(el17("span", "cps-stamp", k === "ready" ? "Done" : "Told"));
+        row.type = "button";
+        row.onclick = () => open5(c);
         root.append(row);
       }
     }
-    say10?.("Every captain who logged a fish. Ask them yourself. They talk more on the street than in here.");
+    say10?.("Every captain who logged a fish. Tap one to see his page. For his tip, go and talk to him.");
     return root;
   }
 
@@ -93321,7 +93433,7 @@ ${POINT_CSS}`;
   };
   function quayRoom(id, ctx) {
     roomCss();
-    const { town, save: save4, rand, toast, day } = ctx;
+    const { town, save: save4, rand, toast, day, walkTo } = ctx;
     setBaitDay(town.dayNo);
     const root = el18("div", "wr"), bg = el18("img", "wr-bg"), main = el18("div", "wr-main"), side2 = el18("div", "wr-side"), guy = el18("div", "wr-guy"), face = el18("img"), bubble = el18("div", "wr-bubble");
     const H10 = HOSTS[id];
@@ -93573,7 +93685,7 @@ ${POINT_CSS}`;
             () => {
               const p = el18("div", "wr-board");
               page2("The captains", p, "captains");
-              p.append(captainsPage({ town, day, save: save4, say: say10 }));
+              p.append(captainsPage({ town, day, save: save4, say: say10, walkTo }));
             }
           ]
         ], pick3(["Harbour office. Every boat that lands a fish writes it in my book.", "The board is on the wall. The book is on my desk.", "Captains lie about three things. The weight is one of them."]));
@@ -93618,8 +93730,8 @@ ${POINT_CSS}`;
     weather: { title: "Weather Station", sub: "today's water, from the satellite and the buoy", wide: true },
     soda: { title: "Soda", sub: "today's orders, sell your catch, ask about work", wide: true },
     dock: { title: "The Dock", sub: "Lena keeps her running", wide: true },
-    book: { title: "The Book", sub: "the fish, the records, where they came from", scene: true },
-    tourney: { title: "Fishing Club", sub: "tournaments: sign up, the rules, the results", scene: true },
+    book: { title: "The Book", sub: "the fish, the records, where they came from", scene: true, leave: ["Close the book", "tp-rib"] },
+    tourney: { title: "Fishing Club", sub: "tournaments: sign up, the rules, the results", scene: true, leave: ["Leave", "tp-tag"] },
     shipyard: { title: "The Shipyard", sub: "Isidro: the boats, her paint, the turbo, the tuna tubes", wide: true },
     ...QUAY_INFO
     // (the old quay's houses: ui/old-quay.js)
@@ -94678,9 +94790,23 @@ ${POINT_CSS}`;
       panel = document.createElement("div");
       panel.className = "tp-back";
       panel.dataset.id = id;
+      if (cap3) {
+        panel.classList.add("tp-street");
+        toast = null;
+        const w2 = walkers.find((q) => q.cap?.boat === cap3.boat);
+        panel.append(buildPanel(id, ctx));
+        host.append(panel);
+        panel.addEventListener("pointerdown", (e) => {
+          if (e.target === panel) closePanel();
+        });
+        if (w2) hero.face = hero.x < w2.x ? 1 : -1;
+        hero.pending = null;
+        chatAt();
+        return;
+      }
       const box2 = document.createElement("div");
-      box2.className = "tp-panel" + (info.scene ? " tp-scene" : info.wide ? " tp-wide" : cap3 ? " tp-cap" : "");
-      box2.innerHTML = `<div class="tp-head"><b>${info.title}</b><span>${info.sub}</span><button class="tp-x" aria-label="close">\xD7</button></div>`;
+      box2.className = "tp-panel" + (info.scene ? " tp-scene" : info.wide ? " tp-wide" : "");
+      box2.innerHTML = `<div class="tp-head"><b>${info.title}</b><span>${info.sub}</span><button class="tp-x${info.leave ? ` ${info.leave[1]}` : ""}" aria-label="close">${info.leave?.[0] ?? "\xD7"}</button></div>`;
       const body2 = document.createElement("div");
       body2.className = "tp-body";
       box2.append(body2);
@@ -94697,6 +94823,16 @@ ${POINT_CSS}`;
         console.error(e);
       }
       hero.pending = null;
+    }
+    function chatAt() {
+      const el23 = panel?.classList.contains("tp-street") ? panel.firstElementChild : null, w2 = el23 && walkers.find((q) => `captain:${q.cap?.boat}` === panel.dataset.id);
+      if (!w2) return;
+      const r = canvas2.getBoundingClientRect(), b = panel.getBoundingClientRect(), k = canvas2.clientWidth ? r.width / canvas2.clientWidth : 1, z = b.width / (panel.offsetWidth || 1) || 1;
+      const x = ((w2.x + hero.x) / 2 - cam.x) * SC * k + r.left - b.left, y = (quayTop + w2.dy - 58) * SC * k + r.top - b.top, W8 = panel.offsetWidth, eW = el23.offsetWidth, eH = el23.offsetHeight, P7 = getComputedStyle(panel), pad = (k2) => 6 + (parseFloat(P7[k2]) || 0);
+      const at3 = `${Math.round(Math.max(pad("paddingLeft"), Math.min(W8 - eW - pad("paddingRight"), x / z - eW / 2)))},${Math.round(Math.max(pad("paddingTop"), y / z - eH))}`;
+      if (el23.dataset.at === at3) return;
+      el23.dataset.at = at3;
+      [el23.style.left, el23.style.top] = at3.split(",").map((v) => `${v}px`);
     }
     function favourWord() {
       for (const { c, st } of favoursOpen(town, game.day)) {
@@ -94722,6 +94858,7 @@ ${POINT_CSS}`;
     }
     function step2(dt) {
       T4 += dt;
+      if (panel) chatAt();
       let vx = 0, vy = 0;
       if (keys.has("l")) vx = -1;
       else if (keys.has("r")) vx = 1;
