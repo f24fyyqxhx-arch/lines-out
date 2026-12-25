@@ -6481,7 +6481,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = true ? Number(1e6) : null;
-  var BUILD = true ? String("faf4ba26") : "dev";
+  var BUILD = true ? String("b52bba2c") : "dev";
   var ROCK_WP = true;
   var FILL_BOX = true;
   var NO_SECRET = typeof __NOSECRET__ !== "undefined" && __NOSECRET__ === true;
@@ -14943,7 +14943,7 @@ void main() {
         }
         if (m.id === "mahi" && !S5.done.sierra) continue;
         const need = { mahi: 2, yellowfin: 3, sail: 4 }[m.id], cost = ["rod", "reel", "line", "leader"].reduce((n, p) => n + (itemOf(STARTER[p])?.price ?? 0), 0);
-        step2("trollRod", cost, `the parts for a ${NTH[need]} trolling rod at Tackle`, `It opens ${m.id === "sail" ? "the sailfish" : m.id === "mahi" ? "the dorado" : "the yellowfin"}. In the tackle box, on an empty rod, LIKE copies a rod you have and sells you what is missing.`, "tackle");
+        step2("trollRod", cost, `the parts for a ${NTH[need]} trolling rod at Tackle`, `It opens ${m.id === "sail" ? "the sailfish" : m.id === "mahi" ? "the dorado" : "the yellowfin"}. In the tackle box, on an empty rod, LIKE copies a rod you have and sells you what is missing. Then put a lure on it.`, "tackle");
       }
     }
     return out.find((q) => !q.save) ?? out[0] ?? null;
@@ -64734,6 +64734,7 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   var quiet3 = (c) => !!c.F && c.S.t - c.F.t0 > 3;
   var moonWord = (m) => Math.abs(m - 0.5) < 0.08 ? "full" : Math.min(m, 1 - m) < 0.08 ? "new" : m > 0.5 ? "shrinking" : "growing";
   var richWord = (b) => b > 0.8 ? "rich" : b > 0.6 ? "about average" : "thin";
+  var likeLure = (c) => c.box?.phone ? "" : " The lure you pick yourself: tap its LURE place next.";
   var LESSONS = [
     // ===================================================================================== the boat (Skip, the forced five)
     {
@@ -64895,7 +64896,7 @@ A rod needs five things: rod, reel, line, leader and a lure. If one is missing, 
       ],
       point: (c) => (c.box?.rig ?? 0) === 0 || !has(c, "box:rig") ? `box:rig:${(boxSlots(c.town?.boat) ?? [0, 1])[1]}` : "box:btn:LIKE ",
       // (the skiff's rod 2 is the box's middle place: data/boats.js)
-      say: (c) => boxSlots(c.town?.boat)?.length === 3 ? "Fish more rods and more fish come up. One line brings up a bit more than half as many as three, two about four in five. To fill an empty rod, tap LIKE LEFT ROD (1) on its card: I rig it like the left rod and sell you what's missing." : boxSlots(c.town?.boat) ? "Fish more rods and more fish come up. One line brings up a bit more than half as many as four, two about three quarters, three nearly as many. To fill an empty rod, tap LIKE LEFT OUTSIDE ROD (1) on its card: I rig it like the left outside rod and sell you what's missing." : "Fish more rods and more fish come up. One line brings up a bit more than half as many as four, two about three quarters, three nearly as many. To fill an empty rod, tap LIKE LONG RIGGER (1) on its card: I rig it like the long rigger and sell you what's missing.",
+      say: (c) => boxSlots(c.town?.boat)?.length === 3 ? "Fish more rods and more fish come up. One line brings up a bit more than half as many as three, two about four in five. To fill an empty rod, tap LIKE LEFT ROD (1) on its card: I rig it like the left rod and sell you what's missing." + likeLure(c) : boxSlots(c.town?.boat) ? "Fish more rods and more fish come up. One line brings up a bit more than half as many as four, two about three quarters, three nearly as many. To fill an empty rod, tap LIKE LEFT OUTSIDE ROD (1) on its card: I rig it like the left outside rod and sell you what's missing." + likeLure(c) : "Fish more rods and more fish come up. One line brings up a bit more than half as many as four, two about three quarters, three nearly as many. To fill an empty rod, tap LIKE LONG RIGGER (1) on its card: I rig it like the long rigger and sell you what's missing." + likeLure(c),
       quip: [
         "Same price as ever. Roughly.",
         "Four rods, one boat, no tangles. That is the dream.",
@@ -69814,7 +69815,7 @@ A cup face: more marlin and dorado.`,
       title: "Four rods",
       place: "sea",
       point: "ctl:rods",
-      say: "Four rods now, one button each along the bottom: 1 and 4 run far back on the outside, 2 and 3 closer in. Only rods with all five parts fish: Gordo can make up more, and in the tackle box LIKE copies a rod you already have."
+      say: "Four rods now, one button each along the bottom: 1 and 4 run far back on the outside, 2 and 3 closer in. Only rods with all five parts fish: Gordo can make up more, and in the tackle box LIKE copies a rod you already have. Then put a lure on it."
     },
     {
       id: "n-out",
@@ -82347,17 +82348,17 @@ ${up2.hinted}`;
       st.narrowDet = true;
       st.target = { slot: i, part: p };
     }
-    function copyCost(from, to) {
+    function copyCost(from, to, bare2 = false) {
       const src = wallet?.rig(from) ?? {}, dst = wallet?.rig(to) ?? {};
-      return partsOf(to).reduce((a, [p]) => src[p] && dst[p] !== src[p] && !wallet.count(src[p]) ? a + priceOf(byId2(src[p])) : a, 0);
+      return partsOf(to).reduce((a, [p]) => !(bare2 && p === "lure") && src[p] && dst[p] !== src[p] && !wallet.count(src[p]) ? a + priceOf(byId2(src[p])) : a, 0);
     }
-    function copyRig(from, to) {
+    function copyRig(from, to, bare2 = false) {
       if (wet3(to)) return reelFirst(to);
       const src = wallet.rig(from), missing = [];
       let spent = 0;
       for (const [p] of partsOf(to)) {
         const id = src[p], L3 = id && byId2(id);
-        if (!L3 || wallet.rig(to)[p] === id) continue;
+        if (!L3 || bare2 && p === "lure" || wallet.rig(to)[p] === id) continue;
         if (!wallet.count(id)) {
           if (atSea2 || locked?.(id) || !wallet.buy(L3)) {
             missing.push(L3.name);
@@ -83353,8 +83354,8 @@ ${up2.hinted}`;
       const any = Object.keys(r).length > 0;
       const quick = locked2 ? [] : [
         ...i === TEASER_SLOT ? [] : RODS_HERE.filter((j) => j !== i && Object.keys(wallet?.rig(j) ?? {}).length).map((j) => {
-          const c = copyCost(j, i), same = partsOf(i).every(([p]) => (wallet.rig(j)[p] ?? null) === (r[p] ?? null) || !wallet.rig(j)[p]);
-          return same || atSea2 && c ? null : { label: `LIKE ${placeName(j)}  ${c ? money(c) : "from box"}`, ...BTN.buy(c <= (wallet?.cash ?? 0)), act: () => copyRig(j, i) };
+          const c = copyCost(j, i, true), same = partsOf(i).every(([p]) => p === "lure" || (wallet.rig(j)[p] ?? null) === (r[p] ?? null) || !wallet.rig(j)[p]);
+          return same || atSea2 && c ? null : { label: `LIKE ${placeName(j)}  ${c ? money(c) : "from box"}`, ...BTN.buy(c <= (wallet?.cash ?? 0)), act: () => copyRig(j, i, true) };
         }).filter(Boolean),
         ...any ? [{ label: "TAKE ALL OFF", ...BTN.plain, act: () => stripRig(i) }] : []
       ];
