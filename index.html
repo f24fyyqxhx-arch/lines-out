@@ -6519,7 +6519,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("d4e9f3b4") : "dev";
+  var BUILD = true ? String("e961144b") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -25935,6 +25935,13 @@ void main() {
     behindK: 0.75,
     trailM: 180,
     aheadM: 30,
+    // just in front of the pod (his note, 25 Dec: 'even not in frenzy mode the chance for a tuna if the pod has tuna should drastically grow, for casting
+    // and jigging and trolling, if in the right spot, just in front of the school'): podFront. From fromR of its radius (the leading part of it) to
+    // aheadM[0] past its leading edge in full, gone by aheadM[1]; as wide as the pod, gone sideM past it. A trolling boat leads it by the length of its
+    // lines (trollM more). off: how much of it while the tuna are between their spells, on: at a spell's height. Trolled: lean, raise as above but its
+    // own; cast: a minute behind a well-worked lure; jig: their bites against a rock's school (sim/open-water.js). A cast or a jig over the rest of the
+    // pod as it goes by overhead: passK of it. Its frenzy has its own fish: none of this while it is up
+    front: { fromR: 0.3, aheadM: [70, 140], trollM: 30, sideM: 35, off: 0.6, on: 1, lean: 4, raise: 0.28, castPerMin: 1.8, jig: 0.17, passK: 0.5, zU: 0.17 },
     // driving through (on this boat): inside inK of its radius (at least minM), crossing it — the boat's way through the water against the
     // pod's above relKn — p of the times, scattered minS..maxS. Running alongside at its pace never scatters it
     scatter: { inK: 0.6, minM: 14, kn: 3, relKn: 3, p: 0.9, minS: 600, maxS: 1200 },
@@ -26514,6 +26521,28 @@ void main() {
       geo = Math.max(geo, k);
     }
     return { c, geo, bite, lean: P8.lean, raise: P8.raise * c, raiseK: 1 + P8.raiseK * c };
+  }
+  function podFront(state, x, y, way = "troll") {
+    const P8 = C(), W7 = P8.front;
+    let k = 0, best2 = null, tau = null;
+    if (!W7) return { k, pod: best2 };
+    for (const pod of state.pods ?? []) {
+      if (pod.x == null || tunaDown(state, pod) || podFrenzyUp(pod)) continue;
+      const dx = x - pod.x, dy = y - pod.y, r = pod.r, more2 = way === "troll" ? W7.trollM : 0;
+      if (Math.hypot(dx, dy) > r + W7.aheadM[1] + more2 + W7.sideM) continue;
+      const fx = Math.sin(pod.hdg ?? 0), fy = -Math.cos(pod.hdg ?? 0), along3 = dx * fx + dy * fy, across = Math.abs(dx * fy - dy * fx);
+      const side2 = clamp(1 - (across - r) / W7.sideM, 0, 1), lead = along3 - r, a0 = W7.aheadM[0] + more2, a1 = W7.aheadM[1] + more2;
+      let g = lead > a0 ? clamp(1 - (lead - a0) / (a1 - a0), 0, 1) : clamp((along3 - (W7.fromR - 0.3) * r) / (0.3 * r), 0, 1);
+      if (way !== "troll" && along3 < W7.fromR * r) g = Math.max(g, W7.passK * clamp(1 + (along3 + r) / W7.sideM, 0, 1));
+      g *= side2;
+      if (g <= 0) continue;
+      const v = g * (W7.off + (W7.on - W7.off) * podBite(pod, tau ?? (tau = seaClock(state)), BITE).k);
+      if (v > k) {
+        k = v;
+        best2 = pod;
+      }
+    }
+    return { k, pod: best2 };
   }
   function podMarks(state, x, y, d, rnd6, beat, spdMs) {
     const out = [];
@@ -27704,6 +27733,16 @@ void main() {
       R4.frenzy = true;
       for (const G6 of rockFish(day, R4, [F3.species])) {
         G6.areaB = J.frenzyK;
+        out.push(G6);
+      }
+    }
+    const D2 = podFront(state, x, y, "jig");
+    if (D2.k > 0) {
+      const W7 = { ...DOLPHINS, ...CFG.dolphins ?? {} }.front, p = D2.pod, a = p.r * 0.6 + 20, R4 = standIn(day, 82500 + p.id, p.x + Math.sin(p.hdg) * a, p.y - Math.cos(p.hdg) * a, p.r + W7.aheadM[1]);
+      R4.frenzy = true;
+      for (const G6 of rockFish(day, R4, ["yellowfin"])) {
+        G6.zU = W7.zU;
+        G6.areaB = W7.jig * D2.k;
         out.push(G6);
       }
     }
@@ -35513,7 +35552,8 @@ void main() {
     const heat = spotHeat(state, C11.at.x, C11.at.y, pullHere);
     const SF = spotsOn() ? spotFeat(C11.at.x, C11.at.y) : null, SFk = SF ? spotsCfg().fish : null;
     const showing = SF ? signNear(state, C11.at.x, C11.at.y) : 0;
-    return { lg, bandK: bandK2, byLog, cuK, lid, cm, edgeD, sideW, inshore, GU, heat, SF, SFk, showing, harbour: harbourK(C11.at.x, C11.at.y) };
+    const podK = podFront(state, C11.at.x, C11.at.y, "cast").k;
+    return { podK, lg, bandK: bandK2, byLog, cuK, lid, cm, edgeD, sideW, inshore, GU, heat, SF, SFk, showing, harbour: harbourK(C11.at.x, C11.at.y) };
   }
   function ballFeed(state, sp, x, y) {
     const L3 = cfgRuns().castLift;
@@ -35530,7 +35570,8 @@ void main() {
     const { SF, SFk, showing, sideW, heat, byLog, bandK: bandK2, cuK } = X;
     const eK = SF ? SFk[sp] ? liftTo(spotK(state, sp, C11.at.x, C11.at.y, SF), spotCurve(1) * (SFk[sp].k ?? 1), showing) : 1 : S5.edge ? edgeK(S5.edge, X.edgeD ?? (X.edgeD = wetRiver(C11.at.x, C11.at.y) > 0 ? Math.max(0, -wetShore(C11.at.x, C11.at.y)) : -1)) : 1;
     const rate = (S5.perMin ? S5.perMin * concRel(relHere(state, sp, C11.at.x, C11.at.y)) * eK * (1 + ((B2.sideK?.[sp] ?? 1) - 1) * sideW) * signBoost(state, sp, C11.at.x, C11.at.y) * heat * dayRun(state.day, sp) : 0) + (byLog ? (S5.logPerMin ?? 0) * bandK2 : 0) + (S5.linePerMin ? S5.linePerMin * cuK : 0) + openCastPerMin(state, sp, C11.at.x, C11.at.y, relHere);
-    const BL = B2.ball ?? {}, fd = ballFeed(state, sp, C11.at.x, C11.at.y), r12 = Math.max(rate, (BL.perMin ?? 3) * fd);
+    const BL = B2.ball ?? {}, fd0 = ballFeed(state, sp, C11.at.x, C11.at.y), pk = sp === "yellowfin" ? X.podK ?? 0 : 0, fd = Math.max(fd0, pk);
+    const r12 = Math.max(rate, (BL.perMin ?? 3) * fd0, pk > 0 ? ({ ...DOLPHINS, ...CFG.dolphins ?? {} }.front?.castPerMin ?? 0) * pk : 0);
     if (r12 <= 0) return null;
     return { rate: r12, eK, fd, pref: Math.max(prefOf(S5, C11, state, sp), (BL.pref ?? 0.55) * Math.min(1, fd * 2)) };
   }
@@ -36697,8 +36738,13 @@ void main() {
   }
   function podLean(state, x, y, o, k, add2) {
     if (!state.pods?.length) return null;
-    const D2 = podPull(state, x, y);
-    if (!(D2.c > 0)) return null;
+    const D2 = podPull(state, x, y), Fr = podFront(state, x, y, "troll").k;
+    if (!(D2.c > 0) && !(Fr > 0)) return null;
+    if (Fr > 0) {
+      const W7 = { ...DOLPHINS, ...CFG.dolphins ?? {} }.front, own = D2.lean.yellowfin * D2.c * (0.4 + 0.6 * (o.POSSIBLE.yellowfin?.[k] ?? 1));
+      add2.yellowfin = (add2.yellowfin ?? 0) + Math.max(own, W7.lean * Fr);
+      return { ...D2, raise: Math.max(D2.raise, W7.raise * Fr) };
+    }
     for (const [key2, v] of Object.entries(D2.lean)) add2[key2] = (add2[key2] ?? 0) + v * D2.c * (0.4 + 0.6 * (o.POSSIBLE[key2]?.[k] ?? 1));
     return D2;
   }
@@ -65851,7 +65897,7 @@ A cup face: more marlin and dorado.`,
       optional: true,
       at: { place: "sea", when: (c) => calm(c) && !!c.S && (podNear(c.S, c.S.boat.x, c.S.boat.y)?.edge ?? 1e9) < 110, why: "the first dolphin pod close enough to be on the screen (within about 110 m of it)" },
       point: "sea:pod",
-      say: "Dolphins! Out here yellowfin tuna often travel with them, deep down where you can't see them. Birds over the dolphins and marks on the sounder under them are the hints. The tuna bite in spells: nothing for a while, then a few busy minutes. So stay with the dolphins: run along beside them at their speed, a little ahead, or in their wake just behind. Don't drive across the middle: they dive, and the tuna go down.",
+      say: "Dolphins! Out here yellowfin tuna often travel with them, deep down where you can't see them. Birds over the dolphins and marks on the sounder under them are the hints. The place to be is just in front of them. Troll there at their speed, or stop ahead and let them swim up to you while you cast or drop a jig: the tuna are about 40 metres down. Beside or behind them you get far fewer bites. The tuna also bite in spells, so some minutes are busier. Don't drive across the middle: they dive, and the tuna go down.",
       quip: [
         "The spinners are just showing off. The tuna do the real work.",
         "Follow the dolphins, find the tuna. My grandfather swore by it.",
