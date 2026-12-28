@@ -6610,7 +6610,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = true ? Number(1e6) : null;
-  var BUILD = true ? String("02f5d84d") : "dev";
+  var BUILD = true ? String("a8926be7") : "dev";
   var ROCK_WP = true;
   var FILL_BOX = true;
   var NO_SECRET = typeof __NOSECRET__ !== "undefined" && __NOSECRET__ === true;
@@ -7516,6 +7516,18 @@ void main() {
     return J2;
   }
   function tipOf(J2, v) {
+    const q = Math.max(0, (J2.spd ?? v) / J2.L - 0.6) / 1.2;
+    J2.az0 ?? (J2.az0 = J2.az ?? 0);
+    J2.az = J2.az0 / (1 + q * q);
+    if (J2.leap && J2.end === "back" && J2.form !== "flat" && J2.Pe == null && q > 0.5) {
+      J2.end = "side";
+      J2.roll = J2.side * 1.2;
+      J2.zE = -0.02;
+    }
+    if (!J2.leap && J2.end === "over" && q > 0.5) {
+      J2.end = "fall";
+      J2.roll = J2.side * 1.1;
+    }
     const P8 = Math.min(J2.P, 90) * D2, v1 = J2.spd ?? v, go = Math.max(1, 0.6 * v + 0.4 * (J2.fwd ? v1 : Math.min(v, v1))), most2 = J2.leap ? J2.pre + 0.72 * J2.air * J2.wA : J2.pre + 0.2 * J2.dur;
     J2.tip = Math.max(J2.pre, Math.min(most2, 0.72 * J2.L * P8 * Math.sin(0.6 * P8) / go));
   }
@@ -25663,6 +25675,65 @@ void main() {
     const endA = Math.abs(from.along - sternA) <= Math.abs(from.along - bowA) ? sternA : bowA;
     return [{ along: endA, abeam: from.abeam }, { along: endA, abeam: out }];
   }
+  function through(ax, ay, cx, cy, X, Y04, Y12) {
+    let t02 = 0, t1 = 1;
+    const dx = cx - ax, dy = cy - ay;
+    for (const [p, q] of [[-dx, ax + X], [dx, X - ax], [-dy, ay - Y04], [dy, Y12 - ay]]) {
+      if (Math.abs(p) < 1e-9) {
+        if (q <= 0) return false;
+        continue;
+      }
+      const t = q / p;
+      if (p < 0) {
+        if (t > t1) return false;
+        if (t > t02) t02 = t;
+      } else {
+        if (t < t02) return false;
+        if (t < t1) t1 = t;
+      }
+    }
+    return t1 - t02 > 1e-6;
+  }
+  function roundHull(b, x, y, tx, ty, r, last2 = {}) {
+    if (!b) return null;
+    const F3 = footprint(b.kind), T4 = frame(b), at3 = (px, py) => {
+      const dx = px - b.x, dy = py - b.y;
+      return [dx * T4.sx + dy * T4.sy, -(dx * T4.fx + dy * T4.fy)];
+    };
+    const X = F3.hb + 0.7 * r, Y04 = F3.bow - 0.7 * r, Y12 = F3.aft + 0.7 * r, A3 = at3(x, y), B3 = at3(tx, ty), out = (p) => {
+      if (Math.abs(p[0]) < X && p[1] > Y04 && p[1] < Y12) p[0] = (Math.sign(p[0]) || 1) * (X + 0.01);
+      return p;
+    };
+    out(A3);
+    out(B3);
+    const cut = (p, q) => through(p[0], p[1], q[0], q[1], X, Y04, Y12);
+    if (!cut(A3, B3)) {
+      last2.c = null;
+      return null;
+    }
+    const C12 = [[F3.hb + r, F3.aft + r], [-F3.hb - r, F3.aft + r], [-F3.hb - r, F3.bow - r], [F3.hb + r, F3.bow - r]], far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+    let best2 = Infinity, first = -1;
+    for (let i = 0; i < 4; i++) {
+      if (cut(A3, C12[i])) continue;
+      for (const way of [1, 3]) {
+        let d = far(A3, C12[i]) - (last2.c === i ? 3 : 0), j = i;
+        for (let n = 0; n < 3 && cut(C12[j], B3); n++) {
+          const k = (j + way) % 4;
+          d += far(C12[j], C12[k]);
+          j = k;
+        }
+        d += far(C12[j], B3);
+        if (d < best2) {
+          best2 = d;
+          first = i;
+        }
+      }
+    }
+    if (first < 0) return null;
+    last2.c = first;
+    const c = C12[first];
+    return { x: b.x + c[0] * T4.sx - c[1] * T4.fx, y: b.y + c[0] * T4.sy - c[1] * T4.fy, d: best2 };
+  }
 
   // src/sim/fish.js
   var seaward = (x, y) => {
@@ -25792,8 +25863,8 @@ void main() {
       if (u >= 1) {
         tr0.push({ x: f2.x, y: f2.y, hdg: f2.hdg, t: f2.t ?? 0, spd: f2.spd, depth: f2.jump.rig ? -1 : 0.2, vz: 0, ph: f2.ph, roll: 0, land: true, boiled: !!f2.jump.rig, splash: f2.jump.rig ? 0 : 1 + 0.5 * Math.min(1, f2.jump.h / Math.max(1, f2.sizeM)) + 0.6 * ((f2.jump.tailOut ?? 0) >= 0.95 ? 1 : 0) });
         if (f2.jump.rig) {
-          const h3 = f2.hdg;
-          f2.hdg = f2.jump.lies ?? f2.hdg + (f2.jump.az ?? 0) * 0.6;
+          const h3 = f2.hdg, J2 = f2.jump;
+          f2.hdg = (f2.strike?.stage === "hooked" ? null : J2.lies) ?? f2.hdg + (J2.az0 ?? J2.az ?? 0) * 0.6;
           f2.airT = f2.t ?? 0;
           f2.slip = Math.atan2(Math.sin(h3 - f2.hdg), Math.cos(h3 - f2.hdg));
         }
@@ -37078,11 +37149,11 @@ void main() {
       R4.lookT = -9;
       R4.birds = /* @__PURE__ */ new Map();
     }
-    const plan = baitPlan(state);
+    const plan2 = baitPlan(state);
     if (t - R4.lookT > 1 || t < R4.lookT) {
       R4.lookT = t;
       const on2 = [], keep6 = new Map(R4.on.map((o) => [o.key, o]));
-      for (const ball of plan) for (const w2 of ball.windows) {
+      for (const ball of plan2) for (const w2 of ball.windows) {
         if (tau < w2.t0 || tau > w2.t1) continue;
         const key2 = ball.id * 100 + w2.i, o = keep6.get(key2) ?? { key: key2, ball, w: w2, feed: w2.feed, main: w2.main, by: w2.by };
         on2.push(o);
@@ -40316,8 +40387,8 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     return k;
   }
   function baitBallMarks(g, o, cur2) {
-    const FS = { day: o.day, t: 0 }, plan = baitPlan(FS), tau = seaClock(FS), colOf2 = (sp) => o.SPECIES.find((q) => q.id === (MODEL_KEY[sp] ?? sp))?.col ?? "#FFFFFF";
-    for (const b of plan) {
+    const FS = { day: o.day, t: 0 }, plan2 = baitPlan(FS), tau = seaClock(FS), colOf2 = (sp) => o.SPECIES.find((q) => q.id === (MODEL_KEY[sp] ?? sp))?.col ?? "#FFFFFF";
+    for (const b of plan2) {
       const w2 = b.windows.find((q) => tau >= q.t0 && tau <= q.t1), mine2 = (q) => q.feed && Object.keys(q.by).some((sp) => (MODEL_KEY[sp] ?? sp) === cur2);
       if (cur2 !== "all" && cur2 !== "bait" && !(w2 ? mine2(w2) : b.windows.some(mine2))) continue;
       const p = w2 ? ballPos(b, w2, tau) : b.home, px = Math.round((p.x - X02) / STEP4), py = Math.round((p.y - Y02) / STEP_Y), r = b.cls === "big" ? 3 : 2;
@@ -48648,7 +48719,7 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   function asFought(f2, m, t, C12) {
     const B3 = m.blend;
     if (!B3) return;
-    const k = Math.exp(-Math.max(0, t - B3.t0) / (C12.blendS ?? 0.22));
+    const k = Math.exp(-Math.max(0, t - B3.t0) / (B3.s ?? C12.blendS ?? 0.22));
     if (k < 0.01) {
       m.blend = null;
       return;
@@ -48658,7 +48729,74 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     f2.hdg += B3.h * k;
     if (f2.depth >= 0 && B3.d != null) f2.depth = Math.max(0.12, f2.depth + B3.d * k);
   }
+  function leapSeen(state, f2, m, C12, dt) {
+    const J2 = f2.jump ?? "up", b = m.b;
+    let Q3 = m.Q;
+    if (Q3 && Math.hypot(f2.x - Q3.fx, f2.y - Q3.fy) > Math.max(C12.snapM ?? 8, 30 * dt)) Q3 = m.Q = null;
+    if (!Q3) {
+      if (b?.ok) Q3 = { x: b.x, y: b.y, h: b.h, v: b.v, yaw: b.yaw, sx: b.sx ?? 0, sy: b.sy ?? 0 };
+      else {
+        const at3 = m.blend && f2.seen ? f2.seen : { x: f2.x - Math.sin(f2.hdg) * (f2.spd ?? 0) * dt, y: f2.y + Math.cos(f2.hdg) * (f2.spd ?? 0) * dt, h: f2.hdg };
+        Q3 = { x: at3.x, y: at3.y, h: at3.h, v: f2.spd ?? 0, yaw: 0, sx: 0, sy: 0 };
+      }
+      Q3.J = J2;
+      Q3.te = 0;
+      Q3.fx = f2.x - Math.sin(f2.hdg) * (f2.spd ?? 0) * dt;
+      Q3.fy = f2.y + Math.cos(f2.hdg) * (f2.spd ?? 0) * dt;
+      m.Q = Q3;
+      m.blend = null;
+      for (const p of m.track) if (state.t - p.t < 1) p.boiled = true;
+    }
+    if (b) b.ok = false;
+    m.ox = m.oy = m.vx = m.vy = m.tx = m.ty = 0;
+    m.ex = m.ey = 0;
+    if (dt > 0) {
+      const dx = f2.x - Q3.fx, dy = f2.y - Q3.fy, go = Math.hypot(dx, dy), on2 = dx * Math.sin(f2.hdg) - dy * Math.cos(f2.hdg) > 0, L3 = f2.sizeM * heroFish(f2), ease5 = Math.exp(-Q3.te / 0.3);
+      Q3.te += dt;
+      Q3.fx = f2.x;
+      Q3.fy = f2.y;
+      const way = on2 && go > 1.2 * dt ? Math.atan2(dx, -dy) : f2.hdg, tx = f2.x + Math.sin(way) * 3.5 * L3 - Q3.x, ty = f2.y - Math.cos(way) * 3.5 * L3 - Q3.y, W7 = roundHull(state.boat, Q3.x, Q3.y, f2.x, f2.y, bodyOf(f2).w + 0.6, m.way ?? (m.way = {}));
+      Q3.h += Q3.yaw * dt;
+      Q3.yaw *= Math.exp(-dt / 0.15);
+      Q3.h += clamp10(angDiff(W7 ? Math.atan2(W7.x - Q3.x, -(W7.y - Q3.y)) : Math.atan2(tx, -ty), Q3.h) * (1 - Math.exp(-dt / (C12.airTurnS ?? 1.8))), -0.7 * dt, 0.7 * dt);
+      const hx2 = Math.sin(Q3.h), hy = -Math.cos(Q3.h);
+      const lead = clamp10(((f2.x - Q3.x) * hx2 + (f2.y - Q3.y) * hy) / (4 * L3), -0.35, 0.4) * (1 - ease5), slip = Math.exp(-dt / (C12.slipS ?? 0.16));
+      Q3.v += ((on2 ? go / dt : 0) * (1 + lead) - Q3.v) * (1 - Math.exp(-dt / 0.3));
+      const d = Q3.v * dt, mx = hx2 * d + Q3.sx * dt, my = hy * d + Q3.sy * dt;
+      Q3.sx *= slip;
+      Q3.sy *= slip;
+      Q3.x += mx;
+      Q3.y += my;
+      Q3.vx = mx / dt;
+      Q3.vy = my / dt;
+    }
+    f2.x = Q3.x;
+    f2.y = Q3.y;
+    f2.hdg = Q3.h;
+    const P8 = clearOfBoat(state, f2, 1);
+    if (P8) Q3.h = alongHull(Q3.h, P8, dt);
+    Q3.x = f2.x;
+    Q3.y = f2.y;
+    f2.track = m.track;
+    m.h = f2.hdg;
+  }
+  function fromLeap(f2, m, C12, dt) {
+    const Q3 = m.Q, b = m.b, J2 = Q3.J;
+    m.Q = null;
+    const flat = clamp10(((J2.lieFlat ?? 1) - 0.35) / 0.4, 0, 1), h3 = m.h + (J2.lies != null ? angDiff(J2.lies, m.h) * flat * flat * (3 - 2 * flat) : 0), vx = Q3.vx ?? 0, vy = Q3.vy ?? 0, hx2 = Math.sin(h3), hy = -Math.cos(h3), v = Math.max(0, vx * hx2 + vy * hy);
+    Object.assign(b, { ok: true, x: Q3.x, y: Q3.y, h: h3, v, yaw: 0, sx: vx - hx2 * v, sy: vy - hy * v, d: Math.max(0.12, f2.depth), vz: 0, bend: f2.bend ?? 0, down: 0 });
+    m.vtx = hx2 * v;
+    m.vty = hy * v;
+    m.ex = b.x + vx * dt - f2.x;
+    m.ey = b.y + vy * dt - f2.y;
+  }
   function letGo(f2, m, t, simDepth) {
+    if (m.Q) {
+      const Q3 = m.Q;
+      m.Q = null;
+      m.blend = { x: Q3.x - f2.x, y: Q3.y - f2.y, h: angDiff(m.h, f2.hdg), d: null, t0: t, s: 0.8 };
+      return;
+    }
     const b = m.b;
     if (!b?.ok) return;
     m.blend = { x: b.x - f2.x, y: b.y - f2.y, h: angDiff(b.h, f2.hdg), d: simDepth >= 0 ? b.d - simDepth : null, t0: t };
@@ -48679,7 +48817,7 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       if (last && !last.f.gone && state.fish?.includes(last.f)) {
         const m3 = S3.get(last.f);
         if (m3) {
-          if (m3.b?.ok) letGo(last.f, m3, state.t, last.f.depth);
+          if (m3.b?.ok || m3.Q) letGo(last.f, m3, state.t, last.f.depth);
           if (m3.blend) {
             saved = save2(last.f);
             asFought(last.f, m3, state.t, C12);
@@ -48699,6 +48837,11 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     m.t = state.t;
     const M4 = CFG.view.mill ?? {};
     saved = save2(f2);
+    if ((f2.jump || f2.depth < 0) && !F3.wire && !f2.landed && gap <= 0.25 && C12.leap !== false) {
+      leapSeen(state, f2, m, C12, dt);
+      splashes(f2, m, saved.track);
+      return;
+    }
     if (f2.jump || f2.depth < 0 || F3.wire || f2.landed) {
       letGo(f2, m, state.t, f2.depth);
       asFought(f2, m, state.t, C12);
@@ -48725,15 +48868,42 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     m.vy += (vwy - m.vy) * kv;
     m.ox += m.vx * dt;
     m.oy += m.vy * dt;
-    const px = f2.x + m.ox, py = f2.y + m.oy, b = m.b;
+    const b = m.b, fresh2 = !!m.Q;
+    if (fresh2) {
+      m.ox = m.oy = 0;
+      fromLeap(f2, m, C12, dt);
+    } else if (m.ex || m.ey) {
+      const k = Math.exp(-dt / (C12.makeUpS ?? 1));
+      m.ex *= k;
+      m.ey *= k;
+      if (Math.abs(m.ex) + Math.abs(m.ey) < 0.02) m.ex = m.ey = 0;
+    }
+    const px = f2.x + m.ox + (m.ex ?? 0), py = f2.y + m.oy + (m.ey ?? 0);
+    if (fresh2) {
+      m.px = px;
+      m.py = py;
+    }
     const jumped = b.ok && Math.hypot(px - m.px, py - m.py) > Math.max(C12.snapM ?? 8, 30 * dt);
+    if (!b.ok && m.blend) {
+      const k = Math.exp(-Math.max(0, state.t - m.blend.t0) / (m.blend.s ?? 0.22));
+      if (k > 0.05) {
+        asFought(f2, m, state.t, C12);
+        clearOfBoat(state, f2, 1);
+        return;
+      }
+    }
     if (!b.ok || gap > 0.25 || jumped) {
       Object.assign(b, { ok: true, x: px, y: py, h: f2.hdg, v: Math.max(0, f2.spd ?? 0), yaw: 0, d: Math.max(0.12, f2.depth), vz: 0, bend: f2.bend ?? 0 });
       m.vtx = Math.sin(f2.hdg) * b.v;
       m.vty = -Math.cos(f2.hdg) * b.v;
       m.px = px;
       m.py = py;
-      if (jumped || gap > 0.25) m.blend = null;
+      if (jumped || gap > 0.25) {
+        m.blend = null;
+        m.ex = m.ey = 0;
+      }
+      b.sx = b.sy = 0;
+      b.down = 9;
     }
     const L3 = Ld, pace = Math.pow(3.4 / Math.max(0.6, f2.sizeM), CFG.fight?.sizePace ?? 0.45);
     if (dt > 0) {
@@ -48747,7 +48917,13 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     let ex = px - b.x, ey = py - b.y;
     const hold = clamp10((C12.hold ?? 0.5) * L3, 0.4, 2.2), eh = ex * hx2 + ey * hy;
     let vtx = m.vtx, vty = m.vty;
-    if (eh < 0) {
+    const W7 = clearShare({ depth: b.d }) > 0.3 ? roundHull(state.boat, b.x, b.y, px, py, bodyOf(f2).w + 0.6, m.way ?? (m.way = {})) : null;
+    if (W7) {
+      const B3 = state.boat, h3 = (B3.hdg ?? 0) + (B3.drift ?? 0), vb = (B3.spd ?? 0) * 0.5144, dx2 = W7.x - b.x, dy2 = W7.y - b.y, dl2 = Math.hypot(dx2, dy2) || 1, go = clamp10(1.3 * W7.d, 3, 13);
+      ex = ey = 0;
+      vtx = Math.sin(h3) * vb + dx2 / dl2 * go;
+      vty = -Math.cos(h3) * vb + dy2 / dl2 * go;
+    } else if (eh < 0) {
       const keep6 = Math.min(-eh, hold);
       ex += hx2 * keep6;
       ey += hy * keep6;
@@ -48761,7 +48937,8 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     const wx2 = vtx + ex * K9, wy = vty + ey * K9, wv = Math.hypot(wx2, wy);
     const still = wv < (C12.stillV ?? 0.3), hd = still ? f2.hdg : Math.atan2(wx2, -wy), err = angDiff(hd, b.h);
     const urg = still ? 0 : clamp10((wv - 1.5) / 4, 0, 1), turnR = (C12.turnR ?? 0.45) * (1 - (1 - (C12.burstR ?? 0.55)) * urg);
-    const maxYaw = Math.min((C12.yawMax ?? 2.6) * pace, (C12.yawStill ?? 0.4) + b.v / Math.max(0.3, turnR * L3));
+    b.down = (b.down ?? 9) + dt;
+    const maxYaw = Math.min((C12.yawMax ?? 2.6) * pace, (C12.yawStill ?? 0.4) + b.v / Math.max(0.3, turnR * L3), b.down < 1 ? 0.25 + 3 * b.down * b.down : 99);
     const yawWant = clamp10(err * (still ? 1.5 : 4), -maxYaw, maxYaw);
     b.yaw = clamp10(b.yaw + (yawWant - b.yaw) * (1 - Math.exp(-dt / (C12.yawS ?? 0.12))), -maxYaw, maxYaw);
     b.h += b.yaw * dt;
@@ -48772,6 +48949,14 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     b.v = Math.max(0, b.v + clamp10(vWant - b.v, -down2 * dt, up2 * dt));
     b.x += Math.sin(b.h) * b.v * dt;
     b.y -= Math.cos(b.h) * b.v * dt;
+    if (b.sx || b.sy) {
+      b.x += b.sx * dt;
+      b.y += b.sy * dt;
+      const k = Math.exp(-dt / (C12.slipS ?? 0.16));
+      b.sx *= k;
+      b.sy *= k;
+      if (Math.abs(b.sx) + Math.abs(b.sy) < 0.02) b.sx = b.sy = 0;
+    }
     {
       const P8 = bodyClearPush(state.boat, { ...f2, x: b.x, y: b.y, hdg: b.h });
       if (P8.d > 0) {
@@ -48779,19 +48964,14 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         b.x += P8.x * k;
         b.y += P8.y * k;
       }
+      if (P8.d > 0) b.h = alongHull(b.h, P8, dt);
     }
     const vzMax = (C12.vzMax ?? 4) * (F3.tuna ? 1.4 : 1), vzWant = clamp10((f2.depth - b.d) / (C12.depthS ?? 0.45), -vzMax, vzMax);
     b.vz += (vzWant - b.vz) * (1 - Math.exp(-dt / 0.2));
     b.d = Math.max(0.12, b.d + b.vz * dt);
     b.bend += (clamp10(b.yaw * 0.045, -0.11, 0.11) - b.bend) * (1 - Math.exp(-12 * dt));
     const tr = m.track, lt = tr[tr.length - 1];
-    for (const q of f2.track ?? []) if (q.splash && q.t > (m.splashT ?? -1e9)) {
-      m.splashT = q.t;
-      if (!q.land) {
-        for (const p of tr) if (q.t - p.t < 1) p.boiled = true;
-      }
-      tr.push(q);
-    }
+    splashes({ x: b.x, y: b.y }, m, f2.track);
     if (!lt || Math.hypot(b.x - lt.x, b.y - lt.y) > 0.35) tr.push({ x: b.x, y: b.y, hdg: b.h, t: state.t, spd: b.v, depth: b.d, vz: b.vz, ph: f2.ph, roll: f2.roll });
     while (tr.length > 70) tr.shift();
     m.off = Math.hypot(b.x - f2.x, b.y - f2.y);
@@ -48807,13 +48987,30 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     f2.yawRate = b.yaw;
     f2.amp = Math.max(f2.amp ?? 0, Math.min(0.16, 0.05 + 0.05 * b.v));
   }
+  function splashes(at3, m, from) {
+    const tr = m.track;
+    for (const q of from ?? []) if (q.splash && q.t > (m.splashT ?? -1e9)) {
+      m.splashT = q.t;
+      if (!q.land) {
+        for (const p of tr) if (q.t - p.t < 1) p.boiled = true;
+      }
+      tr.push({ ...q, x: at3.x, y: at3.y });
+    }
+  }
   function clearOfBoat(state, f2, k) {
-    if (!state.boat) return;
+    if (!state.boat) return null;
     const P8 = bodyClearPush(state.boat, f2);
     if (P8.d > 0) {
       f2.x += P8.x * k;
       f2.y += P8.y * k;
     }
+    return P8.d > 0 ? P8 : null;
+  }
+  function alongHull(h3, P8, dt) {
+    const nx = P8.x / P8.d, ny = P8.y / P8.d, hx2 = Math.sin(h3), hy = -Math.cos(h3), into = hx2 * nx + hy * ny;
+    if (into >= 0) return h3;
+    const x = hx2 - nx * into, y = hy - ny * into;
+    return Math.hypot(x, y) < 0.05 ? h3 : h3 + angDiff(Math.atan2(x, -y), h3) * (1 - Math.exp(-dt / 0.18));
   }
   var drawnOff = (f2) => S3.get(f2)?.off ?? 0;
   function save2(f2) {
@@ -48821,7 +49018,10 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   }
   function millOff() {
     if (!saved) return;
-    const { f: f2, ...was } = saved;
+    const { f: f2, ...was } = saved, at3 = f2.seen ?? (f2.seen = { x: 0, y: 0, h: 0 });
+    at3.x = f2.x;
+    at3.y = f2.y;
+    at3.h = f2.hdg;
     Object.assign(f2, was);
     saved = null;
   }
@@ -49944,6 +50144,29 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     const L3 = cl5(lim, -1, 1), hx2 = Math.sqrt(Math.max(0, 1 - L3 * L3)) * to;
     return Math.atan2(hx2, -L3);
   }
+  function sidePlan(J2, yaw, to, pose) {
+    const n = 48, dt = J2.dur / n, raw = [], out = new Float32Array(n + 1), near3 = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
+    for (let i = 0; i <= n; i++) {
+      const p = pose(i / n), y = yaw + p.az;
+      raw.push(near3(sideOn(y, p.pitch, to) - y));
+    }
+    const w2 = 0.17;
+    for (let i = 0; i <= n; i++) {
+      let a = 0, g = 0;
+      for (let j = -n; j <= 2 * n; j++) {
+        const d = (j - i) * dt / w2;
+        if (Math.abs(d) > 3) continue;
+        const k = Math.exp(-0.5 * d * d);
+        g += k;
+        if (j >= 0) a += k * raw[Math.min(n, j)];
+      }
+      out[i] = a / g * ss7(0, 0.4, i * dt);
+    }
+    return (t) => {
+      const x = cl5(t / dt, 0, n), i = Math.min(n - 1, Math.floor(x));
+      return out[i] + (out[i + 1] - out[i]) * (x - i);
+    };
+  }
   function billFrame(p, yaw, to, leap2) {
     const y = p.yD != null ? yaw : p.wave ? yaw : sideOn(yaw + p.az, p.pitch, to), H10 = [Math.sin(y), -Math.cos(y), 0], c = Math.cos(p.pitch), s = Math.sin(p.pitch), cr = Math.cos(p.roll), sr = Math.sin(p.roll);
     const A02 = [H10[0] * c, H10[1] * c, s], Du = [-H10[0] * s, -H10[1] * s, c], Lu = cross2(A02, Du), D0 = add2([Du[0] * cr, Du[1] * cr, Du[2] * cr], Lu, sr), L0 = cross2(A02, D0);
@@ -50408,7 +50631,9 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     if (t >= L3 - 0.02 && !J2.hit) {
       {
         const a2 = fr4.at(0.1), b2 = fr4.at(0.75), [x, y] = turn(a2[0] - b2[0], a2[1] - b2[1]);
-        if (Math.hypot(x, y) > 0.12) J2.lies = Math.atan2(x, -y);
+        const n = Math.hypot(x, y);
+        if (n > 0.12) J2.lies = Math.atan2(x, -y);
+        J2.lieFlat = Math.min(1, n / 0.62);
       }
       J2.hit = 1;
       f2.downAt = { x: f2.x, y: f2.y, t: state.t };
@@ -50527,7 +50752,7 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     }
     return o;
   }
-  function join(f2, mode, live2, t, jump = null, cam = 0, to0 = 1) {
+  function join(f2, mode, live2, t, jump = null) {
     const C12 = CFG.view.fishJoin ?? {};
     let R4 = f2.jn;
     if (R4 && R4.t === t && R4.mode === mode) return R4;
@@ -50540,7 +50765,8 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       const w3 = copy(R4.was, q), wv2 = copy(R4.wv, v);
       let P8 = near2(w3.pitch, 0);
       w3.pitch = P8;
-      if (Math.cos(P8) < 0) {
+      const far1 = (p, y, r) => Math.abs(near2(p, live2.pitch) - live2.pitch) + 0.6 * Math.abs(near2(y, live2.y) - live2.y) + 0.3 * Math.abs(near2(r, live2.roll) - live2.roll);
+      if (Math.cos(P8) < 0 && far1(Math.PI - P8, w3.y + Math.PI, w3.roll + Math.PI) < far1(P8, w3.y, w3.roll)) {
         w3.pitch = near2(Math.PI - P8, 0);
         wv2.pitch = -wv2.pitch;
         w3.y += Math.PI;
@@ -50554,7 +50780,8 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       v.pitch = wv2.pitch;
       const L3 = Math.sqrt(Math.max(0.5, f2.sizeM) / 3), far = Math.abs(w3.pitch - live2.pitch) + 0.6 * Math.abs(w3.y - live2.y) + 0.3 * Math.abs(w3.roll - live2.roll);
       R4.T = mode === "air" ? (C12.up ?? 0.26) * L3 : cl7((C12.down ?? 0.34) + (C12.turn ?? 0.26) * far, 0.3, 1.1) * L3;
-      R4.ly = live2.y;
+      R4.ly = R4.l0 = live2.y;
+      R4.lv = null;
       R4.t0 = R4.t;
       R4.mode = mode;
       R4.on = true;
@@ -50568,12 +50795,11 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     const x = R4.T > 0 ? cl7(R4.e / R4.T) : 1, k = x * x * x * (x * (6 * x - 15) + 10), run = 0.14 * (1 - Math.exp(-R4.e / 0.14)), w2 = R4.was, wv = R4.wv;
     R4.k = k;
     if (x >= 1) R4.on = false;
-    R4.p1 = R4.on ? (w2.pitch + wv.pitch * run) * (1 - k) + live2.pitch * k : live2.pitch;
+    if (R4.on && R4.lv == null && R4.e > dt * 1.5) R4.lv = (near2(live2.y, R4.l0) - R4.l0) / (R4.e - dt);
     for (const key2 of KEYS) {
       const to = key2 === "y" && R4.on ? R4.ly = near2(live2.y, R4.ly) : live2[key2], m = FAST[key2];
-      let next = R4.on ? (w2[key2] + wv[key2] * run) * (1 - k) + to * k : to;
+      let next = !R4.on ? to : key2 === "y" ? to + (w2.y - R4.l0 + (wv.y - (R4.lv ?? wv.y)) * run) * (1 - k) : (w2[key2] + wv[key2] * run) * (1 - k) + to * k;
       if (key2 === "y") {
-        if (R4.on) next = sideOn(next - cam, R4.p1 ?? q.pitch, to0) + cam;
         const d = near2(next, q.y) - q.y, most2 = (mode === "air" || R4.on ? C12.airTurn ?? 8 : 40) * dt;
         R4.lag = Math.abs(d) > most2;
         next = q.y + (R4.lag ? Math.sign(d) * most2 : d);
@@ -53051,13 +53277,22 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     return side2.across > (/^mahi/.test(f2.species) ? 0.88 : 0.72) - (r - 0.5) * 0.2;
   }
   var POSE2 = {};
+  var PLAN2 = {};
+  var PLANS = /* @__PURE__ */ new WeakMap();
+  var plan = (J2, yaw, pose) => {
+    const S5 = sidePlan(J2, yaw, J2.to, pose);
+    PLANS.set(J2, S5);
+    return S5;
+  };
   function billAt(f2, camHdg, Lpx, t) {
     const J2 = f2.jump, p = billPose(J2, J2.u ?? 0, POSE2), yaw = f2.hdg - camHdg;
     J2.to ?? (J2.to = Math.abs(Math.sin(yaw)) > 0.15 ? Math.sign(Math.sin(yaw)) : J2.side);
+    const S5 = PLANS.get(J2) ?? plan(J2, yaw, (u) => billPose(J2, u, PLAN2));
+    p.yD = yaw + p.az + S5((J2.u ?? 0) * J2.dur);
     return eased(f2, "air", p, billFrame(p, yaw, J2.to, !!J2.leap), { kv: KZ, leap: !!J2.leap, size: 1 + 0.3 * Math.max(0, Math.min(1, (p.z + 0.3) / 0.75)) }, camHdg, Lpx, t, J2);
   }
   function eased(f2, mode, p, fr4, o, camHdg, Lpx, t, J2 = null) {
-    const to = J2?.to ?? f2.jnTo ?? 1, R4 = join(f2, mode, liveOf2(p, { ...o, y: fr4.yaw + camHdg }), t, J2, camHdg, to);
+    const to = J2?.to ?? f2.jnTo ?? 1, R4 = join(f2, mode, liveOf2(p, { ...o, y: fr4.yaw + camHdg }), t, J2);
     if (J2) f2.jnTo = J2.to;
     if (!R4.on && !R4.lag) return { p, fr: fr4, Lp: Lpx * o.size, kv: o.kv, dz: (o.zt ?? 0) - (o.z ?? 0), R: null };
     const q = R4.q, pj = joinPose(p, R4, mode === "wet");
@@ -53118,6 +53353,14 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     p.t = u * J2.dur;
     const yaw = f2.hdg - camHdg;
     J2.to ?? (J2.to = Math.abs(Math.sin(yaw)) > 0.15 ? Math.sign(Math.sin(yaw)) : 1);
+    {
+      const S5 = PLANS.get(J2) ?? plan(J2, yaw, (v) => {
+        PLAN2.pitch = jumpPitch(J2, v);
+        PLAN2.az = 0;
+        return PLAN2;
+      });
+      p.yD = yaw + S5(u * J2.dur);
+    }
     return eased(f2, "air", p, billFrame(p, yaw, J2.to, true), { kv: KZ, leap: true, size: 1 + 0.3 * Math.min(1, Math.max(0, -f2.depth) / (0.5 * f2.sizeM)) }, camHdg, Lpx, t, J2);
   }
   function drawPlainJump(g, cam, f2, hp, state, sea) {
@@ -53511,9 +53754,9 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         const mine2 = !BILLFISH.includes(f2.species) && CFG.view.fishSwim?.on, Ls = Lm * (mine2 ? 0.72 : 0.85) * (0.55 + 0.45 * (rig ? Math.abs(Math.cos(pitch)) : Math.cos(pitch))), off3 = Math.min(2.5, 0.4 * h3) * Math.SQRT2 * LIGHT2.shadow;
         const pose = { ph: f2.ph, amp: f2.amp * 0.5, bend: f2.bend, roll: 0, colours: SHADOW_COLS, species: f2.species, sailK: shadowSail(f2) };
         {
-          const te = u * f2.jump.dur, sk = f2.jump.type ? Math.min(smooth6(0.08, 0.4, te), smooth6(0, 0.16, f2.jump.dur - te)) : 1;
+          const te = u * f2.jump.dur, sk = f2.jump.type ? Math.min(smooth6(0.08, 0.4, te), smooth6(0, 0.16, f2.jump.dur - te)) * (rig && !f2.jump.leap ? 1 - 0.9 * smooth6(0.7, 0.92, u) : 1) : 1;
           if (sk < 1) pose.colours = dimShadow(sk);
-          if (sk > 0.04) wakeMap.silhouette(f2.x - LIGHT2.sun.x * off3, f2.y - LIGHT2.sun.y * off3, f2.hdg, Ls, sk < 1 ? 1 : mine2 ? 0.17 : 0.28, (g, L3) => drawMarlinTop(g, { ...pose, L: L3 }));
+          if (sk > 0.04) wakeMap.silhouette(f2.x - LIGHT2.sun.x * off3, f2.y - LIGHT2.sun.y * off3, f2.jn?.mode === "air" && Math.abs(state.t - f2.jn.t) < 0.1 ? f2.jn.q.y : f2.hdg, Ls, sk < 1 ? 1 : mine2 ? 0.17 : 0.28, (g, L3) => drawMarlinTop(g, { ...pose, L: L3 }));
         }
         if (!rig && (u < 0.15 || u > 0.85)) {
           const k = u < 0.15 ? 1 - u / 0.15 : (u - 0.85) / 0.15, landing = u > 0.85;
@@ -104859,8 +105102,9 @@ ${up2.hinted}`;
     const folWant = fFol && !fFol.strike?.cast && !close && CFG.view.followFishS !== 0 && state.t - (Ff.t0 ?? state.t) < (CFG.view.followFishS ?? 3.5) ? 1 : 0;
     cam.followK = (cam.followK ?? 0) + (folWant - (cam.followK ?? 0)) * (1 - Math.exp(-dt / (folWant ? 0.5 : 1.4)));
     if (cam.followK > 2e-3 && fFol) {
-      tx += (fFol.x - tx) * cam.followK;
-      ty += (fFol.y - ty) * cam.followK;
+      const at3 = fFol.seen ?? fFol;
+      tx += (at3.x - tx) * cam.followK;
+      ty += (at3.y - ty) * cam.followK;
     }
     cam.x += (tx - cam.x) * kp;
     cam.y += (ty - cam.y) * kp;
@@ -107680,8 +107924,8 @@ void main() {
     if (!rows.length) return;
     body2.append(el21("h4", "tb-h", "Do\xF1a Rosa's orders today"));
     const wrap3 = el21("div", "bk-wrap"), t = el21("table", "bk-table");
-    t.innerHTML = "<tr><th>Who</th><th>Wants</th><th>So far</th><th>On top</th></tr>" + rows.map(({ q, plan }) => {
-      const far = q.done ? "done" : plan.ok ? "all here: take it to her" : plan.lines.map((L3) => L3.item.photo ? L3.have >= L3.need ? "picture taken" : "no picture yet" : L3.item.kg ? `${Math.round(L3.have)} of ${L3.item.kg} kg` : `${Math.min(L3.have, L3.need)} of ${L3.need}`).join(", ");
+    t.innerHTML = "<tr><th>Who</th><th>Wants</th><th>So far</th><th>On top</th></tr>" + rows.map(({ q, plan: plan2 }) => {
+      const far = q.done ? "done" : plan2.ok ? "all here: take it to her" : plan2.lines.map((L3) => L3.item.photo ? L3.have >= L3.need ? "picture taken" : "no picture yet" : L3.item.kg ? `${Math.round(L3.have)} of ${L3.item.kg} kg` : `${Math.min(L3.have, L3.need)} of ${L3.need}`).join(", ");
       return `<tr><td>${q.who}</td><td>${orderWords(q)}</td><td>${far}</td><td>${usd(q.pay)}</td></tr>`;
     }).join("");
     wrap3.append(t);
