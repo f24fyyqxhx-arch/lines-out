@@ -6576,7 +6576,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("50db1092") : "dev";
+  var BUILD = true ? String("abbd5988") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -21563,6 +21563,7 @@ void main() {
       ln.lifted = false;
       ln.inWater = true;
       ln.len = 2;
+      ln.drag = 1;
     } else {
       ln.lifted = false;
       ln.inWater = true;
@@ -66057,10 +66058,11 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         }
         this._selWas = bite.selected;
         if (bite.selected === TEASER_LINE && ln) {
-          const was = this._teaserDrag ?? (ln.drag >= 0.5 ? 1 : 0);
-          if (ln.drag !== was) ln.drag = ln.drag < was ? 0 : 1;
+          const was = this._teaserDrag;
+          if (was === void 0) ln.drag = ln.drag >= 0.5 ? 1 : 0;
+          else if (ln.drag !== was) ln.drag = ln.drag < was ? 0 : 1;
           this._teaserDrag = ln.drag;
-        } else this._teaserDrag = void 0;
+        }
         if (ln) {
           const sweep3 = (key2, dir) => {
             const h3 = this._hold ?? (this._hold = {});
