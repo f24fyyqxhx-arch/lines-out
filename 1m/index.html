@@ -6610,7 +6610,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = true ? Number(1e6) : null;
-  var BUILD = true ? String("f9b1a99c") : "dev";
+  var BUILD = true ? String("26be4cbb") : "dev";
   var ROCK_WP = true;
   var FILL_BOX = true;
   var NO_SECRET = typeof __NOSECRET__ !== "undefined" && __NOSECRET__ === true;
@@ -32620,7 +32620,7 @@ void main() {
     const topV = Math.min(CFG.bite.topV?.[f2.species] ?? CFG.bite.topV?.other ?? 18, Math.max(9.5, b.spd * 0.5144 + (CFG.bite.overBoatV ?? 6))) * (st.spdK ?? 1);
     w2.vMax = topV;
     const want = (back, side2, depth, o = {}) => {
-      if (noBill && mAlong < -0.2 && mSide < 1.2) back = Math.max(back, 0.6 - mAlong);
+      if (noBill && mAlong < -0.2 && mSide < 1.2 && hx2 * fx + hy * fy > 0.3) back = Math.max(back, 0.6 - Math.max(mAlong, -4));
       const nose = o.mouth && !noBill ? 0.28 * Lm : 0.5 * Lm;
       w2.x = lure10.x + sx * side2 - fx * (back + nose);
       w2.y = lure10.y + sy * side2 - fy * (back + nose);
@@ -32834,6 +32834,7 @@ void main() {
       const gone = ln.inWater === false || st.kind === "teaser" && ln.lifted || ln.held != null && ln.held !== f2.id || ln.hooked != null;
       if (gone) {
         st.home = null;
+        st.sure = null;
         if (ln.inWater === false || ln.lifted) return false;
         if (!switchLine()) leave("The other one's gone");
         return true;
@@ -32882,6 +32883,10 @@ void main() {
       return true;
     };
     const take = (how2, there = false) => {
+      if (there && st.sure) {
+        hookSure();
+        return;
+      }
       if (!there && st.stage !== "lunge" && !onIt()) {
         st.lungeHow = how2;
         st.lungeS = clamp(1.2 + mouthToLure / 4, 1.5, 5);
@@ -33193,7 +33198,35 @@ void main() {
       f2.hookedAt = { t: state.t, x: f2.x, y: f2.y, h: f2.hdg, v: f2.spd * (b.pace ?? 1), slip: f2.slip || 0, step: dt };
       startFight(state, f2, st.line, rand, { set, hookup: hookK, circle: bait, swallowed: !!st.swallowed });
     };
+    function hookSure() {
+      st.sure = null;
+      st.home = null;
+      go("hooked");
+      ln.held = null;
+      ln.hooked = f2.id;
+      ln.clip = ln.clip == null ? null : false;
+      st.result = "hooked";
+      w2.vMax = void 0;
+      state.hooked = { fishId: f2.id, line: st.line, t: state.t, sizeM: f2.sizeM };
+      f2.hookedAt = { t: state.t, x: f2.x, y: f2.y, h: f2.hdg, v: f2.spd * (b.pace ?? 1), slip: f2.slip || 0, step: dt };
+      startFight(state, f2, st.line, rand);
+    }
     if (st.home && homing()) return;
+    if (st.sure) {
+      if (state.hooked || state.fight || ln.inWater === false || ln.lifted || ln.held != null && ln.held !== f2.id) st.sure = null;
+      else if (ln.held === f2.id) {
+        hookSure();
+        return;
+      } else {
+        if (st.stage !== "lunge") go("lunge");
+        want(0, 0, 0.25, { mouth: true, lit: 1, closeMax: T4.closeMax + 6, accel: 14, agile: 1, vzMax: 3.5 });
+        if ((onIt() || st.stageT > 1.5 && mouthToLure < 3) && f2.depth < 1.2 && !f2.jump) {
+          struck();
+          st.home = { how: "sure", t: 0 };
+        }
+        return;
+      }
+    }
     if (st.kind === "teaser" && ln.lifted && !["search", "fade", "hooked", "teased"].includes(st.stage)) {
       ln.held = null;
       const onIt2 = st.strikes > 0 || st.stage === "hunting";
@@ -75955,14 +75988,14 @@ ${up2.hinted}`;
           const f2 = (R4.raise || R4.troll) && R4.sureS ? tutorOf(S5) : null;
           if (f2 && !S5.fight && !S5.landing && runRaisedT && now4 - runRaisedT > R4.sureS * 1e3 && !(up2?.pause && up2.mode === "step" && !up2.closing) && !tourHookT) {
             runRaisedT = 0;
-            game.hookNow?.(f2.strike.line);
+            game.takeNow?.(f2.strike.line);
           }
         }
       }
       if (tourHookT && now4 > tourHookT) {
         tourHookT = 0;
         const f2 = tutorOf(S5);
-        if (f2 && !S5.fight) game.hookNow?.(f2.strike.line);
+        if (f2 && !S5.fight) game.takeNow?.(f2.strike.line);
       }
       if (T4.act === "raise" && up2?.T === T4 && up2.mode === "step" && now4 - up2.t0 > 5e3 && now4 - tourRaiseT > 4e3) {
         tourRaiseT = now4;
@@ -103085,6 +103118,13 @@ ${up2.hinted}`;
     startFight(state, f2, line3, rt.fish);
     return f2;
   }
+  function takeOnLine(state, line3) {
+    var _a4;
+    const f2 = state.fish?.find((x) => x.strike && x.strike.line === line3 && !x.gone && x.strike.stage !== "fade");
+    if (!f2 || state.fight) return null;
+    (_a4 = f2.strike).sure ?? (_a4.sure = { t: state.t });
+    return f2;
+  }
   function jigTake(state, rt, kind2 = null, sure = false, rockId = null) {
     const J2 = state.jig;
     if (!J2 || J2.fishHold || state.fight) return false;
@@ -107710,6 +107750,8 @@ void main() {
       tryFight: (kind2) => tryFight(state, runtime, kind2),
       // for drives: 'leader' lands her now
       // for drives: hook the fish on a line right now and start the fight
+      takeNow: (line3) => takeOnLine(state, line3),
+      // (sim/tutor.js: the tutorials' sure take: she swims to it)
       hookNow: (line3) => hookOnLine(state, runtime, line3)
     });
   }
@@ -110563,7 +110605,7 @@ void main() {
                 f2.hasT = u;
                 caption2("She ate it!", 1600);
               }
-              if (u > f2.hasT + 0.9) g.hookNow(st.line);
+              if (u > f2.hasT + 0.9) g.takeNow(st.line);
             }
           }
           if (f2 && !S5.fight && (f2.gone || !st || st.stage === "fade" || st.stage === "gone" || st.result === "missed")) {
@@ -110576,7 +110618,7 @@ void main() {
               ln.held = null;
             }
             if (st) st.line = 1;
-            g.hookNow(1);
+            g.takeNow(1);
           }
           if (S5.fight) {
             const F3 = S5.fight;
