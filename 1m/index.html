@@ -6610,7 +6610,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = true ? Number(1e6) : null;
-  var BUILD = true ? String("6d67a56c") : "dev";
+  var BUILD = true ? String("f9b1a99c") : "dev";
   var ROCK_WP = true;
   var FILL_BOX = true;
   var NO_SECRET = typeof __NOSECRET__ !== "undefined" && __NOSECRET__ === true;
@@ -7322,8 +7322,14 @@ void main() {
         } else if (end2 === "flip") {
           J2.roll = side2 * (0.4 + 1.2 * r());
           J2.over = r() < 0.5 ? 1 : 0;
-          if (J2.over) J2.Pe = -(238 + 20 * r()) * D;
           J2.head *= 0.6;
+          if (J2.over) {
+            J2.Pe = -(338 + 14 * r()) * D;
+            J2.loop = 1;
+            J2.end = "belly";
+            J2.zE = -0.02;
+            J2.roll *= 0.5;
+          }
         } else if (end2 === "back") J2.roll = side2 * 0.5 * r();
         else J2.az = side2 * 0.7 * r();
         if (W7.curl && r() < 0.8) {
@@ -7564,15 +7570,16 @@ void main() {
       z = mix(keep6(z), J2.end === "dive" || J2.end === "fold" || J2.end === "flip" ? -0.62 : -0.2, post);
       const low2 = J2.type === "greyhound" || J2.type === "skip";
       const Pe = J2.Pe != null ? J2.Pe : J2.end === "flip" ? 292 * D2 : J2.end === "dive" ? -(62 + 16 * J2.wide) * D2 : J2.end === "fold" ? -(66 + 18 * J2.wide) * D2 : J2.end === "back" && J2.form !== "flat" ? (158 + 20 * J2.wide) * D2 : low2 ? -(6 + 10 * J2.wide) * D2 : 3 * D2;
-      const from = J2.fold ? 0.56 : J2.end === "flip" ? 0.12 : J2.form === "flat" || low2 ? 0.05 : J2.end === "back" ? 0.24 : 0.34;
+      const from = J2.fold ? 0.56 : J2.loop ? 0.04 : J2.end === "flip" ? 0.12 : J2.form === "flat" || low2 ? 0.05 : J2.end === "back" ? 0.24 : 0.34;
       pitch = mix(mix(0.12, P8, p1), Pe, ss(from, J2.end === "flip" ? 1.02 : 0.97, w2));
-      if (J2.end === "side" || J2.end === "belly") pitch *= 1 - 0.75 * post;
+      if (J2.loop) pitch = mix(pitch, -TAU2, 0.9 * post);
+      else if (J2.end === "side" || J2.end === "belly") pitch *= 1 - 0.75 * post;
       if (J2.fold) pitch *= 1 - 0.62 * ss(0.22, 0.46, w2) * (1 - ss(0.56, 0.7, w2));
       roll4 = J2.roll * (J2.fold ? ss(0.12, 0.42, w2) : J2.early ? ss(0.1, 0.85, w2) : ss(0.32, 0.95, w2));
       az = J2.az * ss(0.3, 1, w2);
       env = ss(0.02, 0.2, w2) * (1 - 0.75 * ss(0.62, 1, w2));
       [hl, tl] = whip(J2, t, env);
-      if (J2.end !== "flip" && !low2) {
+      if (J2.end !== "flip" && !J2.loop && !low2) {
         const k = ss(0.42, 0.8, w2) * (1 - post);
         hd = (J2.end === "back" ? 0.3 : -0.34) * k;
         td = (J2.end === "back" ? -0.2 : 0.42) * k;
@@ -31371,7 +31378,7 @@ void main() {
       keepAfloat(f2);
     }
     const opened2 = F3.openingDone || state.t - F3.t0 > (C12.leaderAfterS ?? 60);
-    if (!F3.leaderBack && opened2 && !calmFish(state, F3) && state.t - F3.t0 > (C12.leaderMinS ?? 10) && F3.phase !== "run" && F3.phase !== "charge" && (F3.L <= C12.leaderM || d <= C12.leaderM + (C12.leaderReachM ?? 1)) && d < C12.leaderM + 3 && !(F3.under?.near && !F3.under.clear)) {
+    if (!F3.leaderBack && !f2.jump && opened2 && !calmFish(state, F3) && state.t - F3.t0 > (C12.leaderMinS ?? 10) && F3.phase !== "run" && F3.phase !== "charge" && (F3.L <= C12.leaderM || d <= C12.leaderM + (C12.leaderReachM ?? 1)) && d < C12.leaderM + 3 && !(F3.under?.near && !F3.under.clear)) {
       const p = leaderChance(F3);
       startWire(state, f2, F3, p, r);
       return;
@@ -31817,7 +31824,7 @@ void main() {
       f2.strike.stage = "fade";
       f2.strike.stageT = 0;
       f2.strike.result = result;
-      f2.jump = null;
+      if (!f2.jump?.rig) f2.jump = null;
     }
   }
 
@@ -32832,24 +32839,34 @@ void main() {
         return true;
       }
       ln.kick = null;
-      const reach = (0.5 - mouthS(f2.species)) * Lm, ex0 = lure10.x - f2.x - hx2 * reach, ey0 = lure10.y - f2.y - hy * reach;
-      if (Math.hypot(ex0, ey0) < (H10.t > 0.5 ? 0.15 : 0.08) && f2.depth < 0.9 || H10.t > 1.2) {
-        const how2 = H10.how;
+      const reach = (0.5 - mouthS(f2.species)) * Lm, ex0 = lure10.x - f2.x - hx2 * reach, ey0 = lure10.y - f2.y - hy * reach, pace = b.pace ?? 1, V = st.lureV;
+      {
+        const vk = Math.min(1, 14 / Math.max(0.1, Math.hypot(V.x, V.y))), q = 1 - Math.exp(-(10 + 50 * H10.t) * dt);
+        H10.vx ?? (H10.vx = Math.sin(f2.hdg + (f2.slip || 0)) * f2.spd * pace);
+        H10.vy ?? (H10.vy = -Math.cos(f2.hdg + (f2.slip || 0)) * f2.spd * pace);
+        H10.Vx = H10.Vx == null ? V.x * vk : H10.Vx + (V.x * vk - H10.Vx) * q;
+        H10.Vy = H10.Vy == null ? V.y * vk : H10.Vy + (V.y * vk - H10.Vy) * q;
+      }
+      if (Math.hypot(ex0 - H10.Vx * dt, ey0 - H10.Vy * dt) < (H10.t > 0.45 ? 0.15 : 0.1) && f2.depth < 0.9 && (H10.t > 0.35 || Math.hypot(H10.vx - H10.Vx, H10.vy - H10.Vy) < 1.5) || H10.t > 1.2) {
+        const how2 = H10.how, v = Math.hypot(H10.vx, H10.vy);
+        if (v > 0.5) {
+          f2.spd = v / pace;
+          f2.slip = Math.atan2(Math.sin(Math.atan2(H10.vx, -H10.vy) - f2.hdg), Math.cos(Math.atan2(H10.vx, -H10.vy) - f2.hdg));
+        }
         st.home = null;
         take(how2, true);
         return true;
       }
-      const lat = ex0 * -hy + ey0 * hx2, dh = clamp(clamp(Math.atan2(lat, reach), -0.6, 0.6) * (1 - Math.exp(-9 * dt)) * 0.8, -3.6 * dt, 3.6 * dt);
-      f2.hdg += dh;
-      const ex = lure10.x - f2.x - Math.sin(f2.hdg) * reach, ey = lure10.y - f2.y + Math.cos(f2.hdg) * reach, left = Math.hypot(ex, ey);
-      const go1 = Math.min(left * (1 - Math.exp(-13 * dt)), (1.5 + 24 * H10.t) * dt);
-      if (left > 1e-4) {
-        f2.x += ex / left * go1;
-        f2.y += ey / left * go1;
-      }
-      const V = st.lureV, vk = Math.min(1, 14 / Math.max(0.1, Math.hypot(V.x, V.y))), own = f2.spd * (b.pace ?? 1) * dt;
-      f2.x += V.x * vk * dt - Math.sin(f2.hdg) * own;
-      f2.y += V.y * vk * dt + Math.cos(f2.hdg) * own;
+      const lat = ex0 * -hy + ey0 * hx2, along4 = Math.hypot(H10.Vx, H10.Vy) > 1.5 && H10.how !== "tbone" ? Math.atan2(H10.Vx, -H10.Vy) - f2.hdg : 0;
+      const dh = clamp(clamp(clamp(Math.atan2(lat, reach), -0.6, 0.6) * (1 - Math.exp(-9 * dt)) * 0.8, -3.6 * dt, 3.6 * dt) + clamp(Math.atan2(Math.sin(along4), Math.cos(along4)) * 4 * dt, -2.6 * dt, 2.6 * dt), -4.2 * dt, 4.2 * dt);
+      H10.dh = (H10.dh ?? 0) + (dh / Math.max(dt, 1e-3) - (H10.dh ?? 0)) * (1 - Math.exp(-14 * dt));
+      f2.hdg += H10.dh * dt;
+      const W7 = 10 + 34 * H10.t, e = Math.exp(-W7 * dt), tx = lure10.x - Math.sin(f2.hdg) * reach, ty = lure10.y + Math.cos(f2.hdg) * reach, own = f2.spd * pace * dt, ow = f2.hdg + (f2.slip || 0);
+      const rx = f2.x - (tx - H10.Vx * dt), ry = f2.y - (ty - H10.Vy * dt), ux = H10.vx - H10.Vx, uy = H10.vy - H10.Vy, ax = ux + W7 * rx, ay = uy + W7 * ry, nx = (rx + ax * dt) * e, ny = (ry + ay * dt) * e;
+      H10.vx = H10.Vx + ax * e - W7 * nx;
+      H10.vy = H10.Vy + ay * e - W7 * ny;
+      f2.x = tx + nx - Math.sin(ow) * own;
+      f2.y = ty + ny + Math.cos(ow) * own;
       w2.x = f2.x + hx2 * 4;
       w2.y = f2.y + hy * 4;
       w2.vx = hx2 * Math.max(2.5, mps);
@@ -33173,6 +33190,7 @@ void main() {
       if (bait && CFG.bait?.takenEvent) (state.tackleEvents ?? (state.tackleEvents = [])).push({ t: state.t, line: st.line, what: "baitTaken", lure: ln.lure });
       state.hooked = { fishId: f2.id, line: st.line, t: state.t, sizeM: f2.sizeM };
       call(state, "FISH ON!");
+      f2.hookedAt = { t: state.t, x: f2.x, y: f2.y, h: f2.hdg, v: f2.spd * (b.pace ?? 1), slip: f2.slip || 0, step: dt };
       startFight(state, f2, st.line, rand, { set, hookup: hookK, circle: bait, swallowed: !!st.swallowed });
     };
     if (st.home && homing()) return;
@@ -34138,7 +34156,7 @@ void main() {
       /* -------------------------------------------------------------- fade --- */
       case "fade": {
         want(12, -5 * st.hand, 6.5, { closeMax: 5, accel: 5 });
-        if (st.stageT > 0.1 && !f2.gone) {
+        if (st.stageT > 0.1 && !f2.gone && !f2.jump?.rig) {
           f2.gone = true;
           st.stageT = 0;
         }
@@ -36444,12 +36462,12 @@ void main() {
       const pop = styleOf3(C12) === "popper" ? B3.popper ?? null : styleOf3(C12) === "bucktail" ? B3.bucktail ?? null : null;
       const self = !!pop && t - T4.t > (pop.selfS ?? 0.8) && (C12.slack ?? 0) < (pop.selfSlack ?? 0.8);
       const tight2 = (C12.slack ?? 0) < (pop?.tightSlack ?? B3.tightSlack) && (!!state.bite?.reel || (C12.awayT ?? 0) > 0) || self;
-      if (tight2 && !T4.below && t - T4.t >= B3.reactS) {
+      if (tight2 && !T4.below && !f2.jump && t - T4.t >= B3.reactS) {
         const p = clamp9((B3.hook[styleOf3(C12)] ?? 0.6) * (T4.tight0 ? 1 : pop?.lateK ?? B3.lateK) * (C12.feed?.hookK ?? 1) * (B3.blind[blindKey(T4.ch.f.species)]?.hook ?? 1) * ((T4.ch.nStrike ?? 1) <= 1 ? B3.firstK ?? 1 : 1), 0.05, 0.95);
         if (T4.ch.tutor || rand() < p) return hookCast(state, C12, T4.ch, rt, B3);
         return miss(state, C12, T4.ch, rand, B3, "Missed her! She came off the hooks \u2014 keep it going, she might come again");
       }
-      if (t - T4.t > T4.holdS) return miss(state, C12, T4.ch, rand, B3, "She spat it \u2014 come tight when she takes it (keep winding)");
+      if (t - T4.t > T4.holdS && !f2.jump) return miss(state, C12, T4.ch, rand, B3, "She spat it \u2014 come tight when she takes it (keep winding)");
     }
     return false;
   }
@@ -36817,7 +36835,11 @@ void main() {
       f2.roll = ch.f.roll ?? 0;
       if (f2.want) Object.assign(f2.want, { x: f2.x, y: f2.y });
     }
-    f2.track = [];
+    f2.track = (ch.f.track ?? []).slice();
+    f2.ph = ch.f.ph ?? f2.ph;
+    f2.amp = ch.f.amp ?? f2.amp;
+    f2.jn = ch.f.jn;
+    f2.hookedAt = { t: state.t, x: ch.f.x, y: ch.f.y, h: ch.f.hdg ?? f2.hdg, v: ch.f.spd ?? 0, slip: ch.f.slip || 0, d: ch.f.depth };
     Object.assign(f2.strike, { stage: "hooked", stageT: 0, result: "hooked", cast: true });
     Object.assign(ln, { x: f2.x, y: f2.y, hooked: f2.id, held: null, clip: ln.clip == null ? null : false, extra: 0, lure: C12.rig?.lureId ?? ln.lure, kind: "lure" });
     state.hooked = { fishId: f2.id, line: line3, t: state.t, sizeM: f2.sizeM };
@@ -48809,15 +48831,44 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     m.tx = 0;
     m.ty = 0;
   }
+  function freed(f2, m, t) {
+    const at3 = f2.seen;
+    let o = m.free;
+    if (!o) {
+      const b = m.b, d = b?.ok && f2.depth >= 0 ? b.d - f2.depth : 0, s = 1 / 60, vx = Math.sin(f2.hdg) * (f2.spd ?? 0), vy = -Math.cos(f2.hdg) * (f2.spd ?? 0);
+      o = m.free = at3 ? { t, x: at3.x + (at3.vx ?? vx) * s - f2.x, y: at3.y + (at3.vy ?? vy) * s - f2.y, vx: (at3.vx ?? vx) - vx, vy: (at3.vy ?? vy) - vy, h: angDiff(at3.h, f2.hdg), vh: 0, d, vd: 0 } : { t, x: 0, y: 0, vx: 0, vy: 0, h: 0, vh: 0, d: 0, vd: 0 };
+      o.w = clamp10(4 / Math.max(1, Math.hypot(o.x, o.y)), 0.8, 2.5);
+      if (m.b) m.b.ok = false;
+      m.Q = null;
+      m.blend = null;
+      m.ex = m.ey = m.ox = m.oy = m.vx = m.vy = 0;
+    }
+    const dt = clamp10(t - o.t, 0, 0.1);
+    o.t = t;
+    m.t = t;
+    if (dt > 0) for (const [x, v, w2] of [["x", "vx", o.w], ["y", "vy", o.w], ["h", "vh", 3], ["d", "vd", 3]]) {
+      const A3 = o[v] + w2 * o[x], e = Math.exp(-w2 * dt), x1 = (o[x] + A3 * dt) * e;
+      o[v] = A3 * e - w2 * x1;
+      o[x] = x1;
+    }
+    f2.x += o.x;
+    f2.y += o.y;
+    f2.hdg += o.h;
+    if (f2.depth >= 0) f2.depth = Math.max(0.12, f2.depth + o.d);
+  }
   function millOn(state) {
     saved = null;
     const F3 = state.fight;
     const f2 = F3 ? state.fish?.find((x) => x.id === F3.fishId) : null;
     const C12 = CFG.view.body ?? {};
     if (!f2) {
-      if (last && !last.f.gone && state.fish?.includes(last.f)) {
+      if (last && state.fish?.includes(last.f)) {
         const m3 = S3.get(last.f);
-        if (m3) {
+        if (m3 && !last.f.landed && (m3.b?.ok || m3.Q || m3.free)) {
+          saved = save2(last.f);
+          freed(last.f, m3, state.t);
+          clearOfBoat(state, last.f, 1);
+        } else if (m3) {
           if (m3.b?.ok || m3.Q) letGo(last.f, m3, state.t, last.f.depth);
           if (m3.blend) {
             saved = save2(last.f);
@@ -48829,10 +48880,15 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       return;
     }
     last = { f: f2 };
+    {
+      const m0 = S3.get(f2);
+      if (m0) m0.free = null;
+    }
     let m = S3.get(f2);
     if (!m) {
       m = { seed: f2.id * 2654435761 >>> 0 || 1, t: state.t, ox: 0, oy: 0, vx: 0, vy: 0, tx: 0, ty: 0, nextT: 0, k: 0, b: { ok: false }, blend: null, track: [] };
       S3.set(f2, m);
+      m.hk = f2.hookedAt && state.t - f2.hookedAt.t < 0.25 ? f2.hookedAt : null;
     }
     const gap = state.t - m.t, dt = Math.max(0, Math.min(0.1, gap));
     m.t = state.t;
@@ -48905,6 +48961,17 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       }
       b.sx = b.sy = 0;
       b.down = 9;
+      if (m.hk) {
+        const H10 = m.hk;
+        m.hk = null;
+        Object.assign(b, { h: H10.h, v: H10.v * Math.max(0, Math.cos(H10.slip)), sx: Math.cos(H10.h) * H10.v * Math.sin(H10.slip), sy: Math.sin(H10.h) * H10.v * Math.sin(H10.slip) });
+        const s = dt > 0 ? 0 : H10.step ?? 0;
+        b.x = H10.x + Math.sin(H10.h + H10.slip) * H10.v * s;
+        b.y = H10.y - Math.cos(H10.h + H10.slip) * H10.v * s;
+        if (H10.d != null) b.d = Math.max(0.12, H10.d);
+        m.vtx = Math.sin(H10.h + H10.slip) * H10.v;
+        m.vty = -Math.cos(H10.h + H10.slip) * H10.v;
+      }
     }
     const L3 = Ld, pace = Math.pow(3.4 / Math.max(0.6, f2.sizeM), CFG.fight?.sizePace ?? 0.45);
     if (dt > 0) {
@@ -49019,7 +49086,13 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   }
   function millOff() {
     if (!saved) return;
-    const { f: f2, ...was } = saved, at3 = f2.seen ?? (f2.seen = { x: 0, y: 0, h: 0 });
+    const { f: f2, ...was } = saved, m = S3.get(f2), at3 = f2.seen ?? (f2.seen = { x: f2.x, y: f2.y, h: 0, t: -9 }), dt = (m?.t ?? 0) - at3.t;
+    if (dt > 0.1) at3.vx = at3.vy = void 0;
+    else if (dt > 0) {
+      at3.vx = (f2.x - at3.x) / dt;
+      at3.vy = (f2.y - at3.y) / dt;
+    }
+    if (m) at3.t = m.t;
     at3.x = f2.x;
     at3.y = f2.y;
     at3.h = f2.hdg;
