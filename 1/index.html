@@ -6610,7 +6610,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("a8926be7") : "dev";
+  var BUILD = true ? String("6d67a56c") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -7412,7 +7412,7 @@ void main() {
       J2.fwd = false;
     };
     switch (type2) {
-      // half out, standing in her hole, the head going: the common one. Then she slides back down it, or falls over
+      // half out, standing in her hole, the head going: the common one. Then she lies down on the water ('slip'), or falls over
       case "shake":
         stand(62 + r() * 18, (0.2 - 0.14 * big) * (0.7 + 0.3 * e) + (r() - 0.5) * 0.08, (1.1 + r() * 0.45) * tau, r() < 0.42 ? "slip" : "fall");
         J2.head = 0.75 + r() * 0.35;
@@ -7601,15 +7601,16 @@ void main() {
       z = keep6(z);
       const bob = J2.type === "tailwalk" ? 0.03 * Math.sin(TAU2 * J2.hz * 1.3 * t) : 0.015 * Math.sin(TAU2 * J2.hz * t);
       z += bob * top * (1 - down2);
-      const zE = J2.end === "slip" ? -0.62 : J2.end === "sink" ? -0.3 : -0.1;
-      z = mix(z, zE, J2.end === "slip" ? down2 : down2 * down2);
+      const lay8 = J2.end === "slip";
+      if (lay8) z = mix(mix(z, -0.03, ss(0.62, 0.91, v)), -0.1, ss(0.92, 1, v));
+      else z = mix(z, J2.end === "sink" ? -0.3 : -0.1, down2 * down2);
       pitch = mix(0.12, P8, p1) + 0.09 * Math.sin(TAU2 * 0.7 * t + J2.seed) * top * (1 - down2);
-      const Pe = J2.end === "slip" ? P8 * 0.82 : J2.end === "over" ? 165 * D2 : 0.04;
-      pitch = mix(pitch, Pe, ss(0.66, 0.96, v));
+      const Pe = J2.end === "over" ? 165 * D2 : 0.04;
+      pitch = mix(pitch, Pe, lay8 ? ss(0.6, 0.93, v) : ss(0.66, 0.96, v));
       env = ss(0.1, 0.26, v) * (1 - 0.8 * ss(0.78, 0.98, v));
       [hl, tl] = whip(J2, t, env);
       if (J2.type === "tailwalk") tl = -tl;
-      roll4 = J2.roll * ss(0.68, 0.95, v) + (J2.type === "thrash" ? 0.55 : 0.3) * (hl / Math.max(0.3, J2.head)) * env;
+      roll4 = (lay8 ? side2 * (0.2 + 0.4 * (J2.wide ?? 0.8)) : J2.roll) * ss(0.68, 0.95, v) + (J2.type === "thrash" ? 0.55 : 0.3) * (hl / Math.max(0.3, J2.head)) * env;
       az = J2.az * ss(0.62, 0.95, v);
       hd = (J2.end === "over" ? 0.25 : -0.3) * ss(0.66, 0.86, v) * (1 - ss(0.9, 1, v)) + 0.12 * top * (1 - down2);
       gape = ss(0.1, 0.26, v) * (1 - ss(0.86, 1, v));
@@ -50637,11 +50638,11 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       }
       J2.hit = 1;
       f2.downAt = { x: f2.x, y: f2.y, t: state.t };
-      if (J2.end === "slip" || J2.end === "sink") {
+      if (J2.end === "sink") {
         PATCH.push({ x: f2.x, y: f2.y, ux: 1, uy: 0, len: 0.24 * Lp, wid: 0.16 * Lp, t0: state.t, dur: 1.6, str: 0.6, seed: J2.seed * 97 | 0 });
         return;
       }
-      const a = fr4.at(0.12), b = fr4.at(0.98), [ax, ay] = turn(a[0] * Lp, a[1] * Lp), [bx, by] = turn(b[0] * Lp, b[1] * Lp), len = Math.hypot(ax - bx, ay - by) || 1, ux = (ax - bx) / len, uy = (ay - by) / len, dive = J2.end === "dive" || J2.end === "fold" || J2.end === "flip", k = low2 ? 0.55 : dive ? 0.6 : 1;
+      const a = fr4.at(0.12), b = fr4.at(0.98), [ax, ay] = turn(a[0] * Lp, a[1] * Lp), [bx, by] = turn(b[0] * Lp, b[1] * Lp), len = Math.hypot(ax - bx, ay - by) || 1, ux = (ax - bx) / len, uy = (ay - by) / len, dive = J2.end === "dive" || J2.end === "fold" || J2.end === "flip", k = low2 || J2.end === "slip" ? 0.55 : dive ? 0.6 : 1;
       const e = dive ? W7([...fr4.at(0.3).slice(0, 2), 0]) : null;
       for (let i = Math.round((low2 ? 46 : dive ? 46 : 104) * nk * moreK); i > 0; i--) {
         const q = rnd2(), sd = rnd2() < 0.5 ? -1 : 1, X = e ? e[0] : f2.x + bx + (ax - bx) * q, Y = e ? e[1] : f2.y + by + (ay - by) * q, bulge = e ? 1 : 0.55 + 0.45 * Math.sin(Math.PI * q), v = (1.4 + 3.4 * rnd2()) * sk * (0.6 + 0.4 * k) * (0.85 + 0.15 * moreK * moreK), an = (rnd2() - 0.5) * 2.2;
@@ -81072,7 +81073,7 @@ ${up2.hinted}`;
           if (J2?.rig && seen2.slapJ !== J2 && (J2.u ?? 0) >= (J2.uL ?? 0.93)) {
             seen2.slapJ = J2;
             const d = Math.hypot(f2.x - b.x, f2.y - b.y), w2 = Math.max(0, Math.min(1, Math.log(Math.max(2, kgAt(f2.species, f2.sizeM)) / 4) / Math.log(100))), low2 = J2.type === "greyhound" || J2.type === "skip";
-            const how2 = J2.end === "slip" || J2.end === "sink" ? "slip" : low2 ? "low" : J2.end === "dive" || J2.end === "fold" || J2.end === "flip" ? "dive" : "flat", o = { k: 1 / (1 + d / 50), w: w2, how: how2, far: Math.min(1, d / 180) };
+            const how2 = J2.end === "sink" ? "slip" : low2 || J2.end === "slip" ? "low" : J2.end === "dive" || J2.end === "fold" || J2.end === "flip" ? "dive" : "flat", o = { k: 1 / (1 + d / 50), w: w2, how: how2, far: Math.min(1, d / 180) };
             setTimeout(() => S5.play.fishSlap(o), Math.min(400, d / 0.343));
           }
         }
