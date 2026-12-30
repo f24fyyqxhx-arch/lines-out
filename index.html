@@ -6672,7 +6672,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("1b811dbc") : "dev";
+  var BUILD = true ? String("7a840f28") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -7171,15 +7171,18 @@ void main() {
 
   // src/sim/fish-air.js
   var TUNA = {
-    yellowfin: { ways: { arc: 0.46, bank: 0.24, crash: 0.3 }, high: [0.62, 1.15] },
-    bigeye: { ways: { arc: 0.35, bank: 0.2, crash: 0.45 }, high: [0.45, 0.85] },
-    skipjack: { ways: { arc: 0.35, bank: 0.1, crash: 0.1, hop: 0.45 }, high: [0.55, 1.05] },
-    bonito: { ways: { arc: 0.32, bank: 0.1, crash: 0.13, hop: 0.45 }, high: [0.5, 0.95] }
+    yellowfin: { ways: { dart: 0.28, side: 0.17, slash: 0.14, crash: 0.13, hop: 0.1, arc: 0.12, bank: 0.06 }, below: { dart: 0.12, side: 0.16, slash: 0.08, crash: 0.16, arc: 0.24, bank: 0.12, rocket: 0.12 }, high: [0.45, 0.95] },
+    bigeye: { ways: { dart: 0.16, side: 0.12, slash: 0.24, crash: 0.3, arc: 0.12, bank: 0.06 }, below: { side: 0.12, slash: 0.14, crash: 0.36, arc: 0.22, bank: 0.12, rocket: 0.04 }, high: [0.4, 0.8] },
+    skipjack: { ways: { dart: 0.32, side: 0.08, slash: 0.1, crash: 0.06, hop: 0.34, arc: 0.1 }, below: { dart: 0.3, side: 0.12, slash: 0.08, crash: 0.08, arc: 0.26, bank: 0.08, rocket: 0.08 }, high: [0.5, 1] },
+    bonito: { ways: { dart: 0.3, side: 0.08, slash: 0.14, crash: 0.1, hop: 0.3, arc: 0.08 }, below: { dart: 0.28, side: 0.12, slash: 0.12, crash: 0.12, arc: 0.24, bank: 0.08, rocket: 0.04 }, high: [0.45, 0.9] }
   };
   var isTuna = (id) => !!TUNA[id];
-  function tunaLeap(f2, t02, r, { below = false, kind: kind2 = null } = {}) {
-    const W7 = TUNA[f2.species], L3 = f2.sizeM, side2 = r() < 0.5 ? -1 : 1, roll4 = ([a, b]) => a + (b - a) * r(), way = kind2 ?? pick(below ? { ...W7.ways, crash: 0.4 * W7.ways.crash, hop: 0 } : W7.ways, r), big = cl((L3 - 0.8) / 1);
-    const J2 = { rig: 1, tuna: way, type: way === "hop" ? "skip" : "launch", t0: t02, L: L3, big, side: side2, seed: r() * 100, ph0: r() * TAU, hz: 4.6 * Math.pow(Math.max(0.5, L3), -0.5), head: 0.05, tail: 0.32, fold: 0, roll: 0, az: 0, tailOut: 1, fwd: true, wide: 0.6 + 0.4 * r(), gapeK: 0.12, leap: 1 };
+  function tunaLeap(f2, t02, r, { below = false, kind: kind2 = null, seen: seen2 = null } = {}) {
+    const W7 = TUNA[f2.species], L3 = f2.sizeM, side2 = r() < 0.5 ? -1 : 1, roll4 = ([a, b]) => a + (b - a) * r(), big = cl((L3 - 0.8) / 1);
+    const lot = {};
+    for (const [k, v] of Object.entries(below ? W7.below : W7.ways)) lot[k] = v * (seen2 && seen2[k] < 2.5 ? 0.06 + 0.1 * seen2[k] : 1) * (k === "hop" ? 1.5 - 1.2 * big : k === "crash" || k === "slash" ? 0.7 + 0.8 * big : k === "rocket" ? 1.2 - 0.6 * big : 1);
+    const way = kind2 ?? pick(lot, r);
+    const J2 = { rig: 1, tuna: way, type: way === "hop" ? "skip" : "launch", t0: t02, L: L3, big, side: side2, seed: r() * 100, ph0: r() * TAU, hz: 4.6 * Math.pow(Math.max(0.5, L3), -0.5) * (0.85 + 0.3 * r()), head: 0.05, tail: 0.32, fold: 0, roll: 0, az: 0, tailOut: 1, fwd: true, wide: 0.6 + 0.4 * r(), gapeK: 0.12, leap: 1 };
     const go = (P8, zA, end2, zE, pre, post, hang) => {
       J2.P = P8;
       J2.z0 = -0.5 * Math.sin(P8 * D) - 0.03;
@@ -7193,33 +7196,62 @@ void main() {
       J2.dur = J2.pre + J2.air + post * long;
       J2.uL = (J2.pre + J2.air) / J2.dur;
     };
+    const fast = (a) => {
+      J2.spd = roll4(a) * L3 * Math.pow(Math.max(0.6, L3), -0.25);
+    };
     if (way === "hop") {
-      go(roll4([20, 32]), roll4([0.1, 0.26]), "belly", -0.05, 0.04, 0.06, 1.8);
+      go(roll4([16, 30]), roll4([0.08, 0.26]), "belly", -0.05, 0.03, 0.05, 1.6);
       J2.roll = (r() - 0.5) * 0.9;
-      J2.spd = L3 * roll4([5.5, 7.5]);
-      J2.pec = 0.35;
-    } else if (way === "crash") {
-      go(roll4([12, 22]), roll4([0, 0.12]), "side", -0.1, 0.05, 0.2, 3.4);
-      J2.crash = 1;
-      J2.roll = side2 * roll4([1.1, 1.65]);
+      fast([5.5, 7.5]);
+      J2.pec = 0.3;
+      J2.more = 1 + Math.floor(3 * r());
+    } else if (way === "dart") {
+      go(roll4([14, 30]), roll4([0.16, 0.44]), "dive", -0.2, 0.04, 0.07, 1.45);
+      J2.Pe = -roll4([14, 30]) * D;
+      J2.roll = (r() - 0.5) * 0.7;
+      fast([4.8, 6.8]);
+      J2.pec = 0.25 + 0.4 * r();
+    } else if (way === "side") {
+      go(roll4([20, 38]), roll4([0.3, 0.62]), "dive", -0.24, 0.05, 0.08, 1.7);
+      J2.Pe = -roll4([20, 40]) * D;
+      J2.roll = side2 * roll4([0.6, 1.2]);
       J2.early = 1;
-      J2.az = side2 * roll4([0.1, 0.5]);
+      J2.az = side2 * roll4([0, 0.25]);
+      fast([3.6, 5.2]);
+      J2.pec = 0.7 + 0.3 * r();
+    } else if (way === "slash") {
+      go(roll4([8, 18]), roll4([-0.02, 0.1]), "belly", -0.08, 0.04, 0.12, 2.6);
+      J2.crash = 1;
+      J2.roll = side2 * roll4([0.2, 0.8]);
+      J2.early = 1;
+      J2.az = side2 * roll4([0.1, 0.4]);
+      J2.tail = 0.7;
+      fast([4.2, 6]);
+      J2.pec = 0.5;
+      J2.tailOut = 0.4;
+    } else if (way === "crash") {
+      go(roll4([12, 24]), roll4([0, 0.14]), "side", -0.1, 0.05, 0.18, 3);
+      J2.crash = 1;
+      J2.roll = side2 * roll4([1, 1.65]);
+      J2.early = 1;
+      J2.az = side2 * roll4([0.1, 0.6]);
       J2.tail = 0.85;
-      J2.spd = L3 * roll4([3.2, 4.6]);
+      fast([3.2, 4.8]);
       J2.pec = 0.9;
       J2.tailOut = 0.4;
     } else {
-      go(roll4(below ? [56, 72] : [42, 58]), roll4(W7.high) * (1 - 0.18 * big), "dive", -0.36, 0.06, 0.1, 1.5);
-      J2.Pe = -roll4([50, 68]) * D;
-      J2.spd = L3 * roll4(below ? [1.6, 2.4] : [2.4, 3.5]);
+      const up2 = way === "rocket";
+      go(up2 ? roll4([60, 76]) : roll4(below ? [42, 62] : [34, 52]), (up2 ? roll4([0.85, 1.25]) : roll4(W7.high)) * (1 - 0.18 * big), "dive", -0.36, 0.06, 0.1, 1.35);
+      J2.Pe = -roll4(up2 ? [55, 72] : [38, 62]) * D;
+      fast(up2 ? [1.5, 2.3] : [2.8, 4.4]);
       if (way === "bank") {
         J2.roll = side2 * roll4([1, 1.7]);
         J2.early = 1;
         J2.az = side2 * roll4([0.05, 0.35]);
         J2.pec = 1;
       } else {
-        J2.roll = (r() - 0.5) * 0.7;
-        J2.pec = 0.45;
+        J2.roll = (r() - 0.5) * 0.9;
+        J2.pec = 0.3 + 0.4 * r();
       }
     }
     J2.h = L3 * Math.max(0.08, J2.zA + 0.1);
@@ -22371,7 +22403,26 @@ void main() {
   // src/sim/fish-swim.js
   var cl4 = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
   var STYLES2 = {
-    tuna: { hold: 0.66, pow: 1.4, head: 0.01, wave: 3.2, amp: [0.055, 0.088], still: 0.016, beat: [0.9, 0.42, 4.2], on: [6, 14], rest: [0.2, 0.6], bend: 0.75, tail: 7, pec: [0.62, 0.9], fold: 0.55, fin: 0.1, roll: [8, 0.8, 0.7] },
+    tuna: {
+      hold: 0.66,
+      pow: 1.4,
+      head: 0.01,
+      wave: 3.2,
+      amp: [0.055, 0.088],
+      still: 0.016,
+      beat: [0.9, 0.42, 4.2],
+      on: [6, 14],
+      rest: [0.2, 0.6],
+      bend: 0.75,
+      tail: 7,
+      pec: [0.62, 0.9],
+      fold: 0.55,
+      fin: 0.1,
+      roll: [8, 0.8, 0.7],
+      // (tearing at the bait — his note, 30 Dec: 'the movement in the frenzy was a bit nicer and cooler before': harder strokes, more of her in a turn, her flank flashing
+      // over and over as she comes round on it; she had half the sweep of tail she had till v1033)
+      feed: { amp: 1.5, bend: 1.5, roll: [3.4, 1.15, 0.6] }
+    },
     // (his recording from a drone, 28 Dec: a slow beat about once a second that hardly stops, all of her in it from the shoulders back, her nose going
     // the other way; the two short side fins out the whole time, folded only in the rush)
     wahoo: { hold: 0.33, pow: 1.5, head: 0.024, wave: 3.9, amp: [0.058, 0.1], still: 0.026, beat: [0.75, 0.42, 4], on: [6, 14], rest: [0.3, 0.9], bend: 1.1, tail: 4.5, pec: [0.86, 0.95], fin: 0.35 },
@@ -22416,7 +22467,7 @@ void main() {
     }
     const on2 = hurry || f2.swOn, work2 = cl4(0.15 + rel3 / 7 + Math.max(0, effort) * 0.5 + (goes ? 0.35 : 0), 0, 1);
     f2.glide = ease2(f2.glide ?? 0, on2 ? 0 : 1, 6, dt);
-    f2.amp = ease2(f2.amp, on2 ? W7.amp[0] + (W7.amp[1] - W7.amp[0]) * work2 : W7.still, on2 ? 7 : 3.5, dt);
+    f2.amp = ease2(f2.amp, on2 ? (W7.amp[0] + (W7.amp[1] - W7.amp[0]) * work2) * (f2.school && W7.feed ? W7.feed.amp : 1) : W7.still, on2 ? 7 : 3.5, dt);
     f2.ph += 6.2832 * rate * (1 - 0.6 * f2.glide) * dt;
     f2.bendT = ease2(f2.bendT ?? f2.bend, f2.bend, W7.tail, dt);
     f2.nose = ease2(f2.nose ?? 0, cl4(Math.atan2(-f2.vz, Math.max(0.8, f2.spd)) * 0.9, -0.7, 0.7), 6, dt);
@@ -22454,7 +22505,7 @@ void main() {
       f2.sailK = ease2(f2.sailK ?? 0.05, cl4(want), want > (f2.sailK ?? 0.05) ? 9 : 2.2, dt);
     }
     if (W7.roll) {
-      const [every, rad, dur] = W7.roll, n = Math.floor(t / every + s), u = (t / every + s - n) * every - die(s, n) * (every - dur);
+      const [every, rad, dur] = f2.school && W7.feed && !hooked ? W7.feed.roll : W7.roll, n = Math.floor(t / every + s), u = (t / every + s - n) * every - die(s, n) * (every - dur);
       f2.swRoll = !hooked && u > 0 && u < dur && die(s, n + 0.5) > 0.35 ? rad * Math.sin(Math.PI * u / dur) * (die(s, n + 0.7) > 0.5 ? 1 : -1) : 0;
     }
   }
@@ -26059,7 +26110,7 @@ void main() {
       classes: { small: { fish: [3, 5], size: [0.6, 0.9], bait: 60, r: 2.4, birds: [2, 3], share: 0.35 }, medium: { fish: [6, 10], size: [0.8, 1.2], bait: 100, r: 3.4, birds: [3, 5], share: 0.4 }, big: { fish: [11, 16], size: [1.1, 1.6], bait: 150, r: 4.6, birds: [4, 7], share: 0.25 }, giant: { fish: [3, 6], size: [1.8, 2.05], bait: 150, r: 5, birds: [4, 7], share: 0 } },
       // (giant: only when asked for)
       moods: { frenzy: { circle: 0.14, charge: 0.36, rise: 0.32, dive: 0.04, cross: 0.14 }, push: { circle: 0.28, charge: 0.26, rise: 0.12, dive: 0.06, cross: 0.28 }, lull: { circle: 0.3, charge: 0.1, rise: 0.08, dive: 0.42, cross: 0.1 } },
-      leap: { charge: 0.45, rise: 0.85, kinds: ["dart", "dart", "dart", "skip"] },
+      leap: { charge: 0.72, rise: 0.95, kinds: ["dart", "dart", "dart", "skip"] },
       mix: { species: "skipjack", share: 0.2, size: [0.45, 0.65] },
       travel: 1.8
     },
@@ -26194,8 +26245,8 @@ void main() {
       }
     }
   }
-  function leap(kind2, f2, t, rand, fromBelow = false) {
-    if (isTuna(f2.species) && CFG.fight?.fishAir?.on !== false) return tunaLeap(f2, f2.t ?? t, rand, { below: fromBelow });
+  function leap(kind2, f2, t, rand, fromBelow = false, seen2 = null) {
+    if (isTuna(f2.species) && CFG.fight?.fishAir?.on !== false) return tunaLeap(f2, f2.t ?? t, rand, { below: fromBelow, seen: seen2 });
     const J2 = makeJump(kind2, f2, 0.9, f2.t ?? t, rand, true);
     if (kind2 === "skip") {
       J2.spd = Math.max(f2.spd ?? 0, f2.sizeM * 6);
@@ -26208,6 +26259,17 @@ void main() {
     J2.dur *= 1.45;
     J2.h *= 1.1;
     if (J2.spd != null) J2.spd *= 0.8;
+    return J2;
+  }
+  var mayLeap = (bust) => bust.life >= (bust.leapAt ?? 0);
+  var seenWays = (bust) => {
+    const o = {};
+    for (const [k, v] of Object.entries(bust.ways ?? {})) o[k] = bust.life - v;
+    return o;
+  };
+  function leapt(bust, J2, rand) {
+    if (J2.tuna) (bust.ways ?? (bust.ways = {}))[J2.tuna] = bust.life;
+    bust.leapAt = bust.life + (rand() < 0.14 ? 0 : (0.1 + 0.5 * rand() * rand() + 0.12 * rand()) * Math.max(0.3, Math.min(1.3, 8 / Math.max(1, bust.fish.length))));
     return J2;
   }
   function stepBust(bust, t, dt, rand, keep6 = () => {
@@ -26263,6 +26325,22 @@ void main() {
         w2.closeMax = 4 * k;
         continue;
       }
+      if (f2.more > 0 && !f2.jump) {
+        f2.hopT = (f2.hopT ?? 0) + dt;
+        if (f2.hopT > 0.1 + 0.03 * (f2.id % 5)) {
+          f2.hopT = 0;
+          f2.more--;
+          const J2 = tunaLeap(f2, f2.t ?? t, rand, { kind: "hop" });
+          f2.jump = J2;
+        } else {
+          w2.x = f2.x + Math.sin(f2.hdg) * 5 * k;
+          w2.y = f2.y - Math.cos(f2.hdg) * 5 * k;
+          w2.vx = Math.sin(f2.hdg) * 9 * k;
+          w2.vy = -Math.cos(f2.hdg) * 9 * k;
+          w2.depth = 0.15;
+          continue;
+        }
+      }
       if (f2.modeT > f2.modeDur && !f2.jump) newMode(bust, f2, rand);
       switch (f2.mode) {
         case "circle":
@@ -26287,10 +26365,11 @@ void main() {
           w2.accel = (f2.stage ? 14 : 8) * k;
           w2.depth = f2.stage ? 0.3 : 1.2;
           if (f2.stage === 0 && d < 1.5 * k) f2.stage = 1;
-          if (f2.stage === 1 && f2.leapAt && !f2.jump && Math.hypot(f2.x - ball.x, f2.y - ball.y) < ball.r) {
+          if (f2.stage === 1 && f2.leapAt && !f2.jump && mayLeap(bust) && Math.hypot(f2.x - ball.x, f2.y - ball.y) < ball.r) {
             const K9 = bust.FZ.leap.kinds;
-            f2.jump = leap(K9[Math.floor(rand() * K9.length)], f2, t, rand);
+            f2.jump = leapt(bust, leap(K9[Math.floor(rand() * K9.length)], f2, t, rand, false, seenWays(bust)), rand);
             f2.leapAt = false;
+            f2.more = f2.jump.more ?? 0;
           }
           if (f2.stage === 1 && d < 1.2 * k) f2.modeT = f2.modeDur;
           break;
@@ -26314,8 +26393,16 @@ void main() {
             w2.vzMax = 7;
             w2.closeMax = 8 * k;
             w2.accel = 14 * k;
-            if (!f2.jump && f2.depth < 0.5) {
-              if (rand() < bust.FZ.leap.rise) f2.jump = leap("dart", f2, t, rand, true);
+            if (!f2.jump && f2.depth < 0.5 && !mayLeap(bust) && (f2.waitT = (f2.waitT ?? 0) + dt) < 0.5) {
+              w2.x = f2.x + Math.sin(f2.hdg) * 5 * k;
+              w2.y = f2.y - Math.cos(f2.hdg) * 5 * k;
+              w2.vx = Math.sin(f2.hdg) * 6 * k;
+              w2.vy = -Math.cos(f2.hdg) * 6 * k;
+              w2.depth = 0.2;
+            } else if (!f2.jump && f2.depth < 0.5) {
+              const turn = mayLeap(bust);
+              f2.waitT = 0;
+              if (turn && rand() < bust.FZ.leap.rise) f2.jump = leapt(bust, leap("dart", f2, t, rand, true, seenWays(bust)), rand);
               else if (f2.modeT < f2.modeDur - 0.25) bust.boils = (bust.boils ?? []).concat([{ x: f2.x, y: f2.y, t, k: f2.sizeM }]);
               f2.modeT = f2.modeDur - 0.2;
             }
@@ -53201,7 +53288,7 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     return P8;
   }
   function fishPose(f2, beat = 1, bendK = 1) {
-    const Y = styleOf(f2.species), A3 = f2.amp * beat, ph = f2.ph, bh = (f2.bend ?? 0) * 1.35 * bendK * Y.bend, bt = (f2.bendT ?? f2.bend ?? 0) * 1.6 * bendK * Y.bend, h4 = Y.hold, e0 = 0.05, st = f2.strike?.stage;
+    const Y = styleOf(f2.species), YB = Y.bend * (f2.school && Y.feed ? Y.feed.bend : 1), A3 = f2.amp * beat, ph = f2.ph, bh = (f2.bend ?? 0) * 1.35 * bendK * YB, bt = (f2.bendT ?? f2.bend ?? 0) * 1.6 * bendK * YB, h4 = Y.hold, e0 = 0.05, st = f2.strike?.stage;
     return {
       swim: true,
       pitch: f2.nose ?? 0,
@@ -53268,7 +53355,8 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     }
     T4.finlets = M4.finlets ?? (id === "sierra" ? { top: [0.64, 0.86, 7], bottom: [0.66, 0.86, 6], h: 0.018 } : null);
     const deepF = tf.tip - tf.fork;
-    T4.tail = { hol: kind2 === "tuna" ? 0.55 : id === "wahoo" ? 0.75 : kind2 === "dorado" ? 0.42 : deepF > 0.09 ? 0.4 : 0, fan: deepF <= 0.09, broom: id === "broomtail", base: M4.tail.base, fork: M4.tail.fork, tip: M4.tail.tip, up: M4.tail.upper, lo: M4.tail.lower };
+    T4.tail = { hol: kind2 === "tuna" ? 0.72 : id === "wahoo" ? 0.75 : kind2 === "dorado" ? 0.42 : deepF > 0.09 ? 0.4 : 0, fan: deepF <= 0.09, broom: id === "broomtail", base: M4.tail.base, fork: kind2 === "tuna" && id !== "bonito" ? 0.958 : M4.tail.fork, tip: M4.tail.tip, up: M4.tail.upper * (kind2 === "tuna" ? 0.92 : 1), lo: M4.tail.lower * (kind2 === "tuna" ? 0.92 : 1) };
+    T4.sleek = kind2 === "tuna";
     const P8 = M4.pectoralTop, F3 = M4.pectoralFin;
     T4.pec = { x: P8.x, y: F3?.y ?? 0, len: Math.max(P8.len, kind2 === "tuna" ? 0.9 * F3.len : 0) * (kind2 === "dorado" ? 1.35 : id === "yellowfin" || id === "bigeye" || id === "snook" ? 1.28 : id === "wahoo" ? 1.55 : 1.12), ch: Math.max(P8.base, kind2 === "snapper" ? 0.05 : id === "snook" ? 0.05 : kind2 === "snook" ? 0.038 : id === "yellowfin" || id === "bigeye" ? 0.036 : id === "wahoo" ? 0.034 : 0.026), round: kind2 === "snapper" ? 1 : kind2 === "snook" || kind2 === "tarpon" ? 0.5 : 0 };
     const V = M4.pelvicFin;
@@ -53306,8 +53394,9 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       case "yellowfin":
       case "bigeye": {
         const B3 = M4.marks.band;
-        if (s > 0.12 && s < 0.9 && F3 > B3.f0 && F3 < B3.f1 - 0.05 * ss8(0.5, 0.9, s)) return J.gold;
-        return F3 > 0.62 && F3 < 0.86 && s > 0.35 && s < 0.85 && s / 0.035 % 1 < 0.3 && h4 > 0.35 ? J.white : 0;
+        const mid = (B3.f0 + B3.f1) / 2 - 0.01, hf2 = (B3.f1 - B3.f0) * 0.36 * (0.35 + 0.65 * ss8(0.14, 0.36, s)) * (1 - 0.45 * ss8(0.55, 0.9, s));
+        if (f2 >= 90 && s > 0.14 && s < 0.9 && Math.abs(F3 - mid) < hf2) return J.gold;
+        return f2 >= 90 && F3 > 0.6 && F3 < 0.86 && s > 0.35 && s < 0.85 && s / 0.035 % 1 < 0.24 && F3 * 13 % 1 < 0.6 && hash16(Math.floor(s / 0.035) * 57 + Math.floor(F3 * 13) * 131) > 0.3 ? J.white : 0;
       }
       case "skipjack":
         return s > 0.24 && s < 0.34 && F3 > 0.55 && F3 < 0.7 && h4 > 0.7 ? J.mark : 0;
@@ -53360,7 +53449,7 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     T4.phase = o.phase ?? 0;
     T4.bars = o.bars ?? 0;
     const P8 = (v) => [bx + v[0] * q, by + (v[1] - KV * v[2]) * q, dot4(v, EYE2), v[2]], pt = (s, up2, left) => P8(fr4.at(s, up2, left));
-    const ns = Math.round(cl10(q / (id === "wahoo" ? 1.2 : 1.7), 14, 96)), nt = Math.round(cl10(q / (id === "roosterfish" || id === "broomtail" ? 3.6 : 5), 10, 34)), s12 = T4.tail.base + 0.012, [b0, b1, b2, b3] = T4.band, head2 = T4.gill, open5 = gape > 0.05;
+    const ns = Math.round(cl10(q / (id === "wahoo" ? 1.2 : 1.7), 14, 96)), nt = Math.round(cl10(q / (T4.sleek ? q < 90 ? 4.2 : 3 : id === "roosterfish" || id === "broomtail" ? 3.6 : 5), T4.sleek ? 12 : 10, T4.sleek ? 40 : 34)), s12 = T4.tail.base + 0.012, [b0, b1, b2, b3] = T4.band, head2 = T4.gill, open5 = gape > 0.05;
     const flare = Q3.tube ? cl10(p.flare ?? 0) * Q3.tube.flare : 0, wing = Q3.tube && (open5 || flare > 0.1) ? 0.016 * gape * Math.max(0.5, Q3.tube.flare) + Math.sin(flare) * 0.098 : 0, cheek = Math.max(0.026 * gape * (Q3.tube?.w ?? 0) / 0.074, 0.62 * wing), puff = (th) => ss8(0.45, 1.25, Math.min(th, 2 * Math.PI - th));
     const tube = open5 ? Q3.tube : null, stout = (s) => 1 + (T4.stout ? T4.stout * ss8(0.16, 0.32, s) * (1 - ss8(0.56, 0.8, s)) : 0);
     let prev = null;
@@ -53380,19 +53469,19 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         for (let j = 0; j < nt; j++) {
           const th = 2 * Math.PI * (j + 0.5) / nt, cu = Math.cos(th), sv = Math.sin(th), nr = norm4(add3([f2.D[0] * cu / hh6, f2.D[1] * cu / hh6, f2.D[2] * cu / hh6], f2.L, sv / w2));
           if (dot4(nr, EYE2) < -0.12) continue;
-          const F0 = (1 - cu) / 2, F3 = F0 + 0.018 * (hash16(k * 7 + (sv > 0 ? 3 : 5)) - 0.5), d = dot4(nr, SUN), sp = dot4(nr, HALF), face = sm8 < head2;
+          const F0 = (1 - cu) / 2, F3 = F0 + (T4.sleek ? 6e-3 : 0.018) * (hash16(k * 7 + (sv > 0 ? 3 : 5)) - 0.5), d = dot4(nr, SUN), sp = dot4(nr, HALF), face = sm8 < head2;
           let c = 0;
           if (gape > 0.15 && sm8 < Q3.x && F3 > 0.8) c = J.mouth;
-          else if (Math.abs(sm8 - head2) < Math.max(6e-3, 0.5 / q) && F3 > 0.22 && F3 < 0.9) c = J.gill;
-          else if (!face || T4.barred || id === "roosterfish" || id === "broomtail" || /^(amberjack|almaco|seriola)$/.test(id)) c = markAt(id, M4, T4, sm8, F0, sv, k, j, hot, q);
-          if (!c) c = F3 < b0 ? sp > 0.92 ? J.backHi : J.back : F3 < b1 ? d > 0.62 ? J.upperHi : J.upper : F3 < b2 ? d > 0.6 ? J.midHi : J.mid : F3 < b3 ? sp > 0.93 ? J.white : d > 0 ? J.silver : J.shade : d > -0.3 ? J.belly : J.shade;
-          if (!p.swim && sp > 0.985 && hash16(k * 31 + j * 77) > 0.8) c = J.spark;
+          else if (T4.sleek ? q > 80 && Math.abs(sm8 - head2 + 0.16 * (F3 - 0.55) * (F3 - 0.55)) < Math.max(4e-3, 0.4 / q) && F3 > 0.26 && F3 < 0.88 : Math.abs(sm8 - head2) < Math.max(6e-3, 0.5 / q) && F3 > 0.22 && F3 < 0.9) c = J.gill;
+          else if (!face || T4.sleek || T4.barred || id === "roosterfish" || id === "broomtail" || /^(amberjack|almaco|seriola)$/.test(id)) c = markAt(id, M4, T4, sm8, F0, sv, k, j, hot, q);
+          if (!c) c = F3 < b0 ? T4.sleek ? q >= 90 && sp > 0.955 && sm8 > 0.1 && sm8 < 0.8 ? J.backHi : J.back : sp > 0.92 ? J.backHi : J.back : F3 < b1 ? d > 0.62 ? J.upperHi : J.upper : F3 < b2 ? d > 0.6 ? J.midHi : J.mid : F3 < b3 ? sp > 0.93 ? J.white : d > 0 ? J.silver : J.shade : d > -0.3 ? J.belly : J.shade;
+          if (!p.swim && sp > 0.985 && hash16(k * 31 + j * 77) > 0.8 && !(T4.sleek && (q < 90 || sm8 > 0.7))) c = J.spark;
           quad2(prev.ring[j], prev.ring[j + 1], ring2[j + 1], ring2[j], c);
         }
       }
       prev = { s, ring: ring2 };
     }
-    const along4 = (s0, s13, at3, w2) => {
+    const along4 = (s0, s13, at3, w2, ink = J.mark) => {
       for (const sd of [1, -1]) {
         let a = null;
         const n = Math.round(cl10(q / 5, 7, 24));
@@ -53403,11 +53492,15 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
             continue;
           }
           const b = pt(s, m + hh6 * c, sd * halfWidthAt(s, id) * wide * Math.sqrt(1 - c * c) * 1.02);
-          if (a) stroke(a, b, J.mark, w2, 8e-3);
+          if (a) stroke(a, b, ink, w2, 8e-3);
           a = b;
         }
       }
     };
+    if ((id === "yellowfin" || id === "bigeye") && q < 90) {
+      along4(0.15, 0.88, () => 0.21, 1, J.gold);
+      if (q > 34) along4(0.24, 0.66, () => 0.1, 1, J.gold);
+    }
     if (id === "snook") along4(0.29, 0.91, (s, m, hh6) => (lerpAt(M4.lateral.pts, s) - m) / hh6, q > 170 ? 2 : 1);
     if (id === "skipjack") for (let i = 0; i < (q < 45 ? 2 : 4); i++) along4(0.3 + 0.03 * i, 0.86, () => 0.8 - (q < 45 ? 0.38 : 0.2) * i, 1);
     if (tube) {
@@ -53492,7 +53585,7 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         const e = P8(fr4.at(E.x, E.y, sd * w2 * 0.98)), n = Math.ceil(r + 1);
         for (let y = -n; y <= n; y++) for (let x = -n; x <= n; x++) {
           const X = Math.floor(e[0]) + x, Y = Math.floor(e[1]) + y, d = Math.hypot(X + 0.5 - e[0], Y + 0.5 - e[1]);
-          if (X < 0 || Y < 0 || X >= N3 || Y >= N3 || d > r + 0.7) continue;
+          if (X < 0 || Y < 0 || X >= N3 || Y >= N3 || d > r + (T4.sleek && r < 1.6 ? 0 : 0.7)) continue;
           const i = Y * N3 + X;
           if (e[2] + 0.03 < near[i]) continue;
           if (d <= r * 0.72 || r < 1.1) col[i] = J.eye;
@@ -53503,7 +53596,7 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     const strip2 = (Z, sg) => {
       const x0 = Z.pts[0][0], x1 = Z.pts[Z.pts.length - 1][0], n = Math.round(cl10((x1 - x0) * q / 2.2, 5, 30)), up2 = sg > 0 && Z.low != null ? Z.low + (1 - Z.low) * p.fin : 1, rows = q > 60 ? 2 : 1;
       let last2 = null;
-      if (up2 < 0.12 && q < 90) return;
+      if (up2 < (T4.sleek ? 0.7 : 0.12) && q < 90) return;
       for (let i = 0; i <= n; i++) {
         const s = x0 + (x1 - x0) * i / n, f2 = fr4.frame(s), b = sg > 0 ? topAt(s, id) - 6e-3 : botAt(s, id) + 6e-3, h4 = lerpAt(Z.pts, s) * up2 * (1 - (Z.ragged ?? 0) * hash16(i * 17 + 5)) * 1.08, back = (0.22 + 0.7 * (1 - up2)) * h4, row2 = [];
         for (let j = 0; j <= rows; j++) {
@@ -53526,7 +53619,7 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         const h4 = F3.h + (big ? (big.h - F3.h) * e : 0), rk = F3.rake + (big ? (big.rake - F3.rake) * e : 0), y = (s) => sg > 0 ? topAt(s, id) - 5e-3 : botAt(s, id) + 5e-3;
         let a0 = null, c0 = null;
         for (let i = 0; i <= 5; i++) {
-          const u = i / 5, up2 = h4 * u, a = pt(F3.x0 + rk * Math.pow(u, 1.7) + (F3.x1 - F3.x0) * 0.4 * u, y(F3.x0) + sg * up2), c = pt(F3.x1 + (rk + (F3.x0 - F3.x1) * 0.6) * Math.pow(u, 1.25), y(F3.x1) + sg * up2);
+          const u = i / 5, up2 = h4 * u, a = pt(F3.x0 + rk * Math.pow(u, 1.7) + (F3.x1 - F3.x0) * 0.4 * u, y(F3.x0) + sg * up2), w2 = (F3.x1 - F3.x0) * 0.95 * Math.pow(1 - u, 0.8) * (1 - 0.35 * e * ss8(0, 0.5, u)), c = pt(F3.x0 + rk * Math.pow(u, 1.7) + (F3.x1 - F3.x0) * 0.4 * u + w2, y(F3.x0 + w2) + sg * up2 * (1 - 0.1 * Math.sin(Math.PI * u)));
           if (a0) quad2(a0, a, c, c0, J.sickle);
           if (a0 && q < 90) stroke(a0, a, J.sickle, 1);
           a0 = a;
@@ -53534,7 +53627,13 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         }
       }
     }
-    if (T4.finlets && q > 44) for (const [Z, sg] of [[T4.finlets.top, 1], [T4.finlets.bottom, -1]]) {
+    if (T4.sleek && q > 40 && q < 100) {
+      const Z = T4.finlets.top, n = Math.round(cl10((Z[1] - Z[0]) * q / 3, 3, 8));
+      for (let i = 0; i < n; i++) {
+        const s = Z[0] + (Z[1] - Z[0]) * (i + 0.5) / n, a = pt(s, topAt(s, id) - 4e-3);
+        stroke(a, a, J.finlet, 1, 0.02);
+      }
+    } else if (T4.finlets && q > 44) for (const [Z, sg] of [[T4.finlets.top, 1], [T4.finlets.bottom, -1]]) {
       if (sg < 0 && p.swim) continue;
       const n = q < 90 ? Math.ceil(Z[2] / 2) : Z[2];
       for (let i = 0; i < n; i++) {
@@ -53578,7 +53677,8 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
           const cw = Z.ch * ((1 - Z.round) * Math.pow(1 - u, 0.75) + Z.round * (0.55 + 0.75 * u) * Math.sqrt(Math.max(0, 1 - Math.pow(u, 5)))), e = norm4(add3(f2.A, d, -dot4(f2.A, d))), a = P8(add3(c0, e, cw * 0.5)), b = P8(add3(c0, e, -cw * 0.5));
           if (a0) {
             quad2(a0, a, b, d0, J.pec);
-            stroke(a0, a, J.pecEdge, 1);
+            if (!T4.sleek || q > 110) stroke(a0, a, J.pecEdge, 1);
+            else stroke(a0, a, J.pec, 1);
           }
           a0 = a;
           d0 = b;
@@ -53590,7 +53690,7 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       for (const sd of [1, -1]) tri(pt(V.x, y, sd * 0.012), pt(V.x + 0.03, y, sd * 0.012), pt(V.x + V.len, y - V.len * 0.45, sd * (0.02 + 0.25 * V.len)), J.pelvic);
     }
     {
-      const Z = T4.tail, f2 = fr4.frame(Z.base), fx = p.flex ?? 0, mxh = Math.max(Z.up, Z.lo), G8 = (s, y) => P8(add3(add3(add3(f2.C, f2.A, -(s - Z.base)), f2.D, y), f2.L, fx * (Z.fan ? (s - Z.base) * 6 : Math.pow(Math.abs(y) / mxh, 1.4)))), lt = dot4(f2.L, SUN) * (dot4(f2.L, EYE2) >= 0 ? 1 : -1), c = lt > 0.22 ? J.tailHi : J.tail, wr = Math.max(0.012, (topAt(Z.base, id) - botAt(Z.base, id)) / 2 * 0.9), mid = (topAt(Z.base, id) + botAt(Z.base, id)) / 2, n = q > 50 ? 5 : 3;
+      const Z = T4.sleek && p.swim ? { ...T4.tail, hol: 0.42, fork: Math.max(T4.tail.fork, 0.982) } : T4.tail, f2 = fr4.frame(Z.base), fx = p.flex ?? 0, mxh = Math.max(Z.up, Z.lo), G8 = (s, y) => P8(add3(add3(add3(f2.C, f2.A, -(s - Z.base)), f2.D, y), f2.L, fx * (Z.fan ? (s - Z.base) * 6 : Math.pow(Math.abs(y) / mxh, 1.4)))), lt = dot4(f2.L, SUN) * (dot4(f2.L, EYE2) >= 0 ? 1 : -1), c = lt > 0.22 ? J.tailHi : J.tail, wr = Math.max(0.012, (topAt(Z.base, id) - botAt(Z.base, id)) / 2 * 0.9), mid = (topAt(Z.base, id) + botAt(Z.base, id)) / 2, n = q > 50 ? 5 : 3;
       for (const [sg, h4] of [[1, Z.up], [-1, Z.lo]]) {
         let a0 = null, i0 = null;
         for (let i = 0; i <= n; i++) {
@@ -53598,7 +53698,7 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
           const iu = Math.pow(u, 1 + 1.1 * Z.hol), is = Z.fork + (Z.tip - Z.fork) * iu + (Z.broom ? 0.022 * (i % 2) : 0), iy = mid + sg * h4 * Math.pow(u, 1 - 0.25 * Z.hol) * (0.94 + 0.06 * u) * (1 - 0 * Z.hol), e = G8(Math.max(is, s), i === 0 ? mid : Z.fan ? iy : mid + (iy - mid) * (1 - 0.18 * Z.hol * Math.sin(Math.PI * u)));
           if (a0) {
             quad2(a0, a, e, i0, c);
-            stroke(a0, a, q > 70 ? J.tailEdge : J.tail, 1);
+            stroke(a0, a, q > 70 ? J.tailEdge : J.tail, T4.sleek && p.swim && q > 24 ? 2 : 1);
           }
           a0 = a;
           i0 = e;
