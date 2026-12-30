@@ -6666,7 +6666,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = true ? Number(1e6) : null;
-  var BUILD = true ? String("7e856093") : "dev";
+  var BUILD = true ? String("82edb464") : "dev";
   var ROCK_WP = true;
   var FILL_BOX = true;
   var NO_SECRET = typeof __NOSECRET__ !== "undefined" && __NOSECRET__ === true;
@@ -34603,8 +34603,8 @@ void main() {
 
   // src/sim/cruisers.js
   var CRUISE = {
-    // (his note, 24 Dec: 'only in specific areas, and sometimes, not always; clear water should help a lot'): stretches of areaN cells hold them (areaP
-    // of the coast's), placeP of the cells there; murky, half clear, clear: how often they show, how much of what the water hides is given back,
+    // (his note, 24 Dec: 'only in specific areas, and sometimes, not always; clear water should help a lot'): stretches of areaN cells hold them today
+    // (areaP of the coast's, others tomorrow), placeP of the cells there; murky, half clear, clear: how often they show, how much of what the water hides is given back,
     // her shadow, and how far off she notices a lure (sim/clarity.js, the water as drawn)
     on: true,
     cellM: 400,
@@ -34644,7 +34644,9 @@ void main() {
     againP: [0, 0.4, 0.85, 1],
     alone: 0.5,
     more: [0.42, 0.28, 0.18, 0.12],
-    // (alone; else 2, 3, 4 or 5 of them)
+    // (alone; else 2, 3, 4 or 5 of them; a kind's own: WAY)
+    tradeP: [0.8, 0.55],
+    // (the days snook and corvina trade places; the stretches where they do, such a day)
     // (his note, 24 Dec: 'make them dive a bit but come up and so on, a little'): near the top for upS, then down by downM for downS and up again,
     // now and then (backP) right up under the surface, her back almost out; never nearer the bottom than floorM
     dive: { upS: [7, 20], downM: [0.9, 2.4], downS: [3, 8], backP: 0.35, backD: 0.18, backS: [2, 4], floorM: 0.5, v: 0.55 },
@@ -34657,19 +34659,20 @@ void main() {
   };
   var cfgCruise = () => ({ ...CRUISE, ...CFG.cruisers ?? {} });
   var SUITS = {
-    // (his note, 24 Dec: 'cubera rarely cruising, can happen but strange; tarpon yes')
-    rock: { roosterfish: 0.75, snook: 0.2, cubera: 0.01 },
-    shore: { roosterfish: 0.65, snook: 0.3, cubera: 0.01 },
-    beach: { roosterfish: 0.6, snook: 0.22, corvina: 0.18 },
+    // (his notes, 24 Dec: 'cubera rarely cruising, can happen but strange; tarpon yes'; 30 Dec: 'very very rare cuberas, and jacks, mostly in groups')
+    rock: { roosterfish: 0.75, snook: 0.2, jack: 0.3, cubera: 0.01 },
+    shore: { roosterfish: 0.65, snook: 0.3, jack: 0.22, cubera: 0.01 },
+    beach: { roosterfish: 0.6, snook: 0.22, corvina: 0.18, jack: 0.18 },
     river: { snook: 0.45, corvina: 0.3, tarpon: 5 },
-    mouth: { snook: 0.3, corvina: 0.25, roosterfish: 0.2, tarpon: 5 }
+    mouth: { snook: 0.3, corvina: 0.25, roosterfish: 0.2, jack: 0.25, tarpon: 5 }
   };
   var WAY = {
     roosterfish: { v: 1.5, d: 0.6, off: 12 },
     cubera: { alone: true, v: 0.7, d: 1.3, off: 4 },
     snook: { v: 0.6, d: 0.8, off: 6 },
     corvina: { v: 0.8, d: 1, off: 8 },
-    tarpon: { v: 1, d: 0.7, off: 10 }
+    tarpon: { v: 1, d: 0.7, off: 10 },
+    jack: { alone0: 0.1, more: [0.14, 0.26, 0.3, 0.3], v: 1.7, d: 0.8, off: 12 }
   };
   var CRUISE_KINDS = Object.keys(WAY);
   var hash10 = (a, b, c = 0) => {
@@ -34727,6 +34730,7 @@ void main() {
     return { pts, ring: true };
   }
   var PLACES = /* @__PURE__ */ new Map();
+  var placesN = null;
   var ROCKS_BY = null;
   function rocksIn(i, j, cell2) {
     if (!ROCKS_BY) {
@@ -34739,30 +34743,34 @@ void main() {
     }
     return ROCKS_BY.get(`${i},${j}`) ?? [];
   }
-  function placeOf(i, j, C13 = cfgCruise()) {
+  function placeOf(i, j, n, C13 = cfgCruise()) {
+    if (placesN !== n) {
+      PLACES.clear();
+      placesN = n;
+    }
     const key2 = `${i},${j}`;
     if (PLACES.has(key2)) return PLACES.get(key2);
-    const cell2 = C13.cellM, fit2 = () => {
-      if (hash10(Math.floor(i / C13.areaN), Math.floor(j / C13.areaN), 8) >= C13.areaP || hash10(i, j, 1) >= C13.placeP) return null;
+    const cell2 = C13.cellM, h3 = (a, b, k) => hash10(a, b, k + n % 100003 * 97), fit2 = () => {
+      if (h3(Math.floor(i / C13.areaN), Math.floor(j / C13.areaN), 8) >= C13.areaP || h3(i, j, 1) >= C13.placeP) return null;
       const cx = (i + 0.5) * cell2, cy = (j + 0.5) * cell2;
       if (Math.abs(shoreCoarse(cx, cy)) > cell2 * 1.6 && !rocksIn(i, j, cell2).length) return null;
       const good = (x, y) => inGrounds(x, y, 60) && harbourK(x, y) >= 0.9, id = (i + 4096) * 8192 + j + 4096 | 0;
       const rocks = rocksIn(i, j, cell2);
-      if (rocks.length && hash10(i, j, 2) < 0.75) {
-        const R4 = rocks[Math.floor(hash10(i, j, 3) * rocks.length)];
+      if (rocks.length && h3(i, j, 2) < 0.75) {
+        const R4 = rocks[Math.floor(h3(i, j, 3) * rocks.length)];
         if (good(R4.x, R4.y) && rockRing(R4, 6)) return { id, type: "rock", x: R4.x, y: R4.y, r: R4.r };
       }
       for (let k = 0; k < 24; k++) {
-        let x = (i + hash10(i, j, 10 + k)) * cell2, y = (j + hash10(i, j, 40 + k)) * cell2;
+        let x = (i + h3(i, j, 10 + k)) * cell2, y = (j + h3(i, j, 40 + k)) * cell2;
         const s = shoreAt(x, y);
         if (s > 0 || s < -140) continue;
-        const riv = riverDepth(x, y) > 0, want = riv ? 5 : 24 + 14 * hash10(i, j, 70 + k);
+        const riv = riverDepth(x, y) > 0, want = riv ? 5 : 24 + 14 * h3(i, j, 70 + k);
         const gx = shoreAt(x + 3, y) - shoreAt(x - 3, y), gy = shoreAt(x, y + 3) - shoreAt(x, y - 3), gl = Math.hypot(gx, gy);
         if (gl < 1e-3) continue;
         x += gx / gl * (-s - want);
         y += gy / gl * (-s - want);
         if (!okAt(x, y) || depthAt(x, y, true) > 9 || !good(x, y)) continue;
-        const path = shoreBeat(x, y, mix4(C13.beatM, hash10(i, j, 4)), C13);
+        const path = shoreBeat(x, y, mix4(C13.beatM, h3(i, j, 4)), C13);
         if (!path) continue;
         const F3 = spotFeat(x, y), type2 = F3.river || F3.kind === "mangrove" || F3.kind === "bank" ? "river" : F3.dMouth < 220 ? "mouth" : F3.kind === "rock" ? "shore" : "beach";
         return { id, type: type2, x, y, path };
@@ -34787,6 +34795,8 @@ void main() {
         tot += v;
       }
     }
+    const n = state.day.n, A3 = cfgCruise(), a = A3.cellM * A3.areaN;
+    if (by.snook && by.corvina && hash10(n, 91, 12) < A3.tradeP[0] && hash10(Math.floor(P8.x / a), Math.floor(P8.y / a), 13 + n % 100003 * 97) < A3.tradeP[1]) [by.snook, by.corvina] = [by.corvina, by.snook];
     return { by, tot };
   }
   function showingAt(state, P8, C13 = cfgCruise()) {
@@ -34815,10 +34825,11 @@ void main() {
           }
           const u = hash10(P8.id, n + w2, 6);
           let N7 = 1;
-          if (!WAY[sp].alone && u >= C13.alone) {
-            let q = (u - C13.alone) / (1 - C13.alone);
+          const al = WAY[sp].alone0 ?? C13.alone;
+          if (!WAY[sp].alone && u >= al) {
+            let q = (u - al) / (1 - al);
             N7 = 2;
-            for (const m of C13.more) {
+            for (const m of WAY[sp].more ?? C13.more) {
               q -= m;
               if (q <= 0 || N7 === 5) break;
               N7++;
@@ -34838,7 +34849,7 @@ void main() {
     if (!C13.on || !state.day) return out;
     const c = C13.cellM;
     for (let i = Math.floor((x - r) / c); i <= Math.floor((x + r) / c); i++) for (let j = Math.floor((y - r) / c); j <= Math.floor((y + r) / c); j++) {
-      const P8 = placeOf(i, j, C13);
+      const P8 = placeOf(i, j, state.day.n, C13);
       if (!P8 || Math.hypot(P8.x - x, P8.y - y) > r) continue;
       const S5 = showingAt(state, P8, C13);
       if (S5) out.push({ place: P8, show: S5 });
@@ -34862,7 +34873,7 @@ void main() {
       const f2 = createFish({ id: 95e4 + (G8.n = (G8.n ?? 0) + 1), species: S5.sp, sizeM, x: q.x, y: q.y, hdg, depth: W7.d + 2, spd: W7.v });
       f2.t = state.t;
       f2.veil = 1;
-      f2.cr = { key: S5.key, path, pack: pack3, s, dir, step: step2, off: off3, v: W7.v * (0.85 + 0.3 * rand()), d: W7.d * (0.8 + 0.5 * rand()), side: side2, clr: P8.clr ?? 0, wary: 0, nerve: rand(), until: S5.until, ph: rand() * 6, ph2: rand() * 6, seed: Math.floor(rand() * 1e6), born: state.t };
+      f2.cr = { key: S5.key, path, pack: pack3, s, dir, step: step2, off: off3, v: W7.v * (0.85 + 0.3 * rand()), d: W7.d * (0.8 + 0.5 * rand()), side: side2, clr: P8.clr ?? 0, dayN: state.day.n, wary: 0, nerve: rand(), until: S5.until, ph: rand() * 6, ph2: rand() * 6, seed: Math.floor(rand() * 1e6), born: state.t };
       out.push(f2);
     }
     state.cruisers.push(...out);
@@ -34893,8 +34904,8 @@ void main() {
     if (q.dWay === "down" && rockNear(f2.x + Math.sin(f2.hdg) * 2, f2.y - Math.cos(f2.hdg) * 2, q.dTo + 0.6, 5)) q.dTo = q.d;
     return Math.min(q.dTo + 0.12 * Math.sin(t * 0.5 + q.ph), q.floor ?? 9);
   }
-  var NAME2 = { roosterfish: "a roosterfish", cubera: "a cubera", snook: "a snook", corvina: "a corvina", tarpon: "a TARPON" };
-  var MANY = { roosterfish: "roosterfish", cubera: "cuberas", snook: "snook", corvina: "corvina", tarpon: "TARPON" };
+  var NAME2 = { roosterfish: "a roosterfish", cubera: "a cubera", snook: "a snook", corvina: "a corvina", tarpon: "a TARPON", jack: "a jack" };
+  var MANY = { roosterfish: "roosterfish", cubera: "cuberas", snook: "snook", corvina: "corvina", tarpon: "TARPON", jack: "jacks" };
   var scare = (state, key2, t) => {
     for (const f2 of state.cruisers) if (f2.cr.key === key2 && !f2.lureChase && f2.cr.fleeT == null) f2.cr.fleeT = t + 0.35 * f2.cr.nerve;
   };
@@ -34928,7 +34939,7 @@ void main() {
         if (d > C13.goneM) {
           f2.gone = true;
           G8.done.delete(f2.cr.key);
-        } else if (tau > f2.cr.until && f2.cr.fleeT == null && !state.cast?.at) {
+        } else if ((tau > f2.cr.until || f2.cr.dayN !== state.day.n) && f2.cr.fleeT == null && !state.cast?.at) {
           f2.cr.fleeT = t;
           f2.cr.calm = true;
         }
