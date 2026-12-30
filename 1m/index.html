@@ -6666,7 +6666,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = true ? Number(1e6) : null;
-  var BUILD = true ? String("82edb464") : "dev";
+  var BUILD = true ? String("68c1f6e0") : "dev";
   var ROCK_WP = true;
   var FILL_BOX = true;
   var NO_SECRET = typeof __NOSECRET__ !== "undefined" && __NOSECRET__ === true;
@@ -42188,7 +42188,7 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   // src/sim/tourney-boats.js
   var KN2 = 0.5144;
   var H4 = 0.5;
-  var P5 = () => ({ runKn: 21, hurryKn: 27, trollKn: 7.5, fightKn: 1.2, roamM: [700, 1500], spotKm: 25, rangeKm: [4, 25], farKm: 8, farKn: 27, jitter: 0.3, moves: { p: 0.6, twoP: 0.35, m: [3e3, 8e3] }, ...CFG.tourney?.boats ?? {} });
+  var P5 = () => ({ runKn: 21, hurryKn: 32, trollKn: 7.5, fightKn: 1.2, roamM: [700, 1500], spotKm: 25, rangeKm: [4, 25], farKm: 8, farKn: 30, lineK: 0.07, lineM: 700, capeM: [80, 550], jitter: 0.3, moves: { p: 0.6, twoP: 0.35, m: [3e3, 8e3] }, ...CFG.tourney?.boats ?? {} });
   var angTo = (dx, dy) => Math.atan2(dx, -dy);
   var wrap2 = (a) => {
     while (a > Math.PI) a -= 2 * Math.PI;
@@ -42222,6 +42222,13 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       let s = 0;
       for (const k of keys) s += o.today[k][j * W7 + i];
       all.push({ x, y, s });
+    }
+    {
+      const FS1 = def.fishS ?? CFG.tourney?.fishS ?? 3600, cap3 = Q3.farKn * KN2 * ((state.tourney?.runoutS ?? runoutOf(FS1)) + (CFG.tourney?.returnS ?? 900) + 0.5 * FS1 - 320) / 2.3, near3 = all.filter((q) => homeM(q.x, q.y) <= cap3);
+      if (near3.length >= field2.length * 2) {
+        all.length = 0;
+        all.push(...near3);
+      }
     }
     if (!all.length) all.push({ x: M4.ox + 2500, y: M4.oy + 2500, s: 0 });
     all.sort((a, b) => a.s - b.s || a.x - b.x || a.y - b.y);
@@ -42334,6 +42341,40 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     const T4 = net(), k = cellOf2(x, y), d = T4.dist[k] ?? -1, st = Math.hypot(x - T4.start.x, y - T4.start.y);
     return Math.max(1.15 * st, d >= 0 ? d * T4.G * 1.15 : 0);
   }
+  function clearWay2(p, q) {
+    const L3 = Math.hypot(q.x - p.x, q.y - p.y), ux = (q.x - p.x) / (L3 || 1), uy = (q.y - p.y) / (L3 || 1);
+    for (let d = 90; d < L3; d += 90) if (!wetAt(p.x + ux * d, p.y + uy * d)) return false;
+    for (let d = 10; d < L3; d += 10) {
+      const x = p.x + ux * d, y = p.y + uy * d;
+      if (!wetAt(x, y) || !wetAt(x - uy * 30, y + ux * 30) || !wetAt(x + uy * 30, y - ux * 30)) return false;
+    }
+    return true;
+  }
+  var lenOf = (out) => out.reduce((a, p, k) => a + (k ? Math.hypot(p.x - out[k - 1].x, p.y - out[k - 1].y) : 0), 0);
+  function ownLine(pts, r) {
+    const Q3 = P5(), out = pts.map((p) => ({ ...p }));
+    for (let i = 1; i < out.length - 1; i++) for (let k = 0; k < 10; k++) {
+      const a = r() * 6.2832, d = Q3.capeM[0] + (Q3.capeM[1] - Q3.capeM[0]) * r(), q = { x: out[i].x + Math.cos(a) * d, y: out[i].y + Math.sin(a) * d };
+      const more2 = Math.hypot(q.x - out[i - 1].x, q.y - out[i - 1].y) + Math.hypot(q.x - out[i + 1].x, q.y - out[i + 1].y) - Math.hypot(out[i].x - out[i - 1].x, out[i].y - out[i - 1].y) - Math.hypot(out[i].x - out[i + 1].x, out[i].y - out[i + 1].y);
+      if (more2 < 450 && clearWay2(out[i - 1], q) && clearWay2(q, out[i + 1])) {
+        out[i] = q;
+        break;
+      }
+    }
+    const line3 = [out[0]];
+    for (let i = 1; i < out.length; i++) {
+      const a = out[i - 1], b = out[i], L3 = Math.hypot(b.x - a.x, b.y - a.y);
+      if (L3 > 2500) for (let k = 0; k < 4; k++) {
+        const u = 0.35 + 0.3 * r(), d = (r() - 0.5) * 2 * Math.min(Q3.lineM, Q3.lineK * L3), q = { x: a.x + (b.x - a.x) * u - (b.y - a.y) / L3 * d, y: a.y + (b.y - a.y) * u + (b.x - a.x) / L3 * d };
+        if (clearWay2(a, q) && clearWay2(q, b)) {
+          line3.push(q);
+          break;
+        }
+      }
+      line3.push(b);
+    }
+    return line3;
+  }
   function routeHome(x, y) {
     const T4 = net();
     let k = cellOf2(x, y);
@@ -42362,19 +42403,11 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       k = nk;
     }
     pts.push({ ...T4.start });
-    const clear2 = (p, q) => {
-      const L3 = Math.hypot(q.x - p.x, q.y - p.y), n = Math.ceil(L3 / 10), ux = (q.x - p.x) / (L3 || 1), uy = (q.y - p.y) / (L3 || 1);
-      for (let m = 1; m < n; m++) {
-        const x2 = p.x + (q.x - p.x) * m / n, y2 = p.y + (q.y - p.y) * m / n;
-        if (!wetAt(x2, y2) || !wetAt(x2 - uy * 30, y2 + ux * 30) || !wetAt(x2 + uy * 30, y2 - ux * 30)) return false;
-      }
-      return true;
-    };
     const out = [pts[0]];
     let at3 = 0;
     while (at3 < pts.length - 1) {
       let far = at3 + 1;
-      for (let m = Math.min(pts.length - 1, at3 + 60); m > at3 + 1; m--) if (clear2(pts[at3], pts[m])) {
+      for (let m = pts.length - 1; m > at3 + 1; m -= m - at3 > 90 ? 6 : m - at3 > 40 ? 3 : 1) if (clearWay2(pts[at3], pts[m])) {
         far = m;
         break;
       }
@@ -42383,50 +42416,120 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     }
     return out;
   }
+  function planOf2(R4, f2, sp, out, leave, r) {
+    const T4 = CFG.tourney ?? {}, Q3 = P5(), FS = R4.def?.fishS ?? T4.fishS ?? 3600, RO = R4.runoutS ?? T4.runoutS ?? 480, D4 = FS + (T4.returnS ?? 900);
+    const knOf = (m) => m > Q3.farKm * 1e3 ? Q3.farKn : Q3.runKn, run = (m, kn) => m / (kn * KN2) * 1.12;
+    const L0 = lenOf(out), kn0 = knOf(L0), arr = Math.max(0, -RO + leave + run(L0, kn0) + 90);
+    const homes = [sp, ...sp.moves].map((w2) => {
+      const m = lenOf(routeHome(w2.x, w2.y)) + sp.roam;
+      return { kn: knOf(m), s: run(m, knOf(m)) + 130 };
+    });
+    const hop = (k) => {
+      const a = k ? sp.moves[k - 1] : sp, b = sp.moves[k];
+      return run(Math.hypot(b.x - a.x, b.y - a.y), Q3.runKn) + 45;
+    };
+    let n = sp.moves.length, ev = (f2.all ?? []).map((c, i) => ({ c, i, t0: c.t, e0: c.endT ?? c.t })), plan2 = null;
+    ev.forEach((e, i) => {
+      e.gap = Math.max(20, e.t0 - (i ? ev[i - 1].e0 : 0));
+      e.dur = e.e0 - e.t0;
+    });
+    const leaveBy = (k) => D4 - 60 - homes[k].s, sum = (a) => a.reduce((x, y) => x + y, 0);
+    while (n > 0 && Math.min(FS, leaveBy(n)) - arr - sum(sp.moves.slice(0, n).map((_, k) => hop(k))) < 0.5 * FS) n--;
+    for (; ; ) {
+      const hops = sp.moves.slice(0, n).map((_, k2) => hop(k2)), by = leaveBy(n), span = Math.min(FS, by) - arr - sum(hops), G8 = sum(ev.map((e) => e.gap)), F3 = sum(ev.map((e) => e.dur));
+      const g = G8 ? clamp((span - F3) / G8, 0.5, 1) : 1, moves = [];
+      let cur2 = arr, k = 0, ran = 0, bad = null;
+      const due2 = () => arr + sp.moves[k].at / FS * span + ran, go = (from) => {
+        const at3 = Math.max(from + 5, due2());
+        moves.push({ at: at3, x: sp.moves[k].x, y: sp.moves[k].y });
+        ran += hops[k];
+        const end2 = at3 + hops[k];
+        k++;
+        return end2;
+      };
+      for (const e of ev) {
+        let hook = cur2 + e.gap * g;
+        while (k < n && due2() <= hook) {
+          const left = hook - Math.max(cur2, due2());
+          hook = go(cur2) + Math.max(15, left);
+          cur2 = hook;
+        }
+        e.t = hook;
+        e.e = hook + e.dur;
+        cur2 = e.e;
+        if (e.t >= FS - 1 || e.e > by - 10) {
+          bad = e;
+          break;
+        }
+      }
+      if (bad) {
+        const D0 = R4.def ?? {}, worth2 = (e) => {
+          const c = e.c;
+          if (!(D0.kinds ?? []).includes(c.kind)) return -2;
+          if (c.landed === false) return -1;
+          return D0.type === "most" || D0.type === "first" ? 1 : D0.type === "biggest" ? c.kg : c.released ? (D0.points ?? POINTS)[c.kind] ?? 0 : Math.max(0, c.kg * LB - (MIN_LB[c.kind] ?? 0)) * (PER_LB[c.kind] ?? 1);
+        };
+        const low2 = ev.reduce((a, e) => !a || worth2(e) < worth2(a) || worth2(e) === worth2(a) && e.dur >= a.dur ? e : a, null);
+        ev = ev.filter((e) => e !== low2);
+        continue;
+      }
+      while (k < n && Math.max(cur2 + 5, due2()) + hops[k] < Math.min(FS, by) - 240) cur2 = go(cur2);
+      const last2 = ev.length ? ev[ev.length - 1].e : 0;
+      plan2 = { moves, by: leaveBy(moves.length), kn: homes[moves.length].kn, homeS: homes[moves.length].s, last: last2 };
+      break;
+    }
+    plan2.back = f2.dq ? Math.max(plan2.last + 10, D4 + 330 + 300 * r() - plan2.homeS) : Math.min(plan2.by, Math.max(plan2.last + 10, FS + 15 + 100 * r()));
+    plan2.kn0 = kn0;
+    plan2.ev = ev;
+    return plan2;
+  }
+  function settle(R4, f2, plan2, now4) {
+    const at3 = (t) => {
+      for (const e of plan2.ev) {
+        if (Math.abs(e.t0 - t) < 0.01) return e.t;
+        if (Math.abs(e.e0 - t) < 0.01) return e.e;
+      }
+      return null;
+    };
+    R4.calls = R4.calls.filter((c) => {
+      if (c.from !== f2.name || /checkin$/.test(c.voice ?? "")) return true;
+      const t = at3(c.at - R4.linesIn);
+      if (t == null) return false;
+      c.at = R4.linesIn + t;
+      return true;
+    });
+    f2.all = plan2.ev.map((e) => ({ ...e.c, t: e.t, endT: e.e }));
+    f2.catches = f2.all.filter((c) => c.landed).map((c) => ({ kind: c.kind, kg: c.kg, kept: c.kept, t: c.endT, hookT: c.t }));
+  }
   function setUp(state) {
     const R4 = state.tourney, rand = rng2(((R4.seed ?? 0) ^ 723573) >>> 0), Q3 = CFG.tourney ?? {}, S0 = net().start;
-    const spots = spotsFor(state, R4.def, R4.field, rand), runout = R4.runoutS ?? Q3.runoutS ?? 480, FS0 = R4.def?.fishS ?? Q3.fishS ?? 3600, B3 = P5();
-    const leaves = R4.field.map(() => rand() * 70), routes = spots.map((sp) => {
+    const spots = spotsFor(state, R4.def, R4.field, rand), FS = R4.def?.fishS ?? Q3.fishS ?? 3600;
+    const own = R4.field.map((f2, i) => rng2(((R4.seed ?? 0) + 131 * (i + 1) ^ 73701) >>> 0));
+    const leaves = R4.field.map(() => rand() * 70), routes = spots.map((sp, i) => {
       const out = routeHome(sp.x, sp.y).reverse();
-      out.push(sp);
-      return out;
+      if (Math.hypot(out[out.length - 1].x - sp.x, out[out.length - 1].y - sp.y) > 100) out.push({ x: sp.x, y: sp.y });
+      else out[out.length - 1] = { x: sp.x, y: sp.y };
+      return ownLine(out, own[i]);
     });
-    const lenOf2 = (out) => out.reduce((a, p, k) => a + (k ? Math.hypot(p.x - out[k - 1].x, p.y - out[k - 1].y) : 0), 0);
-    const runKnOf = (out) => lenOf2(out) > B3.farKm * 1e3 ? B3.farKn : B3.runKn;
-    if (!R4.spread) {
-      R4.spread = true;
-      R4.field.forEach((f2, i) => {
-        const arr = -runout + leaves[i] + lenOf2(routes[i]) / (runKnOf(routes[i]) * KN2) * 1.15 + 90;
-        if (arr <= 0) return;
-        const m = (t) => t < FS0 ? arr + t * (FS0 - arr) / FS0 : t;
-        for (const c of /* @__PURE__ */ new Set([...f2.all ?? [], ...f2.catches ?? []])) {
-          const dur = (c.endT ?? c.t) - c.t;
-          if (c.hookT != null) {
-            const h3 = c.hookT;
-            c.hookT = m(h3);
-            c.t = c.t - h3 + c.hookT;
-          } else {
-            c.t = m(c.t);
-            if (c.endT != null) c.endT = c.t + dur;
-          }
-        }
-        for (const c of R4.calls) if (c.from === f2.name && !/checkin$/.test(c.voice ?? "")) c.at = R4.linesIn + m(c.at - R4.linesIn);
-      });
+    const plans = R4.plans ?? R4.field.map((f2, i) => planOf2(R4, f2, spots[i], routes[i], leaves[i], own[i]));
+    if (!R4.plans) {
+      R4.plans = plans;
+      R4.field.forEach((f2, i) => settle(R4, f2, plans[i]));
       R4.calls.sort((a, b) => a.at - b.at);
+      R4.next = R4.calls.filter((c) => c.at <= (state.t ?? 0)).length;
     }
     R4.boats = R4.field.map((f2, i) => {
-      const out = routes[i];
-      const FS = R4.def?.fishS ?? Q3.fishS ?? 3600, deadline = FS + (Q3.returnS ?? 900), lastFish = Math.max(0, ...(f2.all ?? f2.catches ?? []).map((c) => c.endT ?? c.t ?? 0));
-      const due2 = f2.dq ? deadline + 240 + rand() * 240 : Math.max(deadline, lastFish > FS ? lastFish + (Q3.afterFightS ?? 600) : 0) - 150, back = f2.dq ? Math.max(lastFish + 10, due2) : Math.max(lastFish + 10, FS + 15 + rand() * 100);
+      const out = routes[i], pl = plans[i];
       return {
         name: f2.name,
-        all: f2.all ?? f2.catches,
+        all: f2.all,
         dq: !!f2.dq,
         near: fieldMode(R4.def ?? {}) !== "troll",
         home: { x: spots[i].x, y: spots[i].y },
-        moves: spots[i].moves ?? [],
+        moves: pl.moves.map((m) => ({ ...m })),
         roam: spots[i].roam,
         rand: rng2(((R4.seed ?? 0) + 97 * (i + 1) ^ 1514) >>> 0),
+        own: own[i],
         x: S0.x,
         y: S0.y,
         px: S0.x,
@@ -42436,7 +42539,8 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         hdg: out[1] ? angTo(out[1].x - S0.x, out[1].y - S0.y) : WORLD.start.hdg,
         spd: 0,
         leave: leaves[i],
-        runKn: runKnOf(routes[i]),
+        runKn: pl.kn0,
+        homeKn: pl.kn,
         turn: 0,
         turnT: 0,
         gone: false,
@@ -42445,13 +42549,22 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         route: out,
         way: 1,
         trail: [],
-        back,
-        due: due2,
-        lastFish,
+        back: pl.back,
+        due: FS + (Q3.returnS ?? 900),
+        lastFish: pl.last,
         slot: i,
         tau: -(R4.runoutS ?? Q3.runoutS ?? 480)
       };
     });
+  }
+  function prepareBoats(state) {
+    const R4 = state.tourney;
+    if (R4?.field?.length && state.day && !R4.boats) setUp(state);
+  }
+  function settledField(def, field2, day, seed5) {
+    const st = { t: 0, day, tourney: { def, field: field2, calls: [], linesIn: 0, seed: seed5, runoutS: runoutOf(def.fishS) } };
+    prepareBoats(st);
+    return st.tourney.field;
   }
   var QUAY = [[66, 11], [45, 11], [24, 11], [3, 11], [-18, 11], [-39, 11], [-60, 11], [66, 17.5], [45, 17.5], [24, 17.5]];
   function berthOf(i) {
@@ -42487,6 +42600,13 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     }
     return best2;
   }
+  function offRock(b) {
+    for (let k = 1; k <= 12; k++) for (const sg of [1, -1]) {
+      const h3 = b.hdg + sg * k * 0.262, sx = Math.sin(h3), sy = -Math.cos(h3);
+      if ([1, 3, 6].every((d) => wetAt(b.x + sx * d, b.y + sy * d)) && clearAhead(b.x, b.y, h3, 60)) return wrap2(h3);
+    }
+    return deeper(b);
+  }
   function rejoin(b) {
     if (!b.route) return;
     let best2 = -1, bd = 1e9;
@@ -42505,6 +42625,11 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   }
   function stepOne(b, tau, Q3, R4) {
     if (b.in) return berth(b, tau, R4);
+    if (!b.dq && R4 && !R4.cut && b.due != null && tau > b.due) {
+      b.dq = true;
+      const f2 = R4.field?.[b.slot];
+      if (f2) f2.dq = true;
+    }
     let wantSpd = Q3.trollKn, want = b.hdg, fish = null;
     const runout = R4?.runoutS ?? CFG.tourney?.runoutS ?? 480;
     if (tau < -runout + b.leave) wantSpd = 0;
@@ -42535,20 +42660,25 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
           if (b.moves?.length && tau >= b.moves[0].at) {
             const m = b.moves.shift();
             b.home = { x: m.x, y: m.y };
+            b.running = true;
           }
-          if (toHome > (b.roam ?? Q3.roamM[1] ?? 1100)) {
+          if (b.running && Math.hypot(b.home.x - b.x, b.home.y - b.y) < Math.min(250, b.roam ?? 250)) b.running = false;
+          if (b.running) {
+            want = angTo(b.home.x - b.x, b.home.y - b.y);
+            wantSpd = Q3.runKn;
+          } else if (toHome > (b.roam ?? Q3.roamM[1] ?? 1100)) {
             want = angTo(b.home.x - b.x, b.home.y - b.y);
             if (toHome > 2.5 * (b.roam ?? 1100)) wantSpd = Q3.runKn;
           }
-          if (b.due != null && tau >= b.lastFish + 10 && tau + homeM(b.x, b.y) / (Q3.runKn * KN2) + 60 >= b.due) b.back = tau;
         }
       }
       b.out = b.out || Math.hypot(b.x - net().start.x, b.y - net().start.y) > 250;
     } else {
       if (!b.homing) {
         b.homing = true;
-        b.route = [{ x: b.x, y: b.y }, ...routeHome(b.x, b.y)];
+        b.route = ownLine([{ x: b.x, y: b.y }, ...routeHome(b.x, b.y)], b.own);
         b.way = 1;
+        b.running = false;
       }
       const p = along2(b);
       if (!p || Math.hypot(b.x - net().start.x, b.y - net().start.y) < 150) {
@@ -42558,9 +42688,9 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         if (!b.dq && R4 && (R4.tau ?? tau) - tau < 5) (R4.inCalls ?? (R4.inCalls = [])).push(b.name);
         return berth(b, tau, R4);
       }
-      const dS = Math.hypot(b.x - net().start.x, b.y - net().start.y), late = !b.dq && b.due != null && tau + 1.1 * dS / (Q3.runKn * KN2) > b.due + 120;
+      const dS = Math.hypot(b.x - net().start.x, b.y - net().start.y), late = !b.dq && b.due != null && tau + 1.1 * dS / ((b.homeKn ?? Q3.runKn) * KN2) > b.due - 45;
       want = angTo(p.x - b.x, p.y - b.y);
-      wantSpd = dS < 300 ? 7 : late ? Q3.hurryKn : Q3.runKn;
+      wantSpd = dS < 300 ? 7 : late ? Q3.hurryKn : b.homeKn ?? Q3.runKn;
     }
     if (b.esc > 0) {
       b.esc -= H4;
@@ -42569,7 +42699,11 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       if (b.esc <= 0) rejoin(b);
     }
     if (Math.abs(wrap2(want - b.hdg)) > 1.2) wantSpd = Math.min(wantSpd, 10);
-    steer(b, want, fish ? 0.12 : b.spd > 14 ? 0.18 : 0.35);
+    if (b.offS > 0) {
+      b.offS -= H4;
+      wantSpd = 4;
+      b.hdg = wrap2(b.hdg + clamp(wrap2(b.offH - b.hdg), -0.6 * H4, 0.6 * H4));
+    } else steer(b, want, fish ? 0.12 : b.spd > 14 ? 0.18 : 0.35);
     b.spd += clamp(wantSpd - b.spd, -3 * H4, 2 * H4);
     const v = b.spd * KN2 * H4, nx = b.x + Math.sin(b.hdg) * v, ny = b.y - Math.cos(b.hdg) * v;
     if (wetAt(nx, ny) || !wetAt(b.x, b.y)) {
@@ -42577,7 +42711,13 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       b.y = ny;
     } else {
       b.spd *= 0.5;
-      b.hdg = wrap2(b.hdg + (clearAhead(b.x, b.y, b.hdg + 0.6, 30) ? 0.3 : -0.3));
+      if (!(b.offS > 0)) {
+        b.offS = 14;
+        b.offH = offRock(b);
+      } else if (Math.abs(wrap2(b.offH - b.hdg)) < 0.05) {
+        b.x = nx;
+        b.y = ny;
+      }
     }
     b.wT = (b.wT ?? 0) + H4;
     if (b.wT >= 15) {
@@ -42624,6 +42764,7 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   }
   function cutBoats(R4, tau) {
     const Q3 = CFG.tourney ?? {}, ret = Q3.returnS ?? 900;
+    R4.cut = true;
     for (const b of R4.boats ?? []) {
       b.all = (b.all ?? []).filter((c) => c.t <= tau);
       b.lastFish = Math.max(0, ...b.all.map((c) => c.endT ?? c.t ?? 0));
@@ -42664,7 +42805,7 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         spd: b.spd,
         slot: b.slot ?? 0,
         tau: R4.tau,
-        lines: !!b.there && !b.in && !b.homing && R4.tau >= 0 && R4.tau < b.back,
+        lines: !!b.there && !b.in && !b.homing && !b.running && R4.tau >= 0 && R4.tau < b.back,
         catch: ci >= 0 ? all[ci] : null,
         catchI: ci,
         sinceOut: R4.tau - lastEnd,
@@ -59103,7 +59244,7 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     ROCKS3 = idx2;
     NET2 = net3;
   }
-  var lenOf = (pts) => {
+  var lenOf2 = (pts) => {
     let m = 0;
     for (let i = 1; i < pts.length; i++) m += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
     return m;
@@ -59197,7 +59338,7 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     };
     if (s < 0 || comp(s) !== comp(t) && comp(s) !== big) s = yield* outOf(x0, y0, big, head2, false, { x: x1, y: y1 });
     if (t < 0 || comp(s) !== comp(t) && comp(t) !== big) t = yield* outOf(x1, y1, comp(s) || big, tail, true, head2[head2.length - 1]);
-    if (s < 0 || t < 0) return head2.length > 1 ? { pts: head2, m: lenOf(head2), partial: true } : null;
+    if (s < 0 || t < 0) return head2.length > 1 ? { pts: head2, m: lenOf2(head2), partial: true } : null;
     for (const back of [false, true]) {
       const k = back ? t : s, other = back ? s : t;
       if (!(yield* pocket(N7, k, other))) continue;
@@ -59243,14 +59384,14 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       clearSeen(N7);
       if (!f2) {
         mid = R4.pts;
-        return { pts: [...head2.slice(0, -1), ...mid], m: lenOf([...head2.slice(0, -1), ...mid]), partial: true };
+        return { pts: [...head2.slice(0, -1), ...mid], m: lenOf2([...head2.slice(0, -1), ...mid]), partial: true };
       }
       head2.splice(head2.length - 1, 1, ...R4.pts.slice(0, -1), ...f2);
       s = yield* joinAt(N7, f2[f2.length - 1].x, f2[f2.length - 1].y);
-      if (s < 0) return { pts: head2, m: lenOf(head2), partial: true };
+      if (s < 0) return { pts: head2, m: lenOf2(head2), partial: true };
     }
     const pts = [...head2.slice(0, -1), ...mid, ...tail.slice(1)];
-    return { pts, m: lenOf(pts) };
+    return { pts, m: lenOf2(pts) };
   }
   var POCKET = 6e3;
   function* pocket(N7, k, other) {
@@ -59537,7 +59678,7 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
   }
   function finish2(j, value) {
     const r = value ?? { pts: [{ x: j.bx, y: j.by }], m: 0, partial: true };
-    if (r.partial) r.m = lenOf(r.pts) + Math.hypot(j.wx - r.pts[r.pts.length - 1].x, j.wy - r.pts[r.pts.length - 1].y);
+    if (r.partial) r.m = lenOf2(r.pts) + Math.hypot(j.wx - r.pts[r.pts.length - 1].x, j.wy - r.pts[r.pts.length - 1].y);
     KEPT.set(j.key, { wx: j.wx, wy: j.wy, t: j.t, tc: j.t, lx: j.bx, ly: j.by, r });
     if (KEPT.size > 8) KEPT.delete(KEPT.keys().next().value);
   }
@@ -59564,7 +59705,7 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         again = P8.length > 1 && (offLeg(b, { x: E.lx, y: E.ly }, P8[1]) > OFF_M || landBetween(b, P8[1])) || r.partial && now4 - E.t >= 5;
       }
       P8[0] = { x: b.x, y: b.y };
-      r.m = lenOf(P8) + (r.partial ? Math.hypot(wp.x - P8[P8.length - 1].x, wp.y - P8[P8.length - 1].y) : 0);
+      r.m = lenOf2(P8) + (r.partial ? Math.hypot(wp.x - P8[P8.length - 1].x, wp.y - P8[P8.length - 1].y) : 0);
       if (!again) return r;
     }
     if (!(JOB && JOB.key === key2 && JOB.wx === wp.x && JOB.wy === wp.y)) WANT2.set(key2, { wx: wp.x, wy: wp.y, bx: b.x, by: b.y, t: now4 });
@@ -91282,7 +91423,7 @@ ${up2.hinted}`;
         if (barlowDraws(him)) {
           deal1("him", now4);
           later(600, next);
-        } else later(300, settle);
+        } else later(300, settle2);
       };
       later(550, next);
     }
@@ -91290,9 +91431,9 @@ ${up2.hinted}`;
       holeDown = false;
       revealT = now4;
       F3.setActs();
-      later(700, settle);
+      later(700, settle2);
     }
-    function settle() {
+    function settle2() {
       playing = false;
       const r = outcome(you, him), back = payout(r, stake);
       if (back) pay(back);
@@ -94154,7 +94295,7 @@ ${up2.hinted}`;
       if (t.status === "signed") {
         const b = el15("button", null, `Skip day ${L3.at + 1} (it scores nothing)`);
         b.onclick = () => {
-          const field2 = t.custom ? {} : fieldScores(D4, fieldOf2({ ...D4, fishS: t.fishS ?? D4.fishS }, day, t.seed, L3.at));
+          const DF = { ...D4, fishS: t.fishS ?? D4.fishS }, field2 = t.custom ? {} : fieldScores(D4, settledField(DF, fieldOf2(DF, day, t.seed, L3.at), day, t.seed + L3.at >>> 0));
           legAbandoned(t, D4, `Day ${L3.at + 1}: skipped. That day scores nothing.`, field2);
           save4();
           getSfx()?.play.tap?.();
@@ -104332,8 +104473,8 @@ ${up2.hinted}`;
           const dtS = Math.min(0.1, Math.max(0, state.t - (C13.showDT ?? state.t)));
           C13.showDT = state.t;
           C13.showD = C13.showD == null || D4 < 0.1 ? want : C13.showD + (want - C13.showD) * (1 - Math.exp(-dtS / 0.22));
-          const settle = isPlug && mode === "sink" && D4 > 0.05 ? Math.sin(state.t * 3.4) * 0.07 : 0, deep2 = deepOf(C13.showD);
-          drawLure(g, wp.x, wp.y, ang + settle, { ...lureSpec2, roll: roll4 }, { plain: true, fine: true, load: mode === "skate" ? 0.5 : 0.04, t: state.t, scale: scale0 * lenK * underLook(C13.showD).shrink * (1 - 0.22 * deep2), alpha: 1 - 0.75 * deep2, depth: D4 > 0.1 ? C13.showD : null });
+          const settle2 = isPlug && mode === "sink" && D4 > 0.05 ? Math.sin(state.t * 3.4) * 0.07 : 0, deep2 = deepOf(C13.showD);
+          drawLure(g, wp.x, wp.y, ang + settle2, { ...lureSpec2, roll: roll4 }, { plain: true, fine: true, load: mode === "skate" ? 0.5 : 0.04, t: state.t, scale: scale0 * lenK * underLook(C13.showD).shrink * (1 - 0.22 * deep2), alpha: 1 - 0.75 * deep2, depth: D4 > 0.1 ? C13.showD : null });
         }
         if (mode === "skate" && pulling) {
           const nxs = Math.cos(ang + Math.PI), nys = Math.sin(ang + Math.PI), Lp = scale0 * GLYPH_PX * 0.08;
@@ -108753,6 +108894,8 @@ void main() {
       legs: T4.legs ? { ...T4.legs, meName: T4.custom ? getTogether()?.name ?? "You" : myBoat, crew: !!T4.custom } : null,
       linesInSea: firstOut ?? (hers && hers.id === T4.id && hers.seed === T4.seed ? hers.linesInSea : null) ?? kept2
     });
+    prepareBoats(S5);
+    if (T4.legs && !T4.custom) T4.legs.fieldNow = fieldScores(def, S5.tourney.field);
     T4.status = "atSea";
     T4.myBoat = myBoat;
     saveTown();
