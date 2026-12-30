@@ -6672,7 +6672,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("7a840f28") : "dev";
+  var BUILD = true ? String("d1ebf932") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -53246,6 +53246,8 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
       outline: C13.outline ?? "#0B1220"
     };
     if (id === "roosterfish") Object.assign(D4, { back: "#5E6B73", backHi: "#7C8A92", upper: "#8A97A0", upperHi: "#A6B1B8", mark: "#0E1114", comb: "#55603F", combSpine: "#0B0D0F", fin: "#5C6846", finHi: "#87936A", finEdge: "#3E4732", pec: "#B4B9A6", pecEdge: "#D2D6C6", pelvic: "#E2E6E8", ring: "#A8964A" });
+    if (id === "yellowfin") Object.assign(D4, { pec: "#3E4657", pecEdge: "#B0963F" });
+    if (id === "bigeye") Object.assign(D4, { pec: "#384258", pecEdge: "#8E8358" });
     if (id === "wahoo") Object.assign(D4, { back: "#1A2C78", backHi: "#2F49A2", upper: "#28479C", upperHi: "#4468BE", mid: "#4A74B0", midHi: "#6E95CA", pale: "#A2C6F6", gill: "#14215A", fin: "#1B2B70", finHi: "#4A68B8", finEdge: "#101A48", comb: "#3F5CA6", tail: "#18265F", tailHi: "#3A54A0", tailEdge: "#0F1840", pec: "#1C2F7C", pecEdge: "#6286D2", pelvic: "#22357E", outline: "#0B1440" });
     DRESS.set(id, D4);
     return D4;
@@ -53449,7 +53451,7 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
     T4.phase = o.phase ?? 0;
     T4.bars = o.bars ?? 0;
     const P8 = (v) => [bx + v[0] * q, by + (v[1] - KV * v[2]) * q, dot4(v, EYE2), v[2]], pt = (s, up2, left) => P8(fr4.at(s, up2, left));
-    const ns = Math.round(cl10(q / (id === "wahoo" ? 1.2 : 1.7), 14, 96)), nt = Math.round(cl10(q / (T4.sleek ? q < 90 ? 4.2 : 3 : id === "roosterfish" || id === "broomtail" ? 3.6 : 5), T4.sleek ? 12 : 10, T4.sleek ? 40 : 34)), s12 = T4.tail.base + 0.012, [b0, b1, b2, b3] = T4.band, head2 = T4.gill, open5 = gape > 0.05;
+    const ns = Math.round(cl10(q / (id === "wahoo" ? 1.2 : 1.7), 14, 96)), nt = Math.round(cl10(q / (T4.sleek ? q < 90 ? 4.2 : 3 : id === "roosterfish" || id === "broomtail" ? 3.6 : 5), T4.sleek ? 12 : 10, T4.sleek ? 56 : 34)), s12 = T4.tail.base + 0.012, [b0, b1, b2, b3] = T4.band, head2 = T4.gill, open5 = gape > 0.05;
     const flare = Q3.tube ? cl10(p.flare ?? 0) * Q3.tube.flare : 0, wing = Q3.tube && (open5 || flare > 0.1) ? 0.016 * gape * Math.max(0.5, Q3.tube.flare) + Math.sin(flare) * 0.098 : 0, cheek = Math.max(0.026 * gape * (Q3.tube?.w ?? 0) / 0.074, 0.62 * wing), puff = (th) => ss8(0.45, 1.25, Math.min(th, 2 * Math.PI - th));
     const tube = open5 ? Q3.tube : null, stout = (s) => 1 + (T4.stout ? T4.stout * ss8(0.16, 0.32, s) * (1 - ss8(0.56, 0.8, s)) : 0);
     let prev = null;
@@ -53469,7 +53471,7 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
         for (let j = 0; j < nt; j++) {
           const th = 2 * Math.PI * (j + 0.5) / nt, cu = Math.cos(th), sv = Math.sin(th), nr = norm4(add3([f2.D[0] * cu / hh6, f2.D[1] * cu / hh6, f2.D[2] * cu / hh6], f2.L, sv / w2));
           if (dot4(nr, EYE2) < -0.12) continue;
-          const F0 = (1 - cu) / 2, F3 = F0 + (T4.sleek ? 6e-3 : 0.018) * (hash16(k * 7 + (sv > 0 ? 3 : 5)) - 0.5), d = dot4(nr, SUN), sp = dot4(nr, HALF), face = sm8 < head2;
+          const F0 = (1 - cu) / 2, F3 = F0 + (T4.sleek ? 0 : 0.018) * (hash16(k * 7 + (sv > 0 ? 3 : 5)) - 0.5), d = dot4(nr, SUN), sp = dot4(nr, HALF), face = sm8 < head2;
           let c = 0;
           if (gape > 0.15 && sm8 < Q3.x && F3 > 0.8) c = J.mouth;
           else if (T4.sleek ? q > 80 && Math.abs(sm8 - head2 + 0.16 * (F3 - 0.55) * (F3 - 0.55)) < Math.max(4e-3, 0.4 / q) && F3 > 0.26 && F3 < 0.88 : Math.abs(sm8 - head2) < Math.max(6e-3, 0.5 / q) && F3 > 0.22 && F3 < 0.9) c = J.gill;
@@ -53676,9 +53678,15 @@ ${P8} .tp-cardface.back{background:repeating-linear-gradient(45deg,#3A2E46 0 4px
           if (i) c0 = add3(c0, d, Z.len / n);
           const cw = Z.ch * ((1 - Z.round) * Math.pow(1 - u, 0.75) + Z.round * (0.55 + 0.75 * u) * Math.sqrt(Math.max(0, 1 - Math.pow(u, 5)))), e = norm4(add3(f2.A, d, -dot4(f2.A, d))), a = P8(add3(c0, e, cw * 0.5)), b = P8(add3(c0, e, -cw * 0.5));
           if (a0) {
-            quad2(a0, a, b, d0, J.pec);
-            if (!T4.sleek || q > 110) stroke(a0, a, J.pecEdge, 1);
-            else stroke(a0, a, J.pec, 1);
+            if (T4.sleek) {
+              const up2 = cross3(e, d), k2 = dot4(up2, EYE2) * dot4(up2, f2.D) > 0 ? J.pec : J.pecEdge;
+              quad2(a0, a, b, d0, k2);
+              stroke(a0, a, k2, 1);
+              if (q > 110) stroke(d0, b, J.pecEdge, 1);
+            } else {
+              quad2(a0, a, b, d0, J.pec);
+              stroke(a0, a, J.pecEdge, 1);
+            }
           }
           a0 = a;
           d0 = b;
