@@ -6668,7 +6668,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = typeof __START__ !== "undefined" ? Number(__START__) : null;
-  var BUILD = true ? String("a0a5a2ca") : "dev";
+  var BUILD = true ? String("9c3f0c95") : "dev";
   var ROCK_WP = typeof __ROCKWP__ !== "undefined" && __ROCKWP__ === true;
   var FILL_BOX = typeof __FILLBOX__ !== "undefined" && __FILLBOX__ === true;
   var NO_SECRET = true;
@@ -106026,6 +106026,7 @@ ${up2.hinted}`;
     }
     mesh.n = j / VF;
   }
+  var WIDE2 = 1.9;
   var FRONT3 = 3.2;
   var BACK2 = 5;
   function toMesh(A3, Z, V, ia, ib, ic, id, o, flip) {
@@ -106040,7 +106041,8 @@ ${up2.hinted}`;
         const z = Z[i];
         N7 = nrm(P8, i, Z.length, 2) ?? N7;
         if (!N7) continue;
-        R4.push([z[0] + N7[0] * z[2], z[1] + N7[1] * z[2], z[0] - N7[0] * z[2], z[1] - N7[1] * z[2], 1, -1, z[5], z[3], z[6], z[4]]);
+        const q = z[2] * WIDE2;
+        R4.push([z[0] + N7[0] * q, z[1] + N7[1] * q, z[0] - N7[0] * q, z[1] - N7[1] * q, WIDE2, -WIDE2, z[5], z[3], z[6], z[4]]);
       }
       strip(R4, 0, 1, ia, ib, ic, id, o);
     }
@@ -106758,12 +106760,16 @@ void main() {
       float lip = sm(-0.35, 0.1, e), sh = max(lip, sm(0.42, 0.56, tone + 0.3 * (rag - 0.5)));
       over(uFoam * mix(vec3(1.0), mix(SHADE, vec3(1.0), sh), uDetail), uK.z * z); } }
   } else {
-    float e = vA.x, ea = abs(e); if (ea > 1.0) discard;
+    // (his note, 30 Dec: 'the white water cone back is a bit too perfect, the edges are too straight'): it wanders a little to either side, and each edge of it goes
+    // in and out by itself, in tongues and small rags, more the further astern; past its edge a few loose bits, the pale water under it in patches
+    float loose = uDetail * (0.45 + 0.55 * sm(0.0, 0.5, far)), e = vA.x + (N(s * 0.55 + 11.0, 23.0) - 0.5) * 0.9 * loose, side = e > 0.0 ? 0.0 : 47.0;
+    float rim = 0.95 + loose * ((N(s * 1.1 + side, 5.0 + side) - 0.5) * 1.5 + (N(w.x * 4.2 / uG + side, w.y * 4.2 / uG + t * 0.12) - 0.5) * 1.1 + fine * 0.45), ea = abs(e) / max(0.3, rim); if (ea > 1.0) discard;
+    float pale = mix(1.0, sm(0.3, 0.62, N(w.x * 2.6 / uG + 80.0, w.y * 2.6 / uG + 14.0 + t * 0.1) + 0.3 * fine + 0.16 * (1.0 - far)), 0.85 * uDetail) * mix(1.0, 1.0 - sm(0.45, 1.0, ea), uDetail);
     float lob = uLobes > 1.5 ? 1.0 - 0.55 * vB.x * (0.5 + 0.5 * cos(3.14159 * (e + 1.0) * uLobes)) : 1.0, ws = vA.z * (1.0 - ea * ea * ea) * lob; if (ws < 0.02) discard;
     // big patches and small as before; with them streaks along the way she went, and boils
     float z = 0.5 * N(w.x * 3.1 / uG + 40.0, w.y * 3.1 / uG + t * 0.25) + 0.5 * N((w.x * 11.0 + t * 0.6) / uG, (w.y * 11.0 - t * 0.4) / uG), str = N(s * 1.3 + seed, e * 15.0 + 7.0 + (N(s * 0.5, 3.0) - 0.5) * 5.0) - 0.5;
     z += uDetail * (fine * 0.3 + str * 0.34 * (1.0 - 0.6 * far)); float th = 0.74 - 0.4 * ws, web = 1.0 - abs(2.0 * N(w.x * 5.0 / uG + 13.0, w.y * 5.0 / uG + 9.0 - t * 0.15) - 1.0 + fine * 0.3);
-    if (uPart < 0.5) over(uFace, 0.45 * ws); else { float a = sm(th, th + 0.06, z); float sh = sm(0.4, 0.56, tone + 0.25 * str + 0.25 * (z - th));
+    if (uPart < 0.5) over(uFace, 0.45 * ws * pale); else { float a = sm(th, th + 0.06, z); float sh = sm(0.4, 0.56, tone + 0.25 * str + 0.25 * (z - th));
     a = max(a, uDetail * 0.5 * sm(0.9, 0.96, web) * sm(0.4, 0.75, ws) * sm(0.4, 0.55, tone)); over(uFoam * mix(vec3(1.0), mix(SHADE, vec3(1.0), sh), uDetail), (0.4 + 0.42 * min(1.0, ws)) * a); }
   }
   if (O.a < 0.004) discard;
