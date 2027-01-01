@@ -6956,7 +6956,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = true ? Number(1e6) : null;
-  var BUILD = true ? String("cf85d9d0") : "dev";
+  var BUILD = true ? String("c6418ff8") : "dev";
   var ROCK_WP = true;
   var FILL_BOX = true;
   var NO_SECRET = typeof __NOSECRET__ !== "undefined" && __NOSECRET__ === true;
@@ -84287,18 +84287,26 @@ ${up2.hinted}`;
 
   // src/data/places-open.js
   var BOARD = {
-    costaRica: { at: [-84.2, 9.4], name: "Costa Rica", town: "Quepos", lines: ["Home. River mouths, rocks and beaches close in, and the drop-off an hour out.", "Known for: sailfish, roosterfish, dorado, cubera snapper, black marlin.", "Best: December to April for sailfish, the rains for the rest."] },
+    costaRica: { at: [-84.2, 9.4], name: "Costa Rica", giant: "the sailfish", side: "r", town: "Quepos", lines: ["Home. River mouths, rocks and beaches close in, and the drop-off an hour out.", "Known for: sailfish, roosterfish, dorado, cubera snapper, and now and then a marlin.", "Best: December to April for sailfish, the rains for the rest."] },
     kona: {
       at: [-156, 19.65],
       name: "Kona, Hawaii",
+      giant: "the blue marlin",
       town: "Honok\u014Dhau",
       lines: ["A black coast under a volcano, where the deep water starts at the harbour mouth. Calm on most days.", "Known for: the biggest blue marlin in the Pacific, big ahi round the buoys, ono on the edge.", "Best: May to September for the blues, winter for striped marlin and bigeye."],
       need: "Land a marlin in Costa Rica first, any kind. Then the big ones are waiting for you here.",
       open: (town) => landedOf(town, ["blue", "black", "striped"]) > 0 || !!storyOf(town)?.done?.marlin
     }
   };
+  var SOON = {
+    barrierReef: { at: [145.9, -14.8], name: "Great Barrier Reef, Australia", short: "Barrier Reef", giant: "the black marlin", lines: ["A wall of coral, and the deep right outside it. The giants swim along the edge.", "Known for: black marlin, and more of them over 1,000 lb than anywhere.", "Best: September to December."] },
+    magBay: { at: [-112.3, 24.5], name: "Magdalena Bay, Mexico", short: "Mag Bay", giant: "the striped marlin", lines: ["In autumn the sardines gather outside this bay, and striped marlin come in packs to eat them.", "Known for: birds, bait balls, and more striped marlin in a day than you can count.", "Best: October to December."] },
+    ascension: { at: [-15.4, -7.95], name: "Ascension Island", short: "Ascension", side: "l", giant: "the yellowfin tuna", lines: ["A lone volcano in the middle of the Atlantic, with deep water right off the rocks.", "Known for: yellowfin of 200 to 300 lb, big wahoo, and blue marlin over 1,000 lb. A bit of everything, all of it large.", "Best: yellowfin all year, October to January for the marlin."] },
+    newZealand: { at: [174.6, -34.9], name: "New Zealand", giant: "the swordfish", lines: ["Cooler water, with deep trenches and banks off the north. The swordfish live 300 to 900 metres down.", "Known for: swordfish, very big striped marlin, and bluefin off the South Island.", "Best: January to April for striped marlin, March to July for swordfish, winter for bluefin."] },
+    novaScotia: { at: [-61.7, 45.8], name: "Nova Scotia, Canada", short: "Nova Scotia", giant: "the bluefin tuna", lines: ["Cold, shallow water full of herring and mackerel, and the biggest tuna in the sea come in to eat them.", "Known for: giant bluefin. The heaviest ever landed on a rod came from here: 1,496 lb, in 1979.", "Best: August to October."] }
+  };
   var placeOpen = (town, id) => id === HOME || !!town?.owned?.[id] || !storyOf(town) || !!storyOf(town)?.free || !!BOARD[id]?.open?.(town);
-  var onBoard = (town) => PLACES.filter((p) => BOARD[p.id]).map((p) => ({ ...BOARD[p.id], id: p.id, open: placeOpen(town, p.id) }));
+  var onBoard = (town) => PLACES.filter((p) => BOARD[p.id]).map((p) => ({ ...BOARD[p.id], id: p.id, open: placeOpen(town, p.id) })).concat(Object.entries(SOON).filter(([id]) => !PLACES.some((p) => p.id === id)).map(([id, p]) => ({ ...p, id, open: false, soon: true })));
 
   // src/ui/places-room.js
   var el8 = (tag, cls, html) => {
@@ -84316,6 +84324,9 @@ ${up2.hinted}`;
 .pl-pin i{width:1.05em;height:1.05em;background:#A8321E;border:2px solid #1C1410;box-shadow:inset 2px 2px 0 #DE7A54;transform:rotate(45deg);margin:.3em 0 .32em}
 .pl-pin.shut i{background:#7C7466;box-shadow:inset 2px 2px 0 #A59C8A}.pl-pin.on i{background:#E9B93C;box-shadow:inset 2px 2px 0 #FFE9A0}
 .pl-pin span{background:#EBDDB8;border:2px solid #1C1410;padding:.16em .5em .2em;white-space:nowrap;box-shadow:2px 2px 0 rgba(12,6,12,.4)}.pl-pin.on span{background:#F7E6A6}
+.pr-places .pl-pin.soon{font-size:.84em;z-index:2}.pr-places .pl-pin.on{z-index:4}.pl-pin.soon i{width:.72em;height:.72em;background:#8FA39A;box-shadow:none}.pl-pin.soon span{background:#CDC3A4;color:#3F3526;border-color:#4A4032;box-shadow:none}.pl-pin.soon.on i{background:#E9B93C}.pl-pin.soon.on span{background:#F7E6A6;color:#241A10}
+.pr-places .pl-pin.l,.pr-places .pl-pin.r{padding:8px 0;transform:translate(calc(-100% + .6em),-50%);flex-direction:row}.pr-places .pl-pin.r{transform:translate(-.6em,-50%);flex-direction:row-reverse}.pl-pin.l i,.pl-pin.r i{margin:0 .3em}
+.pr-places .wr-bubble .cap{font-style:italic;color:#7A4A1C;margin:0}
 .tp-back .tp-scene .pr-places.wr .wr-side{top:20%;bottom:4%;right:2.6%;width:29%;justify-content:flex-start;gap:.6em}
 .tp-back .tp-scene .pr-places.wr .wr-side .wr-bubble.op-paper{flex:0 1 auto;max-height:none;min-height:0;overflow:auto}
 .pr-places .wr-bubble p{margin:.3em 0 0}.pr-places .wr-bubble .need{color:#7E2418}
@@ -84351,7 +84362,7 @@ ${up2.hinted}`;
       for (const [id, b] of pins) b.classList.toggle("on", id === P8.id);
       root.dataset.place = P8.id;
       opts.innerHTML = "";
-      paper.innerHTML = `<b>${P8.name}</b>${P8.lines.map((t) => `<p>${t}</p>`).join("")}${P8.id === PLACE ? '<p class="need">You are here.</p>' : P8.open ? "" : `<p class="need">Not open yet. ${P8.need}</p>`}`;
+      paper.innerHTML = `<b>${P8.name}</b>${P8.giant ? `<p class="cap">Capital of ${P8.giant}</p>` : ""}${P8.lines.map((t) => `<p>${t}</p>`).join("")}${P8.id === PLACE ? '<p class="need">You are here.</p>' : P8.open ? "" : `<p class="need">${P8.soon ? "Still to come." : `Not open yet. ${P8.need}`}</p>`}`;
       if (P8.id !== PLACE && P8.open) {
         const b = el8("button", "wr-opt", `<b>Go to ${P8.name.split(",")[0]}</b><span>free, and your boat comes along</span>`);
         b.dataset.go = P8.id;
@@ -84364,7 +84375,7 @@ ${up2.hinted}`;
       }
     };
     for (const P8 of rows) {
-      const b = el8("button", `pl-pin${P8.open ? "" : " shut"}`, `<span>${P8.name.split(",")[0]}</span><i></i>`), [x, y] = pinAt2(P8.at);
+      const b = el8("button", `pl-pin${P8.soon ? " soon" : P8.open ? "" : " shut"}${P8.side ? ` ${P8.side}` : ""}`, `<span>${P8.short ?? P8.name.split(",")[0]}</span><i></i>`), [x, y] = pinAt2(P8.at);
       b.style.left = `${x}%`;
       b.style.top = `${y}%`;
       b.dataset.id = P8.id;
@@ -84375,7 +84386,7 @@ ${up2.hinted}`;
       pins.set(P8.id, b);
       root.append(b);
     }
-    root.append(el8("div", "pl-foot", "More places to come."));
+    root.append(el8("div", "pl-foot", "In grey: places still to come."));
     show(rows.find((P8) => P8.id !== PLACE) ?? rows[0]);
     return root;
   }
