@@ -7014,7 +7014,7 @@ void main() {
   // src/core/build.js
   var FRIENDS = true;
   var START_OVERRIDE = true ? Number(1e6) : null;
-  var BUILD = true ? String("e93a04c6") : "dev";
+  var BUILD = true ? String("4d2565a9") : "dev";
   var ROCK_WP = true;
   var FILL_BOX = true;
   var NO_SECRET = typeof __NOSECRET__ !== "undefined" && __NOSECRET__ === true;
@@ -79580,6 +79580,65 @@ ${up2.hinted}`;
     return [["skipjack", "Skipjack"], ["bonito", "Bonito"]].map(([k, name]) => ({ kind: k, name, word: word(rates[k]?.rel ?? 0) }));
   }
 
+  // src/data/ledge-captain.js
+  var WORTH = { opakapaka: 1, onaga: 1.5, uku: 1.1, giantTrevally: 1.6, omilu: 0.5, amberjack: 0.8, almaco: 0.5, ruby: 0.6 };
+  var NUMW = ["no", "one", "two", "three", "four", "five", "six"];
+  var MEMO2 = { n: null, c: null };
+  function ledgeCaptain(day) {
+    const T4 = TEXT?.captain;
+    if (!T4) return null;
+    const n = day?.n ?? 0;
+    if (MEMO2.n === n && MEMO2.T === T4) return MEMO2.c;
+    const r = rng2((n * 2654435761 ^ 7706) >>> 0), pick6 = (a) => a[Math.floor(r() * a.length)], name = (k) => (TEXT.names?.[k] ?? k).split(" (")[0];
+    const here = ROCKS.map((q) => ({ q, G: rockFish(day, q).filter((g) => !g.stray && WORTH[g.kind]) })).filter((e2) => e2.G.length).map((e2) => ({ ...e2, w: e2.G.reduce((a, g) => a + WORTH[g.kind] * Math.min(1.5, Math.max(0.3, g.rel)), 0) })).sort((a, b) => b.w - a.w);
+    const e = here.length ? here[Math.floor(Math.pow(r(), 1.6) * Math.min(here.length, 12))] : null;
+    const G9 = e ? [...e.G].filter((g) => g.kind !== "ruby").sort((a, b) => WORTH[b.kind] * b.rel - WORTH[a.kind] * a.rel).slice(0, 2) : [], m = Math.round((e?.q.bottomM ?? 0) / 10) * 10;
+    let told2 = null;
+    if (e) {
+      const d = r() < 0.35 ? r() * 50 : 80 + r() * 170, a0 = r() * 6.2832;
+      for (let k = 0; k < 12 && !told2; k++) {
+        const x = e.q.x + Math.cos(a0 + k * 0.5236) * d, y = e.q.y + Math.sin(a0 + k * 0.5236) * d;
+        if (!isLand(x, y)) told2 = { x, y };
+      }
+      told2 ?? (told2 = { x: e.q.x, y: e.q.y });
+      told2.text = `${fmtLat(latAt(told2.y))} ${fmtLon(lonAt(told2.x))}`;
+    }
+    const up2 = (s) => {
+      const i = s[0] === "\u02BB" ? 1 : 0;
+      return s.slice(0, i) + s.charAt(i).toUpperCase() + s.slice(i + 1);
+    }, fish2 = [...new Set(G9.map((g) => name(g.kind)))].join(" and ") || T4.something, ruby = !!e?.G.some((g) => g.kind === "ruby"), slow = G9[0]?.K.jig === "slow";
+    const shoreK = ["omilu", "giantTrevally", "uku"].map((k) => [k, dayRun(day, k)]).sort((a, b) => b[1] - a[1]), best2 = shoreK[0];
+    const shore = fill(pick6(best2[1] > 1.25 ? T4.shore.good : best2[1] < 0.75 ? T4.shore.poor : T4.shore.usual), { fish: name(best2[0]), Fish: up2(name(best2[0])) });
+    const V = { fish: fish2, Fish: up2(fish2), m, g: nearestWeight(m || 60), p: told2?.text ?? "" };
+    const ask = pick6(T4.asks), need = ask.need ? ask.need[0] + Math.floor(r() * (ask.need[1] - ask.need[0] + 1)) : 1, cash2 = ask.cash ? Math.round((ask.cash[0] + r() * (ask.cash[1] - ask.cash[0])) / 5) * 5 : 0, A3 = { need: NUMW[need] ?? need, cash: cash2 };
+    const c = {
+      there: true,
+      boat: T4.boat,
+      name: T4.name,
+      i: 0,
+      seed: n * 7919 + 13,
+      look: { slug: T4.look, words: T4.looks },
+      street: "front",
+      fish: [],
+      tolds: told2 ? [told2] : [],
+      told: told2,
+      lure: null,
+      rock: e?.q ?? null,
+      kinds: G9.map((g) => g.kind),
+      ask: { kind: ask.kind, need, cash: cash2 },
+      askSay: fill(pick6(ask.say), A3),
+      askIs: fill(ask.is, A3),
+      askAt: ask.at ?? null,
+      words: { first: T4.first, hi: pick6(T4.hi), thx: pick6(T4.thx), still: T4.still },
+      shore,
+      stories: T4.stories,
+      parts: { fish: fill(pick6(T4.day), V), where: e ? fill(pick6(T4.where), V) : T4.nothing, lure: `${fill(pick6(slow ? T4.slow : T4.fast), V)}${ruby ? ` ${pick6(T4.heavy)}` : ""}`, bye: pick6(T4.bye) },
+      walk: { u: r(), spd: 10 + r() * 6, ph: r(), dy: 18 + Math.floor(r() * 12) }
+    };
+    MEMO2 = { n, T: T4, c };
+    return c;
+  }
+
   // src/data/captains.js
   var CAPTAINS = [
     "Memo Araya",
@@ -79649,10 +79708,11 @@ ${up2.hinted}`;
   var MODEL2 = { Wahoo: "wahoo", Dorado: "mahi", "Yellowfin tuna": "yellowfin", "Bigeye tuna": "bigeye", Sailfish: "sail", "Striped marlin": "striped", "Blue marlin": "blue", "Black marlin": "black" };
   var posText = (x, y) => `${fmtLat(latAt(y))} ${fmtLon(lonAt(x))}`;
   var onWater = (x, y) => x > (WORLD2.x0 ?? 0) + 300 && y > (WORLD2.y0 ?? 0) + 300 && x < (WORLD2.x0 ?? 0) + WORLD2.widthM - 300 && y < (WORLD2.y0 ?? 0) + WORLD2.heightM - 300 && !isLand(x, y);
-  var MEMO2 = /* @__PURE__ */ new Map();
+  var MEMO3 = /* @__PURE__ */ new Map();
   function captainsToday(day) {
+    if (!AT_HOME) return [ledgeCaptain(day)].filter(Boolean);
     const n = day?.n ?? 0;
-    if (MEMO2.has(n)) return MEMO2.get(n);
+    if (MEMO3.has(n)) return MEMO3.get(n);
     const o = oceanOf({ n }), L4 = catchLog(day ?? { n }), r = rng7(n * 104729 + 77), boats = [...new Set(L4.rows.map((q) => q.boat))];
     const out = boats.map((boat2) => {
       const i = Math.max(0, BOATS2.indexOf(boat2)), rows = L4.rows.filter((q) => q.boat === boat2), by = /* @__PURE__ */ new Map();
@@ -79715,8 +79775,8 @@ ${up2.hinted}`;
       c.away = null;
       c.walk = { u: r(), spd: 9 + r() * 12, ph: r(), dy: 14 + Math.floor(r() * 20) };
     });
-    MEMO2.set(n, out);
-    if (MEMO2.size > 4) MEMO2.delete(MEMO2.keys().next().value);
+    MEMO3.set(n, out);
+    if (MEMO3.size > 4) MEMO3.delete(MEMO3.keys().next().value);
     return out;
   }
   var SAY = {
@@ -79855,8 +79915,8 @@ ${up2.hinted}`;
     { kind: "ceviche", p: 12, need: [2, 3] }
     // (his note, 21 Dec: the ceviche stand is part of the captains' missions; bowls made at Mabel's, ui/ceviche-game.js)
   ];
-  var NUMW = ["no", "one", "two", "three", "four", "five", "six"];
-  var Nw = (c) => NUMW[c.ask.need] ?? c.ask.need;
+  var NUMW2 = ["no", "one", "two", "three", "four", "five", "six"];
+  var Nw = (c) => NUMW2[c.ask.need] ?? c.ask.need;
   var Ncap = (c) => {
     const t = Nw(c);
     return t[0].toUpperCase() + t.slice(1);
@@ -79873,10 +79933,11 @@ ${up2.hinted}`;
     dog: (c) => [`That old dog asleep on the front is mine, and he has not eaten today. Feed him ${Nw(c)} ballyhoo out of your box for me, and I'll tell you where we were.`, `My dog is hungry and my legs are slow. He is asleep on the boards of the front. Give him ${Nw(c)} ballyhoo from your box, then we talk.`]
   };
   var askWords = (c) => {
+    if (c.askSay) return c.askSay;
     const a = ASK_SAY[c.ask.kind](c);
     return a[(c.seed ?? 0) % a.length];
   };
-  var askShort = (c) => ({
+  var askShort = (c) => c.askIs ?? {
     bait: `${c.ask.need} live baits caught for him at La Carnada`,
     hull: "his hull cleaned at the slip",
     fillet: `${c.ask.need} of his fish filleted at the Soda`,
@@ -79886,7 +79947,7 @@ ${up2.hinted}`;
     ice: "a bag of ice carried to Lena at the dock for his boat",
     lure: "a skirted lure from your box",
     dog: `${c.ask.need} ballyhoo fed to his dog on the front`
-  })[c.ask.kind];
+  }[c.ask.kind];
   var askBook = (town, day) => {
     const n = day?.n ?? -1;
     if (town.capAsk?.day !== n) town.capAsk = { day: n, boats: {} };
@@ -79911,7 +79972,7 @@ ${up2.hinted}`;
     const got = q && job ? Math.max(0, jobCount(town, day, c.ask.kind) - q.base) : 0;
     return { told: !!q, done: !!q?.done || !!q && job && got >= c.ask.need, got: Math.min(got, c.ask.need), need: c.ask.need, job };
   }
-  var askPlace = (c, town, day) => ({
+  var askPlace = (c, town, day) => (c.there ? c.askAt : null) ?? (c.there ? null : {
     bait: ["carnada", "La Carnada, on the old quay"],
     rig: ["carnada", "La Carnada, on the old quay"],
     hull: ["slip", "the slip, on the old quay"],
@@ -79919,7 +79980,7 @@ ${up2.hinted}`;
     ceviche: ["plaza", "Mabel's ceviche stand, on the old quay"],
     dog: ["dog", "the front: the dog asleep on the boards"],
     ice: town?.ice?.day === (day?.n ?? -1) ? ["dock", "Lena at the dock, on the front"] : ["hielo", "the ice house, on the old quay, then Lena at the dock"]
-  })[c.ask.kind] ?? null;
+  }[c.ask.kind]) ?? null;
   function favoursOpen(town, day) {
     if (town?.capAsk?.day !== (day?.n ?? -1)) return [];
     const heard = heardToday(town, day);
@@ -95719,7 +95780,7 @@ ${up2.hinted}`;
       if (!L4.length) return;
       const box2 = h3("div", "padding:8px 10px;background:#F2EBDA;border:2px solid #6E5A3C;display:grid;gap:3px;font-size:15px");
       box2.className = "mc-favours";
-      for (const { c, st } of L4) box2.append(h3("div", st.done ? "color:#2F5A1E" : "", `<b>${c.name}</b>: ${st.done ? `done. Find him on ${c.street === "quay" ? "the old quay" : "the front"} for his tip.` : `${askShort(c)}${st.job && st.need > 1 ? ` (${st.got} of ${st.need})` : ""}.`}`));
+      for (const { c, st } of L4) box2.append(h3("div", st.done ? "color:#2F5A1E" : "", `<b>${c.name}</b>: ${st.done ? c.there ? "done. Find her on the quay." : `done. Find him on ${c.street === "quay" ? "the old quay" : "the front"} for his tip.` : `${askShort(c)}${st.job && st.need > 1 ? ` (${st.got} of ${st.need})` : ""}.`}`));
       body2.append(h3("div", "font-size:14px;color:#7A2E14;margin-top:2px", "The captains' favours, today only"), box2);
     };
     const render = () => {
@@ -99018,6 +99079,7 @@ ${up2.hinted}`;
 .ct{position:absolute;left:0;top:0;display:grid;grid-template-rows:auto 1fr;grid-template-columns:8.4em minmax(0,1fr);gap:.1em .55em;width:39em;max-width:calc(100% - 12px);font:italic 600 14px/1.27 Fondamento,Georgia,serif;color:#2A1A10;align-items:start}
 .ct-pic{position:relative;grid-row:1/3;height:9.4em;margin-top:.9em;border:.24em solid #5A3220;outline:2px solid #1C1410;box-shadow:inset 0 0 0 1px #1C1410,4px 5px 0 rgba(12,6,12,.5);background-repeat:no-repeat;background-size:29em auto;background-position:-1.1em -2.9em;image-rendering:pixelated}
 .ct-pic i{position:absolute;inset:.5em 0 0;overflow:hidden}.ct-pic i:before{content:'';position:absolute;left:-.55em;right:-.55em;top:.25em;aspect-ratio:118/144;background:var(--man) var(--at) 0/1600% 100% no-repeat;image-rendering:pixelated}
+.ct-pic.one i:before{background-size:100% 100%}
 .ct-board{position:absolute;left:-.5em;right:-.5em;top:-1em;padding:.16em .2em .2em;text-align:center;color:#F1DFAE;background:#2F4A66;border:2px solid #B98A58;outline:2px solid #1C1410;font-size:1.1em;line-height:1.05;white-space:nowrap;text-shadow:0 2px 0 #12202C;box-shadow:inset 0 -2px 0 #22384E}
 .ct-name{position:absolute;left:0;right:0;bottom:0;padding:.7em 0 .12em;text-align:center;color:#F1DFAE;line-height:1;text-shadow:0 2px 0 #14101A,0 0 3px #14101A;background:linear-gradient(transparent,rgba(20,12,20,.8) 55%)}
 .ct-say{padding:.85em 1.2em .95em 1.95em;font-size:1.1em;min-height:3.4em;display:grid;gap:.3em;align-content:center;box-sizing:border-box}
@@ -99232,12 +99294,17 @@ ${up2.hinted}`;
     css9();
     const c = captainsToday(day).find((q) => q.boat === boat2), root = el21("div", "ct");
     if (!c) return root;
-    const own = ownWords(c), W7 = captainParts(c), T4 = c.tolds ?? [c.told], pic2 = el21("div", "ct-pic"), man = el21("i"), re = el21("div", "ct-re");
+    const own = c.there ? c.words : ownWords(c), W7 = c.there ? c.parts : captainParts(c), T4 = c.tolds ?? [c.told], pic2 = el21("div", "ct-pic"), man = el21("i"), re = el21("div", "ct-re");
     let say10 = null;
     pic2.style.backgroundImage = `url(${captain_scene_default})`;
     man.style.setProperty("--man", `url(${captain_figures_default})`);
     man.style.setProperty("--at", `${c.i % 16 / 15 * 100}%`);
-    pic2.append(man, el21("div", "ct-name", c.name.split(" ")[0]), el21("div", "ct-board", c.boat));
+    if (c.there) {
+      pic2.classList.add("one");
+      pic2.style.backgroundImage = `url(${artOf("dock-scene")})`;
+      man.style.setProperty("--man", `url(${artOf(c.look.slug)})`);
+    }
+    pic2.append(man, el21("div", "ct-name", c.there ? c.name.split(" ").at(-1) : c.name.split(" ")[0]), el21("div", "ct-board", c.boat));
     root.append(pic2, re);
     const fit2 = () => {
       root.style.fontSize = `${Math.max(11.5, Math.min(21, innerWidth / 852 * 14, innerHeight / 393 * 14)).toFixed(1)}px`;
@@ -99279,15 +99346,26 @@ ${up2.hinted}`;
       const L4 = lureBits(c, town);
       turn(me, `${W7.lure} ${W7.bye}`, [["Where was it again?", () => where("Where was it again?")], bye("Thanks, captain")], { side: [L4[0]], under: [L4[1]] });
     };
+    const how2 = (me) => turn(me, W7.lure, [["And along the lava?", () => lava("And along the lava?")], bye("Mahalo, captain")]), lava = (me) => turn(me, `${c.shore} ${W7.bye}`, [["Where was the ledge again?", () => where("Where was the ledge again?")], bye("Mahalo")]);
+    const story2 = (me) => {
+      const k = town.capStory ?? 0;
+      town.capStory = k + 1;
+      save4();
+      turn(me, c.stories[k % c.stories.length], [["Another one", () => story2("Another one")], heardToday(town, day).includes(boat2) ? null : ["Where are the fish today?", () => favour("Where are the fish today?")], bye("Later, captain")]);
+    };
     const where = (me, before = "") => {
       hear(town, day, boat2);
       save4();
+      if (c.there) {
+        turn(me, `${before}${W7.where}`, [["How do I fish it?", () => how2("How do I fish it?")], T4.length ? chartButton(c, town, save4) : null, bye("Mahalo")], T4.length ? { side: [seaChart(T4, H0(), 172, 74)], under: [el21("div", "dim", placeWords(T4))] } : {});
+        return;
+      }
       turn(me, `${before}${W7.where}`, [c.lure && itemOf(c.lure.id) ? ["What did they eat?", () => lure10("What did they eat?")] : null, chartButton(c, town, save4), bye("Thanks")], { side: [seaChart(T4, H0(), 172, 74)], under: [el21("div", "dim", placeWords(T4))] });
     };
     const tip = (me) => {
       askDone(town, day, c);
       save4();
-      turn(me, `${own.thx} ${W7.fish}`, [["Where was that?", () => where("Where was that?")], bye("Later")], { under: [fishRow(c, true)] });
+      turn(me, `${own.thx} ${W7.fish}`, [["Where was that?", () => where("Where was that?")], bye("Later")], { under: c.there ? [] : [fishRow(c, true)] });
     };
     const favour = (me, before = "") => {
       askTold(town, day, c);
@@ -99308,7 +99386,7 @@ ${up2.hinted}`;
       }
       if (K9 === "lure") {
         const L4 = spareLure(town);
-        under.push(el21("div", "dim", L4 ? "Your cheapest spare one." : "No spare one in your box. Gordo sells them at Tackle."));
+        under.push(el21("div", "dim", L4 ? "Your cheapest spare one." : `No spare one in your box. ${c.there ? "Malia" : "Gordo"} sells them at Tackle.`));
         if (L4) A3.push([`Take my ${lureModel(L4.name)}`, () => {
           if (giveLure(town, save4)) tip(`Take my ${lureModel(L4.name)}.`);
         }]);
@@ -99316,11 +99394,18 @@ ${up2.hinted}`;
       turn(me, `${before}${askWords(c)}`, at3 ? A3 : [...A3, bye("Later")], { under });
     };
     const st = askState(town, day, c);
-    if (!paid2(town, day)) turn(null, LOCKED[(c.i + (day?.n ?? 0)) % LOCKED.length], [bye("Later, captain")], { under: [el21("div", "dim", "Today's catch log: at the harbour office, on the old quay.")] });
-    else if (heardToday(town, day).includes(boat2)) where(null, "I told you already. Once more, then. ");
-    else if (st.told && st.done) tip(st.job ? "It is done." : null);
-    else if (st.told) favour(null, `${STILL2[(c.i + (day?.n ?? 0)) % STILL2.length]} `);
-    else turn(null, own.hi, [["Where did you fish today?", () => favour("Where did you fish today?")], ["How was your day?", () => turn("How was your day?", W7.fish, [["Where was that?", () => favour("Where was that?")], bye("Bye")], { under: [fishRow(c, true)] })], bye("Bye")]);
+    if (!c.there && !paid2(town, day)) turn(null, LOCKED[(c.i + (day?.n ?? 0)) % LOCKED.length], [bye("Later, captain")], { under: [el21("div", "dim", "Today's catch log: at the harbour office, on the old quay.")] });
+    else if (heardToday(town, day).includes(boat2)) {
+      if (c.there) turn(null, W7.fish, [["Where was the ledge again?", () => where("Where was the ledge again?")], ["Tell me a story", () => story2("Tell me a story")], bye("Later")]);
+      else where(null, "I told you already. Once more, then. ");
+    } else if (st.told && st.done) tip(st.job ? "It is done." : null);
+    else if (st.told) favour(null, `${(c.there ? own.still : STILL2)[(c.i + (day?.n ?? 0)) % (c.there ? own.still : STILL2).length]} `);
+    else if (c.there) {
+      const met = town.capMet?.[c.look.slug];
+      (town.capMet ?? (town.capMet = {}))[c.look.slug] = 1;
+      save4();
+      turn(null, met ? own.hi : own.first, [["Where are the fish today?", () => favour("Where are the fish today?")], ["Tell me a story", () => story2("Tell me a story")], bye("Later, captain")]);
+    } else turn(null, own.hi, [["Where did you fish today?", () => favour("Where did you fish today?")], ["How was your day?", () => turn("How was your day?", W7.fish, [["Where was that?", () => favour("Where was that?")], bye("Bye")], { under: [fishRow(c, true)] })], bye("Bye")]);
     return root;
   }
   function captainCard(c, { town, day, save: save4 }) {
@@ -101965,7 +102050,7 @@ ${up2.hinted}`;
     const streetWalkers = () => {
       const own = STREET.walkers.map((w2) => ({ ...w2 }));
       let caps = [];
-      if (!THERE2) try {
+      if (!THERE2 || TEXT?.captain) try {
         caps = captainsToday(game.day).filter((c) => c.street === (STREET.id ?? "front"));
       } catch {
       }
@@ -102213,7 +102298,7 @@ ${up2.hinted}`;
         if (!st.done || q.word) continue;
         q.word = true;
         saveTown(town);
-        toast = { s: `${c.name.split(" ")[0]}'s favour is done. He is on ${c.street === "quay" ? "the old quay" : "the front"}: go and hear his tip`, t: T4 };
+        toast = { s: c.there ? `${c.name}'s favour is done. She is on the quay: go and hear what she knows` : `${c.name.split(" ")[0]}'s favour is done. He is on ${c.street === "quay" ? "the old quay" : "the front"}: go and hear his tip`, t: T4 };
       }
     }
     function closePanel() {
